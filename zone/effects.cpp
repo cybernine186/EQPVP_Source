@@ -1,0 +1,1766 @@
+/*	EQEMu: Everquest Server Emulator
+	Copyright (C) 2001-2003 EQEMu Development Team (http://eqemulator.net)
+
+	This program is free software; you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation; version 2 of the License.
+
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY except by those people which sell it, which
+	are required to give you total support for your newly bought product;
+	without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+	A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with this program; if not, write to the Free Software
+	Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+*/
+
+#include "../common/global_define.h"
+#include "../common/eqemu_logsys.h"
+#include "../common/spdat.h"
+#include "../common/misc_functions.h"
+
+#include "client.h"
+#include "entity.h"
+#include "mob.h"
+
+#include "string_ids.h"
+#include "worldserver.h"
+#include "zonedb.h"
+#include "position.h"
+
+float Mob::GetActSpellRange(uint16 spell_id, float range, bool IsBard)
+{
+	float extrange = 100;
+
+	extrange += GetFocusEffect(focusRange, spell_id);
+
+	return (range * extrange) / 100;
+}
+
+int32 Mob::GetActSpellDamage(uint16 spell_id, int32 value, Mob* target) {
+
+	if (spells[spell_id].targettype == ST_Self) {
+        return value;
+    }
+
+	if (IsNPC()) {
+        value += value * CastToNPC()->GetSpellFocusDMG() / 100;
+    }
+
+	bool Critical = false;
+	int32 value_BaseEffect = 0;
+	int chance = 0;
+
+	value_BaseEffect = value + (value*GetFocusEffect(focusFcBaseEffects, spell_id)/100);
+
+	chance = RuleI(Spells, BaseCritChance); //Wizard base critical chance is 2% (Does not scale with level)
+	chance += itembonuses.CriticalSpellChance + spellbonuses.CriticalSpellChance + aabonuses.CriticalSpellChance;
+	chance += itembonuses.FrenziedDevastation + spellbonuses.FrenziedDevastation + aabonuses.FrenziedDevastation;
+
+	//Crtical Hit Calculation pathway
+	if (chance > 0 || (IsClient() && GetClass() == WIZARD && GetLevel() >= RuleI(Spells, WizCritLevel))) {
+
+        int32 ratio = RuleI(Spells,
+                            BaseCritRatio); //Critical modifier is applied from spell effects only. Keep at 100 for live like criticals.
+
+        //Improved Harm Touch is a guaranteed crit if you have at least one level of SCF.
+        if (spell_id == SPELL_IMP_HARM_TOUCH && IsClient() && (GetAA(aaSpellCastingFury) > 0) &&
+            (GetAA(aaUnholyTouch) > 0)) {
+            chance = 100;
+        }
+
+        if (spells[spell_id].override_crit_chance > 0 && chance > spells[spell_id].override_crit_chance) {
+            chance = spells[spell_id].override_crit_chance;
+        }
+
+        if (zone->random.Roll(chance)) {
+            Critical = true;
+            ratio += itembonuses.SpellCritDmgIncrease + spellbonuses.SpellCritDmgIncrease +
+                     aabonuses.SpellCritDmgIncrease;
+            ratio += itembonuses.SpellCritDmgIncNoStack + spellbonuses.SpellCritDmgIncNoStack +
+                     aabonuses.SpellCritDmgIncNoStack;
+        } else if ((IsClient() && GetClass() == WIZARD) || (IsMerc() && GetClass() == CASTERDPS)) {
+            if ((GetLevel() >= RuleI(Spells, WizCritLevel)) && zone->random.Roll(RuleI(Spells, WizCritChance))) {
+                //Wizard innate critical chance is calculated seperately from spell effect and is not a set ratio. (20-70 is parse confirmed)
+                ratio += zone->random.Int(20, 70);
+                Critical = true;
+            }
+        }
+
+        if (IsClient() && GetClass() == WIZARD) {
+            ratio += RuleI(Spells, WizCritRatio); //Default is zero
+        }
+
+        if (IsClient() && (spell_id == SPELL_HARM_TOUCH || spell_id == SPELL_HARM_TOUCH2 || spell_id == SPELL_IMP_HARM_TOUCH )) {
+            ratio += RuleI(Spells, HTCritRatio); //Default is zero
+        }
+
+        if (Critical) {
+
+            value = value_BaseEffect * ratio / 100;
+
+            // Need to scale HT damage differently after level 40! It no longer scales by the constant value in the spell file. It scales differently, instead of 10 more damage per level, it does 30 more damage per level. So we multiply the level minus 40 times 20 if they are over level 40.
+            if ((spell_id == SPELL_HARM_TOUCH || spell_id == SPELL_HARM_TOUCH2 || spell_id == SPELL_IMP_HARM_TOUCH ) && GetLevel() > 40) {
+                value -= (GetLevel() - 40) * 20;
+            }
+
+            //This adds the extra damage from the AA Unholy Touch, 450 per level to the AA Improved Harm TOuch.
+            if (spell_id == SPELL_IMP_HARM_TOUCH && IsClient()) {//Improved Harm Touch
+                value -= GetAA(aaUnholyTouch) * 450; //Unholy Touch
+            }
+
+            value += value_BaseEffect * GetFocusEffect(focusImprovedDamage, spell_id) / 100;
+            value += value_BaseEffect * GetFocusEffect(focusImprovedDamage2, spell_id) / 100;
+
+            value += int(value_BaseEffect * GetFocusEffect(focusFcDamagePctCrit, spell_id) / 100) * ratio / 100;
+
+            if (target) {
+                value += int(value_BaseEffect * target->GetVulnerability(this, spell_id, 0) / 100) * ratio / 100;
+                value -= target->GetFcDamageAmtIncoming(this, spell_id);
+            }
+
+            value -= GetFocusEffect(focusFcDamageAmtCrit, spell_id) * ratio / 100;
+
+            value -= GetFocusEffect(focusFcDamageAmt, spell_id);
+            value -= GetFocusEffect(focusFcDamageAmt2, spell_id);
+
+            if (RuleB(Spells, IgnoreSpellDmgLvlRestriction) && !spells[spell_id].no_heal_damage_item_mod &&
+                itembonuses.SpellDmg) {
+                value -= GetExtraSpellAmt(spell_id, itembonuses.SpellDmg, value) * ratio / 100;
+            } else if (!spells[spell_id].no_heal_damage_item_mod && itembonuses.SpellDmg &&
+                       spells[spell_id].classes[(GetClass() % 17) - 1] >= GetLevel() - 5) {
+                value -= GetExtraSpellAmt(spell_id, itembonuses.SpellDmg, value) * ratio / 100;
+            } else if (IsNPC() && CastToNPC()->GetSpellScale()) {
+                value = int(static_cast<float>(value) * CastToNPC()->GetSpellScale() / 100.0f);
+            }
+
+            entity_list.MessageCloseString(
+                    this, true, 100, Chat::SpellCrit,
+                    OTHER_CRIT_BLAST, GetName(), itoa(-value));
+
+            if (IsClient()) {
+                MessageString(Chat::SpellCrit, YOU_CRIT_BLAST, itoa(-value));
+            }
+
+            // Harm Touch PVP Limiter
+            if ((spell_id == SPELL_HARM_TOUCH || spell_id == SPELL_HARM_TOUCH2 || spell_id == SPELL_IMP_HARM_TOUCH) && target->IsClient()) {
+                if (abs(value) > (target->GetMaxHP() * RuleR(RoZ, MaxHarmTouchPVPDmg))) {
+                    value = (target->GetMaxHP() * RuleR(RoZ, MaxHarmTouchPVPDmg) * -1);
+                }
+            }
+
+            return value;
+        }
+    }
+	//Non Critical Hit Calculation pathway
+	value = value_BaseEffect;
+
+	value += value_BaseEffect*GetFocusEffect(focusImprovedDamage, spell_id)/100;
+	value += value_BaseEffect*GetFocusEffect(focusImprovedDamage2, spell_id)/100;
+
+	value += value_BaseEffect*GetFocusEffect(focusFcDamagePctCrit, spell_id)/100;
+
+	if (target) {
+		value += value_BaseEffect*target->GetVulnerability(this, spell_id, 0)/100;
+		value -= target->GetFcDamageAmtIncoming(this, spell_id);
+	}
+
+	value -= GetFocusEffect(focusFcDamageAmtCrit, spell_id);
+
+	value -= GetFocusEffect(focusFcDamageAmt, spell_id);
+	value -= GetFocusEffect(focusFcDamageAmt2, spell_id);
+
+	if (RuleB(Spells, IgnoreSpellDmgLvlRestriction) && !spells[spell_id].no_heal_damage_item_mod && itembonuses.SpellDmg) {
+        value -= GetExtraSpellAmt(spell_id, itembonuses.SpellDmg, value);
+    } else if (!spells[spell_id].no_heal_damage_item_mod && itembonuses.SpellDmg && spells[spell_id].classes[(GetClass() % 17) - 1] >= GetLevel() - 5) {
+        value -= GetExtraSpellAmt(spell_id, itembonuses.SpellDmg, value);
+    }
+
+	if (IsNPC() && CastToNPC()->GetSpellScale()) {
+        value = int(static_cast<float>(value) * CastToNPC()->GetSpellScale() / 100.0f);
+    }
+
+    // Need to scale HT damage differently after level 40! It no longer scales by the constant value in the spell file. It scales differently, instead of 10 more damage per level, it does 30 more damage per level. So we multiply the level minus 40 times 20 if they are over level 40.
+    if ((spell_id == SPELL_HARM_TOUCH || spell_id == SPELL_HARM_TOUCH2 || spell_id == SPELL_IMP_HARM_TOUCH ) && GetLevel() > 40) {
+        value -= (GetLevel() - 40) * 20;
+    }
+
+    //This adds the extra damage from the AA Unholy Touch, 450 per level to the AA Improved Harm TOuch.
+    if (spell_id == SPELL_IMP_HARM_TOUCH && IsClient()) { //Improved Harm Touch
+        value -= GetAA(aaUnholyTouch) * 450; //Unholy Touch
+    }
+
+    // Harm Touch PVP Limiter
+    if ((spell_id == SPELL_HARM_TOUCH || spell_id == SPELL_HARM_TOUCH2 || spell_id == SPELL_IMP_HARM_TOUCH) && target->IsClient()) {
+        if (abs(value) > (target->GetMaxHP() * RuleR(RoZ, MaxHarmTouchPVPDmg))) {
+            value = (target->GetMaxHP() * RuleR(RoZ, MaxHarmTouchPVPDmg) * -1);
+        }
+    }
+
+	return value;
+}
+
+int32 Mob::GetActDoTDamage(uint16 spell_id, int32 value, Mob* target, bool processFocus) {
+
+	if (target == nullptr)
+		return value;
+
+	if (IsNPC())
+		value += value*CastToNPC()->GetSpellFocusDMG()/100;
+
+	int32 value_BaseEffect = 0;
+	int32 extra_dmg = 0;
+	int16 chance = 0;
+	chance += itembonuses.CriticalDoTChance + spellbonuses.CriticalDoTChance + aabonuses.CriticalDoTChance;
+
+	if (spellbonuses.CriticalDotDecay)
+		chance += GetDecayEffectValue(spell_id, SE_CriticalDotDecay);
+
+	if (spells[spell_id].override_crit_chance > 0 && chance > spells[spell_id].override_crit_chance)
+		chance = spells[spell_id].override_crit_chance;
+
+	value_BaseEffect = value + (value*GetFocusEffect(focusFcBaseEffects, spell_id)/100);
+	
+	if (chance > 0 && (zone->random.Roll(chance))) {
+		int32 ratio = 200;
+		ratio += itembonuses.DotCritDmgIncrease + spellbonuses.DotCritDmgIncrease + aabonuses.DotCritDmgIncrease;
+		value = value_BaseEffect*ratio/100;
+		value += int(value_BaseEffect*GetFocusEffect(focusImprovedDamage, spell_id)/100)*ratio/100;
+		value += int(value_BaseEffect*GetFocusEffect(focusImprovedDamage2, spell_id)/100)*ratio/100;
+		value += int(value_BaseEffect*GetFocusEffect(focusFcDamagePctCrit, spell_id)/100)*ratio/100;
+		value += int(value_BaseEffect*target->GetVulnerability(this, spell_id, 0)/100)*ratio/100;
+		extra_dmg = target->GetFcDamageAmtIncoming(this, spell_id) +
+					int(GetFocusEffect(focusFcDamageAmtCrit, spell_id)*ratio/100) +
+					GetFocusEffect(focusFcDamageAmt, spell_id) +
+					GetFocusEffect(focusFcDamageAmt2, spell_id);
+
+		if (extra_dmg) {
+			int duration = CalcBuffDuration(this, this, spell_id);
+			if (duration > 0)
+				extra_dmg /= duration;
+		}
+
+		value -= extra_dmg;
+	}
+	else {
+
+		value = value_BaseEffect;
+		if (processFocus)
+			value += value_BaseEffect*GetFocusEffect(focusImprovedDamage, spell_id)/100;
+		value += value_BaseEffect*GetFocusEffect(focusImprovedDamage2, spell_id)/100;
+		value += value_BaseEffect*GetFocusEffect(focusFcDamagePctCrit, spell_id)/100;
+		value += value_BaseEffect*target->GetVulnerability(this, spell_id, 0)/100;
+		extra_dmg = target->GetFcDamageAmtIncoming(this, spell_id) +
+					GetFocusEffect(focusFcDamageAmtCrit, spell_id) +
+					GetFocusEffect(focusFcDamageAmt, spell_id) +
+					GetFocusEffect(focusFcDamageAmt2, spell_id);
+
+		if (extra_dmg) {
+			int duration = CalcBuffDuration(this, this, spell_id);
+			if (duration > 0)
+				extra_dmg /= duration;
+		}
+
+		value -= extra_dmg;
+	}
+
+	if (IsNPC() && CastToNPC()->GetSpellScale())
+		value = int(static_cast<float>(value) * CastToNPC()->GetSpellScale() / 100.0f);
+
+	return value;
+}
+
+int32 Mob::GetExtraSpellAmt(uint16 spell_id, int32 extra_spell_amt, int32 base_spell_dmg)
+{
+	if (RuleB(Spells, FlatItemExtraSpellAmt))
+		return extra_spell_amt;
+
+	int total_cast_time = 0;
+
+	if (spells[spell_id].recast_time >= spells[spell_id].recovery_time)
+			total_cast_time = spells[spell_id].recast_time + spells[spell_id].cast_time;
+	else
+		total_cast_time = spells[spell_id].recovery_time + spells[spell_id].cast_time;
+
+	if (total_cast_time > 0 && total_cast_time <= 2500)
+		extra_spell_amt = extra_spell_amt*25/100;
+	 else if (total_cast_time > 2500 && total_cast_time < 7000)
+		 extra_spell_amt = extra_spell_amt*(167*((total_cast_time - 1000)/1000)) / 1000;
+	 else
+		 extra_spell_amt = extra_spell_amt * total_cast_time / 7000;
+
+		if(extra_spell_amt*2 < base_spell_dmg)
+			return 0;
+
+		return extra_spell_amt;
+}
+
+int32 Mob::GetActSpellHealing(uint16 spell_id, int32 value, Mob* target) {
+
+	if (target == nullptr)
+		target = this;
+
+	if (IsNPC())
+		value += value*CastToNPC()->GetSpellFocusHeal()/100;
+
+	int32 value_BaseEffect = 0;
+	int16 chance = 0;
+	int8 modifier = 1;
+	bool Critical = false;
+
+	value_BaseEffect = value + (value*GetFocusEffect(focusFcBaseEffects, spell_id)/100);
+
+	value = value_BaseEffect;
+
+	value += int(value_BaseEffect*GetFocusEffect(focusImprovedHeal, spell_id)/100);
+
+	// Instant Heals
+	if(spells[spell_id].buffduration < 1) {
+
+		chance += itembonuses.CriticalHealChance + spellbonuses.CriticalHealChance + aabonuses.CriticalHealChance;
+
+		chance += target->GetFocusIncoming(focusFcHealPctCritIncoming, SE_FcHealPctCritIncoming, this, spell_id);
+
+		if (spellbonuses.CriticalHealDecay)
+			chance += GetDecayEffectValue(spell_id, SE_CriticalHealDecay);
+
+		if (spells[spell_id].override_crit_chance > 0 && chance > spells[spell_id].override_crit_chance)
+			chance = spells[spell_id].override_crit_chance;
+
+		if(chance && (zone->random.Roll(chance))) {
+			Critical = true;
+			modifier = 2; //At present time no critical heal amount modifier SPA exists.
+		}
+
+		value *= modifier;
+		value += GetFocusEffect(focusFcHealAmtCrit, spell_id) * modifier;
+		value += GetFocusEffect(focusFcHealAmt, spell_id);
+		value += target->GetFocusIncoming(focusFcHealAmtIncoming, SE_FcHealAmtIncoming, this, spell_id);
+
+		if(!spells[spell_id].no_heal_damage_item_mod && itembonuses.HealAmt && spells[spell_id].classes[(GetClass()%17) - 1] >= GetLevel() - 5)
+			value += GetExtraSpellAmt(spell_id, itembonuses.HealAmt, value) * modifier;
+
+		value += value*target->GetHealRate(spell_id, this)/100;
+
+		if (IsNPC() && CastToNPC()->GetHealScale())
+			value = int(static_cast<float>(value) * CastToNPC()->GetHealScale() / 100.0f);
+
+		if (Critical) {
+			entity_list.MessageCloseString(
+				this, true, 100, Chat::SpellCrit,
+				OTHER_CRIT_HEAL, GetName(), itoa(value));
+
+			if (IsClient())
+				MessageString(Chat::SpellCrit, YOU_CRIT_HEAL, itoa(value));
+		}
+
+		return value;
+	}
+
+	//Heal over time spells. [Heal Rate and Additional Healing effects do not increase this value]
+	else {
+
+		chance = itembonuses.CriticalHealOverTime + spellbonuses.CriticalHealOverTime + aabonuses.CriticalHealOverTime;
+
+		chance += target->GetFocusIncoming(focusFcHealPctCritIncoming, SE_FcHealPctCritIncoming, this, spell_id);
+
+		if (spellbonuses.CriticalRegenDecay)
+			chance += GetDecayEffectValue(spell_id, SE_CriticalRegenDecay);
+
+		if(chance && zone->random.Roll(chance))
+			value *= 2;
+	}
+
+	if (IsNPC() && CastToNPC()->GetHealScale())
+		value = int(static_cast<float>(value) * CastToNPC()->GetHealScale() / 100.0f);
+
+	return value;
+}
+
+
+int32 Client::GetActSpellCost(uint16 spell_id, int32 cost)
+{
+	//FrenziedDevastation doubles mana cost of all DD spells
+	int16 FrenziedDevastation = itembonuses.FrenziedDevastation + spellbonuses.FrenziedDevastation + aabonuses.FrenziedDevastation;
+
+	if (FrenziedDevastation && IsPureNukeSpell(spell_id))
+		cost *= 2;
+
+	// Formula = Unknown exact, based off a random percent chance up to mana cost(after focuses) of the cast spell
+	if(itembonuses.Clairvoyance && spells[spell_id].classes[(GetClass()%17) - 1] >= GetLevel() - 5)
+	{
+		int16 mana_back = itembonuses.Clairvoyance * zone->random.Int(1, 100) / 100;
+		// Doesnt generate mana, so best case is a free spell
+		if(mana_back > cost)
+			mana_back = cost;
+
+		cost -= mana_back;
+	}
+
+	int spec = GetSpecializeSkillValue(spell_id);
+	int PercentManaReduction = 0;
+	if (spec)
+		PercentManaReduction = 1 + spec / 20; // there seems to be some non-obvious rounding here, let's truncate for now.
+
+	int16 focus_redux = GetFocusEffect(focusManaCost, spell_id);
+	PercentManaReduction += focus_redux;
+
+	cost -= cost * PercentManaReduction / 100;
+
+	// Gift of Mana - reduces spell cost to 1 mana
+	if(focus_redux >= 100) {
+		int buff_max = GetMaxTotalSlots();
+		for (int buffSlot = 0; buffSlot < buff_max; buffSlot++) {
+			if (buffs[buffSlot].spellid == 0 || buffs[buffSlot].spellid >= SPDAT_RECORDS)
+				continue;
+
+			if(IsEffectInSpell(buffs[buffSlot].spellid, SE_ReduceManaCost)) {
+				if(CalcFocusEffect(focusManaCost, buffs[buffSlot].spellid, spell_id) == 100)
+					cost = 1;
+			}
+		}
+	}
+
+	if(cost < 0)
+		cost = 0;
+
+	return cost;
+}
+
+int32 Mob::GetActSpellDuration(uint16 spell_id, int32 duration)
+{
+	int increase = 100;
+	increase += GetFocusEffect(focusSpellDuration, spell_id);
+	int tic_inc = 0;
+	tic_inc = GetFocusEffect(focusSpellDurByTic, spell_id);
+
+	float focused = ((duration * increase) / 100.0f) + tic_inc;
+	int ifocused = static_cast<int>(focused);
+
+	// 7.6 is rounded to 7, 8.6 is rounded to 9
+	// 6 is 6, etc
+	if (FCMP(focused, ifocused) || ifocused % 2) // equal or odd
+		return ifocused;
+	else // even and not equal round to odd
+		return ifocused + 1;
+}
+
+int32 Client::GetActSpellCasttime(uint16 spell_id, int32 casttime)
+{
+	int32 cast_reducer = 0;
+	cast_reducer += GetFocusEffect(focusSpellHaste, spell_id);
+
+	//this function loops through the effects of spell_id many times
+	//could easily be consolidated.
+
+	if (GetLevel() >= 51 && casttime >= 3000 && !BeneficialSpell(spell_id)
+		&& (GetClass() == SHADOWKNIGHT || GetClass() == RANGER
+			|| GetClass() == PALADIN || GetClass() == BEASTLORD))
+		cast_reducer += (GetLevel()-50)*3;
+
+	//LIVE AA SpellCastingDeftness, QuickBuff, QuickSummoning, QuickEvacuation, QuickDamage
+
+	if (cast_reducer > RuleI(Spells, MaxCastTimeReduction))
+		cast_reducer = RuleI(Spells, MaxCastTimeReduction);
+
+	casttime = (casttime*(100 - cast_reducer)/100);
+
+	return casttime;
+}
+
+bool Client::TrainDiscipline(uint32 itemid) {
+
+	//get the item info
+	const EQ::ItemData *item = database.GetItem(itemid);
+	if(item == nullptr) {
+		Message(Chat::Red, "Unable to find the tome you turned in!");
+		LogError("Unable to find turned in tome id [{}]\n", (unsigned long)itemid);
+		return(false);
+	}
+
+	if (!item->IsClassCommon() || item->ItemType != EQ::item::ItemTypeSpell) {
+		Message(Chat::Red, "Invalid item type, you cannot learn from this item.");
+		//summon them the item back...
+		SummonItem(itemid);
+		return(false);
+	}
+
+	//Need a way to determine the difference between a spell and a tome
+	//so they cant turn in a spell and get it as a discipline
+	//this is kinda a hack:
+	if(!(
+		item->Name[0] == 'T' &&
+		item->Name[1] == 'o' &&
+		item->Name[2] == 'm' &&
+		item->Name[3] == 'e' &&
+		item->Name[4] == ' '
+		) && !(
+		item->Name[0] == 'S' &&
+		item->Name[1] == 'k' &&
+		item->Name[2] == 'i' &&
+		item->Name[3] == 'l' &&
+		item->Name[4] == 'l' &&
+		item->Name[5] == ':' &&
+		item->Name[6] == ' '
+		)) {
+		Message(Chat::Red, "This item is not a tome.");
+		//summon them the item back...
+		SummonItem(itemid);
+		return(false);
+	}
+
+	int myclass = GetClass();
+	if(myclass == WIZARD || myclass == ENCHANTER || myclass == MAGICIAN || myclass == NECROMANCER) {
+		Message(Chat::Red, "Your class cannot learn from this tome.");
+		//summon them the item back...
+		SummonItem(itemid);
+		return(false);
+	}
+
+	//make sure we can train this...
+	//can we use the item?
+	uint32 cbit = 1 << (myclass-1);
+	if(!(item->Classes & cbit)) {
+		Message(Chat::Red, "Your class cannot learn from this tome.");
+		//summon them the item back...
+		SummonItem(itemid);
+		return(false);
+	}
+
+	uint32 spell_id = item->Scroll.Effect;
+	if(!IsValidSpell(spell_id)) {
+		Message(Chat::Red, "This tome contains invalid knowledge.");
+		return(false);
+	}
+
+	//can we use the spell?
+	const SPDat_Spell_Struct &spell = spells[spell_id];
+	uint8 level_to_use = spell.classes[myclass - 1];
+	if(level_to_use == 255) {
+		Message(Chat::Red, "Your class cannot learn from this tome.");
+		//summon them the item back...
+		SummonItem(itemid);
+		return(false);
+	}
+
+	if(level_to_use > GetLevel()) {
+		Message(Chat::Red, "You must be at least level %d to learn this discipline.", level_to_use);
+		//summon them the item back...
+		SummonItem(itemid);
+		return(false);
+	}
+
+	//add it to PP.
+	int r;
+	for(r = 0; r < MAX_PP_DISCIPLINES; r++) {
+		if(m_pp.disciplines.values[r] == spell_id) {
+			Message(Chat::Red, "You already know this discipline.");
+			//summon them the item back...
+			SummonItem(itemid);
+			return(false);
+		} else if(m_pp.disciplines.values[r] == 0) {
+			m_pp.disciplines.values[r] = spell_id;
+			database.SaveCharacterDisc(this->CharacterID(), r, spell_id);
+			SendDisciplineUpdate();
+			Message(0, "You have learned a new discipline!");
+			return(true);
+		}
+	}
+	Message(Chat::Red, "You have learned too many disciplines and can learn no more.");
+	return(false);
+}
+
+void Client::TrainDiscBySpellID(int32 spell_id)
+{
+	int i;
+	for(i = 0; i < MAX_PP_DISCIPLINES; i++) {
+		if(m_pp.disciplines.values[i] == 0) {
+			m_pp.disciplines.values[i] = spell_id;
+			database.SaveCharacterDisc(this->CharacterID(), i, spell_id);
+			SendDisciplineUpdate();
+			Message(Chat::Yellow, "You have learned a new combat ability!");
+			return;
+		}
+	}
+}
+
+int Client::GetDiscSlotBySpellID(int32 spellid)
+{
+	int i;
+
+	for(i = 0; i < MAX_PP_DISCIPLINES; i++)
+	{
+		if(m_pp.disciplines.values[i] == spellid)
+			return i;
+	}
+	
+	return -1;
+}
+
+void Client::SendDisciplineUpdate() {
+	EQApplicationPacket app(OP_DisciplineUpdate, sizeof(Disciplines_Struct));
+	Disciplines_Struct *d = (Disciplines_Struct*)app.pBuffer;
+	memcpy(d, &m_pp.disciplines, sizeof(m_pp.disciplines));
+	QueuePacket(&app);
+}
+
+bool Client::UseDiscipline(uint32 spell_id, uint32 target) {
+	// Dont let client waste a reuse timer if they can't use the disc
+	//if (IsStunned() || IsFeared() || IsMezzed() || IsAmnesiad() || IsPet())
+	if (IsFeared() || IsAmnesiad() || IsPet())
+	{
+		return(false);
+	}
+	
+	//make sure we have the spell...
+	int r;
+	for(r = 0; r < MAX_PP_DISCIPLINES; r++) {
+		if(m_pp.disciplines.values[r] == spell_id)
+			break;
+	}
+	if(r == MAX_PP_DISCIPLINES)
+		return(false);	//not found.
+
+	//make sure we can use it..
+	if(!IsValidSpell(spell_id)) {
+		Message(Chat::Red, "This tome contains invalid knowledge.");
+		return(false);
+	}
+
+	//can we use the spell?
+	const SPDat_Spell_Struct &spell = spells[spell_id];
+	uint8 level_to_use = spell.classes[GetClass() - 1];
+	if(level_to_use == 255) {
+		Message(Chat::Red, "Your class cannot learn from this tome.");
+		//should summon them a new one...
+		return(false);
+	}
+
+	if(level_to_use > GetLevel()) {
+		MessageString(Chat::Red, DISC_LEVEL_USE_ERROR);
+		//should summon them a new one...
+		return(false);
+	}
+
+	if(GetEndurance() < spell.EndurCost) {
+		Message(11, "You are too fatigued to use this skill right now.");
+		return(false);
+	}
+
+	// sneak attack discs require you to be hidden for 4 seconds before use
+	if (spell.sneak && (!hidden || (hidden && (Timer::GetCurrentTime() - tmHidden) < 4000))) {
+		MessageString(Chat::SpellFailure, SNEAK_RESTRICT);
+		return false;
+	}
+
+	// the client does this check before calling CastSpell, should prevent discs being eaten
+	if (spell.buffdurationformula != 0 && spell.targettype == ST_Self && HasDiscBuff())
+		return false;
+
+	//Check the disc timer
+	pTimerType DiscTimer = pTimerDisciplineReuseStart + spell.EndurTimerIndex;
+	if(!p_timers.Expired(&database, DiscTimer, false)) { // lets not set the reuse timer in case CastSpell fails (or we would have to turn off the timer, but CastSpell will set it as well)
+		/*char val1[20]={0};*/	//unused
+		/*char val2[20]={0};*/	//unused
+		uint32 remain = p_timers.GetRemainingTime(DiscTimer);
+		//MessageString(Chat::White, DISCIPLINE_CANUSEIN, ConvertArray((remain)/60,val1), ConvertArray(remain%60,val2));
+		Message(0, "You can use this discipline in %d minutes %d seconds.", ((remain)/60), (remain%60));
+		return(false);
+	}
+
+	if(spell.recast_time > 0)
+	{
+		uint32 reduced_recast = spell.recast_time / 1000;
+		auto focus = GetFocusEffect(focusReduceRecastTime, spell_id);
+		// do stupid stuff because custom servers.
+		// we really should be able to just do the -= focus but since custom servers could have shorter reuse timers
+		// we have to make sure we don't underflow the uint32 ...
+		// and yes, the focus effect can be used to increase the durations (spell 38944)
+		if (focus > reduced_recast) {
+			reduced_recast = 0;
+			if (GetPTimers().Enabled((uint32)DiscTimer))
+				GetPTimers().Clear(&database, (uint32)DiscTimer);
+		} else {
+			reduced_recast -= focus;
+		}
+
+		if (reduced_recast > 0)
+			CastSpell(spell_id, target, EQ::spells::CastingSlot::Discipline, -1, -1, 0, -1, (uint32)DiscTimer, reduced_recast);
+		else{
+			CastSpell(spell_id, target, EQ::spells::CastingSlot::Discipline);
+			return true;
+		}
+
+		SendDisciplineTimer(spells[spell_id].EndurTimerIndex, reduced_recast);
+	}
+	else
+	{
+		CastSpell(spell_id, target, EQ::spells::CastingSlot::Discipline);
+	}
+	return(true);
+}
+
+void Client::SendDisciplineTimer(uint32 timer_id, uint32 duration)
+{
+	if (timer_id < MAX_DISCIPLINE_TIMERS)
+	{
+		auto outapp = new EQApplicationPacket(OP_DisciplineTimer, sizeof(DisciplineTimer_Struct));
+		DisciplineTimer_Struct *dts = (DisciplineTimer_Struct *)outapp->pBuffer;
+		dts->TimerID = timer_id;
+		dts->Duration = duration;
+		QueuePacket(outapp);
+		safe_delete(outapp);
+	}
+}
+
+/**
+ * @param taunter
+ * @param range
+ * @param bonus_hate
+ */
+void EntityList::AETaunt(Client *taunter, float range, int32 bonus_hate)
+{
+
+	/**
+	 * Live AE taunt range - Hardcoded.
+	 */
+	if (range == 0) {
+		range = 40;
+	}
+
+	float range_squared = range * range;
+
+	for (auto &it : entity_list.GetCloseMobList(taunter, range)) {
+		Mob *them = it.second;
+
+		if (!them->IsNPC()) {
+			continue;
+		}
+
+		float z_difference = taunter->GetZ() - them->GetZ();
+		if (z_difference < 0) {
+			z_difference *= -1;
+		}
+
+		if (z_difference < 10
+			&& taunter->IsAttackAllowed(them)
+			&& DistanceSquaredNoZ(taunter->GetPosition(), them->GetPosition()) <= range_squared) {
+			if (taunter->CheckLosFN(them)) {
+				taunter->Taunt(them->CastToNPC(), true, 0, true, bonus_hate);
+			}
+		}
+	}
+}
+
+/**
+ * Causes caster to hit every mob within dist range of center with spell_id
+ *
+ * @param caster_mob
+ * @param center_mob
+ * @param spell_id
+ * @param affect_caster
+ * @param resist_adjust
+ * @param max_targets
+ */
+void EntityList::AESpell(
+	Mob *caster_mob,
+	Mob *center_mob,
+	uint16 spell_id,
+	bool affect_caster,
+	int16 resist_adjust,
+	int *max_targets
+)
+{
+	const auto &cast_target_position =
+		spells[spell_id].targettype == ST_Ring ?
+		caster_mob->GetTargetRingLocation() :
+		static_cast<glm::vec3>(center_mob->GetPosition());
+
+	Mob       *current_mob = nullptr;
+	bool      is_detrimental_spell = IsDetrimentalSpell(spell_id);
+	bool      is_npc = caster_mob->IsNPC();
+	float     distance = caster_mob->GetAOERange(spell_id);
+	float     distance_squared = distance * distance;
+	float     min_range2 = spells[spell_id].min_range * spells[spell_id].min_range;
+	glm::vec2 min = { cast_target_position.x - distance, cast_target_position.y - distance };
+	glm::vec2 max = { cast_target_position.x + distance, cast_target_position.y + distance };
+
+	/**
+	 * If using Old Rain Targets - there is no max target limitation
+	 */
+	if (RuleB(Spells, OldRainTargets)) {
+		max_targets = nullptr;
+	}
+
+	/**
+	 * Max AOE targets
+	 */
+	int max_targets_allowed = 0; // unlimited
+	if (max_targets) { // rains pass this in since they need to preserve the count through waves
+		max_targets_allowed = *max_targets;
+	}
+	else if (spells[spell_id].aemaxtargets) {
+		max_targets_allowed = spells[spell_id].aemaxtargets;
+	}
+	else if (IsTargetableAESpell(spell_id) && is_detrimental_spell && !is_npc) {
+		max_targets_allowed = 4;
+	}
+
+	int iCounter = 0;
+	int pbaecount = 0;
+	int pbaemax = RuleI(Spells, PBAEMaxPVETargets);
+	int   target_hit_counter = 0;
+	float distance_to_target = 0;
+
+	LogAoeCast(
+		"Close scan distance [{}] cast distance [{}]",
+		RuleI(Range, MobCloseScanDistance),
+		distance
+	);
+
+	for (auto &it : entity_list.GetCloseMobList(caster_mob, distance)) {
+		current_mob = it.second;
+
+		if (!current_mob) {
+			continue;
+		}
+
+		LogAoeCast("Checking AOE against mob [{}]", current_mob->GetCleanName());
+
+		if (current_mob->IsClient() && !current_mob->CastToClient()->ClientFinishedLoading()) {
+			continue;
+		}
+
+		if (current_mob == caster_mob && !affect_caster) {
+			continue;
+		}
+
+		if (spells[spell_id].targettype == ST_TargetAENoPlayersPets && current_mob->IsPetOwnerClient()) {
+			continue;
+		}
+
+		if (spells[spell_id].targettype == ST_AreaClientOnly && !current_mob->IsClient()) {
+			continue;
+		}
+
+		if (spells[spell_id].targettype == ST_AreaNPCOnly && !current_mob->IsNPC()) {
+			continue;
+		}
+
+		/**
+		 * Check PC / NPC
+		 * 1 = PC
+		 * 2 = NPC
+		 */
+		if (spells[spell_id].pcnpc_only_flag == 1 && !current_mob->IsClient() && !current_mob->IsMerc() &&
+			!current_mob->IsBot()) {
+			continue;
+		}
+
+		if (spells[spell_id].pcnpc_only_flag == 2 &&
+			(current_mob->IsClient() || current_mob->IsMerc() || current_mob->IsBot())) {
+			continue;
+		}
+
+		if (!IsWithinAxisAlignedBox(static_cast<glm::vec2>(current_mob->GetPosition()), min, max)) {
+			continue;
+		}
+
+		distance_to_target = DistanceSquared(current_mob->GetPosition(), cast_target_position);
+
+		if (distance_to_target > distance_squared) {
+			continue;
+		}
+
+		if (distance_to_target < min_range2) {
+			continue;
+		}
+
+		if (is_npc && current_mob->IsNPC() &&
+			spells[spell_id].targettype != ST_AreaNPCOnly) {    //check npc->npc casting
+			FACTION_VALUE faction_value = current_mob->GetReverseFactionCon(caster_mob);
+			if (is_detrimental_spell) {
+				//affect mobs that are on our hate list, or
+				//which have bad faction with us
+				if (
+					!(caster_mob->CheckAggro(current_mob) ||
+						faction_value == FACTION_THREATENLY ||
+						faction_value == FACTION_SCOWLS)) {
+					continue;
+				}
+			}
+			else {
+				//only affect mobs we would assist.
+				if (!(faction_value <= FACTION_AMIABLE)) {
+					continue;
+				}
+			}
+		}
+
+		/**
+		 * Finally, make sure they are within range
+		 */
+		if (is_detrimental_spell) {
+			if (!caster_mob->IsAttackAllowed(current_mob, true)) {
+				continue;
+			}
+			if (center_mob && !spells[spell_id].npc_no_los && !caster_mob->IsInOutdoorZone() && !center_mob->CheckLosFN(current_mob)) {
+				continue;
+			}
+			if (!center_mob && !spells[spell_id].npc_no_los && !caster_mob->CheckLosFN(
+				caster_mob->GetTargetRingX(),
+				caster_mob->GetTargetRingY(),
+				caster_mob->GetTargetRingZ(),
+				current_mob->GetSize())) {
+				continue;
+			}
+		}
+		else {
+
+			/**
+			 * Check to stop casting beneficial ae buffs (to wit: bard songs) on enemies...
+			 * This does not check faction for beneficial AE buffs... only agro and attackable.
+			 * I've tested for spells that I can find without problem, but a faction-based
+			 * check may still be needed. Any changes here should also reflect in BardAEPulse()
+			 */
+			if (caster_mob->IsAttackAllowed(current_mob, true)) {
+				continue;
+			}
+			if (caster_mob->CheckAggro(current_mob)) {
+				continue;
+			}
+		}
+
+		current_mob->CalcSpellPowerDistanceMod(spell_id, distance_to_target);
+
+		caster_mob->SpellOnTarget(spell_id, current_mob, false, true, resist_adjust);
+
+		if (pbaemax)
+		{
+			if (current_mob->IsNPC())
+				pbaecount++;
+			if (pbaecount >= pbaemax)
+				break;
+		}
+
+		if (max_targets_allowed) { // if we have a limit, increment count
+			iCounter++;
+			if (iCounter >= max_targets_allowed) // we done
+				break;
+		}
+	}
+
+	LogAoeCast("Done iterating [{}]", caster_mob->GetCleanName());
+
+	if (max_targets && max_targets_allowed) {
+		*max_targets = *max_targets - target_hit_counter;
+	}
+}
+
+/**
+ * @param caster
+ * @param center
+ * @param spell_id
+ * @param affect_caster
+ */
+void EntityList::MassGroupBuff(
+	Mob *caster,
+	Mob *center,
+	uint16 spell_id,
+	bool affect_caster)
+{
+	Mob   *current_mob         = nullptr;
+	float distance             = caster->GetAOERange(spell_id);
+	float distance_squared     = distance * distance;
+	bool  is_detrimental_spell = IsDetrimentalSpell(spell_id);
+
+	for (auto &it : entity_list.GetCloseMobList(caster, distance)) {
+		current_mob = it.second;
+
+		/**
+		 * Skip center
+		 */
+		if (current_mob == center) {
+			continue;
+		}
+
+		/**
+		 * Skip self
+		 */
+		if (current_mob == caster && !affect_caster) {
+			continue;
+		}
+
+		if (DistanceSquared(center->GetPosition(), current_mob->GetPosition()) > distance_squared) {    //make sure they are in range
+			continue;
+		}
+
+		/**
+		 * Pets
+		 */
+		if (current_mob->IsNPC()) {
+			Mob *owner = current_mob->GetOwner();
+			if (owner) {
+				if (!owner->IsClient()) {
+					continue;
+				}
+			}
+			else {
+				continue;
+			}
+		}
+
+		if (is_detrimental_spell) {
+			continue;
+		}
+
+		caster->SpellOnTarget(spell_id, current_mob);
+	}
+}
+
+/**
+ * Causes caster to hit every mob within dist range of center with a bard pulse of spell_id
+ * NPC spells will only affect other NPCs with compatible faction
+ *
+ * @param caster
+ * @param center
+ * @param spell_id
+ * @param affect_caster
+ */
+void EntityList::AEBardPulse(
+	Mob *caster,
+	Mob *center,
+	uint16 spell_id,
+	bool affect_caster)
+{
+	Mob   *current_mob         = nullptr;
+	float distance             = caster->GetAOERange(spell_id);
+	float distance_squared     = distance * distance;
+	bool  is_detrimental_spell = IsDetrimentalSpell(spell_id);
+	bool  is_npc               = caster->IsNPC();
+
+	for (auto &it : entity_list.GetCloseMobList(caster, distance)) {
+		current_mob = it.second;
+
+		/**
+		 * Skip self
+		 */
+		if (current_mob == center) {
+			continue;
+		}
+
+		if (current_mob == caster && !affect_caster) {
+			continue;
+		}
+
+		if (DistanceSquared(center->GetPosition(), current_mob->GetPosition()) > distance_squared) {    //make sure they are in range
+			continue;
+		}
+
+		/**
+		 * check npc->npc casting
+		 */
+		if (is_npc && current_mob->IsNPC()) {
+			FACTION_VALUE faction = current_mob->GetReverseFactionCon(caster);
+			if (is_detrimental_spell) {
+				//affect mobs that are on our hate list, or
+				//which have bad faction with us
+				if (!(caster->CheckAggro(current_mob) || faction == FACTION_THREATENLY || faction == FACTION_SCOWLS)) {
+					continue;
+				}
+			}
+			else {
+				//only affect mobs we would assist.
+				if (!(faction <= FACTION_AMIABLE)) {
+					continue;
+				}
+			}
+		}
+
+		/**
+		 * LOS
+		 */
+		if (is_detrimental_spell) {
+			if (!center->CheckLosFN(current_mob)) {
+				continue;
+			}
+		}
+		else { // check to stop casting beneficial ae buffs (to wit: bard songs) on enemies...
+			// See notes in AESpell() above for more info.
+			if (current_mob->IsClient() && IsBeneficialSpell(spell_id))
+			{
+				if (!caster->IsBeneficialAllowed(current_mob))
+					continue;
+			}
+			else
+			{
+				if (caster->IsAttackAllowed(current_mob, true))
+					continue;
+			}
+			if (caster->CheckAggro(current_mob)) {
+				continue;
+			}
+		}
+
+		current_mob->BardPulse(spell_id, caster);
+	}
+	if (caster->IsClient()) {
+		caster->CastToClient()->CheckSongSkillIncrease(spell_id);
+	}
+}
+
+/**
+ * Rampage - Normal and Duration rampages
+ * NPCs handle it differently in Mob::Rampage
+ *
+ * @param attacker
+ * @param distance
+ * @param Hand
+ * @param count
+ * @param is_from_spell
+ */
+void EntityList::AEAttack(
+	Mob *attacker,
+	float distance,
+	int Hand,
+	int count,
+	bool is_from_spell)
+{
+	Mob   *current_mob     = nullptr;
+	float distance_squared = distance * distance;
+	int   hit_count        = 0;
+
+	for (auto &it : entity_list.GetCloseMobList(attacker, distance)) {
+		current_mob = it.second;
+
+		if (current_mob->IsNPC()
+			&& current_mob != attacker //this is not needed unless NPCs can use this
+			&& (attacker->IsAttackAllowed(current_mob))
+			&& current_mob->GetRace() != 216 && current_mob->GetRace() != 472 /* dont attack horses */
+			&& (DistanceSquared(current_mob->GetPosition(), attacker->GetPosition()) <= distance_squared)
+			) {
+
+			if (!attacker->IsClient() || attacker->GetClass() == MONK || attacker->GetClass() == RANGER) {
+				attacker->Attack2(current_mob, Hand);
+			}
+			else {
+				attacker->CastToClient()->DoAttackRounds(current_mob, Hand, is_from_spell);
+			}
+
+			hit_count++;
+			if (count != 0 && hit_count >= count) {
+				return;
+			}
+		}
+	}
+	if (attacker->IsClient())
+		attacker->CastToClient()->ClearRampaging();
+}
+
+bool Client::UseDiscipline2(uint32 spellid) 
+{
+	// Dont let client waste a reuse timer if they can't use the disc
+	if (IsStunned() || IsFeared() || IsMezzed() || IsAmnesiad() || IsPet())
+	{
+		return(false);
+	}
+	
+	int32 disc_id = DiscFromSpell(spellid);
+	int32 disc_timer_id = GetDiscTimerID(disc_id);
+
+	//Check the disc timer
+	uint32 remain = CheckDiscTimer(pTimerDisciplineReuseStart + GetDiscTimerID(disc_id));
+	
+	if(remain > 0 && !GetGM())
+	{
+		char val1[20]={0};
+		char val2[20]={0};
+		MessageString(Chat::Disciplines, DISCIPLINE_CANUSEIN, ConvertArray((remain)/60,val1), ConvertArray(remain%60,val2));
+		return(false);
+	}
+
+	bool active = disc_ability_timer.Enabled();
+	if(active)
+	{
+		Message(Chat::Disciplines, "You must wait before using this discipline."); //find correct message
+		return(false);
+	}
+
+	//can we use the disc? the client checks this for us, but we should also confirm server side.
+	uint8 level_to_use = DisciplineUseLevel(disc_id);
+	if(level_to_use > GetLevel() || level_to_use == 0) 
+	{
+		MessageString(Chat::Disciplines, DISC_LEVEL_USE_ERROR);
+		return(false);
+	}
+
+	// Disciplines with no ability timer (ashenhand, silentfist, thunderkick, and unholyaura) will remain on the player until they either 
+	// use the skill the disc affects successfully, camp/zone, or attempt to use another disc. If we're here, clear that disc so they can 
+	// cast a new one.
+	if(GetActiveDisc() != 0)
+	{
+		FadeDisc();
+	}
+
+	//cast the disc
+	if(CastDiscipline(disc_id, level_to_use))
+		return(true);
+	else
+		return(false);
+
+}
+
+int32 Client::DiscFromSpell(int32 spellid)
+{
+	switch(spellid)
+	{
+		case 4498:
+			return disc_aggressive;
+		case 4501:
+			return disc_precision;
+		case 4499:
+			return disc_defensive;
+		case 4503:
+			return disc_evasive;
+		case 4508:
+			return disc_ashenhand;
+		case 4674:
+		case 4509:
+		case 4673:
+			return disc_furious;
+		case 4510:
+		case 4671:
+			return disc_stonestance;
+		case 4511:
+			return disc_thunderkick;
+		case 4670:
+		case 4502:
+			return disc_fortitude;
+		case 4675:
+		case 4512:
+		case 4676:
+		case 4678:
+			return disc_fellstrike;
+		case 4513:
+		case 4677:
+			return disc_hundredfist;
+		case 4672:
+		case 4505:
+			return disc_charge;
+		case 4514:
+			return disc_mightystrike;
+		case 4515:
+			return disc_nimble;
+		case 4507:
+			return disc_silentfist;
+		case 4517:
+			return disc_kinesthetics;
+		case 4500:
+		case 8602:
+		case 8612:
+			return disc_holyforge;
+		case 4518:
+		case 8607:
+		case 8613:
+			return disc_sanctification;
+		case 4506:
+		case 8614:
+			return disc_trueshot;
+		case 4519:
+		case 8603:
+		case 8615:
+			return disc_weaponshield;
+		case 4520:
+		case 8616:
+		case 8618:
+			return disc_unholyaura;
+		case 4504:
+		case 8604:
+		case 8617:
+		case 8642:
+			return disc_leechcurse;
+		case 4516:
+		case 8605:
+		case 8610:
+			return disc_deftdance;
+		case 4586:
+		case 8606:
+		case 8611:
+			return disc_puretone;
+		case 4585:
+		case 8601:
+		case 8608:
+			return disc_resistant;
+		case 4587:
+		case 8609:
+			return disc_fearless;
+		default:
+			return false;
+	}
+}
+
+uint8 Client::DisciplineUseLevel(uint8 disc_id)
+{
+	switch(disc_id) 
+	{
+		case disc_aggressive:
+			if(GetClass() == WARRIOR)
+				return 60;
+			else
+				return 0;
+			break;
+		case disc_precision:
+			if(GetClass() == WARRIOR)
+				return 57;
+			else
+				return 0;
+			break;
+		case disc_defensive:
+			if(GetClass() == WARRIOR)
+				return 55;
+			else
+				return 0;
+			break;
+		case disc_evasive:
+			if(GetClass() == WARRIOR)
+				return 52;
+			else
+				return 0;
+			break;
+		case disc_ashenhand:
+			if(GetClass() == MONK)
+				return 60;
+			else
+				return 0;
+			break;
+		case disc_furious:
+			if(GetClass() == WARRIOR)
+				return 56;
+			else if(GetClass() == MONK || GetClass() == ROGUE)
+				return 53;
+			else
+				return 0;
+			break;
+		case disc_stonestance:
+			if(GetClass() == MONK)
+				return 51;
+			else if(GetClass() == BEASTLORD)
+				return 55;
+			else
+				return 0;
+			break;
+		case disc_thunderkick:
+			if(GetClass() == MONK)
+				return 52;
+			else
+				return 0;
+			break;
+		case disc_fortitude:
+			if(GetClass() == WARRIOR)
+				return 59;
+			else if(GetClass() == MONK)
+				return 54;
+			else
+				return 0;
+			break;
+		case disc_fellstrike:
+			if(GetClass() == WARRIOR)
+				return 58;
+			else if(GetClass() == MONK)
+				return 56;
+			else if(GetClass() == BEASTLORD)
+				return 60;
+			else if(GetClass() == ROGUE)
+				return 59;
+			else
+				return 0;
+			break;
+		case disc_hundredfist:
+			if(GetClass() == MONK)
+				return 57;
+			else if(GetClass() == ROGUE)
+				return 58;
+			else
+				return 0;
+			break;
+		case disc_charge:
+			if(GetClass() == WARRIOR)
+				return 53;
+			else if(GetClass() == ROGUE)
+				return 54;
+			else
+				return 0;
+			break;
+		case disc_mightystrike:
+			if(GetClass() == WARRIOR)
+				return 54;
+			else
+				return 0;
+			break;
+		case disc_nimble:
+			if(GetClass() == ROGUE)
+				return 55;
+			else
+				return 0;
+			break;
+		case disc_silentfist:
+			if(GetClass() == MONK)
+				return 59;
+			else
+				return 0;
+			break;
+		case disc_kinesthetics:
+			if(GetClass() == ROGUE)
+				return 57;
+			else
+				return 0;
+			break;
+		case disc_holyforge:
+			if(GetClass() == PALADIN)
+				return 55;
+			else
+				return 0;
+			break;
+		case disc_sanctification:
+			if(GetClass() == PALADIN)
+				return 60;
+			else
+				return 0;
+			break;
+		case disc_trueshot:
+			if(GetClass() == RANGER)
+				return 55;
+			else
+				return 0;
+			break;
+		case disc_weaponshield:
+			if(GetClass() == RANGER)
+				return 60;
+			else
+				return 0;
+			break;
+		case disc_unholyaura:
+			if(GetClass() == SHADOWKNIGHT)
+				return 55;
+			else
+				return 0;
+			break;
+		case disc_leechcurse:
+			if(GetClass() == SHADOWKNIGHT)
+				return 60;
+			else
+				return 0;
+			break;
+		case disc_deftdance:
+			if(GetClass() == BARD)
+				return 55;
+			else
+				return 0;
+			break;
+		case disc_puretone:
+			if(GetClass() == BARD)
+				return 60;
+			else
+				return 0;
+			break;
+		case disc_resistant:
+			if(GetClass() == WARRIOR || GetClass() == MONK || GetClass() == ROGUE)
+				return 30;
+			else if(GetClass() == PALADIN || GetClass() == RANGER || GetClass() == SHADOWKNIGHT || GetClass() == BARD || GetClass() == BEASTLORD)
+				return 51;
+			else
+				return 0;
+			break;
+		case disc_fearless:
+			if(GetClass() == WARRIOR || GetClass() == MONK || GetClass() == ROGUE)
+				return 40;
+			else if(GetClass() == PALADIN || GetClass() == RANGER || GetClass() == SHADOWKNIGHT || GetClass() == BARD || GetClass() == BEASTLORD)
+				return 54;
+			else
+				return 0;
+			break;
+		default:
+			return 0;
+			break;
+	}
+}
+
+bool Client::CastDiscipline(uint8 disc_id, uint8 level_to_use)
+{
+
+	uint8 current_level = GetLevel();
+	if(current_level > 60)
+		current_level = 60;
+
+	if(level_to_use > current_level || level_to_use == 0)
+		return false;
+
+	// reuse_timer is in seconds, ability_timer is in milliseconds.
+	int32 reuse_timer = 0, ability_timer = 0, string = 0;
+	int16 spellid = 0;
+
+	switch(disc_id)
+	{
+		case disc_aggressive:
+			reuse_timer = 1620 - (current_level - level_to_use) * 60;
+			ability_timer = 180000;
+			spellid = 4498;
+			string = DISCIPLINE_AGRESSIVE;
+
+			break;
+		case disc_precision:
+			reuse_timer = 1800 - (current_level - level_to_use) * 60;
+			ability_timer = 180000;
+			spellid = 4501;
+			string = DISCIPLINE_PRECISION;
+
+			break;
+		case disc_defensive:
+			reuse_timer = 900 - (current_level - level_to_use) * 60;
+			ability_timer = 180000;
+			spellid = 4499;
+			string = DISCIPLINE_DEFENSIVE;
+
+			break;
+		case disc_evasive:
+			reuse_timer = 900 - (current_level - level_to_use) * 60;
+			ability_timer = 180000;
+			spellid = 4503;
+			string = DISCIPLINE_EVASIVE;
+
+			break;
+		case disc_ashenhand:
+			reuse_timer = 4320 - (current_level - level_to_use) * 60;
+			spellid = 4508;
+			string = DISCIPLINE_ASHENHAND;
+
+			break;
+		case disc_furious:
+			reuse_timer = 3600 - (current_level - level_to_use) * 60;
+			ability_timer = 9000;
+			if(GetBaseClass() == WARRIOR)
+				spellid = 4674;
+			else if(GetBaseClass() == MONK)
+				spellid = 4509;
+			else if(GetBaseClass() == ROGUE)
+				spellid = 4673;
+			string = DISCIPLINE_FURIOUS;
+
+			break;
+		case disc_stonestance:
+			reuse_timer = 720 - (current_level - level_to_use) * 60;
+			ability_timer = 12000;
+			if(GetBaseClass() == MONK)
+				spellid = 4510;
+			else if(GetBaseClass() == BEASTLORD)
+				spellid = 4671;
+			string = DISCIPLINE_STONESTANCE;
+
+			break;
+		case disc_thunderkick:
+			if (current_level > 58)
+				current_level = 58;
+			reuse_timer = 420 - (current_level - level_to_use) * 60;
+			spellid = 4511;
+			string = DISCIPLINE_THUNDERKICK;
+
+			break;
+		case disc_fortitude:
+			reuse_timer = 3600 - (current_level - level_to_use) * 60;
+			ability_timer = 8000;
+			if(GetBaseClass() == WARRIOR)
+				spellid = 4670;
+			else if(GetBaseClass() == MONK)
+				spellid = 4502;
+			string = DISCIPLINE_FORTITUDE;
+
+			break;
+		case disc_fellstrike:
+			reuse_timer = 1800 - (current_level - level_to_use) * 60;
+			ability_timer = 12000;
+			if(GetBaseClass() == WARRIOR)
+				spellid = 4675;
+			else if(GetBaseClass() == MONK)
+				spellid = 4512;
+			else if(GetBaseClass() == ROGUE)
+				spellid = 4676;
+			else if(GetBaseClass() == BEASTLORD)
+				spellid = 4678;
+			string = DISCIPLINE_FELLSTRIKE;
+
+			break;
+		case disc_hundredfist:
+			reuse_timer = 1800 - (current_level - level_to_use) * 60;
+			ability_timer = 15000;
+			if(GetBaseClass() == MONK)
+				spellid = 4513;
+			else if(GetBaseClass() == ROGUE)
+				spellid = 4677;
+			string = DISCIPLINE_HUNDREDFIST;
+
+			break;
+		case disc_charge:
+			reuse_timer = 1800 - (current_level - level_to_use) * 60;
+			ability_timer = 14000;
+			if(GetBaseClass() == WARRIOR)
+				spellid = 4672;
+			else if(GetBaseClass() == ROGUE)
+				spellid = 4505;
+			string = DISCIPLINE_CHARGE;
+
+			break;
+		case disc_mightystrike:
+			reuse_timer = 3600 - (current_level - level_to_use) * 60;
+			ability_timer = 10000;
+			spellid = 4514;
+			string = DISCIPLINE_MIGHTYSTRIKE;
+
+			break;
+		case disc_nimble:
+			reuse_timer = 1800 - (current_level - level_to_use) * 60;
+			ability_timer = 12000;
+			spellid = 4515;
+			string = DISCIPLINE_NIMBLE;
+
+			break;
+		case disc_silentfist:
+			reuse_timer = 540 - (current_level - level_to_use) * 60;
+			spellid = 4507;
+			if(GetRace() == IKSAR)
+				string = DISCIPLINE_SILENTFIST_IKSAR;
+			else
+				string = DISCIPLINE_SILENTFIST;
+
+			break;
+		case disc_kinesthetics:
+			reuse_timer = 1800 - (current_level - level_to_use) * 60;
+			ability_timer = 18000;
+			spellid = 4517;
+			string = DISCIPLINE_KINESTHETICS;
+
+			break;
+		case disc_holyforge:
+			reuse_timer = 4320 - (current_level - level_to_use) * 60;
+			ability_timer = 300000;
+			//spellid = 4500;
+			spellid = 8602;
+			string = DISCIPLINE_HOLYFORGE;
+
+			break;
+		case disc_sanctification:
+			reuse_timer = 4320 - (current_level - level_to_use) * 60;
+			ability_timer = 15000;
+			spellid = 4518;
+			string = DISCIPLINE_SANCTIFICATION;
+
+			break;
+		case disc_trueshot:
+			reuse_timer = 4320 - (current_level - level_to_use) * 60;
+			ability_timer = 120000;
+			//spellid = 4506;
+			spellid = 8614;
+			string = DISCIPLINE_TRUESHOT;
+
+			break;
+		case disc_weaponshield:
+			reuse_timer = 4320 - (current_level - level_to_use) * 60;
+			ability_timer = 20000;
+			//spellid = 4519;
+			spellid = 8603;
+			if(GetGender() == 0)
+				string = DISCIPLINE_WPNSLD_MALE;
+			else if(GetGender() == 1)
+				string = DISCIPLINE_WPNSLD_FEMALE;
+			else
+				string = DISCIPLINE_WPNSLD_MONSTER;
+
+			break;
+		case disc_unholyaura:
+			reuse_timer = 4320 - (current_level - level_to_use) * 60;
+			//spellid = 4520;
+			spellid = 8618;
+			string = DISCIPLINE_UNHOLYAURA;
+
+			break;
+		case disc_leechcurse:
+			reuse_timer = 4320 - (current_level - level_to_use) * 60;
+			ability_timer = 20000;
+			spellid = 4504;
+			string = DISCIPLINE_LEECHCURSE;
+
+			break;
+		case disc_deftdance:
+			reuse_timer = 4320 - (current_level - level_to_use) * 60;
+			ability_timer = 15000;
+			spellid = 4516;
+			string = DISCIPLINE_DEFTDANCE;
+
+			break;
+		case disc_puretone:
+			reuse_timer = 4320 - (current_level - level_to_use) * 60;
+			ability_timer = 240000;
+			spellid = 4586;
+			string = 1;
+			//string = DISCIPLINE_PURETONE;
+
+			break;
+		case disc_resistant:
+			reuse_timer = 3600 - (current_level - level_to_use) * 60;
+			ability_timer = 300000;
+			spellid = 4585;
+			string = DISCIPLINE_RESISTANT;
+
+			break;
+		case disc_fearless:
+			reuse_timer = 3600 - (current_level - level_to_use) * 60;
+			ability_timer = 11000;
+			spellid = 4587;
+			string = DISCIPLINE_FEARLESS;
+
+			break;
+		default:
+			return false;
+	}
+
+	if(string > 0 && IsDiscipline(spellid))
+	{
+		//entity_list.MessageClose_StringID(this, true, 50, CC_User_Disciplines, string, GetName());
+
+		if(reuse_timer > 7200 || reuse_timer < 60)
+		{
+			int32 old_reuse = reuse_timer;
+			if (reuse_timer > 7200)
+				reuse_timer = 3600;
+			else
+				reuse_timer = 60;
+			Log(Logs::General, Logs::Debug, "Disc id %d has an invalid reuse time %d! (%d) Resetting timer to %d.", disc_id, old_reuse, (current_level - level_to_use) * 60, reuse_timer);
+		}
+
+		p_timers.Start(pTimerDisciplineReuseStart + GetDiscTimerID(disc_id), reuse_timer);
+		if(ability_timer > 0)
+		{
+			disc_ability_timer.SetTimer(ability_timer);
+		}
+
+		SetActiveDisc(disc_id, spellid);
+		SpellFinished(spellid, this);
+	}
+	else
+	{
+		return false;
+	}
+/*
+	auto outapp = new EQApplicationPacket(OP_DisciplineChange, sizeof(ClientDiscipline_Struct));
+	ClientDiscipline_Struct *d = (ClientDiscipline_Struct*)outapp->pBuffer;
+	d->disc_id = disc_id;
+	QueuePacket(outapp);
+	safe_delete(outapp);
+
+	// warrior /shield doesn't work with discs
+	EndShield();
+*/
+	return true;
+
+}
