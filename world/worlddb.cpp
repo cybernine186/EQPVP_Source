@@ -25,6 +25,7 @@
 #include <cstdlib>
 #include <vector>
 #include "sof_char_create_data.h"
+#include "../common/repositories/criteria/content_filter_criteria.h"
 
 WorldDatabase database;
 extern std::vector<RaceClassAllocation> character_create_allocations;
@@ -217,11 +218,23 @@ void WorldDatabase::GetCharSelectInfo(uint32 accountID, EQApplicationPacket **ou
 		}
 
 		if (has_home == 0 || has_bind == 0) {
-			character_list_query = StringFormat(
-				"SELECT `zone_id`, `bind_id`, `x`, `y`, `z` FROM `start_zones` WHERE `player_class` = %i AND `player_deity` = %i AND `player_race` = %i",
+			std::string character_list_query = fmt::format(
+				SQL(
+					SELECT
+					`zone_id`, `bind_id`, `x`, `y`, `z`
+					FROM
+					`start_zones`
+					WHERE
+					`player_class` = {}
+					AND
+					`player_deity` = {}
+					AND
+					`player_race` = {} {}
+				),
 				p_character_select_entry_struct->Class,
 				p_character_select_entry_struct->Deity,
-				p_character_select_entry_struct->Race
+				p_character_select_entry_struct->Race,
+				ContentFilterCriteria::apply().c_str()
 			);
 			auto      results_bind = database.QueryDatabase(character_list_query);
 			for (auto row_d        = results_bind.begin(); row_d != results_bind.end(); ++row_d) {
@@ -430,14 +443,26 @@ bool WorldDatabase::GetStartZone(PlayerProfile_Struct* in_pp, CharCreate_Struct*
 	// see if we have an entry for start_zone. We can support both titanium & SOF+ by having two entries per class/race/deity combo with different zone_ids
 	std::string query;
 	if (isTitanium) {
-		query = StringFormat("SELECT x, y, z, heading, start_zone, bind_id, bind_x, bind_y, bind_z FROM start_zones WHERE player_choice = %i "
-			"AND player_class = %i AND player_deity = %i AND player_race = %i",
-			in_cc->start_zone, in_cc->class_, in_cc->deity, in_cc->race);
+		query = StringFormat(
+			"SELECT x, y, z, heading, start_zone, bind_id, bind_x, bind_y, bind_z FROM start_zones WHERE player_choice = %i "
+			"AND player_class = %i AND player_deity = %i AND player_race = %i %s",
+			in_cc->start_zone,
+			in_cc->class_,
+			in_cc->deity,
+			in_cc->race,
+			ContentFilterCriteria::apply().c_str()
+		);
 	}
 	else {
-		query = StringFormat("SELECT x, y, z, heading, start_zone, bind_id, bind_x, bind_y, bind_z FROM start_zones WHERE zone_id = %i "
-	      	"AND player_class = %i AND player_deity = %i AND player_race = %i",
-			in_cc->start_zone, in_cc->class_, in_cc->deity, in_cc->race);
+		query = StringFormat(
+			"SELECT x, y, z, heading, start_zone, bind_id, bind_x, bind_y, bind_z FROM start_zones WHERE zone_id = %i "
+			"AND player_class = %i AND player_deity = %i AND player_race = %i %s",
+			in_cc->start_zone,
+			in_cc->class_,
+			in_cc->deity,
+			in_cc->race,
+			ContentFilterCriteria::apply().c_str()
+		);
 	}
 	auto results = QueryDatabase(query);
 

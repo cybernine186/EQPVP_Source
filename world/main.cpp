@@ -90,7 +90,7 @@ union semun {
 #include "../common/net/servertalk_server.h"
 #include "../zone/data_bucket.h"
 #include "world_server_command_handler.h"
-
+#include "../common/content/world_content_service.h"
 ClientList client_list;
 GroupLFPList LFPGroupList;
 ZSList zoneserver_list;
@@ -107,6 +107,7 @@ bool holdzones = false;
 const WorldConfig *Config;
 EQEmuLogSys LogSys;
 WebInterfaceList web_interface;
+WorldContentService content_service;
 
 void CatchSignal(int sig_num);
 void CheckForServerScript(bool force_download = false);

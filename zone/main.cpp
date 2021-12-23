@@ -54,6 +54,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "bot_command.h"
 #endif
 #include "zone_config.h"
+#include "zone_store.h"
 #include "titles.h"
 #include "guild_mgr.h"
 #include "tasks.h"
@@ -66,6 +67,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "../common/event/event_loop.h"
 #include "../common/event/timer.h"
 #include "../common/net/eqstream.h"
+#include "../common/content/world_content_service.h"
 #include "../common/net/servertalk_server.h"
 
 #include <iostream>
@@ -90,6 +92,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #else
 #include <pthread.h>
 #include "../common/unix.h"
+#include "zone_store.h"
 #endif
 
 #ifdef __FreeBSD__
@@ -100,6 +103,7 @@ extern volatile bool is_zone_loaded;
 
 EntityList entity_list;
 WorldServer worldserver;
+ZoneStore zone_store;
 uint32 numclients = 0;
 char errorname[32];
 extern Zone* zone;
@@ -110,6 +114,7 @@ TaskManager *taskmanager = 0;
 NpcScaleManager *npc_scale_manager;
 QuestParserCollection *parse = 0;
 EQEmuLogSys LogSys;
+WorldContentService  content_service;
 const SPDat_Spell_Struct* spells;
 int32 SPDAT_RECORDS = -1;
 const ZoneConfig *Config;
@@ -294,6 +299,7 @@ int main(int argc, char** argv) {
 
 	LogInfo("Loading zone names");
 	database.LoadZoneNames();
+	//zone_store.LoadZones();
 
 	LogInfo("Loading items");
 	if (!database.LoadItems(hotfix_name)) {
@@ -376,6 +382,12 @@ int main(int argc, char** argv) {
 		EQ::InitializeDynamicLookups();
 		LogInfo("Initialized dynamic dictionary entries");
 	}
+
+	content_service.SetExpansionContext();
+
+	ZoneStore::LoadContentFlags();
+
+	//event_scheduler.SetDatabase(&database)->LoadScheduledEvents();
 
 #ifdef BOTS
 	LogInfo("Loading bot commands");

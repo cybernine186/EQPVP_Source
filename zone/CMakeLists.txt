@@ -148,6 +148,7 @@ SET(zone_sources
 	zone_config.cpp
 	zonedb.cpp
 	zone_reload.cpp
+	zone_store.cpp
 	zoning.cpp
 )
 
@@ -261,7 +262,9 @@ SET(zone_headers
 	zone_config.h
 	zonedb.h
 	zonedump.h
-	zone_reload.h )
+	zone_reload.h
+	zone_store.h
+    )
 
 ADD_EXECUTABLE(zone ${zone_sources} ${zone_headers})
 

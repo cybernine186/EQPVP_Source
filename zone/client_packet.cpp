@@ -63,6 +63,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "worldserver.h"
 #include "zone.h"
 #include "mob_movement_manager.h"
+#include "../common/repositories/criteria/content_filter_criteria.h"
+
 
 #ifdef BOTS
 #include "bot.h"
@@ -12250,20 +12252,20 @@ void Client::Handle_OP_RecipesFavorite(const EQApplicationPacket *app)
 	if (first)	//no favorites....
 		return;
 
-	const std::string query = StringFormat("SELECT tr.id, tr.name, tr.trivial, "
-		"SUM(tre.componentcount), crl.madecount,tr.tradeskill "
-		"FROM tradeskill_recipe AS tr "
-		"LEFT JOIN tradeskill_recipe_entries AS tre ON tr.id=tre.recipe_id "
-		"LEFT JOIN (SELECT recipe_id, madecount "
-		"FROM char_recipe_list "
-		"WHERE char_id = %u) AS crl ON tr.id=crl.recipe_id "
-		"WHERE tr.enabled <> 0 AND tr.id IN (%s) "
-		"AND tr.must_learn & 0x20 <> 0x20 AND "
-		"((tr.must_learn & 0x3 <> 0 AND crl.madecount IS NOT NULL) "
-		"OR (tr.must_learn & 0x3 = 0)) "
-		"GROUP BY tr.id "
-		"HAVING sum(if(tre.item_id %s AND tre.iscontainer > 0,1,0)) > 0 AND SUM(tre.componentcount) <= %u "
-		"LIMIT 100 ", CharacterID(), favoriteIDs.c_str(), containers.c_str(), combineObjectSlots);
+	const std::string query = StringFormat( SQL (SELECT tr.id, tr.name, tr.trivial, 
+		SUM(tre.componentcount), crl.madecount,tr.tradeskill 
+		FROM tradeskill_recipe AS tr 
+		LEFT JOIN tradeskill_recipe_entries AS tre ON tr.id=tre.recipe_id 
+		LEFT JOIN (SELECT recipe_id, madecount 
+		FROM char_recipe_list 
+		WHERE char_id = %u) AS crl ON tr.id=crl.recipe_id 
+		WHERE tr.enabled <> 0 AND tr.id IN (%s) 
+		AND tr.must_learn & 0x20 <> 0x20 AND 
+		((tr.must_learn & 0x3 <> 0 AND crl.madecount IS NOT NULL) 
+		OR (tr.must_learn & 0x3 = 0)) 
+		%s GROUP BY tr.id 
+		HAVING sum(if(tre.item_id %s AND tre.iscontainer > 0,1,0)) > 0 AND SUM(tre.componentcount) <= %u 
+		LIMIT 100 ), CharacterID(), favoriteIDs.c_str(), ContentFilterCriteria::apply().c_str(), containers.c_str(), combineObjectSlots);
 
 	TradeskillSearchResults(query, tsf->object_type, tsf->some_id);
 	return;
@@ -12316,22 +12318,22 @@ void Client::Handle_OP_RecipesSearch(const EQApplicationPacket *app)
 	}
 
 	//arbitrary limit of 200 recipes, makes sense to me.
-	const std::string query = StringFormat("SELECT tr.id, tr.name, tr.trivial, "
-		"SUM(tre.componentcount), crl.madecount,tr.tradeskill "
-		"FROM tradeskill_recipe AS tr "
-		"LEFT JOIN tradeskill_recipe_entries AS tre ON tr.id = tre.recipe_id "
-		"LEFT JOIN (SELECT recipe_id, madecount "
-		"FROM char_recipe_list WHERE char_id = %u) AS crl ON tr.id=crl.recipe_id "
-		"WHERE %s tr.trivial >= %u AND tr.trivial <= %u AND tr.enabled <> 0 "
-		"AND tr.must_learn & 0x20 <> 0x20 "
-		"AND ((tr.must_learn & 0x3 <> 0 "
-		"AND crl.madecount IS NOT NULL) "
-		"OR (tr.must_learn & 0x3 = 0)) "
-		"GROUP BY tr.id "
-		"HAVING sum(if(tre.item_id %s AND tre.iscontainer > 0,1,0)) > 0 AND SUM(tre.componentcount) <= %u "
-		"LIMIT 200 ",
+	const std::string query = StringFormat( SQL (SELECT tr.id, tr.name, tr.trivial, 
+		SUM(tre.componentcount), crl.madecount,tr.tradeskill 
+		FROM tradeskill_recipe AS tr 
+		LEFT JOIN tradeskill_recipe_entries AS tre ON tr.id = tre.recipe_id 
+		LEFT JOIN (SELECT recipe_id, madecount 
+		FROM char_recipe_list WHERE char_id = {}) AS crl ON tr.id=crl.recipe_id 
+		WHERE {} tr.trivial >= {} AND tr.trivial <= {} AND tr.enabled <> 0 
+		AND tr.must_learn & 0x20 <> 0x20 
+		AND ((tr.must_learn & 0x3 <> 0 
+		AND crl.madecount IS NOT NULL) 
+		OR (tr.must_learn & 0x3 = 0)) 
+		{} GROUP BY tr.id 
+		HAVING sum(if(tre.item_id {} AND tre.iscontainer > 0,1,0)) > 0 AND SUM(tre.componentcount) <= {} 
+		LIMIT 200 ),
 		CharacterID(), searchClause.c_str(),
-		rss->mintrivial, rss->maxtrivial, containers, combineObjectSlots);
+		rss->mintrivial, rss->maxtrivial, ContentFilterCriteria::apply(),containers, combineObjectSlots);
 	TradeskillSearchResults(query, rss->object_type, rss->some_id);
 	return;
 }
@@ -12824,13 +12826,27 @@ void Client::Handle_OP_SetStartCity(const EQApplicationPacket *app)
 		return;
 	}
 
-	float x(0), y(0), z(0);
+	float x = 0.0f, y = 0.0f, z = 0.0f, heading = 0.0f;
 	uint32 zoneid = 0;
 	uint32 startCity = (uint32)strtol((const char*)app->pBuffer, nullptr, 10);
-
-	std::string query = StringFormat("SELECT zone_id, bind_id, x, y, z FROM start_zones "
-		"WHERE player_class=%i AND player_deity=%i AND player_race=%i",
-		m_pp.class_, m_pp.deity, m_pp.race);
+	std::string query = fmt::format(
+		SQL(
+			SELECT
+			`zone_id`, `bind_id`, `x`, `y`, `z`, `heading`
+			FROM
+			`start_zones`
+			WHERE
+			player_class = {}
+			AND
+			player_deity = {}
+			AND
+			player_race = {} {}
+		),
+		m_pp.class_,
+		m_pp.deity,
+		m_pp.race,
+		ContentFilterCriteria::apply().c_str()
+	);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		LogError("No valid start zones found for /setstartcity");
@@ -12859,9 +12875,23 @@ void Client::Handle_OP_SetStartCity(const EQApplicationPacket *app)
 		return;
 	}
 
-	query = StringFormat("SELECT zone_id, bind_id FROM start_zones "
-		"WHERE player_class=%i AND player_deity=%i AND player_race=%i",
-		m_pp.class_, m_pp.deity, m_pp.race);
+	query = fmt::format(
+		SQL(
+			SELECT
+			`zone_id`, `bind_id`
+			FROM
+			`start_zones`
+			WHERE
+			player_class = {}
+			AND
+			player_deity = {}
+			AND
+			player_race = {}
+		),
+		m_pp.class_,
+		m_pp.deity,
+		m_pp.race
+	);
 	results = database.QueryDatabase(query);
 	if (!results.Success())
 		return;

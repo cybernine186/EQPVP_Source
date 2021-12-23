@@ -28,6 +28,7 @@
 #include "string_ids.h"
 #include "worldserver.h"
 #include "zonedb.h"
+#include "../common/repositories/criteria/content_filter_criteria.h"
 
 #include <iostream>
 #include <string.h>
@@ -683,46 +684,48 @@ int32 ZoneDatabase::GetDoorsDBCountPlusOne(const char *zone_name, int16 version)
 bool ZoneDatabase::LoadDoors(int32 door_count, Door *into, const char *zone_name, int16 version) {
 	LogInfo("Loading Doors from database");
 
-	std::string query = StringFormat(
-			" SELECT "
-			" 	id, "
-			" 	doorid, "
-			" 	zone, "
-			" 	NAME, "
-			" 	pos_x, "
-			" 	pos_y, "
-			" 	pos_z, "
-			" 	heading, "
-			" 	opentype, "
-			" 	guild, "
-			" 	lockpick, "
-			" 	keyitem, "
-			" 	nokeyring, "
-			" 	triggerdoor, "
-			" 	triggertype, "
-			" 	dest_zone, "
-			" 	dest_instance, "
-			" 	dest_x, "
-			" 	dest_y, "
-			" 	dest_z, "
-			" 	dest_heading, "
-			" 	door_param, "
-			" 	invert_state, "
-			" 	incline, "
-			" 	size, "
-			" 	is_ldon_door, "
-			" 	client_version_mask, "
-			" 	disable_timer  "
-			" FROM "
-			" 	doors  "
-			" WHERE "
-			" 	zone = '%s'  "
-			" 	AND ( version = % u OR version = - 1 )  "
-			" ORDER BY "
-			" 	doorid ASC ",
+	std::string query = fmt::format( SQL (
+			 SELECT 
+			 	id, 
+			 	doorid, 
+			 	zone, 
+			 	NAME, 
+			 	pos_x, 
+			 	pos_y, 
+			 	pos_z, 
+			 	heading, 
+			 	opentype, 
+			 	guild, 
+			 	lockpick, 
+			 	keyitem, 
+			 	nokeyring, 
+			 	triggerdoor, 
+			 	triggertype, 
+			 	dest_zone, 
+			 	dest_instance, 
+			 	dest_x, 
+			 	dest_y, 
+			 	dest_z, 
+			 	dest_heading, 
+			 	door_param, 
+			 	invert_state, 
+			 	incline, 
+			 	size, 
+			 	is_ldon_door, 
+			 	client_version_mask, 
+			 	disable_timer  
+			 FROM 
+			 	doors  
+			 WHERE 
+			 	zone = '{}'  
+			 	AND ( version = {} OR version = - 1 )  
+			 {} ORDER BY 
+			 	doorid ASC ),
 			zone_name,
-			version
+			version,
+			ContentFilterCriteria::apply()
 	);
+
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return false;

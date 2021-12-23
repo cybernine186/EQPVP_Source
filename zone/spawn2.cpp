@@ -26,6 +26,7 @@
 #include "worldserver.h"
 #include "zone.h"
 #include "zonedb.h"
+#include "zone_store.h"
 
 extern EntityList entity_list;
 extern Zone* zone;
@@ -239,7 +240,10 @@ bool Spawn2::Process() {
 			return (true);
 		}
 
-		if (spawn_group == nullptr) {
+		/**
+		 * Wait for init grids timer because we bulk load this data before trying to fetch it individually
+		 */
+		if (spawn_group == nullptr && zone->GetInitgridsTimer().Check()) {
 			database.LoadSpawnGroupsByID(spawngroup_id_, &zone->spawn_group_list);
 			spawn_group = zone->spawn_group_list.GetSpawnGroup(spawngroup_id_);
 		}
@@ -589,7 +593,7 @@ bool ZoneDatabase::PopulateZoneSpawnListClose(uint32 zoneid, LinkedList<Spawn2*>
 		zone_name,
 		version
 		);
-	results = QueryDatabase(query);
+	results = database.QueryDatabase(query);
 
 	if (!results.Success()) {
 		return false;
