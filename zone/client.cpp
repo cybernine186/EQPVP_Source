@@ -61,8 +61,9 @@ extern volatile bool RunLoops;
 #include "quest_parser_collection.h"
 #include "queryserv.h"
 #include "mob_movement_manager.h"
-#include "../zone/nlohmann/json.hpp"
+#include "../common/content/world_content_service.h"
 
+#include "../zone/nlohmann/json.hpp"
 using json = nlohmann::json;
 
 extern QueryServ* QServ;

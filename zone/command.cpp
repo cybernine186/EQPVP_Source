@@ -73,6 +73,7 @@
 #include "fastmath.h"
 #include "mob_movement_manager.h"
 #include "npc_scale_manager.h"
+#include "../common/content/world_content_service.h"
 
 extern QueryServ* QServ;
 extern WorldServer worldserver;
