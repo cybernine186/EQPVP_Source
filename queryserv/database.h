@@ -52,8 +52,6 @@ public:
 	void LogPlayerMove(QSPlayerLogMove_Struct* QS, uint32 Items);
 	void LogMerchantTransaction(QSMerchantLogTransaction_Struct* QS, uint32 Items);
 	void GeneralQueryReceive(ServerPacket *pack);
-	bool SaveHackerProcesses(std::string processName, uint32 accountId, std::string accountName, std::string ipAddr);
-
 	void LoadLogSettings(EQEmuLogSys::LogSettings* log_settings);
 
 protected:

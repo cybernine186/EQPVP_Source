@@ -1,6 +1,7 @@
 CMAKE_MINIMUM_REQUIRED(VERSION 3.2)
 
 SET(common_sources
+	anticheat.cpp
 	base_packet.cpp
 	classes.cpp
 	cli/eqemu_command_handler.cpp
@@ -125,6 +126,7 @@ SET(repositories
 
 SET(common_headers
 	any.h
+	anticheat.h
 	base_packet.h
 	base_data.h
 	bodytypes.h

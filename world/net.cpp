@@ -318,7 +318,6 @@ int main(int argc, char** argv) {
 
 	Log(Logs::General, Logs::World_Server, "Loading zones..");
 	database.LoadZoneNames();
-	database.LoadFileSizes();
 	Log(Logs::General, Logs::World_Server, "Clearing groups..");
 	database.ClearGroup();
 	Log(Logs::General, Logs::World_Server, "Clearing raids..");

@@ -184,22 +184,5 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		pack.pBuffer = nullptr;
 		break;
 	}
-	
-	case ServerOP_StoreHax: {
-
-		if (p.Length() == sizeof(ServerProcessList_Struct))
-		{
-			ServerProcessList_Struct *cs = (ServerProcessList_Struct *)p.Data();
-			for (int i = 0; i < cs->count; i++)
-			{
-				ProcessListEntry_Struct cse = (ProcessListEntry_Struct)cs->process[i];
-				if(strlen(cse.zoneName) > 0)
-					database.SaveHackerProcesses(cse.zoneName, cs->accountid, cs->accountName, cs->ipAddr);
-			}
-		}
-
-		break;
-	}
-
 	}
 }

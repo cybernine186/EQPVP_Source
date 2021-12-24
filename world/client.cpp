@@ -35,6 +35,7 @@
 #include "../common/emu_versions.h"
 #include "../common/random.h"
 #include "../common/shareddb.h"
+#include "../common/anticheat.h"
 
 #include "client.h"
 #include "worlddb.h"
@@ -87,6 +88,8 @@ extern EQ::Random emu_random;
 extern uint32 numclients;
 extern volatile bool RunLoops;
 extern volatile bool UCSServerAvailable_;
+extern AntiCheat anticheat;
+
 
 Client::Client(EQStreamInterface* ieqs)
 :	autobootup_timeout(RuleI(World, ZoneAutobootTimeoutMS)),
@@ -486,17 +489,12 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 			database.LoginIP(cle->AccountID(), long2ip(GetIP()).c_str());
 		}
 
-	}
-	else {
-		LogInfo("Bad/Expired session key [{}]", name);
-		return false;
-	}
-
-	if (!cle)
+		cle->SetIP(GetIP());
 		return true;
-
-
-	return true;
+	}
+	
+	LogInfo("Bad/Expired session key [{}]", name);
+	return false;
 }
 
 bool Client::HandleNameApprovalPacket(const EQApplicationPacket *app)
@@ -700,8 +698,25 @@ bool Client::HandleCharacterCreatePacket(const EQApplicationPacket *app) {
 	return true;
 }
 
-bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) { 
-	if (GetAccountID() == 0) {
+bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
+
+	if(RuleB(World, EnableChecksumVerification))
+	{
+		if (is_player_zoning && !anticheat.ChecksumVerificationZoning(GetAccountID(), GetAccountName())) {
+			LogInfo("Failed Checksum Validation");
+			eqs->Close();
+			return true;
+		}
+		if (!is_player_zoning && !anticheat.ChecksumVerificationFinal(GetAccountID(), GetAccountName(), GetIP()))
+		{
+			LogInfo("Failed Checksum Validation");
+			eqs->Close();
+			return true;
+		}
+	}
+
+	if (GetAccountID() == 0)
+	{
 		LogInfo("Enter world with no logged in account");
 		eqs->Close();
 		return true;
@@ -1008,8 +1023,9 @@ bool Client::HandlePacket(const EQApplicationPacket *app) {
 
 	switch(opcode)
 	{
-		case OP_World_Client_CRC1:
-		case OP_World_Client_CRC2:
+		case OP_World_Client_CRC1: // eqgame.exe
+		case OP_World_Client_CRC2: // SkillCaps.txt
+		case OP_World_Client_CRC3: // BaseData.txt
 		{
 			// There is no obvious entry in the CC struct to indicate that the 'Start Tutorial button
 			// is selected when a character is created. I have observed that in this case, OP_EnterWorld is sent
@@ -1138,215 +1154,27 @@ bool Client::Process() {
 	return ret;
 }
 
-enum Options {
-	NothingFound = 0,
-	MQ2MainDetected = 1 << 0,
-	ShowEQServerDetected = 1 << 1,
-	ShowEQClientDetected = 1 << 2,
-	MQ2ProcessDetected = 1 << 3,
-	KenetixDetected = 1 << 4,
-	EQTrainerDetected = 1 << 5,
-	MMOLoader = 1 << 6,
-	ShowEQTitleBar = 1 << 7
-};
-
-bool Client::HandleAnticheatStorePacket(const EQApplicationPacket *app)
-{
-	if (app->size == sizeof(ProcessList_Struct))
-	{
-		ProcessList_Struct *cs = (ProcessList_Struct *)app->pBuffer;
-		auto pack = new ServerPacket;
-		pack->opcode = ServerOP_StoreHax;
-		pack->size = sizeof(ServerProcessList_Struct);
-		pack->pBuffer = new uchar[pack->size];
-		memset(pack->pBuffer, 0, sizeof(ServerProcessList_Struct));
-		ServerProcessList_Struct* sse = (ServerProcessList_Struct*)pack->pBuffer;
-		sse->count = cs->count;
-		sse->accountid = GetAccountID();
-		strncpy(sse->accountName, GetAccountName(), 259);
-		strncpy(sse->ipAddr, long2ip(GetIP()).c_str(), 259);
-		for (int i = 0; i < cs->count; i++)
-		{
-			ProcessListEntry_Struct cse = (ProcessListEntry_Struct)cs->process[i];
-			if(strlen(cse.zoneName) > 0)
-				strncpy(sse->process[i].zoneName, cse.zoneName, 259);
-		}
-		QSLink.SendPacket(pack);
-		safe_delete(pack);
-		return true;
-	}
-	/*else if (app->size == sizeof(FileListEntry_Struct))
-	{
-		FileListEntry_Struct *cs = (FileListEntry_Struct *)app->pBuffer;
-		std::map<std::string, ZoneSize_Struct>	zonename_size_array;
-
-		bool match = false;
-
-		std::list<uint64> zoneSize = database.GetZoneSize(cs->zoneName);
-
-		if (zoneSize.empty())
-		{
-			return true;
-		}
-		for (uint64 size : zoneSize)
-		{
-			if (size != cs->Size)
-			{
-				database.SaveHackerProcesses("Z:" + std::string(cs->zoneName) + "-" + std::string(std::to_string(cs->Size)), GetAccountID(), GetAccountName(), long2ip(GetIP()).c_str());
-				return false;
-			}
-		}
-		return true;
-	}*/
-	/*else if (app->size == 11)
-	{	
-		SimpleChecksum_Struct *cs = (SimpleChecksum_Struct *)app->pBuffer;
-		uint64 checksum = cs->checksum;
-
-		if (GetAdmin() >= 80)
-		{
-			Log( "Admin Checksum is GOOD! %lld", checksum);
-			cle->SetCanLeaveLoad(true);
-			return true;
-		}
-
-		std::string spellfilechecksum;
-		uint64 spellfilecheckint;
-		spellfilecheckint = -1;
-
-		std::string exechecksum;
-		uint64 execheckint;
-		execheckint = -1;
-
-		if (database.GetVariable("spellfilechecksum", spellfilechecksum))
-		{
-			spellfilecheckint = atoll(spellfilechecksum.c_str());
-		}
-		if (database.GetVariable("rof2exechecksum", exechecksum))
-		{
-			execheckint = atoll(exechecksum.c_str());
-		}
-		if (checksum == spellfilecheckint)
-		{
-			return true;
-		}
-		else if (checksum == execheckint)
-		{
-			cle->SetCanLeaveLoad(true);
-			return true;
-		}
-		cle->SetCanLeaveLoad(false);
-		Log( "Player did not log in using the right checksum. Checksum submitted: %lld", checksum);
-		return false;
-	}*/
-	LogDebug("Bad packet in anti-cheat checksum, but ignoring.");
-	return true;
-}
-
 bool Client::HandleChecksumPacket(const EQApplicationPacket *app)
 {
-	if (app->size == sizeof(FileList_Struct))
+	LogInfo("Client::HandleChecksumPacket()");
+
+	// Is checksum verification turned on
+	if(RuleB(World, EnableChecksumVerification))
 	{
-		bool everythingOK = true;
-		FileList_Struct *cs = (FileList_Struct *)app->pBuffer;
-		uint64 count = cs->NumEntries;
+		LogInfo("Client::HandleChecksumPacket(): EnableChecksumVerification [ON]");
 
-		for (int i = 0; i < count; i++)
-		{
-			std::map<std::string, ZoneSize_Struct>	zonename_size_array;
+		anticheat.ChecksumDump(GetAccountID(), GetAccountName(), app);
+		bool checksum = anticheat.ProcessChecksumPacket(GetAccountID(), GetAccountName(), app);
 
-			bool match = false;
-
-			std::list<uint64> zoneSize = database.GetZoneSize(cs->Keys[i].zoneName);
-
-			if (zoneSize.empty())
-			{
-				LogDebug("Not checking %s, outdated or empty.", cs->Keys[i].zoneName);
-				continue;
-			}
-			for (uint64 size : zoneSize)
-			{
-				if (size != cs->Values[i])
-				{
-					LogDebug("Potential tampering: %s - %i", cs->Keys[i].zoneName, cs->Values[i]);
-					database.SaveHackerProcesses(std::string(cs->Keys[i].zoneName) + std::string(std::to_string(cs->Values[i])), GetAccountID(), GetAccountName(), long2ip(GetIP()).c_str());
-					everythingOK = false;
-					break;
-				}
-			}
-		}
-		return everythingOK;
-	}
-
-	if (app->size == sizeof(MacEntry_Struct))
-	{
-		MacEntry_Struct *cs = (MacEntry_Struct *)app->pBuffer;
-		database.SetMACAddressForAccount(GetAccountID(), cs->mac);
-		return true;
-	}
-
-	if (app->size != sizeof(Checksum_Struct))
-	{
-		return HandleAnticheatStorePacket(app);
-	}
-
-	SimpleChecksum_Struct *cs = (SimpleChecksum_Struct *)app->pBuffer;
-	uint64 checksum = cs->checksum;
-
-	Log(Logs::Detail, Logs::WorldServer, "Checking Checksum: %lld", checksum);
-
-	if (GetAdmin() >= 80)
-	{
-		Log(Logs::Detail, Logs::WorldServer, "Admin Checksum is GOOD! %lld", checksum);
-		database.SetCrcForAccount(GetAccountID(), checksum);
-		cle->SetCanLeaveLoad(true);
-		return true;
-	}
-
-	std::string spellfilechecksum;
-	uint64 spellfilecheckint;
-	spellfilecheckint = -1;
-	
-	std::string exechecksum;
-	uint64 execheckint;
-	execheckint = -1;
-
-	if (database.GetVariable("spellfilechecksum", spellfilechecksum))
-	{
-		spellfilecheckint = atoll(spellfilechecksum.c_str());
-	}
-	if (database.GetVariable("exechecksum", exechecksum))
-	{
-		execheckint = atoll(exechecksum.c_str());
-	}
-	if (checksum == spellfilecheckint)
-	{
-		LogDebug( "Custom Spell Checksum is GOOD! [{}]", checksum);
-		Log(Logs::Detail, Logs::WorldServer, "SpellFile Checksum is GOOD! %lld", checksum);
-		return true;
-	}
-	else if (checksum == execheckint)
-	{
-		cle->SetCanLeaveLoad(true);
-		database.SetCrcForAccount(GetAccountID(), checksum);
-		Log(Logs::Detail, Logs::WorldServer, "DLL Checksum is GOOD! %lld", checksum);
-		LogDebug( "Custom DLL checksum is GOOD! [{}]", checksum);
-		return true;
+		LogInfo("Client::HandleChecksumPacket(), value [{}]", checksum);
+		
+		cle->SetCanLeaveLoad(checksum);
+		return checksum;
 	}
 
 	if (cle)
-	{
-		if (database.GetMaxLevelOnAccount(GetAccountID()) >= RuleI(World, LevelToApplyCRC))
-		{
-			LogDebug( "Player did not log in using the right checksum and was flagged unable to zone from load. Checksum submitted: [{}]", checksum);
-			database.SetCrcForAccount(GetAccountID(), checksum);
-			cle->SetCanLeaveLoad(false);
-			return false;
-		}
-		LogDebug( "Player did not log in using the right checksum and was too low of level to matter. Checksum submitted: [{}]", checksum);
-		database.SetCrcForAccount(GetAccountID(), checksum);
-		cle->SetCanLeaveLoad(false);
-	}
+		cle->SetCanLeaveLoad(true);
+
 	return true;
 }
 
@@ -2300,4 +2128,3 @@ void Client::SetClassLanguages(PlayerProfile_Struct *pp)
 		break;
 	}
 }
-

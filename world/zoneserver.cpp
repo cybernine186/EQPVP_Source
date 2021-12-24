@@ -822,8 +822,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 	}
 	case ServerOP_ReloadRulesWorld:
 	{
-		database.LoadFileSizes();
-	  database.LoadVariables();
+		database.LoadVariables();
 		RuleManager::Instance()->LoadRules(&database, "default", true);
 		break;
 	}

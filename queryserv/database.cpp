@@ -535,13 +535,3 @@ void Database::LoadLogSettings(EQEmuLogSys::LogSettings *log_settings)
 	delete[] categories_in_database;
 }
 
-bool Database::SaveHackerProcesses(std::string processName, uint32 accountId, std::string accountName, std::string ipAddr)
-{
-	char tmpProc[2048];
-	DoEscapeString(tmpProc, processName.c_str(), strlen(processName.c_str()));
-
-	std::string query = StringFormat("REPLACE INTO hackers_processes set process_name = '%s', account_id = %d, account_name = '%s', occurtime = %d, ipAddr='%s' ", tmpProc, accountId, accountName.c_str(), time(0), ipAddr.c_str());
-	auto results = QueryDatabase(query);
-
-	return results.Success();
-}

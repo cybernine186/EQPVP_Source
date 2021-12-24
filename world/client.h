@@ -111,7 +111,6 @@ private:
 	bool HandleDeleteCharacterPacket(const EQApplicationPacket *app);
 	bool HandleZoneChangePacket(const EQApplicationPacket *app);
 	bool HandleChecksumPacket(const EQApplicationPacket *app);
-	bool HandleAnticheatStorePacket(const EQApplicationPacket *app);
 
 	EQStreamInterface* eqs;
 };

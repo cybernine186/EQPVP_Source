@@ -1024,42 +1024,6 @@ bool Database::SetVariable(const std::string varname, const std::string &varvalu
 	return true;
 }
 
-
-uint64 Database::GetCrcForAccount(uint32 accountid)
-{
-	std::string query = StringFormat("SELECT `checksum` FROM `account` WHERE `id` = '%i'", accountid);
-	auto results = QueryDatabase(query);
-
-	if (!results.Success())
-		return 0;
-
-	auto row = results.begin();
-	return atoll(row[0]);
-}
-
-void Database::SetCrcForAccount(uint32 accountid, uint64 checksum)
-{
-	std::string query = StringFormat("UPDATE `account` SET `checksum` = '%lld' WHERE `id` = '%i'", checksum, accountid);
-	auto results = QueryDatabase(query);
-}
-
-uint64 Database::GetMACAddressForAccount(uint32 accountid)
-{
-	std::string query = StringFormat("SELECT `macaddress` FROM `account` WHERE `id` = '%i'", accountid);
-	auto results = QueryDatabase(query);
-
-	if (!results.Success())
-		return 0;
-
-	auto row = results.begin();
-	return atoll(row[0]);
-}
-
-void Database::SetMACAddressForAccount(uint32 accountid, uint64 mac)
-{
-	std::string query = StringFormat("UPDATE `account` SET `macaddress` = '%lld' WHERE `id` = '%i'", mac, accountid);
-	auto results = QueryDatabase(query);
-}
 // Get zone starting points from DB
 bool Database::GetSafePoints(const char* short_name, uint32 version, float* safe_x, float* safe_y, float* safe_z, int16* minstatus, uint8* minlevel, char *flag_needed) {
 
@@ -1192,35 +1156,6 @@ bool Database::LoadZoneNames() {
 	return true;
 }
 
-bool Database::LoadFileSizes() {
-
-
-	zonename_size_array.clear();
-
-	std::string query("SELECT size, file_name, should_check FROM zone_sizes");
-
-	auto results = QueryDatabase(query);
-
-	if (!results.Success())
-	{
-		return false;
-	}
-
-	for (auto row = results.begin(); row != results.end(); ++row)
-	{
-		uint32 fileSize = atoi(row[0]);
-		std::string fileName = row[1];
-		uint32 shouldbeused = atoi(row[2]);
-
-		ZoneSize_Struct zone_size;
-		zone_size.shouldCheck = shouldbeused;
-		zone_size.size = fileSize;
-		zonename_size_array.insert(std::pair<std::string,ZoneSize_Struct>(fileName, zone_size));
-	}
-
-	return true;
-}
-
 uint32 Database::GetZoneID(const char* zonename) {
 
 	if (zonename == nullptr)
@@ -1260,21 +1195,6 @@ uint8 Database::GetPEQZone(uint32 zoneID, uint32 version){
 	auto row = results.begin();
 
 	return atoi(row[0]);
-}
-
-
-std::list<uint64> Database::GetZoneSize(const char* fileName) {
-
-	if (fileName == nullptr)
-		return std::list<uint64>();
-
-	std::list<uint64> allowed_zone_sizes;
-
-	for (auto iter = zonename_size_array.begin(); iter != zonename_size_array.end(); ++iter)
-		if (strcasecmp(iter->first.c_str(), fileName) == 0 && iter->second.shouldCheck == 1)
-			allowed_zone_sizes.push_back(iter->second.size);
-
-	return allowed_zone_sizes;
 }
 
 bool Database::CheckNameFilter(const char* name, bool surname)

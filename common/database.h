@@ -194,11 +194,6 @@ public:
 	bool	UpdateLiveChar(char* charname, uint32 account_id);
 
 	int16	CheckStatus(uint32 account_id);
-
-	uint64  GetCrcForAccount(uint32 accid);
-	void	SetCrcForAccount(uint32 accid, uint64 checksum);
-	uint64  GetMACAddressForAccount(uint32 accid);
-	void	SetMACAddressForAccount(uint32 accid, uint64 mac);
 	uint32	CheckLogin(const char* name, const char* password, const char *loginserver, int16* oStatus = 0);
 	uint32	CreateAccount(const char* name, const char* password, int16 status, const char* loginserver, uint32 lsaccount_id);
 	uint32	GetAccountIDFromLSID(const std::string& in_loginserver_id, uint32 in_loginserver_account_id, char* in_account_name = 0, int16* in_status = 0);
@@ -261,8 +256,6 @@ public:
 	bool	GetZoneLongName(const char* short_name, char** long_name, char* file_name = 0, float* safe_x = 0, float* safe_y = 0, float* safe_z = 0, uint32* graveyard_id = 0, uint32* maxclients = 0);
 	bool	LoadPTimers(uint32 charid, PTimerList &into);
 	bool	LoadZoneNames();
-	bool	LoadFileSizes();
-
 
 	const char*	GetZoneName(uint32 zoneID, bool ErrorUnknown = false);
 
@@ -295,8 +288,6 @@ public:
 
 private:
 	std::map<uint32,std::string>	zonename_array;
-
-	std::map<std::string, ZoneSize_Struct>	zonename_size_array;
 
 	Mutex Mvarcache;
 	VarCache_Struct varcache;

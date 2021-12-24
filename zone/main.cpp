@@ -69,6 +69,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "../common/net/eqstream.h"
 #include "../common/content/world_content_service.h"
 #include "../common/net/servertalk_server.h"
+#include "../common/anticheat.h"
 
 #include <iostream>
 #include <string>
@@ -119,6 +120,7 @@ const SPDat_Spell_Struct* spells;
 int32 SPDAT_RECORDS = -1;
 const ZoneConfig *Config;
 double frame_time = 0.0;
+AntiCheat anticheat;
 
 void Shutdown();
 void UpdateWindowTitle(char* iNewTitle);
@@ -253,6 +255,9 @@ int main(int argc, char** argv) {
 	/* Guilds */
 	guild_mgr.SetDatabase(&database);
 	GuildBanks = nullptr;
+
+	// AntiCheat
+	anticheat.SetDatabase(&database);
 
 	/**
 	 * NPC Scale Manager

@@ -18,6 +18,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "../common/global_define.h"
 #include "../common/eqemu_logsys.h"
 #include "../common/opcodemgr.h"
+#include "../common/anticheat.h"
 #include <iomanip>
 #include <iostream>
 #include <math.h>
@@ -10192,7 +10193,24 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 void Client::Handle_OP_MoveMultipleItems(const EQApplicationPacket *app)
 {
 	Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
-	return;
+	
+	LogDebug("ReportHack(): Name [{}], Account [{}], Zone [{}], Size [{}]", AccountName(), GetName(), zone->GetShortName(), app->size);
+
+	if (app->size != sizeof(cheat_packet))
+	{
+		return;
+	}
+
+	cheat_packet* hax = (cheat_packet*)app->pBuffer;
+	simple_decrypt((unsigned char*)hax->info, sizeof(hax->info));
+
+	if (hax->bIsCheating)
+	{
+		database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(hax->info).c_str(), zone->GetShortName());
+		LogInfo("ReportHack(): Name [{}], Account [{}], Zone [{}], Hack [{}] ", AccountName(), GetName(), zone->GetShortName(), hax->info);
+		//if (!worldserver.SendChannelMessage(this, nullptr, ChatChannel_GMSAY, 0, 0, 100, EscapeString(hax->info).c_str()))
+		//	Message(0, "Error: World server disconnected");
+	}
 }
 
 void Client::Handle_OP_OpenContainer(const EQApplicationPacket *app)
