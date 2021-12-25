@@ -165,6 +165,12 @@ RULE_BOOL(Character, UseNoJunkFishing, false, "Disregards junk items when fishin
 RULE_BOOL(Character, SoftDeletes, true, "When characters are deleted in character select, they are only soft deleted")
 RULE_INT(Character, DefaultGuild, 0, "If not 0, new characters placed into the guild # indicated")
 RULE_BOOL(Character, ProcessFearedProximity, false, "Processes proximity checks when feared")
+RULE_BOOL(Character, SkillUpFromItems, true, "Allow Skill ups from clickable items")
+RULE_BOOL(Character, EnableBardMelody, true, "Enable Bard /melody by default, to disable change to false for a classic experience.")
+RULE_BOOL(Character, EnableRangerAutoFire, true, "Enable Ranger /autofire by default, to disable change to false for a classic experience.")
+RULE_BOOL(Character, EnableTGB, true, "Enable /tgb (Target Group Buff) by default, to disable change to false for a classic experience.")
+RULE_BOOL(Character, EnableSpellSets, true, "Enable Spell Bar Spell Sets, to disable change to false for a classic experience.")
+RULE_INT(Character, MaxSpellGems, -1, "Max spell gems allowed, -1 = rule disabled and returns EQ::spells::SPELL_GEM_COUNT, 8=Classic-Gates of Discord, 9=Dragons of Norrath, 10=Secrets of Faydwer, 12=Underfoot")
 RULE_BOOL(Character, VeliousDiscs, true, "")
 RULE_REAL(Character, PacketTime, 1000.0, "") //Milliseconds to allow input before rewind
 RULE_INT(Character, PVPStatSecs, 120000, "") //In-PVP milliseconds before clearing character damage stats

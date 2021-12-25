@@ -10855,4 +10855,16 @@ void Client::MovePCDynamicZone(const std::string& zone_name)
 {
     auto zone_id = database.GetZoneID(zone_name.c_str());
     MovePCDynamicZone(zone_id);
+
+int GetMaxSpellGems()
+{
+	if (RuleI(Character, MaxSpellGems) > 0)
+	{
+		if (RuleI(Character, MaxSpellGems) > EQ::spells::SPELL_GEM_COUNT)
+			return EQ::spells::SPELL_GEM_COUNT;
+		else
+			return RuleI(Character, MaxSpellGems);
+	}
+
+	return EQ::spells::SPELL_GEM_COUNT;
 }
