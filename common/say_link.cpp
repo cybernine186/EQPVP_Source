@@ -53,15 +53,15 @@ bool EQ::saylink::DegenerateLinkBody(SayLinkBody_Struct &say_link_body_struct, c
 bool EQ::saylink::GenerateLinkBody(std::string &say_link_body, const SayLinkBody_Struct &say_link_body_struct)
 {
 	say_link_body = StringFormat(
-		"%1X" "%08X" "%08X" "%08X" "%08X" "%08X" "%08X" "%08X" "%1X" "%04X" "%02X" "%05X" "%08X",
+		"%1X" "%05X" "%05X" "%05X" "%05X" "%05X" "%05X" "%05X" "%1X" "%04X" "%02X" "%05X" "%08X",
 		(0x0F & say_link_body_struct.action_id),
-		(0xFFFFFFFF & say_link_body_struct.item_id),
-		(0xFFFFFFFF & say_link_body_struct.augment_1),
-		(0xFFFFFFFF & say_link_body_struct.augment_2),
-		(0xFFFFFFFF & say_link_body_struct.augment_3),
-		(0xFFFFFFFF & say_link_body_struct.augment_4),
-		(0xFFFFFFFF & say_link_body_struct.augment_5),
-		(0xFFFFFFFF & say_link_body_struct.augment_6),
+		(0x000FFFFF & say_link_body_struct.item_id),
+		(0x000FFFFF & say_link_body_struct.augment_1),
+		(0x000FFFFF & say_link_body_struct.augment_2),
+		(0x000FFFFF & say_link_body_struct.augment_3),
+		(0x000FFFFF & say_link_body_struct.augment_4),
+		(0x000FFFFF & say_link_body_struct.augment_5),
+		(0x000FFFFF & say_link_body_struct.augment_6),
 		(0x0F & say_link_body_struct.is_evolving),
 		(0x0000FFFF & say_link_body_struct.evolve_group),
 		(0xFF & say_link_body_struct.evolve_level),
@@ -101,14 +101,14 @@ const std::string &EQ::SayLinkEngine::GenerateLink()
 		m_Error = true;
 		m_Link  = "<LINKER ERROR>";
 		LogError("SayLinkEngine::GenerateLink() failed to generate a useable say link");
-		LogError(">> LinkType: {}, Lengths: {link: {}({}), body: {}({}), text: {}({})}",
-			m_LinkType,
-			m_Link.length(),
-			EQ::constants::SAY_LINK_MAXIMUM_SIZE,
-			m_LinkBody.length(),
-			EQ::constants::SAY_LINK_BODY_SIZE,
-			m_LinkText.length(),
-			EQ::constants::SAY_LINK_TEXT_SIZE
+		LogError(">> LinkType: {}, Lengths: [link: {}({}), body: {}({}), text: {}({})]",
+				 m_LinkType,
+				 m_Link.length(),
+				 EQ::constants::SAY_LINK_MAXIMUM_SIZE,
+				 m_LinkBody.length(),
+				 EQ::constants::SAY_LINK_BODY_SIZE,
+				 m_LinkText.length(),
+				 EQ::constants::SAY_LINK_TEXT_SIZE
 		);
 		LogError(">> LinkBody: {}", m_LinkBody.c_str());
 		LogError(">> LinkText: {}", m_LinkText.c_str());
@@ -146,6 +146,7 @@ void EQ::SayLinkEngine::generate_body()
 	*/
 
 	memset(&m_LinkBodyStruct, 0, sizeof(SayLinkBody_Struct));
+
 	const EQ::ItemData *item_data = nullptr;
 
 	switch (m_LinkType) {
@@ -239,15 +240,15 @@ void EQ::SayLinkEngine::generate_body()
 	}
 
 	m_LinkBody = StringFormat(
-		"%1X" "%08X" "%08X" "%08X" "%08X" "%08X" "%08X" "%08X" "%1X" "%04X" "%02X" "%05X" "%08X",
+		"%1X" "%05X" "%05X" "%05X" "%05X" "%05X" "%05X" "%05X" "%1X" "%04X" "%02X" "%05X" "%08X",
 		(0x0F & m_LinkBodyStruct.action_id),
-		(0xFFFFFFFF & m_LinkBodyStruct.item_id),
-		(0xFFFFFFFF & m_LinkBodyStruct.augment_1),
-		(0xFFFFFFFF & m_LinkBodyStruct.augment_2),
-		(0xFFFFFFFF & m_LinkBodyStruct.augment_3),
-		(0xFFFFFFFF & m_LinkBodyStruct.augment_4),
-		(0xFFFFFFFF & m_LinkBodyStruct.augment_5),
-		(0xFFFFFFFF & m_LinkBodyStruct.augment_6),
+		(0x000FFFFF & m_LinkBodyStruct.item_id),
+		(0x000FFFFF & m_LinkBodyStruct.augment_1),
+		(0x000FFFFF & m_LinkBodyStruct.augment_2),
+		(0x000FFFFF & m_LinkBodyStruct.augment_3),
+		(0x000FFFFF & m_LinkBodyStruct.augment_4),
+		(0x000FFFFF & m_LinkBodyStruct.augment_5),
+		(0x000FFFFF & m_LinkBodyStruct.augment_6),
 		(0x0F & m_LinkBodyStruct.is_evolving),
 		(0x0000FFFF & m_LinkBodyStruct.evolve_group),
 		(0xFF & m_LinkBodyStruct.evolve_level),

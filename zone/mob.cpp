@@ -1418,8 +1418,6 @@ void Mob::SendHPUpdate(bool skip_self /*= false*/, bool force_update_all /*= fal
 					safe_delete(client_packet);
 
 					ResetHPUpdateTimer();
-
-					CastToClient()->SendEdgeHPStats();
 				}
 
 				/**
