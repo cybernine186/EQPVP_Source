@@ -10855,6 +10855,7 @@ void Client::MovePCDynamicZone(const std::string& zone_name)
 {
     auto zone_id = database.GetZoneID(zone_name.c_str());
     MovePCDynamicZone(zone_id);
+}
 
 int GetMaxSpellGems()
 {
