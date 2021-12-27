@@ -910,6 +910,7 @@ bool IsPercentalHealSpell(uint16 spell_id);
 bool IsGroupOnlySpell(uint16 spell_id);
 bool IsBeneficialSpell(uint16 spell_id);
 bool IsDetrimentalSpell(uint16 spell_id);
+bool IsInvisSpell(uint16 spell_id);
 bool IsInvulnerabilitySpell(uint16 spell_id);
 bool IsCHDurationSpell(uint16 spell_id);
 bool IsPoisonCounterSpell(uint16 spell_id);
@@ -972,6 +973,7 @@ bool IsPartialDeathSaveSpell(uint16 spell_id);
 bool IsShadowStepSpell(uint16 spell_id);
 bool IsSuccorSpell(uint16 spell_id);
 bool IsTeleportSpell(uint16 spell_id);
+bool IsTranslocateSpell(uint16 spell_id);
 bool IsGateSpell(uint16 spell_id);
 bool IsPlayerIllusionSpell(uint16 spell_id); // seveian 2008-09-23
 bool IsLDoNObjectSpell(uint16 spell_id);
@@ -1015,5 +1017,11 @@ bool IsShortDurationBuff(uint16 spell_id);
 bool IsSpellUsableThisZoneType(uint16 spell_id, uint8 zone_type);
 const char *GetSpellName(int16 spell_id);
 bool IsRainSpell(uint16 spell_id);
-
+bool IsRootSpell(int16 spell_id);
+bool IsSnareSpell(int16 spell_id);
+bool IsMaloSpell(int16 spell_id);
+bool IsScentSpell(int16 spell_id);
+bool IsWhirlSpell(int16 spell_id);
+bool IsDamageShieldSpell(int16 spell_id);
+bool IsPureStunSpell(int16 spell_id);
 #endif

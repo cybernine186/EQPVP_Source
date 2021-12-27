@@ -197,7 +197,7 @@ bool IsHasteSpell(uint16 spell_id)
 
 	for(int i = 0; i < EFFECT_COUNT; i++)
 		if(sp.effectid[i] == SE_AttackSpeed)
-			return (sp.base[i] > 100);
+			return (sp.base[i] < 100);
 
 	return false;
 }
@@ -263,6 +263,18 @@ bool IsBeneficialSpell(uint16 spell_id)
 bool IsDetrimentalSpell(uint16 spell_id)
 {
 	return !IsBeneficialSpell(spell_id);
+}
+
+bool IsInvisSpell(uint16 spell_id)
+{
+	if (IsEffectInSpell(spell_id, SE_Invisibility) ||
+		IsEffectInSpell(spell_id, SE_Invisibility2) ||
+		IsEffectInSpell(spell_id, SE_InvisVsUndead) ||
+		IsEffectInSpell(spell_id, SE_InvisVsUndead2) ||
+		IsEffectInSpell(spell_id, SE_InvisVsAnimals)) {
+		return true;
+	}
+	return false;
 }
 
 bool IsInvulnerabilitySpell(uint16 spell_id)
@@ -865,6 +877,14 @@ bool IsTeleportSpell(uint16 spell_id)
 	return false;
 }
 
+bool IsTranslocateSpell(uint16 spell_id)
+{
+	if (IsEffectInSpell(spell_id, SE_Translocate))
+		return true;
+
+	return false;
+}
+
 bool IsGateSpell(uint16 spell_id)
 {
 	if (IsEffectInSpell(spell_id, SE_Gate))
@@ -1205,7 +1225,7 @@ bool IsEffectIgnoredInStacking(int spa)
 	case SE_SeeInvis:
 	case SE_DiseaseCounter:
 	case SE_PoisonCounter:
-//	case SE_Levitate:
+	case SE_Levitate:
 	case SE_InfraVision:
 	case SE_UltraVision:
 	case SE_CurrentHPOnce:
@@ -1328,6 +1348,77 @@ const char* GetSpellName(int16 spell_id)
 		return "None";
 
     return spells[spell_id].name;
+}
+
+bool IsRootSpell(int16 spell_id)
+{
+	if (IsEffectInSpell(spell_id, SE_Root))
+		return true;
+
+	return false;
+}
+bool IsSnareSpell(int16 spell_id)
+{
+
+	if (IsDetrimentalSpell(spell_id) && IsEffectInSpell(spell_id, SE_MovementSpeed))
+		return true;
+	
+	return false;
+}
+
+bool IsMaloSpell(int16 spell_id) {
+	if (IsDetrimentalSpell(spell_id) && IsEffectInSpell(spell_id, SE_ResistFire) && IsEffectInSpell(spell_id, SE_ResistCold) && IsEffectInSpell(spell_id, SE_ResistPoison) && IsEffectInSpell(spell_id, SE_ResistMagic)) {
+		return true;
+	}
+	else {
+		return false;
+	}
+}
+
+bool IsScentSpell(int16 spell_id)
+{
+
+	if(IsDetrimentalSpell(spell_id) && IsEffectInSpell(spell_id, SE_ResistFire) && IsEffectInSpell(spell_id, SE_ResistPoison) && IsEffectInSpell(spell_id, SE_ResistDisease))
+		return true;
+
+	return false;
+}
+
+bool IsWhirlSpell(int16 spell_id)
+{
+	
+	//Whirl till You Hurl, Dyn`s Dizzying Draught
+	if(spell_id == 303 || spell_id == 619 || spell_id == 899)
+		return true;
+
+	return false;
+}
+
+bool IsDamageShieldSpell(int16 spell_id)
+{
+	
+	if(IsEffectInSpell(spell_id, SE_DamageShield))
+		return true;
+
+	return false;
+}
+
+bool IsPureStunSpell(int16 spell_id)
+{
+	
+	int i, effect_count = 0;
+
+	if (!IsValidSpell(spell_id))
+		return false;
+
+	for (i = 0; i < EFFECT_COUNT; i++)
+		if (!IsBlankSpellEffect(spell_id, i))
+			effect_count++;
+
+	if (effect_count == 1 && IsEffectInSpell(spell_id, SE_Stun))
+		return true;
+
+	return false;
 }
 
 bool IsRainSpell(uint16 spell_id)

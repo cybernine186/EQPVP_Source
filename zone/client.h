@@ -948,7 +948,6 @@ public:
 	void SendLootItemInPacket(const EQ::ItemInstance* inst, int16 slot_id);
 	void SendItemPacket(int16 slot_id, const EQ::ItemInstance* inst, ItemPacketType packet_type);
 	EQApplicationPacket* GetItemPacket(int16 slot_id, const EQ::ItemInstance* inst, ItemPacketType packet_type);
-	int64_t GetStatValueEdgeType(eStatEntry eLabel);
 	bool IsValidSlot(uint32 slot);
 	bool IsBankSlot(uint32 slot);
 
