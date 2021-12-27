@@ -21,10 +21,6 @@
 const char *GetClassIDName(uint8 class_id, uint8 level)
 {
 	switch (class_id) {
-
-		case CLASSLESS:
-			return "CLASSLESS";
-
 		case WARRIOR:
 			if (level >= 70) {
 				return "Vanquisher";
