@@ -390,7 +390,7 @@ void QuestManager::addloot(int item_id, int charges, bool equipitem, int aug1, i
 	QuestManagerCurrentQuestVars();
 	if(item_id != 0){
 		if(owner->IsNPC())
-			owner->CastToNPC()->AddItem(item_id, charges, equipitem, false, aug1, aug2, aug3, aug4, aug5, aug6);
+			owner->CastToNPC()->AddItem(item_id, charges, equipitem, aug1, aug2, aug3, aug4, aug5, aug6);
 	}
 }
 
@@ -2660,6 +2660,11 @@ int QuestManager::countitem(uint32 item_id) {
 	}
 
 	return quantity;
+}
+
+void QuestManager::removeitem(uint32 item_id, uint32 quantity) {
+	QuestManagerCurrentQuestVars();
+	initiator->RemoveItem(item_id, quantity);
 }
 
 void QuestManager::UpdateSpawnTimer(uint32 id, uint32 newTime)

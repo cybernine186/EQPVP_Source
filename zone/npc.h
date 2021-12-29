@@ -25,6 +25,7 @@
 #include "zonedb.h"
 #include "zone_store.h"
 #include "zonedump.h"
+#include "../common/loottable.h"
 
 #include <deque>
 #include <list>
@@ -177,6 +178,7 @@ public:
 
 	bool	DatabaseCastAccepted(int spell_id);
 	bool	IsFactionListAlly(uint32 other_faction);
+	bool	IsGuard();
 	FACTION_VALUE CheckNPCFactionAlly(int32 other_faction);
 	virtual FACTION_VALUE GetReverseFactionCon(Mob* iOther, uint32 other_guild = 0);
 	virtual FACTION_VALUE GetReverseFactionCon(Mob* iOther, bool ignore_feign_death, uint32 other_guild = 0);
@@ -199,15 +201,19 @@ public:
 	void	SetGuild(int32 guild = 0);
 	void	DescribeAggro(Client *towho, Mob *mob, bool verbose);
 	void	RemoveItem(uint32 item_id, uint16 quantity = 0, uint16 slot = 0);
-	bool	MoveItemToGeneralInventory(ServerLootItem_Struct* item);
-	void	CheckMinMaxLevel(Mob *them);
+	void	CheckTrivialMinMaxLevelDrop(Mob *killer);
 	void	ClearItemList();
-	ServerLootItem_Struct*	GetItem(int slot_id, uint32 itemid = 0);
-	ServerLootItem_Struct*	GetItemByID(uint32 itemid);
+	inline const ItemList &GetItemList() { return itemlist; }
+	ServerLootItem_Struct*	GetItem(int slot_id);
 	void	AddCash(uint16 in_copper, uint16 in_silver, uint16 in_gold, uint16 in_platinum);
 	void	AddCash();
 	void	RemoveCash();
 	void	QueryLoot(Client* to);
+	bool	HasItem(uint32 item_id);
+	uint16	CountItem(uint32 item_id);
+	uint32	GetItemIDBySlot(uint16 loot_slot);
+	uint16	GetFirstSlotByItemID(uint32 item_id);
+	std::vector<int> GetLootList();
 	uint32	CountLoot();
 	inline uint32	GetLoottableID()	const { return loottable_id; }
 	bool	HasQuestLootItem(int16 itemid);
@@ -219,12 +225,9 @@ public:
 	void	CleanQuestLootItems();
 	uint8	CountQuestItem(uint16 itemid);
 	uint8	CountQuestItems();
-	void	RemoveItem(ServerLootItem_Struct* item_data, uint8 quantity = 0);
 	bool	AddQuestLoot(int16 itemid, int8 charges = 1);
 	bool	AddPetLoot(int16 itemid, int8 charges = 1, bool fromquest = false);
 	void	DeleteQuestLoot(int16 itemid1, int16 itemid2 = 0, int16 itemid3 = 0, int16 itemid4 = 0);
-	void	DeleteInvalidQuestLoot();
-	void	DeleteEquipment(int16 slotid);
 	virtual void UpdateEquipmentLight();
 	inline bool DropsGlobalLoot() const { return !skip_global_loot; }
 
@@ -318,7 +321,25 @@ public:
 	void	PickPocket(Client* thief);
 	void	Disarm(Client* client, int chance);
 	void	StartSwarmTimer(uint32 duration) { swarm_timer.Start(duration); }
-	void	AddLootDrop(const EQ::ItemData*dbitem, ItemList* itemlistconst, int16 charges, uint8 minlevel, uint8 maxlevel, bool equipit, bool wearchange = false, bool quest = false, bool pet = false, bool force_equip = false, uint32 aug1 = 0, uint32 aug2 = 0, uint32 aug3 = 0, uint32 aug4 = 0, uint32 aug5 = 0, uint32 aug6 = 0);
+
+	void AddLootDrop(
+		const EQ::ItemData *item2,
+		ItemList *itemlist,
+		LootDropEntries_Struct loot_drop,
+		bool wear_change = false,
+		bool quest = false,
+		bool pet = false,
+		bool force_equip = false,
+		uint32 aug1 = 0,
+		uint32 aug2 = 0,
+		uint32 aug3 = 0,
+		uint32 aug4 = 0,
+		uint32 aug5 = 0,
+		uint32 aug6 = 0
+	);
+
+	bool MeetsLootDropLevelRequirements(LootDropEntries_Struct loot_drop, bool verbose=false);
+
 	virtual void DoClassAttacks(Mob *target);
 	void	CheckSignal();
 	inline bool IsNotTargetableWithHotkey() const { return no_target_hotkey; }
@@ -344,7 +365,6 @@ public:
 	void				GetClosestWaypoints(std::list<wplist> &wp_list, int count, const glm::vec3& location);
 	int					GetClosestWaypoint(const glm::vec3& location);
 
-	uint32				GetEquipment(uint8 material_slot) const;	// returns item id
 	uint32				GetEquippedItemFromTextureSlot(uint8 material_slot) const;	// returns item id
 	int32				GetEquipmentMaterial(uint8 material_slot) const;
 
@@ -510,6 +530,7 @@ public:
 
 	void RecalculateSkills();
 
+	static LootDropEntries_Struct NewLootDropEntry();
 protected:
 
 	const NPCType*	NPCTypedata;
@@ -545,7 +566,7 @@ protected:
 
 	uint32	npc_spells_id;
 	uint8	casting_spell_AIindex;
-	
+
 	uint32*	pDontCastBefore_casting_spell;
 	std::vector<AISpells_Struct> AIspells;
 	bool HasAISpell;
@@ -652,12 +673,11 @@ protected:
 	bool ignore_despawn; //NPCs with this set to 1 will ignore the despawn value in spawngroup
 
 
-
 private:
-	uint32	loottable_id;
-	bool	skip_global_loot;
-	bool	skip_auto_scale;
-	bool	p_depop;
+	uint32 loottable_id;
+	bool   skip_global_loot;
+	bool   skip_auto_scale;
+	bool   p_depop;
 };
 
 #endif

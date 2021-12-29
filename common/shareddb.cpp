@@ -501,7 +501,7 @@ bool SharedDatabase::GetSharedBank(uint32 id, EQ::InventoryProfile *inv, bool is
 	for (auto row = results.begin(); row != results.end(); ++row) {
 		int16 slot_id = (int16)atoi(row[0]);
 		uint32 item_id = (uint32)atoi(row[1]);
-		int8 charges = (int8)atoi(row[2]);
+		int16 charges = (int16)atoi(row[2]);
 
 		uint32 aug[EQ::invaug::SOCKET_COUNT];
 		aug[0] = (uint32)atoi(row[3]);
@@ -577,7 +577,7 @@ bool SharedDatabase::GetInventory(uint32 char_id, EQ::InventoryProfile *inv)
 {
 	if (!char_id || !inv)
 		return false;
-	
+
 	// Retrieve character inventory
 	std::string query =
 	    StringFormat("SELECT slotid, itemid, charges, color, augslot1, augslot2, augslot3, augslot4, augslot5, "
@@ -738,7 +738,7 @@ bool SharedDatabase::GetInventory(uint32 char_id, EQ::InventoryProfile *inv)
 				char_id, item_id, slot_id);
 		}
 	}
-	
+
 	if (cv_conflict) {
 		char char_name[64] = "";
 		GetCharName(char_id, char_name);
@@ -927,8 +927,9 @@ bool SharedDatabase::LoadItems(const std::string &prefix) {
 		EQ::IPCMutex mutex("items");
 		mutex.Lock();
 		std::string file_name = Config->SharedMemDir + prefix + std::string("items");
-		items_mmf = std::unique_ptr<EQ::MemoryMappedFile>(new EQ::MemoryMappedFile(file_name));
-		items_hash = std::unique_ptr<EQ::FixedMemoryHashSet<EQ::ItemData>>(new EQ::FixedMemoryHashSet<EQ::ItemData>(reinterpret_cast<uint8*>(items_mmf->Get()), items_mmf->Size()));
+		LogInfo("[Shared Memory] Attempting to load file [{}]", file_name);
+		items_mmf = std::make_unique<EQ::MemoryMappedFile>(file_name);
+		items_hash = std::make_unique<EQ::FixedMemoryHashSet<EQ::ItemData>>(reinterpret_cast<uint8*>(items_mmf->Get()), items_mmf->Size());
 		mutex.Unlock();
 	} catch(std::exception& ex) {
 		LogError("Error Loading Items: {}", ex.what());
@@ -1351,8 +1352,9 @@ bool SharedDatabase::LoadNPCFactionLists(const std::string &prefix) {
 		EQ::IPCMutex mutex("faction");
 		mutex.Lock();
 		std::string file_name = Config->SharedMemDir + prefix + std::string("faction");
-		faction_mmf = std::unique_ptr<EQ::MemoryMappedFile>(new EQ::MemoryMappedFile(file_name));
-		faction_hash = std::unique_ptr<EQ::FixedMemoryHashSet<NPCFactionList>>(new EQ::FixedMemoryHashSet<NPCFactionList>(reinterpret_cast<uint8*>(faction_mmf->Get()), faction_mmf->Size()));
+		LogInfo("[Shared Memory] Attempting to load file [{}]", file_name);
+		faction_mmf = std::make_unique<EQ::MemoryMappedFile>(file_name);
+		faction_hash = std::make_unique<EQ::FixedMemoryHashSet<NPCFactionList>>(reinterpret_cast<uint8*>(faction_mmf->Get()), faction_mmf->Size());
 		mutex.Unlock();
 	} catch(std::exception& ex) {
 		LogError("Error Loading npc factions: {}", ex.what());
@@ -1473,7 +1475,7 @@ bool SharedDatabase::GetCommandSettings(std::map<std::string, std::pair<uint8, s
 	auto results = QueryDatabase(query);
 	if (!results.Success())
 		return false;
-    
+
 	for (auto row = results.begin(); row != results.end(); ++row) {
 		command_settings[row[0]].first = atoi(row[1]);
 		if (row[2][0] == 0)
@@ -1552,7 +1554,8 @@ bool SharedDatabase::LoadSkillCaps(const std::string &prefix) {
 		EQ::IPCMutex mutex("skill_caps");
 		mutex.Lock();
 		std::string file_name = Config->SharedMemDir + prefix + std::string("skill_caps");
-		skill_caps_mmf = std::unique_ptr<EQ::MemoryMappedFile>(new EQ::MemoryMappedFile(file_name));
+		LogInfo("[Shared Memory] Attempting to load file [{}]", file_name);
+		skill_caps_mmf = std::make_unique<EQ::MemoryMappedFile>(file_name);
 		mutex.Unlock();
 	} catch(std::exception &ex) {
 		LogError("Error loading skill caps: {}", ex.what());
@@ -1595,13 +1598,7 @@ uint16 SharedDatabase::GetSkillCap(uint8 Class_, EQ::skills::SkillType Skill, ui
 	}
 
 	if(Class_ == 0)
-		Class_ = 1;
-//		return 0;
-	
-	if(Class_ >= 20 && Class_ <= 35)
-		Class_ -= 19;
-	else if(Class_ >= 40)
-		Class_ = 1;
+		return 0;
 
 	int SkillMaxLevel = RuleI(Character, SkillCapMaxLevel);
 	if(SkillMaxLevel < 1) {
@@ -1713,9 +1710,10 @@ bool SharedDatabase::LoadSpells(const std::string &prefix, int32 *records, const
 		auto Config = EQEmuConfig::get();
 		EQ::IPCMutex mutex("spells");
 		mutex.Lock();
-	
+
 		std::string file_name = Config->SharedMemDir + prefix + std::string("spells");
-		spells_mmf = std::unique_ptr<EQ::MemoryMappedFile>(new EQ::MemoryMappedFile(file_name));
+		spells_mmf = std::make_unique<EQ::MemoryMappedFile>(file_name);
+		LogInfo("[Shared Memory] Attempting to load file [{}]", file_name);
 		*records = *reinterpret_cast<uint32*>(spells_mmf->Get());
 		*sp = reinterpret_cast<const SPDat_Spell_Struct*>((char*)spells_mmf->Get() + 4);
 		mutex.Unlock();
@@ -1924,7 +1922,7 @@ bool SharedDatabase::LoadBaseData(const std::string &prefix) {
 		mutex.Lock();
 
 		std::string file_name = Config->SharedMemDir + prefix + std::string("base_data");
-		base_data_mmf = std::unique_ptr<EQ::MemoryMappedFile>(new EQ::MemoryMappedFile(file_name));
+		base_data_mmf = std::make_unique<EQ::MemoryMappedFile>(file_name);
 		mutex.Unlock();
 	} catch(std::exception& ex) {
 		LogError("Error Loading Base Data: {}", ex.what());
@@ -2077,8 +2075,7 @@ void SharedDatabase::LoadLootTables(void *data, uint32 size) {
 			  loottable_entries.multiplier,
 			  loottable_entries.droplimit,
 			  loottable_entries.mindrop,
-			  loottable_entries.probability,
-			  loottable_entries.multiplier_min
+			  loottable_entries.probability
 			FROM
 			  loottable
 			  LEFT JOIN loottable_entries ON loottable.id = loottable_entries.loottable_id
@@ -2094,42 +2091,52 @@ void SharedDatabase::LoadLootTables(void *data, uint32 size) {
         return;
     }
 
-    uint32 current_id = 0;
-    uint32 current_entry = 0;
+	uint32 current_id    = 0;
+	uint32 current_entry = 0;
 
-    for (auto row = results.begin(); row != results.end(); ++row) {
-        uint32 id = static_cast<uint32>(atoul(row[0]));
-        if(id != current_id) {
-            if(current_id != 0)
-                hash.insert(current_id, loot_table, (sizeof(LootTable_Struct) + (sizeof(LootTableEntries_Struct) * lt->NumEntries)));
+	for (auto row = results.begin(); row != results.end(); ++row) {
+		uint32 id = static_cast<uint32>(atoul(row[0]));
+		if (id != current_id) {
+			if (current_id != 0) {
+				hash.insert(
+					current_id,
+					loot_table,
+					(sizeof(LootTable_Struct) + (sizeof(LootTableEntries_Struct) * lt->NumEntries)));
+			}
 
-            memset(loot_table, 0, sizeof(LootTable_Struct) + (sizeof(LootTableEntries_Struct) * 128));
-            current_entry = 0;
-            current_id = id;
-            lt->mincash = static_cast<uint32>(atoul(row[1]));
-            lt->maxcash = static_cast<uint32>(atoul(row[2]));
-            lt->avgcoin = static_cast<uint32>(atoul(row[3]));
-        }
+			memset(loot_table, 0, sizeof(LootTable_Struct) + (sizeof(LootTableEntries_Struct) * 128));
+			current_entry = 0;
+			current_id    = id;
+			lt->mincash = static_cast<uint32>(atoul(row[1]));
+			lt->maxcash = static_cast<uint32>(atoul(row[2]));
+			lt->avgcoin = static_cast<uint32>(atoul(row[3]));
+		}
 
-        if(current_entry > 128)
-            continue;
+		if (current_entry > 128) {
+			continue;
+		}
 
-        if(!row[4])
-            continue;
+		if (!row[4]) {
+			continue;
+		}
 
-        lt->Entries[current_entry].lootdrop_id = static_cast<uint32>(atoul(row[4]));
-        lt->Entries[current_entry].multiplier = static_cast<uint8>(atoi(row[5]));
-        lt->Entries[current_entry].droplimit = static_cast<uint8>(atoi(row[6]));
-        lt->Entries[current_entry].mindrop = static_cast<uint8>(atoi(row[7]));
+		lt->Entries[current_entry].lootdrop_id = static_cast<uint32>(atoul(row[4]));
+		lt->Entries[current_entry].multiplier  = static_cast<uint8>(atoi(row[5]));
+		lt->Entries[current_entry].droplimit   = static_cast<uint8>(atoi(row[6]));
+		lt->Entries[current_entry].mindrop     = static_cast<uint8>(atoi(row[7]));
 		lt->Entries[current_entry].probability = static_cast<float>(atof(row[8]));
-		lt->Entries[current_entry].multiplier_min = static_cast<uint8>(atoi(row[9]));
 
-        ++(lt->NumEntries);
-        ++current_entry;
-    }
+		++(lt->NumEntries);
+		++current_entry;
+	}
 
-    if(current_id != 0)
-        hash.insert(current_id, loot_table, (sizeof(LootTable_Struct) + (sizeof(LootTableEntries_Struct) * lt->NumEntries)));
+	if (current_id != 0) {
+		hash.insert(
+			current_id,
+			loot_table,
+			(sizeof(LootTable_Struct) + (sizeof(LootTableEntries_Struct) * lt->NumEntries))
+		);
+	}
 
 }
 
@@ -2137,7 +2144,8 @@ void SharedDatabase::LoadLootDrops(void *data, uint32 size) {
 
 	EQ::FixedMemoryVariableHashSet<LootDrop_Struct> hash(reinterpret_cast<uint8*>(data), size);
 	uint8 loot_drop[sizeof(LootDrop_Struct) + (sizeof(LootDropEntries_Struct) * 1260)];
-	LootDrop_Struct *ld = reinterpret_cast<LootDrop_Struct*>(loot_drop);
+	LootDrop_Struct *p_loot_drop_struct = reinterpret_cast<LootDrop_Struct*>(loot_drop);
+
 	const std::string query = fmt::format(
 		SQL(
 			SELECT
@@ -2146,8 +2154,10 @@ void SharedDatabase::LoadLootDrops(void *data, uint32 size) {
 			  lootdrop_entries.item_charges,
 			  lootdrop_entries.equip_item,
 			  lootdrop_entries.chance,
-			  lootdrop_entries.minlevel,
-			  lootdrop_entries.maxlevel,
+			  lootdrop_entries.trivial_min_level,
+			  lootdrop_entries.trivial_max_level,
+			  lootdrop_entries.npc_min_level,
+			  lootdrop_entries.npc_max_level,
 			  lootdrop_entries.multiplier
 			FROM
 			  lootdrop
@@ -2165,37 +2175,44 @@ void SharedDatabase::LoadLootDrops(void *data, uint32 size) {
 		return;
     }
 
-    uint32 current_id = 0;
-    uint32 current_entry = 0;
+	uint32 current_id    = 0;
+	uint32 current_entry = 0;
 
-    for (auto row = results.begin(); row != results.end(); ++row) {
-        uint32 id = static_cast<uint32>(atoul(row[0]));
-        if(id != current_id) {
-            if(current_id != 0)
-                hash.insert(current_id, loot_drop, (sizeof(LootDrop_Struct) +(sizeof(LootDropEntries_Struct) * ld->NumEntries)));
+	for (auto row = results.begin(); row != results.end(); ++row) {
+		auto id = static_cast<uint32>(atoul(row[0]));
+		if (id != current_id) {
+			if (current_id != 0) {
+				hash.insert(
+					current_id,
+					loot_drop,
+					(sizeof(LootDrop_Struct) + (sizeof(LootDropEntries_Struct) * p_loot_drop_struct->NumEntries)));
+			}
 
-            memset(loot_drop, 0, sizeof(LootDrop_Struct) + (sizeof(LootDropEntries_Struct) * 1260));
+			memset(loot_drop, 0, sizeof(LootDrop_Struct) + (sizeof(LootDropEntries_Struct) * 1260));
 			current_entry = 0;
-			current_id = id;
-        }
+			current_id    = id;
+		}
 
-		if(current_entry >= 1260)
-            continue;
+		if (current_entry >= 1260) {
+			continue;
+		}
 
-        ld->Entries[current_entry].item_id = static_cast<uint32>(atoul(row[1]));
-        ld->Entries[current_entry].item_charges = static_cast<int8>(atoi(row[2]));
-        ld->Entries[current_entry].equip_item = static_cast<uint8>(atoi(row[3]));
-        ld->Entries[current_entry].chance = static_cast<float>(atof(row[4]));
-        ld->Entries[current_entry].minlevel = static_cast<uint8>(atoi(row[5]));
-        ld->Entries[current_entry].maxlevel = static_cast<uint8>(atoi(row[6]));
-        ld->Entries[current_entry].multiplier = static_cast<uint8>(atoi(row[7]));
+		p_loot_drop_struct->Entries[current_entry].item_id           = static_cast<uint32>(atoul(row[1]));
+		p_loot_drop_struct->Entries[current_entry].item_charges      = static_cast<int8>(atoi(row[2]));
+		p_loot_drop_struct->Entries[current_entry].equip_item        = static_cast<uint8>(atoi(row[3]));
+		p_loot_drop_struct->Entries[current_entry].chance            = static_cast<float>(atof(row[4]));
+		p_loot_drop_struct->Entries[current_entry].trivial_min_level = static_cast<uint16>(atoi(row[5]));
+		p_loot_drop_struct->Entries[current_entry].trivial_max_level = static_cast<uint16>(atoi(row[6]));
+		p_loot_drop_struct->Entries[current_entry].npc_min_level     = static_cast<uint16>(atoi(row[7]));
+		p_loot_drop_struct->Entries[current_entry].npc_max_level     = static_cast<uint16>(atoi(row[8]));
+		p_loot_drop_struct->Entries[current_entry].multiplier        = static_cast<uint8>(atoi(row[9]));
 
-        ++(ld->NumEntries);
-        ++current_entry;
-    }
+		++(p_loot_drop_struct->NumEntries);
+		++current_entry;
+	}
 
-    if(current_id != 0)
-        hash.insert(current_id, loot_drop, (sizeof(LootDrop_Struct) + (sizeof(LootDropEntries_Struct) * ld->NumEntries)));
+	if(current_id != 0)
+        hash.insert(current_id, loot_drop, (sizeof(LootDrop_Struct) + (sizeof(LootDropEntries_Struct) * p_loot_drop_struct->NumEntries)));
 
 }
 
@@ -2208,15 +2225,15 @@ bool SharedDatabase::LoadLoot(const std::string &prefix) {
 		EQ::IPCMutex mutex("loot");
 		mutex.Lock();
 		std::string file_name_lt = Config->SharedMemDir + prefix + std::string("loot_table");
-		loot_table_mmf = std::unique_ptr<EQ::MemoryMappedFile>(new EQ::MemoryMappedFile(file_name_lt));
-		loot_table_hash = std::unique_ptr<EQ::FixedMemoryVariableHashSet<LootTable_Struct>>(new EQ::FixedMemoryVariableHashSet<LootTable_Struct>(
+		loot_table_mmf = std::make_unique<EQ::MemoryMappedFile>(file_name_lt);
+		loot_table_hash = std::make_unique<EQ::FixedMemoryVariableHashSet<LootTable_Struct>>(
 			reinterpret_cast<uint8*>(loot_table_mmf->Get()),
-			loot_table_mmf->Size()));
+			loot_table_mmf->Size());
 		std::string file_name_ld = Config->SharedMemDir + prefix + std::string("loot_drop");
-		loot_drop_mmf = std::unique_ptr<EQ::MemoryMappedFile>(new EQ::MemoryMappedFile(file_name_ld));
-		loot_drop_hash = std::unique_ptr<EQ::FixedMemoryVariableHashSet<LootDrop_Struct>>(new EQ::FixedMemoryVariableHashSet<LootDrop_Struct>(
+		loot_drop_mmf = std::make_unique<EQ::MemoryMappedFile>(file_name_ld);
+		loot_drop_hash = std::make_unique<EQ::FixedMemoryVariableHashSet<LootDrop_Struct>>(
 			reinterpret_cast<uint8*>(loot_drop_mmf->Get()),
-			loot_drop_mmf->Size()));
+			loot_drop_mmf->Size());
 		mutex.Unlock();
 	} catch(std::exception &ex) {
 		LogError("Error loading loot: {}", ex.what());

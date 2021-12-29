@@ -90,6 +90,9 @@ public:
 	float GetBindHeading(int index);
 	uint32 GetBindZoneID();
 	uint32 GetBindZoneID(int index);
+	float GetTargetRingX();
+	float GetTargetRingY();
+	float GetTargetRingZ();
 	void MovePC(int zone, float x, float y, float z, float heading);
 	void MovePCInstance(int zone, int instance, float x, float y, float z, float heading);
 	void MoveZone(const char *zone_short_name);
@@ -323,9 +326,9 @@ public:
 	void EnableAreaRegens(int value);
 	void DisableAreaRegens();
 	void SetHideMe(bool hide_me_state);
-	float GetTargetRingX();
-	float GetTargetRingY();
-	float GetTargetRingZ();
+	int CountItem(uint32 item_id);
+	void RemoveItem(uint32 item_id);
+	void RemoveItem(uint32 item_id, uint32 quantity);
 
     Lua_Expedition  CreateExpedition(luabind::object dz_info, luabind::object expedition_info);
     Lua_Expedition  CreateExpedition(std::string zone_name, uint32 version, uint32 duration, std::string expedition_name, uint32 min_players, uint32 max_players);

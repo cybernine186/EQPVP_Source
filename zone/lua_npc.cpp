@@ -35,32 +35,32 @@ void Lua_NPC::AddItem(int item_id, int charges, bool equip) {
 
 void Lua_NPC::AddItem(int item_id, int charges, bool equip, int aug1) {
 	Lua_Safe_Call_Void();
-	self->AddItem(item_id, charges, equip, false, aug1);
+	self->AddItem(item_id, charges, equip, aug1);
 }
 
 void Lua_NPC::AddItem(int item_id, int charges, bool equip, int aug1, int aug2) {
 	Lua_Safe_Call_Void();
-	self->AddItem(item_id, charges, equip, false, aug1, aug2);
+	self->AddItem(item_id, charges, equip, aug1, aug2);
 }
 
 void Lua_NPC::AddItem(int item_id, int charges, bool equip, int aug1, int aug2, int aug3) {
 	Lua_Safe_Call_Void();
-	self->AddItem(item_id, charges, equip, false, aug1, aug2, aug3);
+	self->AddItem(item_id, charges, equip, aug1, aug2, aug3);
 }
 
 void Lua_NPC::AddItem(int item_id, int charges, bool equip, int aug1, int aug2, int aug3, int aug4) {
 	Lua_Safe_Call_Void();
-	self->AddItem(item_id, charges, equip, false, aug1, aug2, aug3, aug4);
+	self->AddItem(item_id, charges, equip, aug1, aug2, aug3, aug4);
 }
 
 void Lua_NPC::AddItem(int item_id, int charges, bool equip, int aug1, int aug2, int aug3, int aug4, int aug5) {
 	Lua_Safe_Call_Void();
-	self->AddItem(item_id, charges, equip, false, aug1, aug2, aug3, aug4, aug5);
+	self->AddItem(item_id, charges, equip, aug1, aug2, aug3, aug4, aug5);
 }
 
 void Lua_NPC::AddItem(int item_id, int charges, bool equip, int aug1, int aug2, int aug3, int aug4, int aug5, int aug6) {
 	Lua_Safe_Call_Void();
-	self->AddItem(item_id, charges, equip, false, aug1, aug2, aug3, aug4, aug5, aug6);
+	self->AddItem(item_id, charges, equip, aug1, aug2, aug3, aug4, aug5, aug6);
 }
 
 void Lua_NPC::AddLootTable() {
@@ -75,14 +75,17 @@ void Lua_NPC::AddLootTable(int id) {
 
 void Lua_NPC::RemoveItem(int item_id) {
 	Lua_Safe_Call_Void();
-	ServerLootItem_Struct* sitem = self->GetItemByID(item_id);
-	self->RemoveItem(sitem);
+	self->RemoveItem(item_id);
 }
 
-void Lua_NPC::RemoveItem(int item_id, int slot) {
+void Lua_NPC::RemoveItem(int item_id, int quantity) {
 	Lua_Safe_Call_Void();
-	ServerLootItem_Struct* sitem = self->GetItem(slot, item_id);
-	self->RemoveItem(sitem);
+	self->RemoveItem(item_id, quantity);
+}
+
+void Lua_NPC::RemoveItem(int item_id, int quantity, int slot) {
+	Lua_Safe_Call_Void();
+	self->RemoveItem(item_id, quantity, slot);
 }
 
 void Lua_NPC::ClearItemList() {
@@ -669,10 +672,17 @@ luabind::scope lua_register_npc() {
 		.def("ApplyScaleByLevel", (void(Lua_NPC::*)(int))&Lua_NPC::ApplyScaleByLevel)
 		.def("AddItem", (void(Lua_NPC::*)(int,int))&Lua_NPC::AddItem)
 		.def("AddItem", (void(Lua_NPC::*)(int,int,bool))&Lua_NPC::AddItem)
+		.def("AddItem", (void(Lua_NPC::*)(int,int,bool,int))&Lua_NPC::AddItem)
+		.def("AddItem", (void(Lua_NPC::*)(int,int,bool,int,int))&Lua_NPC::AddItem)
+		.def("AddItem", (void(Lua_NPC::*)(int,int,bool,int,int,int))&Lua_NPC::AddItem)
+		.def("AddItem", (void(Lua_NPC::*)(int,int,bool,int,int,int,int))&Lua_NPC::AddItem)
+		.def("AddItem", (void(Lua_NPC::*)(int,int,bool,int,int,int,int,int))&Lua_NPC::AddItem)
+		.def("AddItem", (void(Lua_NPC::*)(int,int,bool,int,int,int,int,int,int))&Lua_NPC::AddItem)
 		.def("AddLootTable", (void(Lua_NPC::*)(void))&Lua_NPC::AddLootTable)
 		.def("AddLootTable", (void(Lua_NPC::*)(int))&Lua_NPC::AddLootTable)
 		.def("RemoveItem", (void(Lua_NPC::*)(int))&Lua_NPC::RemoveItem)
 		.def("RemoveItem", (void(Lua_NPC::*)(int,int))&Lua_NPC::RemoveItem)
+		.def("RemoveItem", (void(Lua_NPC::*)(int,int,int))&Lua_NPC::RemoveItem)
 		.def("ClearItemList", (void(Lua_NPC::*)(void))&Lua_NPC::ClearItemList)
 		.def("AddCash", (void(Lua_NPC::*)(int,int,int,int))&Lua_NPC::AddCash)
 		.def("RemoveCash", (void(Lua_NPC::*)(void))&Lua_NPC::RemoveCash)

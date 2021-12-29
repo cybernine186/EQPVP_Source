@@ -2683,7 +2683,7 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 				killer = killer->GetOwner();
 
 			if (killer->IsClient() && !killer->CastToClient()->GetGM())
-				this->CheckMinMaxLevel(killer);
+				this->CheckTrivialMinMaxLevelDrop(killer);
 		}
 		if (RuleB(Character, EnableXTargetting))
 			entity_list.RemoveFromAutoXTargets(this);
@@ -6376,7 +6376,8 @@ bool Mob::IsImmuneToMelee(Mob* attacker, int slot)
 	}
 	else if (attacker->IsNPC())
 	{
-		uint32 weaponID = attacker->CastToNPC()->GetEquipment(slot == EQ::invslot::slotSecondary ? MaterialSecondary : MaterialPrimary);
+		//uint32 weaponID = attacker->CastToNPC()->GetEquipment(slot == EQ::invslot::slotSecondary ? MaterialSecondary : MaterialPrimary);
+		uint32 weaponID = 1;
 
 		if (weaponID > 0)
 			weapon = database.GetItem(weaponID);

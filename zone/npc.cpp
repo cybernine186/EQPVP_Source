@@ -542,6 +542,19 @@ void NPC::SetTarget(Mob* mob) {
 	Mob::SetTarget(mob);
 }
 
+ServerLootItem_Struct* NPC::GetItem(int slot_id) {
+	ItemList::iterator cur,end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	for(; cur != end; ++cur) {
+		ServerLootItem_Struct* item = *cur;
+		if (item->equip_slot == slot_id) {
+			return item;
+		}
+	}
+	return(nullptr);
+}
+
 void NPC::RemoveItem(uint32 item_id, uint16 quantity, uint16 slot) {
 	ItemList::iterator cur,end;
 	cur = itemlist.begin();
@@ -568,6 +581,46 @@ void NPC::RemoveItem(uint32 item_id, uint16 quantity, uint16 slot) {
 	}
 }
 
+void NPC::CheckTrivialMinMaxLevelDrop(Mob *killer)
+{
+	if (killer == nullptr || !killer->IsClient()) {
+		return;
+	}
+
+	uint16 killer_level = killer->GetLevel();
+	uint8  material;
+
+	auto cur = itemlist.begin();
+	while (cur != itemlist.end()) {
+		if (!(*cur)) {
+			return;
+		}
+
+		uint16 trivial_min_level     = (*cur)->trivial_min_level;
+		uint16 trivial_max_level     = (*cur)->trivial_max_level;
+		bool   fits_trivial_criteria = (
+			(trivial_min_level > 0 && killer_level < trivial_min_level) ||
+			(trivial_max_level > 0 && killer_level > trivial_max_level)
+		);
+
+		if (fits_trivial_criteria) {
+			material = EQ::InventoryProfile::CalcMaterialFromSlot((*cur)->equip_slot);
+			if (material != EQ::textures::materialInvalid) {
+				SendWearChange(material);
+			}
+
+			cur = itemlist.erase(cur);
+			continue;
+		}
+		++cur;
+	}
+
+	UpdateEquipmentLight();
+	if (UpdateActiveLight()) {
+		SendAppearancePacket(AT_Light, GetActiveLightType());
+	}
+}
+
 void NPC::ForceRepop()
 {
 	if (respawn2 != nullptr)
@@ -579,6 +632,160 @@ void NPC::ForceRepop()
 	UpdateEquipmentLight();
 	if (UpdateActiveLight())
 		SendAppearancePacket(AT_Light, GetActiveLightType());
+}
+
+void NPC::ClearItemList() {
+	ItemList::iterator cur,end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	for(; cur != end; ++cur) {
+		ServerLootItem_Struct* item = *cur;
+		safe_delete(item);
+	}
+	itemlist.clear();
+
+	UpdateEquipmentLight();
+	if (UpdateActiveLight())
+		SendAppearancePacket(AT_Light, GetActiveLightType());
+}
+
+void NPC::QueryLoot(Client* to)
+{
+	to->Message(Chat::White, "| # Current Loot (%s) LootTableID: %i", GetName(), GetLoottableID());
+
+	int item_count = 0;
+	for (auto cur  = itemlist.begin(); cur != itemlist.end(); ++cur, ++item_count) {
+		if (!(*cur)) {
+			LogError("NPC::QueryLoot() - ItemList error, null item");
+			continue;
+		}
+		if (!(*cur)->item_id || !database.GetItem((*cur)->item_id)) {
+			LogError("NPC::QueryLoot() - Database error, invalid item");
+			continue;
+		}
+
+		EQ::SayLinkEngine linker;
+		linker.SetLinkType(EQ::saylink::SayLinkLootItem);
+		linker.SetLootData(*cur);
+
+		to->Message(
+			0,
+			"| -- Item %i: %s ID: %u min_level: %u max_level: %u",
+			item_count,
+			linker.GenerateLink().c_str(),
+			(*cur)->item_id,
+			(*cur)->trivial_min_level,
+			(*cur)->trivial_max_level
+		);
+	}
+
+	to->Message(Chat::White, "| %i Platinum %i Gold %i Silver %i Copper", platinum, gold, silver, copper);
+}
+
+bool NPC::HasItem(uint32 item_id) {
+	if (!database.GetItem(item_id)) {
+		return false;
+	}
+
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (!loot_item) {
+			LogError("NPC::HasItem() - ItemList error, null item");
+			continue;
+		}
+
+		if (!loot_item->item_id || !database.GetItem(loot_item->item_id)) {
+			LogError("NPC::HasItem() - Database error, invalid item");
+			continue;
+		}
+
+		if (loot_item->item_id == item_id) {
+			return true;
+		}
+	}
+	return false;
+}
+
+uint16 NPC::CountItem(uint32 item_id) {
+	uint16 item_count = 0;
+	if (!database.GetItem(item_id)) {
+		return item_count;
+	}
+
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (!loot_item) {
+			LogError("NPC::CountItem() - ItemList error, null item");
+			continue;
+		}
+
+		if (!loot_item->item_id || !database.GetItem(loot_item->item_id)) {
+			LogError("NPC::CountItem() - Database error, invalid item");
+			continue;
+		}
+
+		if (loot_item->item_id == item_id) {
+			item_count += loot_item->charges;
+		}
+	}
+	return item_count;
+}
+
+uint32 NPC::GetItemIDBySlot(uint16 loot_slot) {
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (loot_item->lootslot == loot_slot) {
+			return loot_item->item_id;
+		}
+	}
+	return 0;
+}
+
+uint16 NPC::GetFirstSlotByItemID(uint32 item_id) {
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (loot_item->item_id == item_id) {
+			return loot_item->lootslot;
+		}
+	}
+	return 0;
+}
+
+void NPC::AddCash(uint16 in_copper, uint16 in_silver, uint16 in_gold, uint16 in_platinum) {
+	if(in_copper >= 0)
+		copper = in_copper;
+	else
+		copper = 0;
+
+	if(in_silver >= 0)
+		silver = in_silver;
+	else
+		silver = 0;
+
+	if(in_gold >= 0)
+		gold = in_gold;
+	else
+		gold = 0;
+
+	if(in_platinum >= 0)
+		platinum = in_platinum;
+	else
+		platinum = 0;
+}
+
+void NPC::AddCash()
+{
+	copper   = zone->random.Int(1, 100);
+	silver   = zone->random.Int(1, 50);
+	gold     = zone->random.Int(1, 10);
+	platinum = zone->random.Int(1, 5);
+}
+
+void NPC::RemoveCash() {
+	copper = 0;
+	silver = 0;
+	gold = 0;
+	platinum = 0;
 }
 
 bool NPC::Process()
@@ -1487,6 +1694,58 @@ uint32 ZoneDatabase::NPCSpawnDB(uint8 command, const char* zone, uint32 zone_ver
 		}
 	}
 	return false;
+}
+
+int32 NPC::GetEquipmentMaterial(uint8 material_slot) const
+{
+	int32 texture_profile_material = GetTextureProfileMaterial(material_slot);
+
+	Log(Logs::Detail, Logs::MobAppearance, "NPC::GetEquipmentMaterial [%s] material_slot: %u",
+		this->clean_name,
+		material_slot
+	);
+
+	if (texture_profile_material > 0) {
+		return texture_profile_material;
+	}
+
+	if (material_slot >= EQ::textures::materialCount) {
+		return 0;
+	}
+
+	int16 invslot = EQ::InventoryProfile::CalcSlotFromMaterial(material_slot);
+	if (invslot == INVALID_INDEX) {
+		return 0;
+	}
+
+	if (equipment[invslot] == 0) {
+		switch (material_slot) {
+			case EQ::textures::armorHead:
+				return helmtexture;
+			case EQ::textures::armorChest:
+				return texture;
+			case EQ::textures::armorArms:
+				return armtexture;
+			case EQ::textures::armorWrist:
+				return bracertexture;
+			case EQ::textures::armorHands:
+				return handtexture;
+			case EQ::textures::armorLegs:
+				return legtexture;
+			case EQ::textures::armorFeet:
+				return feettexture;
+			case EQ::textures::weaponPrimary:
+				return d_melee_texture1;
+			case EQ::textures::weaponSecondary:
+				return d_melee_texture2;
+			default:
+				//they have nothing in the slot, and its not a special slot... they get nothing.
+				return (0);
+		}
+	}
+
+	//they have some loot item in this slot, pass it up to the default handler
+	return (Mob::GetEquipmentMaterial(material_slot));
 }
 
 uint32 NPC::GetMaxDamage(uint8 tlevel)
@@ -3209,6 +3468,394 @@ void NPC::RecalculateSkills()
 		}
 		else {
 			skills[EQ::skills::SkillDoubleAttack] = level * 5;
+		}
+	}
+}
+
+bool NPC::IsGuard()
+{
+	switch (GetRace()) {
+	case RT_GUARD:
+		if (GetTexture() == 1 || GetTexture() == 2)
+			return true;
+		break;
+	case RT_IKSAR_2:
+		if (GetTexture() == 1)
+			return true;
+		break;
+	case RT_GUARD_2:
+	case RT_GUARD_3:
+	case RT_GUARD_4:
+	case RT_HUMAN_3:
+	case RT_HALFLING_2:
+	case RT_ERUDITE_2:
+	case RT_BARBARIAN_2:
+	case RT_DARK_ELF_2:
+	case RT_TROLL_2:
+	case OGGOK_CITIZEN:
+	case RT_DWARF_2:
+		return true;
+	default:
+		break;
+	}
+	if (GetPrimaryFaction() == DB_FACTION_GEM_CHOPPERS || GetPrimaryFaction() == DB_FACTION_HERETICS || GetPrimaryFaction() == DB_FACTION_KING_AKANON) { //these 3 factions of guards use player races instead of their own races so we must define them by faction.
+		return true;
+	}
+	return false;
+}
+
+std::vector<int> NPC::GetLootList() {
+	std::vector<int> npc_items;
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (!loot_item) {
+			LogError("NPC::GetLootList() - ItemList error, null item");
+			continue;
+		}
+
+		if (std::find(npc_items.begin(), npc_items.end(), loot_item->item_id) != npc_items.end()) {
+			continue;
+		}
+		
+		npc_items.push_back(loot_item->item_id);
+	}
+	return npc_items;
+}
+
+bool NPC::HasQuestLootItem(int16 itemid)
+{
+	ItemList::iterator cur, end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	for (; cur != end; ++cur) {
+		ServerLootItem_Struct* sitem = *cur;
+		if (sitem && sitem->quest == 1 && sitem->item_id == itemid)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool NPC::HasPetLootItem(int16 itemid)
+{
+	ItemList::iterator cur, end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	for (; cur != end; ++cur) {
+		ServerLootItem_Struct* sitem = *cur;
+		if (sitem && sitem->pet == 1 && sitem->item_id == itemid)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool NPC::HasRequiredQuestLoot(int16 itemid1, int16 itemid2, int16 itemid3, int16 itemid4)
+{
+	if (itemid2 == 0 && itemid3 == 0 && itemid4 == 0)
+		return true;
+
+	uint8 item2count = 0, item3count = 0, item4count = 0, item1npc = 0, item2npc = 0, item3npc = 0, item4npc = 0;
+	uint8 item1count = 1;
+	if (itemid2 > 0)
+		item2count = 1;
+	if (itemid3 > 0)
+		item3count = 1;
+	if (itemid4 > 0)
+		item4count = 1;
+
+	if (itemid1 == itemid2 && itemid2 > 0)
+	{
+		item2count = item1count;
+		++item1count;
+		++item2count;
+	}
+	if (itemid1 == itemid3 && itemid3 > 0)
+	{
+		item3count = item1count;
+		++item1count;
+		++item3count;
+	}
+	if (itemid1 == itemid4 && itemid4 > 0)
+	{
+		item4count = item1count;
+		++item1count;
+		++item4count;
+	}
+
+	if (itemid2 == itemid3 && itemid2 > 0 && itemid3 > 0)
+	{
+		item3count = item2count;
+		++item2count;
+		++item3count;
+	}
+	if (itemid2 == itemid4 && itemid2 > 0 && itemid4 > 0)
+	{
+		item4count = item2count;
+		++item2count;
+		++item4count;
+	}
+
+	if (itemid3 == itemid4 && itemid3 > 0 && itemid4 > 0)
+	{
+		item4count = item3count;
+		++item3count;
+		++item4count;
+	}
+
+	ItemList::iterator cur, end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	for (; cur != end; ++cur) {
+		ServerLootItem_Struct* sitem = *cur;
+		if (sitem && sitem->quest == 1)
+		{
+			if (sitem->item_id == itemid1)
+				++item1npc;
+
+			if (sitem->item_id == itemid2 && itemid2 > 0)
+				++item2npc;
+
+			if (sitem->item_id == itemid3 && itemid3 > 0)
+				++item3npc;
+
+			if (sitem->item_id == itemid4 && itemid4 > 0)
+				++item4npc;
+		}
+	}
+
+	if (item1npc < item1count)
+	{
+		return false;
+	}
+
+	if (itemid2 > 0 && item2npc < item2count)
+		return false;
+
+	if (itemid3 > 0 && item3npc < item3count)
+		return false;
+
+	if (itemid4 > 0 && item4npc < item4count)
+		return false;
+
+	return true;
+}
+
+bool NPC::HasQuestLoot()
+{
+	ItemList::iterator cur, end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	for (; cur != end; ++cur) {
+		ServerLootItem_Struct* sitem = *cur;
+		if (sitem && sitem->quest == 1)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+void NPC::CleanQuestLootItems()
+{
+	//Removes nodrop or multiple quest loot items from a NPC before sending the corpse items to the client.
+
+	ItemList::iterator cur, end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	uint8 count = 0;
+	for (; cur != end; ++cur) {
+		ServerLootItem_Struct* sitem = *cur;
+		if (sitem && (sitem->quest == 1 || sitem->pet == 1))
+		{
+			uint8 count = CountQuestItem(sitem->item_id);
+			if (count > 1 && sitem->pet != 1)
+			{
+				RemoveItem(sitem->item_id, sitem->charges, sitem->equip_slot);
+				return;
+			}
+			else
+			{
+				const EQ::ItemData* item = database.GetItem(sitem->item_id);
+				if (item && item->NoDrop == 0)
+				{
+					RemoveItem(sitem->item_id, sitem->charges, sitem->equip_slot);
+					return;
+				}
+			}
+		}
+	}
+}
+
+uint8 NPC::CountQuestItem(uint16 itemid)
+{
+	ItemList::iterator cur, end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	uint8 count = 0;
+	for (; cur != end; ++cur)
+	{
+		ServerLootItem_Struct* sitem = *cur;
+		if (sitem && sitem->item_id == itemid)
+		{
+			++count;
+		}
+	}
+
+	return count;
+}
+
+uint8 NPC::CountQuestItems()
+{
+	ItemList::iterator cur, end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	uint8 count = 0;
+	for (; cur != end; ++cur)
+	{
+		ServerLootItem_Struct* sitem = *cur;
+		if (sitem && sitem->quest == 1)
+		{
+			++count;
+		}
+	}
+
+	return count;
+}
+
+bool NPC::RemoveQuestLootItems(int16 itemid)
+{
+	ItemList::iterator cur, end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	for (; cur != end; ++cur) {
+		ServerLootItem_Struct* sitem = *cur;
+		if (sitem && sitem->quest == 1) {
+			if (itemid == 0 || itemid == sitem->item_id)
+			{
+				RemoveItem(sitem->item_id);
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+bool NPC::RemovePetLootItems(int16 itemid)
+{
+	ItemList::iterator cur, end;
+	cur = itemlist.begin();
+	end = itemlist.end();
+	for (; cur != end; ++cur) {
+		ServerLootItem_Struct* sitem = *cur;
+		if (sitem && sitem->pet == 1) {
+			if (itemid == 0 || itemid == sitem->item_id)
+			{
+				RemoveItem(sitem->item_id, sitem->charges, sitem->equip_slot);
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+bool NPC::AddQuestLoot(int16 itemid, int8 charges)
+{
+	const EQ::ItemData* item = database.GetItem(itemid);
+	if (item)
+	{
+		AddLootDrop(
+			item,
+			&itemlist,
+			NPC::NewLootDropEntry(),
+			false,
+			true
+		);
+		Log(Logs::General, Logs::Trading, "Adding item %d to the NPC's loot marked as quest.", itemid);
+		if (itemid > 0 && HasPetLootItem(itemid))
+		{
+			Log(Logs::General, Logs::Trading, "Deleting quest item %d from NPC's pet loot.", itemid);
+			RemovePetLootItems(itemid);
+		}
+	}
+	else
+		return false;
+
+	return true;
+}
+
+bool NPC::AddPetLoot(int16 itemid, int8 charges, bool fromquest)
+{
+	const EQ::ItemData* item = database.GetItem(itemid);
+
+	if (!item)
+		return false;
+
+	bool valid = (item->NoDrop != 0 && (!charmed || (charmed && CountQuestItem(item->ID) == 0)));
+	if (!fromquest || valid)
+	{
+		if (item)
+		{
+			AddLootDrop(
+				item,
+				&itemlist,
+				NPC::NewLootDropEntry(),
+				true,
+				true,
+				false,
+				true
+			);
+
+			LogTrading("Adding item [{}] to the NPC's loot marked as pet.", itemid);
+			return true;
+		}
+	}
+	else
+	{
+		LogTrading("Item [{}] is a duplicate or no drop. Deleting...", itemid);
+		return false;
+	}
+
+	return false;
+}
+
+void NPC::DeleteQuestLoot(int16 itemid1, int16 itemid2, int16 itemid3, int16 itemid4)
+{
+	LogTrading("DeleteQuestLoot(): item1 [{}], item2 [{}], item3 [{}], item4 [{}]", itemid1, itemid2, itemid3, itemid4);
+
+	int16 items = itemlist.size();
+	for (int i = 0; i < items; ++i)
+	{
+		if (itemid1 == 0)
+		{
+			if (!RemoveQuestLootItems(itemid1))
+				break;
+		}
+		else
+		{
+			if (itemid1 != 0)
+			{
+				RemoveQuestLootItems(itemid1);
+			}
+			if (itemid2 != 0)
+			{
+				RemoveQuestLootItems(itemid2);
+			}
+			if (itemid3 != 0)
+			{
+				RemoveQuestLootItems(itemid3);
+			}
+			if (itemid4 != 0)
+			{
+				RemoveQuestLootItems(itemid4);
+			}
 		}
 	}
 }
