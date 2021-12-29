@@ -107,7 +107,6 @@ class NPC : public Mob
 public:
 	static NPC* SpawnNPC(const char* spawncommand, const glm::vec4& position, Client* client = nullptr);
 	static bool	SpawnZoneController();
-	static int8 GetAILevel(bool iForceReRead = false);
 
 	NPC(const NPCType* npc_type_data, Spawn2* respawn, const glm::vec4& position, GravityBehavior iflymode, bool IsCorpse = false);
 
@@ -188,8 +187,6 @@ public:
 
 	void	GetPetState(SpellBuff_Struct *buffs, uint32 *items, char *name);
 	void	SetPetState(SpellBuff_Struct *buffs, uint32 *items);
-	void	InteractiveChat(uint8 chan_num, uint8 language, const char * message, const char* targetname,Mob* sender);
-	void	TakenAction(uint8 action,Mob* actiontaker);
 	virtual void SpellProcess();
 	virtual void FillSpawnStruct(NewSpawn_Struct* ns, Mob* ForWho);
 
@@ -624,7 +621,6 @@ protected:
 
 	//waypoint crap:
 	std::vector<wplist> Waypoints;
-	void _ClearWaypints();
 	int max_wp;
 	int save_wp;
 	glm::vec4 m_GuardPoint;
