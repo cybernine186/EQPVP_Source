@@ -1683,6 +1683,28 @@ bool Lua_Client::HasExpeditionLockout(std::string expedition_name, std::string e
     return self->HasExpeditionLockout(expedition_name, event_name);
 }
 
+
+double Lua_Client::GetAAEXPModifier(uint32 zone_id) {
+	Lua_Safe_Call_Real();
+	return self->GetAAEXPModifier(zone_id);
+}
+
+double Lua_Client::GetEXPModifier(uint32 zone_id) {
+	Lua_Safe_Call_Real();
+	return self->GetEXPModifier(zone_id);
+}
+
+void Lua_Client::SetAAEXPModifier(uint32 zone_id, double aa_modifier) {
+	Lua_Safe_Call_Void();
+	self->SetAAEXPModifier(zone_id, aa_modifier);
+}
+
+void Lua_Client::SetEXPModifier(uint32 zone_id, double exp_modifier) {
+	Lua_Safe_Call_Void();
+	self->SetEXPModifier(zone_id, exp_modifier);
+}
+
+
 void Lua_Client::EnableAreaHPRegen(int value)
 {
 	Lua_Safe_Call_Void();
@@ -2095,7 +2117,11 @@ luabind::scope lua_register_client() {
         .def("HasExpeditionLockout", (bool(Lua_Client::*)(std::string, std::string))&Lua_Client::HasExpeditionLockout)
         .def("MovePCDynamicZone", (void(Lua_Client::*)(uint32))&Lua_Client::MovePCDynamicZone)
         .def("MovePCDynamicZone", (void(Lua_Client::*)(std::string))&Lua_Client::MovePCDynamicZone)
-		.def("SetHideMe", (void(Lua_Client::*)(bool))&Lua_Client::SetHideMe);
+		.def("SetHideMe", (void(Lua_Client::*)(bool))&Lua_Client::SetHideMe)
+		.def("GetAAEXPModifier", (double(Lua_Client::*)(uint32))&Lua_Client::GetAAEXPModifier)
+		.def("GetEXPModifier", (double(Lua_Client::*)(uint32))&Lua_Client::GetEXPModifier)
+		.def("SetAAEXPModifier", (void(Lua_Client::*)(uint32,double))&Lua_Client::SetAAEXPModifier)
+		.def("SetEXPModifier", (void(Lua_Client::*)(uint32,double))&Lua_Client::SetEXPModifier);
 }
 
 luabind::scope lua_register_inventory_where() {

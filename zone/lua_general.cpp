@@ -1752,7 +1752,22 @@ Lua_Expedition lua_get_expedition() {
 }
 
 Lua_Expedition lua_get_expedition_by_char_id(uint32 char_id) {
-    return quest_manager.GetExpeditionByCharID(char_id);
+	return Expedition::FindCachedExpeditionByCharacterID(char_id);
+}
+double lua_get_aa_exp_modifier_by_char_id(uint32 character_id, uint32 zone_id) {
+	return database.GetAAEXPModifier(character_id, zone_id);
+}
+
+double lua_get_exp_modifier_by_char_id(uint32 character_id, uint32 zone_id) {
+	return database.GetEXPModifier(character_id, zone_id);
+}
+
+void lua_set_aa_exp_modifier_by_char_id(uint32 character_id, uint32 zone_id, double aa_modifier) {
+	database.SetAAEXPModifier(character_id, zone_id, aa_modifier);
+}
+
+void lua_set_exp_modifier_by_char_id(uint32 character_id, uint32 zone_id, double exp_modifier) {
+	database.SetEXPModifier(character_id, zone_id, exp_modifier);
 }
 
 Lua_Expedition lua_get_expedition_by_instance_id(uint32 instance_id) {
@@ -2182,6 +2197,10 @@ luabind::scope lua_register_general() {
 		luabind::def("debug", (void(*)(std::string))&lua_debug),
 		luabind::def("debug", (void(*)(std::string, int))&lua_debug),
 		luabind::def("log_combat", (void(*)(std::string))&lua_log_combat),
+		luabind::def("get_aa_exp_modifier_by_char_id", &lua_get_aa_exp_modifier_by_char_id),
+		luabind::def("get_exp_modifier_by_char_id", &lua_get_exp_modifier_by_char_id),
+		luabind::def("set_aa_exp_modifier_by_char_id", &lua_set_aa_exp_modifier_by_char_id),
+		luabind::def("set_exp_modifier_by_char_id", &lua_set_exp_modifier_by_char_id),
         luabind::def("get_expedition", (Lua_Expedition(*)())&lua_get_expedition),
         luabind::def("get_expedition_by_char_id", (Lua_Expedition(*)(uint32 char_id))&lua_get_expedition_by_char_id),
         luabind::def("get_expedition_by_instance_id", (Lua_Expedition(*)(uint32 instance_id))&lua_get_expedition_by_instance_id),

@@ -30,7 +30,6 @@
 #include "quest_parser_collection.h"
 #include "lua_parser.h"
 #include "string_ids.h"
-#include "../world/client.h"
 
 #ifdef BOTS
 #include "bot.h"
@@ -195,6 +194,17 @@ uint32 Client::CalcEXP(uint8 conlevel) {
 		}
 	}
 
+	if (RuleR(Character, FinalExpMultiplier) >= 0) {
+		in_add_exp *= RuleR(Character, FinalExpMultiplier);
+	}
+
+	// Limit the amount of XP per kill if enabled, default disabled
+	if (RuleB(Character, LimitXPPerKill))
+	{
+		if (in_add_exp > (GetEXPForLevel(GetLevel() + 1) * RuleR(Character, MaxXPPerKill)))
+			in_add_exp = (GetEXPForLevel(GetLevel() + 1) * RuleR(Character, MaxXPPerKill));
+	}
+	
 	return in_add_exp;
 }
 
@@ -318,6 +328,14 @@ void Client::CalculateStandardAAExp(uint32 &add_aaxp, uint8 conlevel, bool resex
 		if (zone->level_exp_mod[GetLevel()].ExpMod) {
 			add_aaxp *= zone->level_exp_mod[GetLevel()].AAExpMod;
 		}
+	}
+
+	if (RuleR(Character, FinalExpMultiplier) >= 0) {
+		add_aaxp *= RuleR(Character, FinalExpMultiplier);
+	}
+
+	if (RuleB(Character, EnableCharacterEXPMods)) {
+		add_aaxp *= GetAAEXPModifier(this->GetZoneID());
 	}
 
 	add_aaxp = (uint32)(RuleR(Character, AAExpMultiplier) * add_aaxp * aatotalmod);
@@ -480,16 +498,22 @@ void Client::CalculateExp(uint32 in_add_exp, uint32 &add_exp, uint32 &add_aaxp, 
         add_exp = add_exp * RuleR(Character, ExpInstanceMultiplier);
     }
 
-    uint32 requiredxp = GetEXPForLevel(GetLevel() + 1) - GetEXPForLevel(GetLevel());
-    float xp_cap = (float)requiredxp * 0.11f; //11% of total XP is our cap
-         
-    if(add_exp > xp_cap) {
-        add_exp = xp_cap;
-    }
+	if (RuleR(Character, FinalExpMultiplier) >= 0) {
+		add_exp *= RuleR(Character, FinalExpMultiplier);
+	}
 
-//            if(aaexp > xp_cap)
-//                aaexp = xp_cap;
+	if (RuleB(Character, EnableCharacterEXPMods)) {
+		add_exp *= GetEXPModifier(this->GetZoneID());
+	}
 
+	// Limit the amount of XP per kill if enabled, default disabled
+	if (RuleB(Character, LimitXPPerKill))
+	{
+		int expcapamount = (GetEXPForLevel(GetLevel() + 1) - GetEXPForLevel(GetLevel())) * RuleR(Character, MaxXPPerKill);
+		if (add_exp > expcapamount)
+			add_exp = expcapamount;
+	}
+	
 	add_exp = GetEXP() + add_exp;
 }
 
@@ -551,7 +575,7 @@ void Client::AddEXP(uint32 in_add_exp, uint8 conlevel, bool resexp) {
 	}
 
 	// AA Sanity Checking for players who set aa exp and deleveled below allowed aa level.
-	if (GetLevel() <= 58 && m_epp.perAA > 0) {
+	if (GetLevel() <= 50 && m_epp.perAA > 0) {
 		Message(Chat::Yellow, "You are below the level allowed to gain AA Experience. AA Experience set to 0%");
 		aaexp = 0;
 		m_epp.perAA = 0;
@@ -601,22 +625,22 @@ void Client::SetEXP(uint32 set_exp, uint32 set_aaxp, bool isrezzexp) {
 		}
 
 		if (isrezzexp) {
-			if (RuleI(Character, ShowExpValues) > 0) 
+			if (RuleI(Character, ShowExpValues) > 0)
 				Message(Chat::Experience, "You regain %s experience from resurrection. %s", exp_amount_message.c_str(), exp_percent_message.c_str());
 			else MessageString(Chat::Experience, REZ_REGAIN);
 		} else {
 			if (membercount > 1) {
-				if (RuleI(Character, ShowExpValues) > 0) 
+				if (RuleI(Character, ShowExpValues) > 0)
 					Message(Chat::Experience, "You have gained %s party experience! %s", exp_amount_message.c_str(), exp_percent_message.c_str());
 				else MessageString(Chat::Experience, GAIN_GROUPXP);
 			}
 			else if (IsRaidGrouped()) {
-				if (RuleI(Character, ShowExpValues) > 0) 
+				if (RuleI(Character, ShowExpValues) > 0)
 					Message(Chat::Experience, "You have gained %s raid experience! %s", exp_amount_message.c_str(), exp_percent_message.c_str());
 				else MessageString(Chat::Experience, GAIN_RAIDEXP);
-			} 
+			}
 			else {
-				if (RuleI(Character, ShowExpValues) > 0) 
+				if (RuleI(Character, ShowExpValues) > 0)
 					Message(Chat::Experience, "You have gained %s experience! %s", exp_amount_message.c_str(), exp_percent_message.c_str());
 				else MessageString(Chat::Experience, GAIN_XP);
 			}
@@ -690,12 +714,22 @@ void Client::SetEXP(uint32 set_exp, uint32 set_aaxp, bool isrezzexp) {
 		m_pp.aapoints += last_unspentAA;
 
 		//figure out how many points were actually gained
-		/*uint32 gained = m_pp.aapoints - last_unspentAA;*/	//unused
+		uint32 gained = (m_pp.aapoints - last_unspentAA);
 
 		//Message(Chat::Yellow, "You have gained %d skill points!!", m_pp.aapoints - last_unspentAA);
-		char val1[20]={0};
-		MessageString(Chat::Experience, GAIN_ABILITY_POINT, ConvertArray(m_pp.aapoints, val1),m_pp.aapoints == 1 ? "" : "(s)");	//You have gained an ability point! You now have %1 ability point%2.
-		
+		char val1[20] = { 0 };
+		char val2[20] = { 0 };
+		if (gained == 1 && m_pp.aapoints == 1)
+			MessageString(Chat::Experience, GAIN_SINGLE_AA_SINGLE_AA, ConvertArray(m_pp.aapoints, val1)); //You have gained an ability point!  You now have %1 ability point.
+		else if (gained == 1 && m_pp.aapoints > 1)
+			MessageString(Chat::Experience, GAIN_SINGLE_AA_MULTI_AA, ConvertArray(m_pp.aapoints, val1)); //You have gained an ability point!  You now have %1 ability points.
+		else
+			MessageString(Chat::Experience, GAIN_MULTI_AA_MULTI_AA, ConvertArray(gained, val1), ConvertArray(m_pp.aapoints, val2)); //You have gained %1 ability point(s)!  You now have %2 ability point(s).
+			
+		if (RuleB(AA, SoundForAAEarned)) {
+			SendSound();
+		}
+
 		/* QS: PlayerLogAARate */
 		if (RuleB(QueryServ, PlayerLogAARate)){
 			int add_points = (m_pp.aapoints - last_unspentAA);
@@ -836,7 +870,7 @@ void Client::SetLevel(uint8 set_level, bool command)
 		/* QS: PlayerLogLevels */
 		if (RuleB(QueryServ, PlayerLogLevels)){
 			std::string event_desc = StringFormat("Leveled UP :: to Level:%i from Level:%i in zoneid:%i instid:%i", set_level, m_pp.level, this->GetZoneID(), this->GetInstanceID());
-			QServ->PlayerLogEvent(Player_Log_Levels, this->CharacterID(), event_desc); 
+			QServ->PlayerLogEvent(Player_Log_Levels, this->CharacterID(), event_desc);
 		}
 	}
 	else if (set_level < m_pp.level){
@@ -1018,6 +1052,10 @@ void Client::AddLevelBasedExp(uint8 exp_percentage, uint8 max_level, bool ignore
 		}
 	}
 
+	if (RuleR(Character, FinalExpMultiplier) >= 0) {
+		award *= RuleR(Character, FinalExpMultiplier);
+	}
+
 	uint32 newexp = GetEXP() + award;
 	SetEXP(newexp, GetAAXP());
 }
@@ -1045,7 +1083,7 @@ void Group::SplitExp(uint32 exp, Mob* other) {
 
 	float groupmod = 1.00;
 	if (membercount > 1 && membercount <= 6)
-		groupmod += RuleR(Character, GroupExpBonusPerMember) * static_cast<float>(membercount - 1);		// 0.1 currently per extra member
+		groupmod += RuleR(Character, GroupExpBonusPerMember) * static_cast<float>(membercount - 1);
 
 	if(membercount > 1 &&  membercount <= 6)
 		groupexp = (uint32)((float)exp * groupmod * (RuleR(Character, GroupExpMultiplier)));
@@ -1243,7 +1281,7 @@ uint32 Client::GetCharMaxLevelFromQGlobal() {
 	while(iter != globalMap.end()) {
 		if((*iter).name.compare("CharMaxLevel") == 0){
 			return atoi((*iter).value.c_str());
-		} 
+		}
 		++iter;
 		++gcount;
 	}
