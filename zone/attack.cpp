@@ -3773,7 +3773,7 @@ void Mob::CommonDamage(Mob* attacker, int &damage, const uint16 spell_id, const 
 		}
 
 		//final damage has been determined.
-
+		LogHPUpdate("GetHP() [{}], damage [{}], SetHP [{}]", GetHP(), damage, GetHP() - damage);
 		SetHP(GetHP() - damage);
 
 		if (HasDied()) {

@@ -357,6 +357,19 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 				entity->CastToClient()->SetZoning(false);
 			}
 			else {
+				if (RuleB(RoZ, EnableAntiplug) && ztz->requested_zone_id != zone->GetZoneID())
+				{
+					LogInfo("Sending antiplug packet to world for [{}]", entity->CastToClient()->GetCleanName());
+					auto plugpack = new ServerPacket(ServerOP_AntiplugZoneNotification, sizeof(AntiplugZoneNotification_Struct));
+					AntiplugZoneNotification_Struct* ap = (AntiplugZoneNotification_Struct*)plugpack->pBuffer;
+
+					ap->zone_id = ztz->requested_zone_id;
+					ap->login_id = entity->CastToClient()->AccountID();
+					strcpy(ap->CharName, entity->CastToClient()->GetCleanName());
+					worldserver.SendPacket(plugpack);
+
+					delete plugpack;
+				}
 				entity->CastToClient()->UpdateWho(1);
 				strn0cpy(zc2->char_name, entity->CastToMob()->GetName(), 64);
 				zc2->zoneID = ztz->requested_zone_id;
@@ -403,6 +416,7 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 				ztz->response = -1;
 			else {
 				ztz->response = 1;
+				//zone->AddPlugEntry(std::string(ztz->name)); // Anti-Plug - Secrets suggested trying this if the other change didn't work
 				// since they asked about comming, lets assume they are on their way and not shut down.
 				zone->StartShutdownTimer(AUTHENTICATION_TIMEOUT * 1000);
 			}

@@ -313,19 +313,6 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 			//if (target_zone_id == 71)
 				//BuffFadeAll(); // airplane buff strip, disabled for 2.0
 			
-			if (RuleB(RoZ, EnableAntiplug) && target_zone_id != zone->GetZoneID())
-			{
-				LogInfo("Sending antiplug packet to world for [{}]", GetName());
-				auto plugpack = new ServerPacket(ServerOP_AntiplugZoneNotification, sizeof(AntiplugZoneNotification_Struct));
-				AntiplugZoneNotification_Struct *ap = (AntiplugZoneNotification_Struct *)plugpack->pBuffer;
-				
-				ap->zone_id = target_zone_id;
-				ap->login_id = LSAccountID();
-				strcpy(ap->CharName, GetName());
-				worldserver.SendPacket(plugpack);
-				
-				delete plugpack;
-			}
 			
 			DoZoneSuccess(zc, target_zone_id, target_instance_id, dest_x, dest_y, dest_z, dest_h, ignorerestrictions);
 		}
@@ -938,7 +925,7 @@ void Client::LoadZoneFlags() {
 			if (mypet->GetHP() > mypet->GetMaxHP() * RuleI(RoZ, PetZoneHP) / 100)
 			{
 				mypet->SetHP(mypet->GetMaxHP() * RuleI(RoZ, PetZoneHP) / 100);
-				mypet->SendHPUpdate(false, true);
+				mypet->SendHPUpdate(true);
 			}
 			if (RuleB(RoZ, PetClearBuffsOnZone))
 				mypet->BuffFadeAll();
