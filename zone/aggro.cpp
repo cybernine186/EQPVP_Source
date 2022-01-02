@@ -1389,24 +1389,18 @@ bool Mob::PassCharismaCheck(Mob* caster, uint16 spell_id) {
 	float resist_check = 0;
 
 	if(IsCharmSpell(spell_id)) {
-		if (zone->GetZoneID() == 151 && GetY() <= -1200)
-			return false;
-		if (spells[spell_id].no_resist || spell_id == 725 || spell_id == 750) //If charm spell has this set(-1), it can not break till end of duration.
+
+		if (spells[spell_id].no_resist) //If charm spell has this set(-1), it can not break till end of duration.
 			return true;
 
-		/*
 		//1: The mob has a default 25% chance of being allowed a resistance check against the charm.
 		if (zone->random.Int(0, 99) > RuleI(Spells, CharmBreakCheckChance))
 			return true;
-		*/
-		resist_check = CheckResistSpell(spells[spell_id].resisttype, spell_id, caster, this, false,0, true, true);
 
-		/*
 		if (RuleB(Spells, CharismaCharmDuration))
 			resist_check = ResistSpell(spells[spell_id].resisttype, spell_id, caster,false,0,true,true);
 		else
 			resist_check = ResistSpell(spells[spell_id].resisttype, spell_id, caster, false,0, false, true);
-		*/
 
 		//2: The mob makes a resistance check against the charm
 		if (resist_check == 100)
