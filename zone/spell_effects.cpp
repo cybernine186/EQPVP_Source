@@ -1004,20 +1004,20 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 
 						int MessageID = SENSE_UNDEAD;
 
-						if (effect == SE_SenseSummoned)
+						if(effect == SE_SenseSummoned)
 						{
 							bt = BT_Summoned;
 							MessageID = SENSE_SUMMONED;
 						}
-						else if (effect == SE_SenseAnimals)
+						else if(effect == SE_SenseAnimals)
 						{
 							bt = BT_Animal;
 							MessageID = SENSE_ANIMAL;
 						}
 
-						Mob *ClosestMob = entity_list.GetClosestMobByBodyType(this, bt);
+						Mob *ClosestMob = entity_list.GetClosestMobByBodyType(this, bt, true);
 
-						if (ClosestMob)
+						if(ClosestMob)
 						{
 							MessageString(Chat::Spells, MessageID);
 							SetHeading(CalculateHeadingToTarget(ClosestMob->GetX(), ClosestMob->GetY()));
