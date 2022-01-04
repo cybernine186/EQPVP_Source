@@ -1555,19 +1555,22 @@ bool Zone::Process() {
 	{
 		std::list<PlugEntry*> toRemove;
 		for (PlugEntry* plug : plug_entries)
-		{
-			if (plug && plug->Check())
+        {
+ 			if (plug && plug->Check() && plug->GetName().size() >= 2)
+            {
+                LogInfo("Loading client plug.");
+                LoadClientPlug(std::string(plug->GetName()));
+                toRemove.push_back(plug);
+            }
+			else if(plug && plug->GetName().size() < 2)
 			{
-				LogInfo("Loading client plug.");
-				LoadClientPlug(std::string(plug->GetName()));
-				toRemove.push_back(plug);
-			}
-		}
-
+	                toRemove.push_back(plug);
+	        }
+	    }
 		for (PlugEntry* plug : toRemove)
 		{
-			LogInfo("Removed client plug [{}].", plug->GetName());
-			std::string name = plug ? plug->GetName() : "";
+			std::string name = plug ? plug->GetName() : " ";
+			LogInfo("Removed client plug [{}].", name.c_str());
 			RemovePlugEntry(name);
 		}
 	}
