@@ -1144,7 +1144,14 @@ void SharedDatabase::LoadItems(void *data, uint32 size, int32 items, uint32 max_
 		item.Worn.Type = (uint8)atoul(row[ItemField::worntype]);
 		item.Worn.Level = (uint8)atoul(row[ItemField::wornlevel]);
 		item.Worn.Level2 = (uint8)atoul(row[ItemField::wornlevel2]);
-		item.Focus.Effect = (int32)atoul(row[ItemField::focuseffect]);
+
+		if (RuleI(Expansion, CurrentExpansion) >= atoul(row[ItemField::focus_min_expansion]))
+		{
+			item.Focus.Effect = (int32)atoul(row[ItemField::focuseffect]); 
+		} else {
+			item.Focus.Effect = 0;
+		}
+
 		item.Focus.Type = (uint8)atoul(row[ItemField::focustype]);
 		item.Focus.Level = (uint8)atoul(row[ItemField::focuslevel]);
 		item.Focus.Level2 = (uint8)atoul(row[ItemField::focuslevel2]);
