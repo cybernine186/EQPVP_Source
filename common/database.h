@@ -143,8 +143,10 @@ public:
 
 	void	GetAccountName(uint32 accountid, char* name, uint32* oLSAccountID = 0);
 	void	GetCharName(uint32 char_id, char* name);
-	const char *GetCharNameByID(uint32 char_id);
-	const char *GetNPCNameByID(uint32 npc_id);
+	std::string GetCharNameByID(uint32 char_id);
+	std::string GetCharClassByID(uint32 char_id);
+	std::string GetNPCNameByID(uint32 npc_id);
+	std::string GetCleanNPCNameByID(uint32 npc_id);
 	void	LoginIP(uint32 AccountID, const char* LoginIP);
 
 	/* Instancing */
@@ -198,16 +200,12 @@ public:
 	uint32	CreateAccount(const char* name, const char* password, int16 status, const char* loginserver, uint32 lsaccount_id);
 	uint32	GetAccountIDFromLSID(const std::string& in_loginserver_id, uint32 in_loginserver_account_id, char* in_account_name = 0, int16* in_status = 0);
 	uint8	GetAgreementFlag(uint32 acctid);
-
 	void	GetAccountFromID(uint32 id, char* oAccountName, int16* oStatus);
 	void	SetAgreementFlag(uint32 acctid);
-	
-	bool    SaveHackerProcesses(std::string processName, uint32 accountId, std::string accountName, std::string ipAddr);
-
-	int		GetIPExemption(std::string account_ip);
-
+	int     GetIPExemption(std::string account_ip);
+	void    SetIPExemption(std::string account_ip, int exemption_amount);
+	int		SharedAccountCount(int account, int account2);
 	int		GetInstanceID(uint32 char_id, uint32 zone_id);
-
 
 	/* Groups */
 

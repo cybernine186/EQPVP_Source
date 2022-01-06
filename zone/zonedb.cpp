@@ -1130,6 +1130,9 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		"pvp_best_kill_streak,      "
 		"pvp_worst_death_streak,    "
 		"pvp_current_kill_streak,   "
+		"pvp_current_death_streak,  "
+		"pvp_infamy,		    "
+		"pvp_vitality,		    "
 		"aa_points_spent,           "
 		"aa_exp,                    "
 		"aa_points,                 "
@@ -1140,8 +1143,7 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		"`e_aa_effects`,			"
 		"`e_percent_to_aa`,			"
 		"`e_expended_aa_spent`,		"
-		"`e_last_invsnapshot`,		"
-		"`elo`						"
+		"`e_last_invsnapshot`		"
 		"FROM                       "
 		"character_data             "
 		"WHERE `id` = %i         ", character_id);
@@ -1228,6 +1230,9 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		pp->PVPBestKillStreak = atoi(row[r]); r++;								 // "pvp_best_kill_streak,      "
 		pp->PVPWorstDeathStreak = atoi(row[r]); r++;							 // "pvp_worst_death_streak,    "
 		pp->PVPCurrentKillStreak = atoi(row[r]); r++;							 // "pvp_current_kill_streak,   "
+		pp->PVPCurrentDeathStreak = atoi(row[r]); r++;							 // "pvp_current_death_streak,  "
+		pp->PVPInfamy = atoi(row[r]); r++;								 // "pvp_infamy,  "
+		pp->PVPVitality = atoi(row[r]); r++;								 // "pvp_vitality,  "
 		pp->aapoints_spent = atoi(row[r]); r++;									 // "aa_points_spent,           "
 		pp->expAA = atoi(row[r]); r++;											 // "aa_exp,                    "
 		pp->aapoints = atoi(row[r]); r++;										 // "aa_points,                 "
@@ -1238,8 +1243,7 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		m_epp->aa_effects = atoi(row[r]); r++;									 // "`e_aa_effects`,			"
 		m_epp->perAA = atoi(row[r]); r++;										 // "`e_percent_to_aa`,			"
 		m_epp->expended_aa = atoi(row[r]); r++;									 // "`e_expended_aa_spent`,		"
-		m_epp->last_invsnapshot_time = atoul(row[r]); r++;						 // "`e_last_invsnapshot`,		"
-		m_epp->elo = atoi(row[r]); r++;											 // "`elo`						"
+		m_epp->last_invsnapshot_time = atoul(row[r]); r++;						 // "`e_last_invsnapshot`		"
 		m_epp->next_invsnapshot_time = m_epp->last_invsnapshot_time + (RuleI(Character, InvSnapshotMinIntervalM) * 60);
 	}
 	return true;
@@ -1739,6 +1743,9 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		" pvp_best_kill_streak,      "
 		" pvp_worst_death_streak,    "
 		" pvp_current_kill_streak,   "
+		" pvp_current_death_streak,  "
+		" pvp_infamy,		     "
+		" pvp_vitality,		     "
 		" aa_points_spent,           "
 		" aa_exp,                    "
 		" aa_points,                 "
@@ -1750,8 +1757,7 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		" e_percent_to_aa,			 "
 		" e_expended_aa_spent,		 "
 		" e_last_invsnapshot,		 "
-		" mailkey,					 "
-		" elo						 "
+		" mailkey					 "
 		")							 "
 		"VALUES ("
 		"%u,"  // id																" id,                        "
@@ -1837,6 +1843,9 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		"%u,"  // pvp_best_kill_streak		  pp->PVPBestKillStreak,				" pvp_best_kill_streak,      "
 		"%u,"  // pvp_worst_death_streak	  pp->PVPWorstDeathStreak,				" pvp_worst_death_streak,    "
 		"%u,"  // pvp_current_kill_streak	  pp->PVPCurrentKillStreak,				" pvp_current_kill_streak,   "
+		"%u,"  // pvp_current_death_streak	  pp->PVPCurrentDeathStreak,				" pvp_current_death_streak,  "
+		"%u,"  // pvp_infamy                  pp->PVPInfamy,					" pvp_infamy, "
+		"%u,"  // pvp_vitality                pp->PVPVitality,					" pvp_vitality, "
 		"%u,"  // aa_points_spent			  pp->aapoints_spent,					" aa_points_spent,           "
 		"%u,"  // aa_exp					  pp->expAA,							" aa_exp,                    "
 		"%u,"  // aa_points					  pp->aapoints,							" aa_points,                 "
@@ -1848,8 +1857,7 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		"%u,"  // e_percent_to_aa
 		"%u,"  // e_expended_aa_spent
 		"%u,"  // e_last_invsnapshot
-		"'%s'," // mailkey					  mail_key
-		"%u"   // elo
+		"'%s'" // mailkey					  mail_key
 		")",
 		character_id,					  // " id,                        "
 		account_id,						  // " account_id,                "
@@ -1934,6 +1942,9 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		pp->PVPBestKillStreak,			  // " pvp_best_kill_streak,      "
 		pp->PVPWorstDeathStreak,		  // " pvp_worst_death_streak,    "
 		pp->PVPCurrentKillStreak,		  // " pvp_current_kill_streak,   "
+		pp->PVPCurrentDeathStreak,		  // " pvp_current_death_streak,  "
+		pp->PVPInfamy,				  // " pvp_infamy, "
+		pp->PVPVitality,			  // " pvp_vitality, "
 		pp->aapoints_spent,				  // " aa_points_spent,           "
 		pp->expAA,						  // " aa_exp,                    "
 		pp->aapoints,					  // " aa_points,                 "
@@ -1945,8 +1956,7 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		m_epp->perAA,
 		m_epp->expended_aa,
 		m_epp->last_invsnapshot_time,
-		mail_key.c_str(),
-		m_epp->elo
+		mail_key.c_str()
 	);
 	auto results = database.QueryDatabase(query);
 	LogDebug("ZoneDatabase::SaveCharacterData [{}], done Took [{}] seconds", character_id, ((float)(std::clock() - t)) / CLOCKS_PER_SEC);
@@ -3667,14 +3677,14 @@ void ZoneDatabase::SaveBuffs(Client *client) {
 		query = StringFormat("INSERT INTO `character_buffs` (character_id, slot_id, spell_id, "
                             "caster_level, caster_name, ticsremaining, counters, numhits, melee_rune, "
                             "magic_rune, persistent, dot_rune, caston_x, caston_y, caston_z, ExtraDIChance, "
-							"instrument_mod, client) "
+							"instrument_mod, pvp, client, caster_charid, last_effect) "
                             "VALUES('%u', '%u', '%u', '%u', '%s', '%d', '%u', '%u', '%u', '%u', '%u', '%u', "
-                            "'%i', '%i', '%i', '%i', '%i', '%u')", client->CharacterID(), index, buffs[index].spellid,
+                            "'%i', '%i', '%i', '%i', '%i', '%i', '%i', '%i', '%d')", client->CharacterID(), index, buffs[index].spellid,
                             buffs[index].casterlevel, buffs[index].caster_name, buffs[index].ticsremaining,
                             buffs[index].counters, buffs[index].numhits, buffs[index].melee_rune,
                             buffs[index].magic_rune, buffs[index].persistant_buff, buffs[index].dot_rune,
                             buffs[index].caston_x, buffs[index].caston_y, buffs[index].caston_z,
-                            buffs[index].ExtraDIChance, buffs[index].instrument_mod, buffs[index].client);
+                            buffs[index].ExtraDIChance, buffs[index].instrument_mod, buffs[index].pvp, buffs[index].client, buffs[index].caster_charid, buffs[index].last_effect);
        QueryDatabase(query);
 	}
 }
@@ -3690,7 +3700,7 @@ void ZoneDatabase::LoadBuffs(Client *client)
 
 	std::string query = StringFormat("SELECT spell_id, slot_id, caster_level, caster_name, ticsremaining, "
 					 "counters, numhits, melee_rune, magic_rune, persistent, dot_rune, "
-					 "caston_x, caston_y, caston_z, ExtraDIChance, instrument_mod, client "
+					 "caston_x, caston_y, caston_z, ExtraDIChance, instrument_mod, pvp, caster_charid, client, last_effect "
 					 "FROM `character_buffs` WHERE `character_id` = '%u'",
 					 client->CharacterID());
 	auto results = QueryDatabase(query);
@@ -3703,54 +3713,39 @@ void ZoneDatabase::LoadBuffs(Client *client)
 		if (slot_id >= client->GetMaxBuffSlots())
 			continue;
 
-		uint32 spell_id = atoul(row[0]);
-		if (!IsValidSpell(spell_id))
+		if (!IsValidSpell(atoul(row[0])))
 			continue;
-
-		Client *caster = entity_list.GetClientByName(row[3]);
-		uint32 caster_level = atoi(row[2]);
-		int32 ticsremaining = atoi(row[4]);
-		uint32 counters = atoul(row[5]);
-		uint32 numhits = atoul(row[6]);
-		uint32 melee_rune = atoul(row[7]);
-		uint32 magic_rune = atoul(row[8]);
-		uint8 persistent = atoul(row[9]);
-		uint32 dot_rune = atoul(row[10]);
-		int32 caston_x = atoul(row[11]);
-		int32 caston_y = atoul(row[12]);
-		int32 caston_z = atoul(row[13]);
-		int32 ExtraDIChance = atoul(row[14]);
-		uint32 instrument_mod = atoul(row[15]);
-		bool client = atoul(row[16]);
-
-		buffs[slot_id].spellid = spell_id;
-		buffs[slot_id].casterlevel = caster_level;
+		
+		buffs[slot_id].spellid = atoul(row[0]);
+		buffs[slot_id].casterlevel = atoi(row[2]);
+		buffs[slot_id].ticsremaining = atoi(row[4]);
+		buffs[slot_id].counters = atoul(row[5]);
+		buffs[slot_id].numhits = atoul(row[6]);
+		buffs[slot_id].melee_rune = atoul(row[7]);
+		buffs[slot_id].magic_rune = atoul(row[8]);
+		buffs[slot_id].persistant_buff = atoul(row[9]) ? true : false;
+		buffs[slot_id].dot_rune = atoul(row[10]);
+		buffs[slot_id].caston_x = atoul(row[11]);
+		buffs[slot_id].caston_y = atoul(row[12]);
+		buffs[slot_id].caston_z = atoul(row[13]);
+		buffs[slot_id].ExtraDIChance = atoul(row[14]);
+		buffs[slot_id].UpdateClient = false;
+		buffs[slot_id].instrument_mod = atoul(row[15]);
+		buffs[slot_id].pvp = atoi(row[16]);
+		buffs[slot_id].caster_charid = atoi(row[17]);
+		buffs[slot_id].last_effect = atoi(row[19]);
+		
+		Client *caster = entity_list.GetClientByCharID(atoul(row[17]));
 
 		if (caster) {
 			buffs[slot_id].casterid = caster->GetID();
-			strcpy(buffs[slot_id].caster_name, caster->GetCleanName());
+			strcpy(buffs[slot_id].caster_name, row[3]);
 			buffs[slot_id].client = true;
 		} else {
 			buffs[slot_id].casterid = 0;
 			strcpy(buffs[slot_id].caster_name, row[3]);
-			buffs[slot_id].client = false;
+			buffs[slot_id].client = atoi(row[18]);
 		}
-
-		buffs[slot_id].ticsremaining = ticsremaining;
-		buffs[slot_id].counters = counters;
-		buffs[slot_id].numhits = numhits;
-		buffs[slot_id].melee_rune = melee_rune;
-		buffs[slot_id].magic_rune = magic_rune;
-		buffs[slot_id].persistant_buff = persistent ? true : false;
-		buffs[slot_id].dot_rune = dot_rune;
-		buffs[slot_id].caston_x = caston_x;
-		buffs[slot_id].caston_y = caston_y;
-		buffs[slot_id].caston_z = caston_z;
-		buffs[slot_id].ExtraDIChance = ExtraDIChance;
-		buffs[slot_id].RootBreakChance = 0;
-		buffs[slot_id].UpdateClient = false;
-		buffs[slot_id].instrument_mod = instrument_mod;
-		buffs[slot_id].client = client;
 	}
 
 	// We load up to the most our client supports
@@ -5203,7 +5198,188 @@ uint32 ZoneDatabase::SaveSaylinkID(const char* saylink_text)
 
 	return results.LastInsertedID();
 }
+void ZoneDatabase::GetPVPKillsLast24Hours(Client* killer, PVPStats_Struct* pvps)
+{
+	int count = 0;
 
+	std::string query = StringFormat("SELECT `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `timestamp`, `points` FROM `character_pvp_entries` WHERE `killer_id` = %i AND `timestamp` <= TIMESTAMPADD(DAY, 1, NOW()) ORDER BY `timestamp` DESC LIMIT 50", killer->CharacterID());
+
+	auto results = QueryDatabase(query);
+
+	if (!results.Success()) {
+		LogError(results.ErrorMessage().c_str());
+		return;
+	}
+
+	if (results.RowCount() == 0) {
+		LogDebug("ZoneDatabase::GetPVPKillsLast24Hours: No results found.");
+		return;
+	}
+
+	for (auto row = results.begin(); row != results.end(); ++row) {
+		strcpy(pvps->KillsLast24Hours[count].Name, row[0]);
+		pvps->KillsLast24Hours[count].Level = atoi(row[1]);
+		pvps->KillsLast24Hours[count].Race = atoi(row[2]);
+		pvps->KillsLast24Hours[count].Class = atoi(row[3]);
+		pvps->KillsLast24Hours[count].Zone = atoi(row[4]);
+		pvps->KillsLast24Hours[count].Time = atoi(row[5]);
+		pvps->KillsLast24Hours[count].Points = atoi(row[6]);
+
+		count++;
+	}
+}
+int ZoneDatabase::GetKillCountDays(Client* killer, Client* victim, int days)
+{
+	std::string query = StringFormat("SELECT COUNT(`id`) FROM `character_pvp_entries` WHERE `killer_id` = %i AND `victim_id` = %i AND `timestamp` <= TIMESTAMPADD(DAY, %i, NOW())", killer->CharacterID(), victim->CharacterID(), days);
+
+	auto results = QueryDatabase(query);
+
+	if (!results.Success())
+	{
+		LogError(results.ErrorMessage().c_str());
+		return 0;
+	}
+
+	auto row = results.begin();
+
+	if (results.RowCount() == 0)
+	{
+		return 1;
+	}
+
+	if (results.RowCount() > 0)
+	{
+		return (atoi(row[0]));
+	}
+	
+	return 0;
+}
+
+void ZoneDatabase::GetPVPLeaderBoardDetails(PVPLeaderBoardDetailsReply_Struct* pvplbdr, const char* name) {
+	std::string query = StringFormat("SELECT `cd`.`id`, `cd`.`name`, `cd`.`level`, `cd`.`race`, `cd`.`class`, coalesce(`gdm`.`guild_id`, 0) as `guild`, `cd`.`aa_points`, `cd`.`pvp_kills`, `cd`.`pvp_deaths`, `cd`.`pvp_career_points`, `cd`.`pvp_infamy` FROM `character_data` `cd` LEFT JOIN `guild_members` `gdm` ON `gdm`.`char_id` = `cd`.`id` WHERE `cd`.`name` = '%s'", name);
+
+	auto results = QueryDatabase(query);
+
+	if (!results.Success()) {
+		LogError(results.ErrorMessage().c_str());
+		return;
+	}
+
+	for (auto row = results.begin(); row != results.end(); ++row) {
+		strcpy(pvplbdr->Name, row[1]);
+		pvplbdr->Level = atoi(row[2]);
+		pvplbdr->Race = atoi(row[3]);
+		pvplbdr->Class = atoi(row[4]);
+		pvplbdr->GuildID = atoi(row[5]);
+		pvplbdr->TotalAA = atoi(row[6]);
+		pvplbdr->Kills = atoi(row[7]);
+		pvplbdr->Deaths = atoi(row[8]);
+		pvplbdr->Infamy = atoi(row[10]);
+		pvplbdr->Points = atoi(row[9]);
+	}
+}
+void ZoneDatabase::GetPVPLeaderBoard(Client* client, PVPLeaderBoard_Struct* pvplb, const char* sort_by)
+{
+	int count = 0;
+
+	std::string query = StringFormat("SELECT `id`, `name`, `pvp_kills`, `pvp_deaths`, `pvp_career_points`, `pvp_infamy` FROM `character_data` WHERE `deleted_at` IS NULL AND `pvp_kills` > 0 or `pvp_deaths` > 0 ORDER BY %s DESC LIMIT 100", sort_by);
+
+	auto results = QueryDatabase(query);
+
+	if (!results.Success()) {
+		LogError(results.ErrorMessage().c_str());
+		return;
+	}
+
+	for (auto row = results.begin(); row != results.end(); ++row) {
+		if (atoi(row[0]) == client->CharacterID()) {
+			pvplb->MyKills = atoi(row[2]);
+			pvplb->MyDeaths = atoi(row[3]);
+			pvplb->MyTotalPoints = atoi(row[4]);
+			pvplb->MyInfamy = atoi(row[5]);
+			pvplb->MyRank = count + 1;
+		}
+		strcpy(pvplb->Entries[count].Name, row[1]);
+		pvplb->Entries[count].Kills = atoi(row[2]);
+		pvplb->Entries[count].Deaths = atoi(row[3]);
+		pvplb->Entries[count].TotalPoints = atoi(row[4]);
+		pvplb->Entries[count].Infamy = atoi(row[5]);
+
+		count++;
+	}
+}
+bool ZoneDatabase::RegisterPVPKill(Client* killer, Client* victim, uint32 points)
+{
+	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())", 
+		killer->CharacterID(), killer->GetName(), killer->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
+
+	auto results = QueryDatabase(query);
+
+	if (!results.Success())
+	{
+		return false;
+	}
+
+	return true;
+}
+void ZoneDatabase::GetLastPVPKill(Client* killer, PVPStats_Struct* pvps)
+{
+	std::string query = StringFormat("SELECT `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `timestamp`, `points` FROM `character_pvp_entries` WHERE `killer_id` = %i ORDER BY `timestamp` DESC LIMIT 1", killer->CharacterID());
+
+	auto results = QueryDatabase(query);
+
+	if (!results.Success())
+	{
+		LogError(results.ErrorMessage().c_str());
+		return;
+	}
+
+	if (results.RowCount() == 0)
+	{
+		LogDebug("ZoneDatabase::GetLastPVPKill: No kills found!");
+		return;
+	}
+
+	for (auto row = results.begin(); row != results.end(); ++row)
+	{
+		strcpy(pvps->LastKill.Name, row[0]);
+		pvps->LastKill.Level = atoi(row[1]);
+		pvps->LastKill.Race = atoi(row[2]);
+		pvps->LastKill.Class = atoi(row[3]);
+		pvps->LastKill.Zone = atoi(row[4]);
+		pvps->LastKill.Time = atoi(row[5]);
+		pvps->LastKill.Points = atoi(row[6]);
+	}
+}
+void ZoneDatabase::GetLastPVPDeath(Client* victim, PVPStats_Struct* pvps)
+{
+	std::string query = StringFormat("SELECT `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `timestamp`, `points` FROM `character_pvp_entries` WHERE `victim_id` = %i ORDER BY `timestamp` DESC LIMIT 1", victim->CharacterID());
+
+	auto results = QueryDatabase(query);
+
+	if (!results.Success())
+	{
+		LogError(results.ErrorMessage().c_str());
+		return;
+	}
+
+	if (results.RowCount() == 0)
+	{
+		LogDebug("ZoneDatabase::GetLastPVPDeath: No deaths found!");
+		return;
+	}
+
+	for (auto row = results.begin(); row != results.end(); ++row)
+	{
+		strcpy(pvps->LastDeath.Name, row[0]);
+		pvps->LastDeath.Level = atoi(row[1]);
+		pvps->LastDeath.Race = atoi(row[2]);
+		pvps->LastDeath.Class = atoi(row[3]);
+		pvps->LastDeath.Zone = atoi(row[4]);
+		pvps->LastDeath.Time = atoi(row[5]);
+		pvps->LastDeath.Points = atoi(row[6]);
+	}
+}
 
 double ZoneDatabase::GetAAEXPModifier(uint32 character_id, uint32 zone_id) const {
 	std::string query = fmt::format(
@@ -5435,363 +5611,6 @@ uint8 ZoneDatabase::GetZoneLockoutTime(uint32 zone_id)
 	auto results = QueryDatabase(query);
 	auto row = results.begin();
 	return atoi(row[0]);
-}
-
-void ZoneDatabase::PVPKill(uint32 kid, std::string kname, uint32 did, std::string dname, uint32 zone, int killpoints, int deathpoints)
-{
-	// abort if there's a recorded kill in the last 10 minutes on this player
-	std::string query = StringFormat("SELECT * FROM kills WHERE did = %d AND time > (UNIX_TIMESTAMP(NOW()) - 5*3600 - 600)", did);
-	auto results = QueryDatabase(query);
-	auto row = results.begin();
-	bool abort = false;
-
-	if (row != results.end())
-	{
-		killpoints = 0;
-		abort = true;
-	}
-
-	query = StringFormat("SELECT guild_id FROM guild_members WHERE char_id = %d OR char_id = %d", kid, did);
-	results = QueryDatabase(query);
-	if (results.RowCount() == 2)
-	{
-		int guildone = 0;
-		row = results.begin();
-		guildone = atoi(row[0]);
-		int guildtwo = 0;
-		row++;
-		guildtwo = atoi(row[0]);
-		if (guildone == guildtwo)
-		{
-			killpoints = 0;
-			deathpoints = 0;
-			abort = true;
-		}
-	}
-
-	query = StringFormat("INSERT INTO kills (kid, kname, did, dname, zone, killpoints, deathpoints, time) VALUES (%d, '%s', %d, '%s', %d, %d, %d, UNIX_TIMESTAMP(NOW()) - 5*3600)", kid, kname.c_str(), did, dname.c_str(), zone, killpoints, deathpoints);
-	QueryDatabase(query);
-
-	if (abort)
-		return;
-
-
-	query = StringFormat("SELECT killstreak, killstreakbest, deathstreak FROM character_pvp WHERE char_id = %d", kid);
-	results = QueryDatabase(query);
-	if (results.begin() == results.end())
-	{
-		// No entry - create one
-		query = StringFormat("INSERT INTO character_pvp (char_id, kills, deaths, totalpoints, currentpoints, infamy, killstreak, killstreakbest, deathstreak, deathstreakbest) VALUES (%d, 1, 0, %d, %d, 0, 1, 1, 0, 0)", kid, killpoints, killpoints);
-		QueryDatabase(query);
-	}
-	else
-	{
-		row = results.begin();
-		uint32 killstreak = atoi(row[0]);
-		uint32 killstreakbest = atoi(row[1]);
-		uint32 deathstreak = atoi(row[2]);
-
-		killstreak++;
-		if (killstreak > killstreakbest)
-			killstreakbest++;
-
-		if (deathstreak > 0)
-			deathstreak = 0;
-
-		query = StringFormat("UPDATE character_pvp SET kills = kills + 1, totalpoints = totalpoints + %d, currentpoints = currentpoints + %d, killstreak = %d, killstreakbest = %d, deathstreak = %d WHERE char_id = %d", killpoints, killpoints, killstreak, killstreakbest, deathstreak, kid);
-		QueryDatabase(query);
-	}
-
-	query = StringFormat("SELECT killstreak, deathstreak, deathstreakbest FROM character_pvp WHERE char_id = %d", did);
-	results = QueryDatabase(query);
-	if (results.begin() == results.end())
-	{
-		// No entry - create one
-		query = StringFormat("INSERT INTO character_pvp (char_id, kills, deaths, totalpoints, currentpoints, infamy, killstreak, killstreakbest, deathstreak, deathstreakbest) VALUES (%d, 0, 1, %d, %d, 0, 0, 0, 1, 1)", did, deathpoints, deathpoints);
-		QueryDatabase(query);
-	}
-	else
-	{
-		row = results.begin();
-		uint32 killstreak = atoi(row[0]);
-		uint32 deathstreak = atoi(row[1]);
-		uint32 deathstreakbest = atoi(row[2]);
-
-		deathstreak++;
-		if (deathstreak > deathstreakbest)
-			deathstreakbest++;
-
-		if (killstreak > 0)
-			killstreak = 0;
-
-		query = StringFormat("UPDATE character_pvp SET deaths = deaths + 1, totalpoints = totalpoints + %d, currentpoints = currentpoints + %d, killstreak = %d, deathstreak = %d, deathstreakbest = %d WHERE char_id = %d", deathpoints, deathpoints, killstreak, deathstreak, deathstreakbest, did);
-		QueryDatabase(query);
-	}
-}
-
-void ZoneDatabase::GetPVPStats(uint32 char_id, PVPStats_Struct *pvps)
-{
-	//											0	1			2			3				4		5			6				7			8
-	std::string query = StringFormat("SELECT kills, deaths, totalpoints, currentpoints, infamy, killstreak, killstreakbest, deathstreak, deathstreakbest FROM character_pvp WHERE char_id = %d", char_id);
-	auto results = QueryDatabase(query);
-
-	if (results.begin() == results.end())
-		return;
-
-	auto row = results.begin();
-
-	pvps->Kills = atoi(row[0]);
-	pvps->Deaths = atoi(row[1]);
-	pvps->PVPPointsAvailable = atoi(row[3]);
-	pvps->TotalPVPPoints = atoi(row[2]);
-	pvps->BestKillStreak = atoi(row[6]);
-	pvps->WorstDeathStreak = atoi(row[8]);
-	pvps->CurrentKillStreak = atoi(row[5]);
-	pvps->Infamy = atoi(row[4]);
-	pvps->Vitality = 0;
-
-	//								0		1			2				3			4			5			6					7				8					9					10				11
-	//query = StringFormat("SELECT kills.id, kills.kid, kills.kname, kills.did, kills.dname, kills.zone, kills.killpoints, kills.deathpoints, kills.time, character_data.level, character_data.race, character_data.class FROM kills LEFT JOIN character_data ON character_data.id = kills.kid WHERE did = %d ORDER BY kills.id DESC", char_id);
-	//							  0	  1		2	  3		4		5		6			7		  8
-	query = StringFormat("SELECT id, kid, kname, did, dname, zone, killpoints, deathpoints, time FROM kills WHERE did = %d ORDER BY id DESC", char_id);
-	results = QueryDatabase(query);
-
-	if (results.begin()!= results.end())
-	{
-		row = results.begin();
-
-		strcpy(pvps->LastDeath.Name, row[2]);
-		pvps->LastDeath.Level = 1;
-		pvps->LastDeath.Race = 1;
-		pvps->LastDeath.Class = 1;
-		pvps->LastDeath.Zone = atoi(row[5]);
-		pvps->LastDeath.Time = atoi(row[8]);
-		pvps->LastDeath.Points = atoi(row[6]);
-	}
-
-	//								0		1			2				3			4			5			6					7				8					9					10				11
-	//query = StringFormat("SELECT kills.id, kills.kid, kills.kname, kills.did, kills.dname, kills.zone, kills.killpoints, kills.deathpoints, kills.time, character_data.level, character_data.race, character_data.class FROM kills LEFT JOIN character_data ON character_data.id = kills.did WHERE kid = %d ORDER BY kills.id DESC", char_id);
-	//							  0	  1		2	  3		4		5		6			7		  8
-	query = StringFormat("SELECT id, kid, kname, did, dname, zone, killpoints, deathpoints, time FROM kills WHERE kid = %d ORDER BY id DESC", char_id);
-	results = QueryDatabase(query);
-
-	if (results.begin() != results.end())
-	{
-		row = results.begin();
-
-		strcpy(pvps->LastKill.Name, row[4]);
-		pvps->LastKill.Level = 1;
-		pvps->LastKill.Race = 1;
-		pvps->LastKill.Class = 1;
-		pvps->LastKill.Zone = atoi(row[5]);
-		pvps->LastKill.Time = atoi(row[8]);
-		pvps->LastKill.Points = atoi(row[6]);
-	}
-
-	//								0		1			2				3			4			5			6					7				8					9					10				11
-	query = StringFormat("SELECT kills.id, kills.kid, kills.kname, kills.did, kills.dname, kills.zone, kills.killpoints, kills.deathpoints, kills.time, character_data.level, character_data.race, character_data.class FROM kills LEFT JOIN character_data ON character_data.id = kills.did WHERE kid = %d AND time > (UNIX_TIMESTAMP(NOW()) - 5*3600 - 24*3600) ORDER BY kills.id DESC LIMIT 0, 50", char_id);
-	//							  0	  1		2	  3		4		5		6			7		  8
-	query = StringFormat("SELECT id, kid, kname, did, dname, zone, killpoints, deathpoints, time FROM kills WHERE kid = %d AND time > (UNIX_TIMESTAMP(NOW()) - 5*3600 - 24*3600) ORDER BY id DESC LIMIT 0, 50", char_id);
-	results = QueryDatabase(query);
-
-	int i = 0;
-	int lasttime = 0;
-
-	bool hadkill = false;
-
-	if (results.begin() != results.end())
-	{
-		row = results.begin();
-
-		while (row != results.end() && i < 50)
-		{
-			strcpy(pvps->KillsLast24Hours[i].Name, row[4]);
-			pvps->KillsLast24Hours[i].Level = 1;
-			pvps->KillsLast24Hours[i].Race = 1;
-			pvps->KillsLast24Hours[i].Class = 1;
-			pvps->KillsLast24Hours[i].Zone = atoi(row[5]);
-			pvps->KillsLast24Hours[i].Time = atoi(row[8]);
-			lasttime = atoi(row[8]);
-			pvps->KillsLast24Hours[i].Points = atoi(row[6]);
-			if (!hadkill)
-				hadkill = true;
-			row++;
-			i++;
-		}
-	}
-
-	if (!hadkill)
-	{
-		query = StringFormat("SELECT UNIX_TIMESTAMP(NOW()) - 5*3600");
-		results = QueryDatabase(query);
-		row = results.begin();
-		lasttime = atoi(row[0]);
-	}
-
-	//								0		1			2				3			4			5			6					7				8					9					10				11
-	query = StringFormat("SELECT kills.id, kills.kid, kills.kname, kills.did, kills.dname, kills.zone, kills.killpoints, kills.deathpoints, kills.time, character_data.level, character_data.race, character_data.class FROM kills LEFT JOIN character_data ON character_data.id = kills.kid WHERE did = %d AND time > (UNIX_TIMESTAMP(NOW()) - 5*3600 - 24*3600) ORDER BY kills.id DESC LIMIT 0, 48", char_id);
-	//							  0	  1		2	  3		4		5		6			7		  8
-	query = StringFormat("SELECT id, kid, kname, did, dname, zone, killpoints, deathpoints, time FROM kills WHERE did = %d AND time > (UNIX_TIMESTAMP(NOW()) - 5*3600 - 24*3600) ORDER BY kills.id DESC LIMIT 0, 48", char_id);
-	results = QueryDatabase(query);
-
-	strcpy(pvps->KillsLast24Hours[i].Name, "Deaths:");
-	pvps->KillsLast24Hours[i].Level = 1;
-	pvps->KillsLast24Hours[i].Race = 1;
-	pvps->KillsLast24Hours[i].Class = 1;
-	pvps->KillsLast24Hours[i].Zone = 1;
-	pvps->KillsLast24Hours[i].Time = lasttime - 1;
-	pvps->KillsLast24Hours[i].Points = 1;
-	i++;
-
-	if (results.begin() != results.end())
-	{
-		row = results.begin();
-
-		while (row != results.end() && i < 50)
-		{
-			strcpy(pvps->KillsLast24Hours[i].Name, row[2]);
-			pvps->KillsLast24Hours[i].Level = 1;
-			pvps->KillsLast24Hours[i].Race = 1;
-			pvps->KillsLast24Hours[i].Class = 1;
-			pvps->KillsLast24Hours[i].Zone = atoi(row[5]);
-			pvps->KillsLast24Hours[i].Time = atoi(row[8]) - 86400;
-			pvps->KillsLast24Hours[i].Points = atoi(row[7]);
-			row++;
-			i++;
-		}
-	}
-}
-
-void ZoneDatabase::GetLeaderboardData(int sorttype, int char_id, PVPLeaderBoard_Struct *pvplb)
-{
-	std::string query;
-	if (sorttype == 0)
-	{	//										0						1					2							3					4				5
-		query = StringFormat("SELECT character_pvp.kills, character_pvp.deaths, character_pvp.totalpoints, character_pvp.infamy, character_data.name, character_pvp.char_id FROM character_pvp LEFT JOIN character_data ON character_data.id = character_pvp.char_id ORDER BY character_pvp.kills DESC, character_pvp.deaths ASC LIMIT 0, 100");
-	}
-	else if (sorttype == 1)
-	{
-		query = StringFormat("SELECT character_pvp.kills, character_pvp.deaths, character_pvp.totalpoints, character_pvp.infamy, character_data.name, character_pvp.char_id FROM character_pvp LEFT JOIN character_data ON character_data.id = character_pvp.char_id ORDER BY character_pvp.totalpoints DESC, character_pvp.kills DESC LIMIT 0, 100");
-	}
-	else if (sorttype == 2)
-	{
-		query = StringFormat("SELECT character_pvp.kills, character_pvp.deaths, character_pvp.totalpoints, character_pvp.infamy, character_data.name, character_pvp.char_id FROM character_pvp LEFT JOIN character_data ON character_data.id = character_pvp.char_id ORDER BY character_pvp.infamy DESC, character_pvp.kills DESC LIMIT 0, 100");
-	}
-
-	auto results = QueryDatabase(query);
-
-	auto row = results.begin();
-
-	int i = 0;
-
-	int myrank = -1;
-
-	if (results.begin() != results.end())
-	{
-		while (row != results.end())
-		{
-			if (sizeof(row) > 5)
-			{
-				if (sizeof(row[4]) > 2)
-				{
-					strcpy(pvplb->Entries[i].Name, row[4]);
-					pvplb->Entries[i].Kills = atoi(row[0]);
-					pvplb->Entries[i].Deaths = atoi(row[1]);
-					pvplb->Entries[i].TotalPoints = atoi(row[2]);
-					pvplb->Entries[i].Infamy = atoi(row[3]);
-					if (atoi(row[5]) == char_id)
-						myrank = i + 1;
-					i++;
-				}
-			}
-			row++;
-		}
-	}
-
-	//								0		1		2			3
-	query = StringFormat("SELECT kills, deaths, totalpoints, infamy FROM character_pvp WHERE char_id = %d", char_id);
-	results = QueryDatabase(query);
-
-	if (results.begin() != results.end())
-	{
-		row = results.begin();
-		pvplb->MyKills = atoi(row[0]);
-		pvplb->MyTotalPoints = atoi(row[2]);
-		if (myrank == -1)
-			pvplb->MyRank = 101;
-		else
-			pvplb->MyRank = myrank;
-		pvplb->MyDeaths = atoi(row[1]);
-		pvplb->MyInfamy = atoi(row[3]);
-
-	}
-}
-
-void ZoneDatabase::GetLeaderboardDetail(std::string name, PVPLeaderBoardDetailsReply_Struct *pvplbdrs)
-{
-	//												0					1						2					3					4						5						6					7						8					9
-	//std::string query = StringFormat("SELECT character_data.id, character_data.level, character_data.race, character_data.class, guild_members.guild_id, character_pvp.kills, character_pvp.deaths, character_pvp.infamy, character_pvp.totalpoints FROM character_data LEFT JOIN guild_members ON guild_members.char_id = character_data.id LEFT JOIN character_pvp ON character_pvp.char_id = character_data.id WHERE character_data.name = '%s'", name.c_str());
-	std::string query = StringFormat("SELECT character_data.id, character_data.level, character_data.race, character_data.class FROM character_data WHERE character_data.name = '%s'", name.c_str());
-	auto results = QueryDatabase(query);
-
-	int id = 0;
-
-	auto row = results.begin();
-
-	if (results.begin() != results.end())
-	{
-		id = atoi(row[0]);
-		strcpy(pvplbdrs->Name, name.c_str());
-		pvplbdrs->Level = atoi(row[1]);
-		pvplbdrs->Race = atoi(row[2]);
-		pvplbdrs->Class = atoi(row[3]);
-	}
-	else
-		return;
-
-	pvplbdrs->TotalAA = 0;
-
-	query = StringFormat("SELECT guild_id FROM guild_members WHERE char_id = %d", id);
-	results = QueryDatabase(query);
-
-	if (results.begin() != results.end())
-	{
-		row = results.begin();
-		pvplbdrs->GuildID = atoi(row[0]);
-	}
-	else
-		pvplbdrs->GuildID = 0;
-
-	//												0					1						2						3
-	query = StringFormat("SELECT character_pvp.kills, character_pvp.deaths, character_pvp.infamy, character_pvp.totalpoints FROM character_pvp WHERE char_id = %d", id);
-	results = QueryDatabase(query);
-
-	if (results.begin() != results.end())
-	{
-		row = results.begin();
-		pvplbdrs->Kills = atoi(row[0]);
-		pvplbdrs->Deaths = atoi(row[1]);
-		pvplbdrs->Infamy = atoi(row[2]);
-		pvplbdrs->Points = atoi(row[3]);
-	}
-
-/*
-struct PVPLeaderBoardDetailsReply_Struct
-{
-char Name[64];
-uint8 Unknown064[64];
-uint32 Level;
-uint32 Race;
-uint32 Class;
-uint32 GuildID;
-uint32 TotalAA;
-uint32 Unknown148;
-uint32 Kills;
-uint32 Deaths;
-uint32 Infamy;
-uint32 Points;
-};
-*/
 }
 
 bool ZoneDatabase::CheckRaidSpawn(uint32 sid)

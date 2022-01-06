@@ -4464,7 +4464,7 @@ XS(XS_Client_AddPVPPoints);
 XS(XS_Client_AddPVPPoints) {
 	dXSARGS;
 	if (items != 2)
-		Perl_croak(aTHX_ "Usage: Client::AddPVPPoints(THIS, uint32 points)");
+		Perl_croak(aTHX_ "Usage: Client::AddPVPPoints(THIS, uint32 points)"); // @categories Currency and Points
 	{
 		Client *THIS;
 		uint32 Points = (uint32) SvUV(ST(1));

@@ -18,7 +18,6 @@
 
 #include "guild_base.h"
 #include "database.h"
-#include "../common/rulesys.h"
 
 //#include "misc_functions.h"
 #include "string_util.h"
@@ -183,7 +182,6 @@ BaseGuildManager::GuildInfo *BaseGuildManager::_CreateGuild(uint32 guild_id, con
 	auto info = new GuildInfo;
 	info->name = guild_name;
 	info->leader_char_id = leader_char_id;
-	info->elo = RuleI(Character, PVPEloInitial);
 	info->minstatus = minstatus;
 	info->motd = guild_motd;
 	info->motd_setter = motd_setter;
@@ -1211,7 +1209,6 @@ BaseGuildManager::RankInfo::RankInfo() {
 BaseGuildManager::GuildInfo::GuildInfo() {
 	leader_char_id = 0;
 	minstatus = 0;
-	elo = 0;
 }
 
 uint32 BaseGuildManager::DoesAccountContainAGuildLeader(uint32 AccountID)

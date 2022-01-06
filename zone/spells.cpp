@@ -3033,9 +3033,8 @@ void Mob::BardPulse(uint16 spell_id, Mob *caster) {
 // even be created depending on the types of mobs involved
 //
 // right now this is just an outline, working on this..
-int Mob::CalcBuffDuration(Mob *caster, Mob *target, uint16 spell_id, int32 caster_level_override)
+int Mob::CalcBuffDuration(Mob *caster, Mob *target, uint16 spell_id, int32 caster_level_override, bool pvp)
 {
-	int formula, duration;
 
 	if(!IsValidSpell(spell_id) || (!caster && !target))
 		return 0;
@@ -3049,23 +3048,31 @@ int Mob::CalcBuffDuration(Mob *caster, Mob *target, uint16 spell_id, int32 caste
 	if(!target)
 		target = caster;
 
-	formula = spells[spell_id].buffdurationformula;
-	duration = spells[spell_id].buffduration;
+	// PVP duration
+	int durationformula = spells[spell_id].buffdurationformula;
+	int duration = spells[spell_id].buffduration;
+	
+	if (pvp) {
+		durationformula = spells[spell_id].pvp_duration;
+		duration = spells[spell_id].pvp_duration_cap;	
+	}
+
+	LogSpells("Mob::CalcBuffDuration(): PVP [{}], durationformula [{}], pvpdurationcap [{}]", pvp, durationformula, duration);
 
 	int castlevel = caster->GetCasterLevel(spell_id);
 	if(caster_level_override > 0)
 		castlevel = caster_level_override;
 
-	int res = CalcBuffDuration_formula(castlevel, formula, duration);
+	int res = CalcBuffDuration_formula(castlevel, durationformula, duration);
 	if (caster == target && (target->aabonuses.IllusionPersistence || target->spellbonuses.IllusionPersistence ||
 				 target->itembonuses.IllusionPersistence) &&
 	    spell_id != 287 && spell_id != 601 && IsEffectInSpell(spell_id, SE_Illusion))
 		res = 10000; // ~16h override
 
+
 	res = mod_buff_duration(res, caster, target, spell_id);
 
-	LogSpells("Spell [{}]: Casting level [{}], formula [{}], base_duration [{}]: result [{}]",
-		spell_id, castlevel, formula, duration, res);
+	LogSpells("Mob::CalcBuffDuration(): Spell [{}]: Casting level [{}], formula [{}], base_duration [{}]: result [{}]", spell_id, castlevel, durationformula, duration, res);
 
 	return res;
 }
@@ -3557,8 +3564,10 @@ int Mob::GetFirstEmptyBuffSlot()
 // stacking problems, and -2 if this is not a buff
 // if caster is null, the buff will be added with the caster level being
 // the level of the mob
-int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_override, uint32 partial)
+int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_override, uint32 partial, bool pvp)
 {
+	
+	LogSpells("Mob::AddBuff(): caster [{}], spell_id [{}], duration [{}], level_override [{}], partial [{}], pvp [{}]", caster->GetName(), spell_id, duration, level_override, partial, pvp);
 
 	int buffslot, ret, caster_level, emptyslot = -1;
 	bool will_overwrite = false;
@@ -3570,14 +3579,14 @@ int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_overrid
 		caster_level = caster ? caster->GetCasterLevel(spell_id) : GetCasterLevel(spell_id);
 
 	if (duration == 0) {
-		duration = CalcBuffDuration(caster, this, spell_id);
+		duration = CalcBuffDuration(caster, this, spell_id, -1, pvp);
 
 		if (caster && duration > 0) // negatives are perma buffs
 			duration = caster->GetActSpellDuration(spell_id, duration);
 	}
 
 	if (duration == 0) {
-		LogSpells("Buff [{}] failed to add because its duration came back as 0", spell_id);
+		LogSpells("Mob::AddBuff(): Buff [{}], failed to add because its duration came back as 0", spell_id);
 		return -2;	// no duration? this isn't a buff
 	}
 	
@@ -3587,7 +3596,7 @@ int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_overrid
 	if (IsBeneficialSpell(spell_id) && !IsBardSong(spell_id) && spell_id != 220 && spell_id != 278 && !IsInvulnerabilitySpell(spell_id) && !IsHasteSpell(spell_id) && spell_id != 1776 && spell_id != 8457 && spell_id != 8651 && spell_id != 169 && !IsDamageShieldSpell(spell_id))
 		duration = duration * RuleI(Spells, BuffDurationModifier) / 100;
 
-	LogSpells("Trying to add buff [{}] cast by [{}] (cast level [{}]) with duration [{}]",
+	LogSpells("Mob::AddBuff(): Trying to add buff [{}], cast by [{}], (cast level [{}]) with duration [{}]",
 		spell_id, caster?caster->GetName():"UNKNOWN", caster_level, duration);
 
 	// first we loop through everything checking that the spell
@@ -3642,7 +3651,7 @@ int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_overrid
 			for (buffslot = 0; buffslot < buff_count; buffslot++) {
 				const Buffs_Struct &curbuf = buffs[buffslot];
 				if (IsBeneficialSpell(curbuf.spellid)) {
-					LogSpells("No slot for detrimental buff [{}], so we are overwriting a beneficial buff [{}] in slot [{}]",
+					LogSpells("Mob::AddBuff(): No slot for detrimental buff [{}], so we are overwriting a beneficial buff [{}], in slot [{}]",
 							spell_id, curbuf.spellid, buffslot);
 					BuffFadeBySlot(buffslot, false);
 					emptyslot = buffslot;
@@ -3650,11 +3659,11 @@ int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_overrid
 				}
 			}
 			if(emptyslot == -1) {
-				LogSpells("Unable to find a buff slot for detrimental buff [{}]", spell_id);
+				LogSpells("Mob::AddBuff(): Unable to find a buff slot for detrimental buff [{}]", spell_id);
 				return -1;
 			}
 		} else {
-			LogSpells("Unable to find a buff slot for beneficial buff [{}]", spell_id);
+			LogSpells("Mob::AddBuff(): Unable to find a buff slot for beneficial buff [{}]", spell_id);
 			return -1;
 		}
 	}
@@ -3712,6 +3721,12 @@ int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_overrid
 	buffs[emptyslot].ExtraDIChance = 0;
 	buffs[emptyslot].RootBreakChance = 0;
 	buffs[emptyslot].instrument_mod = caster ? caster->GetInstrumentMod(spell_id) : 10;
+	buffs[emptyslot].pvp = pvp;
+
+	if(caster && caster->IsClient())
+		buffs[emptyslot].caster_charid = caster->CastToClient()->CharacterID();
+	else
+		buffs[emptyslot].caster_charid = 0;
 
 	if (level_override > 0) {
 		buffs[emptyslot].UpdateClient = true;
@@ -3723,7 +3738,7 @@ int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_overrid
 	// DoT partials
 	buffs[emptyslot].partial = partial;
 
-	LogSpells("Buff [{}] added to slot [{}] with caster level [{}]", spell_id, emptyslot, caster_level);
+	LogSpells("Mob::AddBuff(): Buff [{}], added to slot [{}], with caster level [{}]", spell_id, emptyslot, caster_level);
 	if (IsPet() && GetOwner() && GetOwner()->IsClient())
 		SendPetBuffsToClient();
 

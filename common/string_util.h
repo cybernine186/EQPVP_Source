@@ -42,7 +42,22 @@ const std::string ucfirst(std::string s);
 std::vector<std::string> split(std::string str_to_split, char delimiter);
 const std::string StringFormat(const char* format, ...);
 const std::string vStringFormat(const char* format, va_list args);
+std::vector<std::string> wrap(std::vector<std::string> &src, std::string character);
 std::string implode(std::string glue, std::vector<std::string> src);
+std::string convert2digit(int n, std::string suffix);
+std::string numberToWords(unsigned long long int n);
+
+// For converstion of numerics into English
+// Used for grid nodes, as NPC names remove numerals.
+// But general purpose
+
+const std::string NUM_TO_ENGLISH_X[] = { "", "One ", "Two ", "Three ", "Four ",
+				"Five ", "Six ", "Seven ", "Eight ", "Nine ", "Ten ", "Eleven ",
+				"Twelve ", "Thirteen ", "Fourteen ", "Fifteen ",
+				"Sixteen ", "Seventeen ", "Eighteen ", "Nineteen " };
+
+const std::string NUM_TO_ENGLISH_Y[] = { "", "", "Twenty ", "Thirty ", "Forty ",
+				"Fifty ", "Sixty ", "Seventy ", "Eighty ", "Ninety " };
 
 /**
  * @param str
@@ -84,14 +99,14 @@ std::string implode(const std::string &glue, const std::pair<char, char> &encaps
 	}
 
 	std::ostringstream oss;
-	
+
 	for (const T &src_iter : src) {
 		oss << encapsulation.first << src_iter << encapsulation.second << glue;
 	}
 
 	std::string output(oss.str());
 	output.resize(output.size() - glue.size());
-	
+
 	return output;
 }
 
@@ -107,7 +122,7 @@ std::vector<std::string> join_pair(const std::string &glue, const std::pair<char
 
 	for (const std::pair<T1, T2> &src_iter : src) {
 		output.push_back(
-			
+
 			fmt::format(
 				"{}{}{}{}{}{}{}",
 				encapsulation.first,
@@ -137,7 +152,7 @@ std::vector<std::string> join_tuple(const std::string &glue, const std::pair<cha
 	for (const std::tuple<T1, T2, T3, T4> &src_iter : src) {
 
 		output.push_back(
-			
+
 			fmt::format(
 				"{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
 				encapsulation.first,
@@ -162,7 +177,10 @@ std::vector<std::string> join_tuple(const std::string &glue, const std::pair<cha
 	return output;
 }
 
-std::vector<std::string> SplitString(const std::string &s, char delim);
+std::vector<std::string> SplitString(const std::string &s, const char delim = ',');
+std::vector<std::string> split_string(std::string s, std::string delimiter);
+std::string get_between(const std::string &s, std::string start_delim, std::string stop_delim);
+std::string::size_type search_deliminated_string(const std::string &haystack, const std::string &needle, const char deliminator = ',');
 std::string EscapeString(const char *src, size_t sz);
 std::string EscapeString(const std::string &s);
 bool StringIsNumber(const std::string &s);
@@ -170,8 +188,7 @@ void ToLowerString(std::string &s);
 void ToUpperString(std::string &s);
 std::string JoinString(const std::vector<std::string>& ar, const std::string &delim);
 void find_replace(std::string& string_subject, const std::string& search_string, const std::string& replace_string);
-void replace_all(std::string& in, std::string old, std::string repl);
-std::string FormatName(const std::string& char_name);
+std::string replace_string(std::string subject, const std::string &search, const std::string &replace);
 void ParseAccountString(const std::string &s, std::string &account, std::string &loginserver);
 
 //const char based
@@ -191,5 +208,22 @@ uint32 hextoi(const char* num);
 uint64 hextoi64(const char* num);
 void MakeLowerString(const char *source, char *target);
 void RemoveApostrophes(std::string &s);
+std::string convert2digit(int n, std::string suffix);
+std::string numberToWords(unsigned long long int n);
+std::string FormatName(const std::string& char_name);
+void SanitizeWorldServerName(char *name);
+
+template<typename InputIterator, typename OutputIterator>
+auto CleanMobName(InputIterator first, InputIterator last, OutputIterator result)
+{
+    for (; first != last; ++first) {
+        if(*first == '_') {
+            *result = ' ';
+        } else if (isalpha(*first) || *first == '`') {
+            *result = *first;
+        }
+    }
+    return result;
+}
 
 #endif

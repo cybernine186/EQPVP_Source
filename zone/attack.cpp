@@ -1520,14 +1520,6 @@ void Mob::Heal()
 	SendHPUpdate();
 }
 
-void Client::SetPointTime()
-{
-		auto now = std::chrono::high_resolution_clock::now();
-		m_pp.pvp2 = static_cast<uint32>(std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count());
-		LogCombat("Epoch in s: [{}]", m_pp.pvp2);
-		Save();
-}
-
 void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::SkillType attack_skill, bool avoidable, int8 buffslot, bool iBuffTic, eSpecialAttacks special)
 {
 	if (dead || IsCorpse())
@@ -1599,17 +1591,9 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 	}
 }
 
-bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::SkillType attack_skill)
+bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::SkillType attack_skill, int8 buffslot, bool iBuffTic)
 {
-	//Log(Logs::Detail, Logs::Combat, "Begin death by %s with %d damage, spell %d, skill %d", killerMob ? killerMob->GetName() : "Unknown", damage, spell, attack_skill);
-
-	std::string query;
-	std::string guild_dead;
-
-	/*
-	if (!ClientFinishedLoading())
-		return false;
-	*/
+	Log(Logs::Detail, Logs::Combat, "Begin death by %s with %d damage, spell %d, skill %d", killerMob ? killerMob->GetName() : "Unknown", damage, spell, attack_skill);
 
 	if (!ClientFinishedLoading() || IsLD())
 	{
@@ -1632,20 +1616,29 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	if (!spell)
 		spell = SPELL_UNKNOWN;
 
-	if (GetPet() && GetPet()->Charmed()) {
-		GetPet()->BuffFadeByEffect(SE_Charm);
-	}
+	uint32 caster_charid = 0;
+	if (iBuffTic && buffslot >= 0)
+		caster_charid = buffs[buffslot].caster_charid;
+	else
+		caster_charid = killerMob->GetID();
 
-	char buffer[48] = { 0 };
-	snprintf(buffer, 47, "%d %d %d %d", killerMob ? killerMob->GetID() : 0, damage, spell, static_cast<int>(attack_skill));
-	if (parse->EventPlayer(EVENT_DEATH, this, buffer, 0) != 0) {
+	std::string export_string = fmt::format(
+		"{} {} {} {}",
+		caster_charid,
+		damage,
+		spell,
+		static_cast<int>(attack_skill)
+	);
+
+	if (parse->EventPlayer(EVENT_DEATH, this, export_string, 0) != 0) {
 		if (GetHP() < 0) {
 			SetHP(0);
 		}
 		return false;
 	}
 
-	if (killerMob && killerMob->IsClient() && (spell != SPELL_UNKNOWN) && damage > 0) {
+	if (killerMob && killerMob->IsClient() && (spell != SPELL_UNKNOWN) && damage > 0)
+	{
 		char val1[20] = { 0 };
 
 		entity_list.MessageCloseString(
@@ -1661,7 +1654,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	}
 
 	int exploss = 0;
-	//Log(Logs::Detail, Logs::Combat, "Fatal blow dealt by %s with %d damage, spell %d, skill %d", killerMob ? killerMob->GetName() : "Unknown", damage, spell, attack_skill);
+	LogCombat("Fatal blow dealt by [{}] with [{}] damage, spell [{}], skill [{}]", killerMob ? killerMob->GetName() : buffs[buffslot].caster_name, damage, spell, attack_skill);
 
 	bool matchdeath = false;
 
@@ -1715,13 +1708,15 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	*/
 
 	InterruptSpell();
+
+	Mob* m_pet = GetPet();
 	SetPet(0);
 	SetHorseId(0);
 	dead = true;
 
-	int sz = strlen(zone->GetLongName());
-	auto zonelong = new char[sz * 2];
-	database.DoEscapeString(zonelong, zone->GetLongName(), sz);
+	if (m_pet && m_pet->IsCharmed()) {
+		m_pet->BuffFadeByEffect(SE_Charm);
+	}
 
 	if (GetMerc()) {
 		GetMerc()->Suspend();
@@ -1736,11 +1731,12 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 			uint16 emoteid = killerMob->GetEmoteID();
 			if (emoteid != 0)
-				killerMob->CastToNPC()->DoNPCEmote(KILLEDPC, emoteid, killerMob);
+				killerMob->CastToNPC()->DoNPCEmote(KILLEDPC, emoteid);
 			killerMob->TrySpellOnKill(killed_level, spell);
 		}
 
-		if (killerMob->IsClient() && (IsDueling() || killerMob->CastToClient()->IsDueling())) {
+		if (killerMob->IsClient() && (IsDueling() || killerMob->CastToClient()->IsDueling()))
+		{
 			SetDueling(false);
 			SetDuelTarget(0);
 			if (killerMob->IsClient() && killerMob->CastToClient()->IsDueling() && killerMob->CastToClient()->GetDuelTarget() == GetID())
@@ -1751,7 +1747,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				entity_list.DuelMessage(killerMob, this, false);
 
 				mod_client_death_duel(killerMob);
-
 			}
 			else {
 				//otherwise, we just died, end the duel.
@@ -1761,172 +1756,73 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					who->CastToClient()->SetDuelTarget(0);
 				}
 			}
-			//GetSwarmInfo()->GetOwner()
-		}
-		
-		if (PVPDeath)
-		{
-			int zoneid = zone->GetZoneID();
-			
-			if (zone->GetLockout())
-				database.SetLockout(CharacterID(), zone->GetZoneID());
-			
-			std::string guildname = database.GetGuildName(PVPKiller);
-			guild_dead = guild_mgr.GetGuildName(this->GuildID());
-
-			query = StringFormat("INSERT INTO wireint(_from, _to, message) VALUES ('%s', '%s', '%s <%s> has been killed by %s <%s> in %s!');",
-				PVPKiller.c_str(), this->GetName(), this->GetName(), guild_mgr.GetGuildName(this->GuildID()), PVPKiller.c_str(),
-				guildname.c_str(), zonelong);
-
-      if(IsInAGuild())
-			{
-				worldserver.SendEmoteMessage(0, 0, 15, "[%s] A champion of <%s> has been slain!", zone->GetLongName(), guild_dead.c_str());
-			}
-			else
-			{
-				worldserver.SendEmoteMessage(0, 0, 15, "[%s] A champion has been slain!", zone->GetLongName());
-			}
-			
-			database.QueryDatabase(query);
-			
-			//check IPs
-			
-			if ((GetIPString() != database.GetCharacterIP(PVPKiller)) || GetGM())
-			{
-				SetMana(0);
-
-				if (abs(GetLevel() - ((int32)database.GetCharacterLevel(PVPKiller))) <= 4)
-				{
-					int killpoints = UpdateElo(killerMob, this);
-					if(this->GetCanPoints())
-					{
-						killerMob->CastToClient()->AddOrSplitPVPPoints(killpoints, GetLevel());
-						AddOrSplitPVPPoints(RuleI(Character, PVPDeathPoints), GetLevel());
-						database.PVPKill(database.GetCharacterID(PVPKiller), PVPKiller, CharacterID(), std::string(GetCleanName()), zone->GetZoneID(), killpoints, RuleI(Character, PVPDeathPoints));
-						SetPointTime();
-					}
-					SendPVPStats();
-					killerMob->CastToClient()->SendPVPStats();
-				}
-			}
-			else
-			{
-				SetMana(0);
-				worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s's offering of %s has been rejected.", zonelong, PVPKiller.c_str(), this->GetCleanName());
-			}
-			
-			std::string ipfunc = GetIPString();
-			std::string name (GetCleanName());
-			std::string ipdb = database.GetCharacterIP(name);
-			
-			zone->m_pvpstatinterface->Kill(PVPKiller.c_str(), GetCleanName());
 		}
 
-		// else if(killerMob->IsClient() && killerMob != this || killerMob->IsPetOwnerClient() && (killerMob->IsPet() || killerMob->IsCharmed())) {
-		else if ((killerMob->IsClient() && killerMob != this && !matchdeath) || ((killerMob->IsPet() && killerMob->GetOwner()->IsClient() && !matchdeath)) /*|| (killerMob->CastToNPC()->GetSwarmInfo() && killerMob->CastToNPC()->GetSwarmInfo()->GetOwner() && killerMob->CastToNPC()->GetSwarmInfo()->GetOwner()->IsClient())*/)
+		// Check for PVP Kill
+		if ((killerMob->IsClient() && killerMob != this) || (killerMob->IsPet() && killerMob->GetOwner()->IsClient()))
 		{
-			int zoneid = zone->GetZoneID();
-			/*
-				// Ak'Anon			Halas		Rivervale		NeriakA			NeriakB			NeriakC			KaladimA		KaladimB		Erudnext		Erudnint
-			if (zoneid != 55 && zoneid != 29 && zoneid != 19 && zoneid != 40 && zoneid != 41 && zoneid != 42 && zoneid != 60 && zoneid != 67 && zoneid != 24 && zoneid != 23 &&
-					// Paineel		Freporte		Freportn		Freportw		Gfaydark		Surefall		Qeynos		Qeynos2			Felwithea		Felwitheb
-					zoneid != 75 && zoneid != 10 && zoneid != 9 && zoneid != 8 && zoneid != 54 && zoneid != 3 && zoneid != 1 && zoneid != 2 && zoneid != 61 && zoneid != 62 &&
-					// Cabeast			Cabwest			Oggok			Grobb
-					zoneid != 106 && zoneid != 82 && zoneid != 49 && zoneid != 52)
-			*/
-			/*
-			//	SolB			Perma			Karnor's			Sebilis			Chardok			Charasis		Droga			Sky				Fear			Hate			Hole			VP					EJ				TD				DL				SF
-			if (zoneid == 32 || zoneid == 73 || zoneid == 102 || zoneid == 89 || zoneid == 103 || zoneid == 105 || zoneid == 81 || zoneid == 71 || zoneid == 72 || zoneid == 76 || zoneid == 39 || zoneid == 108 || zoneid == 94 || zoneid == 96 || zoneid == 86 || zoneid == 91 || zoneid == 95)
-				database.SetLockout(CharacterID(), zone->GetZoneID());
-			*/
-			
+			// If Pet gets killm give credit to owner
+			if (killerMob->IsPet() && killerMob->GetOwner()->IsClient())
+				killerMob = killerMob->GetOwner();
+
+			// PVP Zone Lockout
 			if (zone->GetLockout())
 				database.SetLockout(CharacterID(), zone->GetZoneID());
 
-			if (killerMob->IsPet() && killerMob->GetOwner()->IsClient()) {
-				zone->m_pvpstatinterface->Kill(killerMob->GetUltimateOwner()->GetCleanName(), GetCleanName());
-				query = StringFormat("INSERT INTO wireint(_from, _to, message) VALUES ('%s', '%s', '%s <%s> has been killed by %s <%s> in %s!');",
-					killerMob->GetOwner()->GetCleanName(), this->GetName(), this->GetName(), guild_mgr.GetGuildName(this->GuildID()), killerMob->GetOwner()->GetCleanName(),
-					guild_mgr.GetGuildName(killerMob->GetOwner()->CastToClient()->GuildID()), zonelong);
-					auto owner = GetUltimateOwner();
-					if(owner && owner->IsClient() && owner->CastToClient()->GuildID() != GUILD_NONE)
-					{
-						guild_dead = guild_mgr.GetGuildName(owner->CastToClient()->GuildID());
-					} else {
-						guild_dead = "";
-					}
-        
-				if(owner && owner->CastToClient()->IsInAGuild())
+			// PVP Point System
+			Client* victim = this;
+			std::vector<EQ::Any> args;
+			args.push_back(victim);
+
+			int pvp_points = 0;
+			int accountcount = database.SharedAccountCount(killerMob->CastToClient()->AccountID(), victim->AccountID());
+
+			if (accountcount == 0)
+				pvp_points = CalculatePVPPoints(killerMob->CastToClient(), victim);
+
+			if (pvp_points > RuleI(PVP, PointsCap))
+				pvp_points = RuleI(PVP, PointsCap);
+
+			LogDebug("Client::Death(): accountcount [{}], pvp_points [{}]", accountcount, pvp_points);
+
+			if (killerMob->CastToClient()->isgrouped)
+			{
+				Group* group = entity_list.GetGroupByClient(killerMob->CastToClient());
+
+				if (group != 0)
 				{
-					worldserver.SendEmoteMessage(0, 0, 15, "[%s] A champion of <%s> has been slain!", zone->GetLongName(), guild_dead.c_str());
-				}
-				else
-				{
-					worldserver.SendEmoteMessage(0, 0, 15, "[%s] A champion has been slain!", zone->GetLongName());
-				}					
-				//worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s's <%s> blood has been offered to the gods by %s <%s>!", zone->GetLongName(), this->GetCleanName(),
-					//guild_mgr.GetGuildName(this->GuildID()), killerMob->GetOwner()->GetCleanName(), guild_mgr.GetGuildName(killerMob->GetOwner()->CastToClient()->GuildID()));
-				database.QueryDatabase(query);
-				if ((killerMob->GetOwner()->CastToClient()->GetIP() != this->GetIP()) || GetGM()) {
-					if (abs(GetLevel() - killerMob->GetOwner()->GetLevel()) <= 4)
+					uint8 gcount = group->GroupCount();
+
+					//Brynja: pvp points are divided evenly among group members, rounded down
+					pvp_points = pvp_points - floor(pvp_points / gcount);
+
+					for (int i = 0; i < 6; i++)
 					{
-						if(this->GetCanPoints())
+						if (group->members[i] != nullptr)
 						{
-							int killpoints = UpdateElo(killerMob->GetOwner(), this);
-							killerMob->GetOwner()->CastToClient()->AddOrSplitPVPPoints(killpoints, GetLevel());
-							AddOrSplitPVPPoints(RuleI(Character, PVPDeathPoints), GetLevel());
-							database.PVPKill(killerMob->GetOwner()->CastToClient()->CharacterID(), std::string(killerMob->GetOwner()->GetCleanName()), CharacterID(), std::string(GetCleanName()), zone->GetZoneID(), killpoints, RuleI(Character, PVPDeathPoints));
-							SetPointTime();
+							if (database.RegisterPVPKill(group->members[i]->CastToClient(), victim, pvp_points))
+							{
+								group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
+							}
+							else {
+								group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points, however there was an error in recording your kill and no points will be awarded.", pvp_points);
+							}
+							group->members[i]->CastToClient()->HandlePVPKill(pvp_points);
 						}
-						SendPVPStats();
-						killerMob->GetOwner()->CastToClient()->SendPVPStats();
 					}
-				}
-				else {
-					SetMana(0);
-					worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s's offering of %s has been rejected.", zonelong, killerMob->GetOwner()->GetCleanName(), this->GetCleanName());
 				}
 			}
 			else {
-				zone->m_pvpstatinterface->Kill(killerMob->GetCleanName(), GetCleanName());
-				query = StringFormat("INSERT INTO wireint(_from, _to, message) VALUES ('%s', '%s', '%s <%s> has been killed by %s <%s> in %s!');",
-					killerMob->GetCleanName(), this->GetName(), this->GetName(), guild_mgr.GetGuildName(this->GuildID()), killerMob->GetCleanName(),
-					guild_mgr.GetGuildName(killerMob->CastToClient()->GuildID()), zonelong);
-				guild_dead = guild_mgr.GetGuildName(this->CastToClient()->GuildID());
-
-				if(IsInAGuild())
+				if (database.RegisterPVPKill(killerMob->CastToClient(), victim, pvp_points))
 				{
-					worldserver.SendEmoteMessage(0, 0, 15, "[%s] A champion of <%s> has been slain!", zone->GetLongName(), guild_dead.c_str());
-				}
-				else
-				{
-					worldserver.SendEmoteMessage(0, 0, 15, "[%s] A champion has been slain!", zone->GetLongName());
-				}	
-				//worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s's <%s> blood has been offered to the gods by %s <%s>!", zone->GetLongName(), this->GetCleanName(),
-					//guild_mgr.GetGuildName(this->GuildID()), killerMob->GetCleanName(), guild_mgr.GetGuildName(killerMob->CastToClient()->GuildID()));
-				database.QueryDatabase(query);
-				if ((killerMob->CastToClient()->GetIP() != this->GetIP()) || GetGM()) {
-					SetMana(0);
-
-					if (abs(GetLevel() - killerMob->GetLevel()) <= 4)
-					{
-						if(this->GetCanPoints())
-						{
-							int killpoints = UpdateElo(killerMob, this);
-							killerMob->CastToClient()->AddOrSplitPVPPoints(killpoints, GetLevel());
-							AddOrSplitPVPPoints(RuleI(Character, PVPDeathPoints), GetLevel());
-							database.PVPKill(killerMob->CastToClient()->CharacterID(), std::string(killerMob->GetCleanName()), CharacterID(), std::string(GetCleanName()), zone->GetZoneID(), killpoints, RuleI(Character, PVPDeathPoints));
-							SetPointTime();
-						}
-						SendPVPStats();
-						killerMob->CastToClient()->SendPVPStats();
-					}
+					killerMob->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
 				}
 				else {
-					SetMana(0);
-					worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s's offering of %s has been rejected.", zone->GetLongName(), killerMob->GetCleanName(), this->GetCleanName());
+					killerMob->CastToClient()->Message(15, "You have earned %d PvP Points, however there was an error in recording your kill and no points will be awarded.", pvp_points);
 				}
+				killerMob->CastToClient()->HandlePVPKill(pvp_points);
 			}
+			this->HandlePVPDeath();
 		}
 	}
 
@@ -2047,7 +1943,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 			std::string tmp;
 			database.GetVariable("ServerType", tmp);
-			if (tmp[0] == '1' && tmp[1] == '\0' && killerMob != nullptr && (killerMob->IsClient() || (killerMob->IsPet() && killerMob->GetUltimateOwner()->IsClient())) && (killerMob != this || PVPDeath)) {
+			if (tmp[0] == '1' && tmp[1] == '\0' && killerMob != nullptr && killerMob->IsClient()) {
 				database.GetVariable("PvPreward", tmp);
 				int reward = atoi(tmp.c_str());
 				if (reward == 3) {
@@ -2084,8 +1980,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				}
 				}*/
 			}
-			
-			ClearPVPKill();
 
 			entity_list.AddCorpse(new_corpse, GetID());
 			SetID(0);
@@ -2173,152 +2067,8 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	}
 
 	m_matchdeath = false;
-	parse->EventPlayer(EVENT_DEATH_COMPLETE, this, buffer, 0);
+	parse->EventPlayer(EVENT_DEATH_COMPLETE, this, export_string, 0);
 	return true;
-}
-
-int Client::UpdateElo(Mob* killer, Mob* dead)
-{
-	int32 guild_killer_id = killer->CastToClient()->GuildID();
-	int32 guild_dead_id = dead->CastToClient()->GuildID();
-	int32 dead_rating;
-	int32 killer_rating;
-
-	if(guild_killer_id == guild_dead_id && guild_dead_id != -1) { return 0; }
-
-	bool min_points = false;
-	int32 point_diff;
-
-	LogCombat("Killer Guild ID: [{}] Dead Guild ID: [{}]", guild_killer_id, guild_dead_id);
-
-	Elo::Configuration elo_config(RuleI(Character, PVPEloMaxChange));
-	uint16 current_elo = dead->CastToClient()->GetCurrentElo();
-	uint16 killer_elo = killer->CastToClient()->GetCurrentElo();
-
-	if(current_elo == 0) { current_elo = RuleI(Character, PVPEloInitial); }
-	if(killer_elo == 0) { killer_elo = RuleI(Character, PVPEloInitial); }
-
-	Elo::Player player1 (current_elo, elo_config);
-	Elo::Player player2 (killer_elo, elo_config);
-	Elo::Match match1 (player1, player2, Elo::LOSS, true);
-
-	if(player1.rating >= 2000)
-		player1.rating = 2000;
-
-	if(player2.rating >= 2000)
-		player2.rating = 2000;
-
-	dead->CastToClient()->SetElo(player1.rating);
-	killer->CastToClient()->SetElo(player2.rating);
-
-	if(guild_dead_id > 0 && guild_killer_id > 0)
-	{
-		Elo::Configuration guild_elo(RuleI(Character, PVPEloMaxChange));
-		uint16 dead_guild_elo = guild_mgr.DBGetElo(guild_dead_id);
-		uint16 killer_guild_elo = guild_mgr.DBGetElo(guild_killer_id);
-
-		if(dead_guild_elo == 0) { dead_guild_elo = RuleI(Character, PVPEloInitial); }
-		if(killer_guild_elo == 0) { killer_guild_elo = RuleI(Character, PVPEloInitial); }
-
-		Elo::Player player3 (dead_guild_elo, guild_elo);
-		Elo::Player player4 (killer_guild_elo, guild_elo);
-		Elo::Match  match2 (player3, player4, Elo::LOSS, true);
-
-		if(player3.rating >= 2000)
-			player3.rating = 2000;
-
-		if(player4.rating >= 2000)
-			player4.rating = 2000;
-
-		guild_mgr.DBSetElo(guild_dead_id, player3.rating);
-		guild_mgr.DBSetElo(guild_killer_id, player4.rating);
-		dead_rating = player3.rating;
-		killer_rating = player4.rating;
-	}
-
-	if(guild_dead_id > 0 && guild_killer_id == -1)
-	{
-		Elo::Configuration guild_elo(RuleI(Character, PVPEloMaxChange));
-		uint16 dead_guild_elo = guild_mgr.DBGetElo(guild_dead_id);
-		uint16 killer_guild_elo = killer->CastToClient()->GetCurrentElo();
-
-		if(dead_guild_elo == 0) { dead_guild_elo = RuleI(Character, PVPEloInitial); }
-		if(killer_guild_elo == 0) { killer_guild_elo = RuleI(Character, PVPEloInitial); }
-
-		Elo::Player player3 (dead_guild_elo, guild_elo);
-		Elo::Player player4 (killer_guild_elo, guild_elo);
-		Elo::Match  match2 (player3, player4, Elo::LOSS, true);
-
-		if(player3.rating >= 2000)
-			player3.rating = 2000;
-
-		if(player4.rating >= 2000)
-			player4.rating = 2000;
-
-		dead_rating = player3.rating;
-		killer_rating = player4.rating;
-
-		guild_mgr.DBSetElo(guild_dead_id, player3.rating);
-		killer->CastToClient()->SetElo(player4.rating);
-	}
-
-	if(guild_dead_id == -1 && guild_killer_id == -1)
-	{
-		min_points = true;
-		return RuleI(Character, PVPMinPoints);
-	}
-
-	if(guild_dead_id == -1 && guild_killer_id > 0)
-	{
-		Elo::Configuration guild_elo(RuleI(Character, PVPEloMaxChange));
-		uint16 dead_guild_elo = dead->CastToClient()->GetCurrentElo();
-		uint16 killer_guild_elo = guild_mgr.DBGetElo(guild_killer_id);
-
-		if(dead_guild_elo == 0) { dead_guild_elo = RuleI(Character, PVPEloInitial); }
-		if(killer_guild_elo == 0) { killer_guild_elo = RuleI(Character, PVPEloInitial); }
-
-		Elo::Player player3 (dead_guild_elo, guild_elo);
-		Elo::Player player4 (killer_guild_elo, guild_elo);
-		Elo::Match  match2 (player3, player4, Elo::LOSS, true);
-
-		if(player3.rating >= 2000)
-			player3.rating = 2000;
-
-		if(player4.rating >= 2000)
-			player4.rating = 2000;
-
-		dead_rating = player3.rating;
-		killer_rating = player4.rating;
-
-		dead->CastToClient()->SetElo(player3.rating);
-		guild_mgr.DBSetElo(guild_killer_id, player4.rating);
-	}
-
-	//Assign points
-	float points;
-	point_diff = static_cast<int32>(dead_rating - killer_rating);
-
-	if(point_diff >= RuleI(Character, PVPRatingMaxPoints))
-	{
-		point_diff = RuleI(Character, PVPRatingMaxPoints);
-	}
-	if(point_diff <= (RuleI(Character, PVPRatingMaxPoints) * -1))
-	{
-		point_diff = (RuleI(Character, PVPRatingMaxPoints) * -1);
-	}
-
-	points = (0.06 * point_diff)+10;
-	points *= RuleI(Character, PVPPointsMultiplier);
-
-	if(points < RuleI(Character, PVPMinPoints))
-		points = RuleI(Character, PVPMinPoints);
-
-	if(points > RuleI(Character, PVPMaxPoints))
-		points = RuleI(Character, PVPMaxPoints);
-
-	LogCombat("Killer rating: [{}] Dead rating: [{}] Points: [{}] Point Diff: [{}]", killer_rating, dead_rating, points, point_diff);
-
-	return static_cast<int32>(points);
 }
 
 void NPC::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::SkillType attack_skill, bool avoidable, int8 buffslot, bool iBuffTic, eSpecialAttacks special) {
@@ -2365,7 +2115,7 @@ void NPC::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::SkillTyp
 	}
 }
 
-bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillType attack_skill)
+bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillType attack_skill, int8 buffslot, bool iBuffTic)
 {
 	LogCombat("Fatal blow dealt by [{}] with [{}] damage, spell [{}], skill [{}]",
 		((killer_mob) ? (killer_mob->GetName()) : ("[nullptr]")), damage, spell, attack_skill);
@@ -2381,13 +2131,11 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 	if (killer_mob) {
 		oos = killer_mob->GetOwnerOrSelf();
 
-		char buffer[48] = { 0 };
-		snprintf(buffer, 47, "%d %d %d %d", killer_mob->GetID(), damage, spell, static_cast<int>(attack_skill));
-		
 		if (killer_mob->IsNPC() && (!killer_mob->IsPet() || !killer_mob->GetUltimateOwner()->IsClient()) && !RuleB(World, AllowExpGuardKilling))
 			npcfinish = true;
 
-		if (parse->EventNPC(EVENT_DEATH, this, oos, buffer, 0) != 0) {
+		std::string buffer = fmt::format("{} {} {} {}", killer_mob->GetID(), damage, spell, static_cast<int>(attack_skill));
+		if (parse->EventNPC(EVENT_DEATH, this, oos, buffer.c_str(), 0) != 0) {
 			if (GetHP() < 0) {
 				SetHP(0);
 			}
@@ -2410,10 +2158,8 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 		}
 	}
 	else {
-		char buffer[48] = { 0 };
-		snprintf(buffer, 47, "%d %d %d %d", 0, damage, spell, static_cast<int>(attack_skill));
-
-		if (parse->EventNPC(EVENT_DEATH, this, nullptr, buffer, 0) != 0) {
+		std::string buffer = fmt::format("{} {} {} {}", 0, damage, spell, static_cast<int>(attack_skill));
+		if (parse->EventNPC(EVENT_DEATH, this, nullptr, buffer.c_str(), 0) != 0) {
 			if (GetHP() < 0) {
 				SetHP(0);
 			}
@@ -2703,7 +2449,7 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 		this->SetID(0);
 
 		if (killer != 0 && emoteid != 0)
-			corpse->CastToNPC()->DoNPCEmote(AFTERDEATH, emoteid, killer);
+			corpse->CastToNPC()->DoNPCEmote(AFTERDEATH, emoteid);
 		if (killer != 0 && killer->IsClient()) {
 			corpse->AllowPlayerLoot(killer, 0);
 			if (killer->IsGrouped()) {
@@ -2787,12 +2533,12 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 
 		uint16 emoteid = this->GetEmoteID();
 		if (emoteid != 0)
-			this->DoNPCEmote(ONDEATH, emoteid, oos);
+			this->DoNPCEmote(ONDEATH, emoteid);
 		if (oos->IsNPC()) {
 			parse->EventNPC(EVENT_NPC_SLAY, oos->CastToNPC(), this, "", 0);
 			uint16 emoteid = oos->GetEmoteID();
 			if (emoteid != 0)
-				oos->CastToNPC()->DoNPCEmote(KILLEDNPC, emoteid, oos);
+				oos->CastToNPC()->DoNPCEmote(KILLEDNPC, emoteid);
 			killer_mob->TrySpellOnKill(killed_level, spell);
 		}
 	}
@@ -2805,16 +2551,15 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 
 	entity_list.UpdateFindableNPCState(this, true);
 
-	char buffer[48] = { 0 };
-	snprintf(buffer, 47, "%d %d %d %d", killer_mob ? killer_mob->GetID() : 0, damage, spell, static_cast<int>(attack_skill));
-	parse->EventNPC(EVENT_DEATH_COMPLETE, this, oos, buffer, 0);
+	std::string buffer = fmt::format("{} {} {} {}", killer_mob ? killer_mob->GetID() : 0, damage, spell, static_cast<int>(attack_skill));
+	parse->EventNPC(EVENT_DEATH_COMPLETE, this, oos, buffer.c_str(), 0);
 
 	/* Zone controller process EVENT_DEATH_ZONE (Death events) */
 	if (RuleB(Zone, UseZoneController)) {
-		if (entity_list.GetNPCByNPCTypeID(ZONE_CONTROLLER_NPC_ID) && this->GetNPCTypeID() != ZONE_CONTROLLER_NPC_ID) {
-			char data_pass[100] = { 0 };
-			snprintf(data_pass, 99, "%d %d %d %d %d", killer_mob ? killer_mob->GetID() : 0, damage, spell, static_cast<int>(attack_skill), this->GetNPCTypeID());
-			parse->EventNPC(EVENT_DEATH_ZONE, entity_list.GetNPCByNPCTypeID(ZONE_CONTROLLER_NPC_ID)->CastToNPC(), nullptr, data_pass, 0);
+		auto controller = entity_list.GetNPCByNPCTypeID(ZONE_CONTROLLER_NPC_ID);
+		if (controller && GetNPCTypeID() != ZONE_CONTROLLER_NPC_ID) {
+			std::string data_pass = fmt::format("{} {} {} {} {}", killer_mob ? killer_mob->GetID() : 0, damage, spell, static_cast<int>(attack_skill), GetNPCTypeID());
+			parse->EventNPC(EVENT_DEATH_ZONE, controller, nullptr, data_pass.c_str(), 0);
 		}
 	}
 
@@ -3619,8 +3364,11 @@ bool Mob::CheckDoubleAttack()
 	return zone->random.Int(1, 500) <= chance;
 }
 
-void Mob::CommonDamage(Mob* attacker, int &damage, const uint16 spell_id, const EQ::skills::SkillType skill_used, bool &avoidable, const int8 buffslot, const bool iBuffTic, eSpecialAttacks special)
-{
+void Mob::CommonDamage(Mob* attacker, int &damage, const uint16 spell_id, const EQ::skills::SkillType skill_used, bool &avoidable, const int8 buffslot, const bool iBuffTic, eSpecialAttacks special) {
+	
+	LogCombat("Mob::CommonDamage(): victim [{}], attacker [{}], damage [{}], spell_id [{}], skill_used [{}], avoidable [{}], buffslot [{}], iBuffTic [{}]", 
+		GetCleanName(), attacker?attacker->CastToClient()->GetCleanName():buffs[buffslot].caster_name, damage, spell_id, skill_used, avoidable, buffslot, iBuffTic);
+
 	// This method is called with skill_used=ABJURE for Damage Shield damage.
 	bool FromDamageShield = (skill_used == EQ::skills::SkillAbjuration);
 	bool ignore_invul = false;
@@ -3783,26 +3531,10 @@ void Mob::CommonDamage(Mob* attacker, int &damage, const uint16 spell_id, const 
 				IsSaved = true;
 
 			if (!IsSaved && !TrySpellOnDeath()) {
-				Log(Logs::Detail, Logs::Combat, "We dead.");
-				/*
-				if (attacker && IsClient() && damage > 0) {
-					this->CastToClient()->Accumulate(attacker->GetCleanName(), damage);
-				}
-				if(IsClient() && this->CastToClient()->have_stats) {
-					this->CastToClient()->SaveStats(attacker->GetCleanName(), damage);
-				}
-				*/
 				SetHP(-500);
 				SendHPUpdate();
 
-				if (IsClient() && attacker == this && buffslot >= 0 && buffslot <= 14 && buffs[buffslot].client && strcmp(GetCleanName(), buffs[buffslot].caster_name) != 0)
-				{
-					size_t namelength = strlen(buffs[buffslot].caster_name);
-					std::string killer(buffs[buffslot].caster_name, namelength);
-					LogDebug("CZD Kill - Name: %s - Length: %u", killer.c_str(), namelength);
-					CastToClient()->SetPVPKill(killer);
-				}
-				if (Death(attacker, damage, spell_id, skill_used)) {
+				if (Death(attacker, damage, spell_id, skill_used, buffslot, iBuffTic)) {
 					return;
 				}
 			}

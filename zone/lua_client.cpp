@@ -1705,6 +1705,8 @@ void Lua_Client::SetEXPModifier(uint32 zone_id, double exp_modifier) {
 }
 
 
+
+
 void Lua_Client::EnableAreaHPRegen(int value)
 {
 	Lua_Safe_Call_Void();
@@ -1801,6 +1803,21 @@ void Lua_Client::MovePCDynamicZone(std::string zone_name) {
 void Lua_Client::SetHideMe(bool hide_me_state) {
 	Lua_Safe_Call_Void();
 	self->SetHideMe(hide_me_state);
+}
+
+int Lua_Client::GetIPExemption() {
+	Lua_Safe_Call_Int();
+	return self->GetIPExemption();
+}
+
+std::string Lua_Client::GetIPString() {
+	Lua_Safe_Call_String();
+	return self->GetIPString();
+}
+
+void Lua_Client::SetIPExemption(int exemption_amount) {
+	Lua_Safe_Call_Void();
+	self->SetIPExemption(exemption_amount);
 }
 
 luabind::scope lua_register_client() {
@@ -2121,7 +2138,10 @@ luabind::scope lua_register_client() {
 		.def("GetAAEXPModifier", (double(Lua_Client::*)(uint32))&Lua_Client::GetAAEXPModifier)
 		.def("GetEXPModifier", (double(Lua_Client::*)(uint32))&Lua_Client::GetEXPModifier)
 		.def("SetAAEXPModifier", (void(Lua_Client::*)(uint32,double))&Lua_Client::SetAAEXPModifier)
-		.def("SetEXPModifier", (void(Lua_Client::*)(uint32,double))&Lua_Client::SetEXPModifier);
+		.def("SetEXPModifier", (void(Lua_Client::*)(uint32,double))&Lua_Client::SetEXPModifier)
+		.def("GetIPExemption", (int(Lua_Client::*)(void))&Lua_Client::GetIPExemption)
+		.def("GetIPString", (std::string(Lua_Client::*)(void))&Lua_Client::GetIPString)
+		.def("SetIPExemption", (void(Lua_Client::*)(int))&Lua_Client::SetIPExemption);
 }
 
 luabind::scope lua_register_inventory_where() {

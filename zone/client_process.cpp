@@ -262,13 +262,6 @@ bool Client::Process() {
 			rez_timer.Disable();
 		}
 
-		if (stats_timer.Check())
-		{
-			have_stats = false;
-			pvp_stats.clear();
-			stats_timer.Disable();
-		}
-
 		if (coth_timer.Check())
 		{
 			can_coth = true;

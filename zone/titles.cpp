@@ -187,9 +187,6 @@ bool TitleManager::IsClientEligibleForTitle(Client *c, std::vector<TitleEntry>::
 		if((Title->MaxAAPoints >= 0) && (c->GetSpentAA() > static_cast<uint32>(Title->MaxAAPoints)))
 			return false;
 
-		if((Title->MinPVPPoints >= 0) && (c->GetLifetimePVPPoints() < static_cast<uint32>(Title->MinPVPPoints)))
-			return false;
-
 		if(Title->SkillID >= 0)
 		{
 			if ((Title->MinSkillValue >= 0) && (c->GetRawSkill(static_cast<EQ::skills::SkillType>(Title->SkillID)) < static_cast<uint32>(Title->MinSkillValue)))

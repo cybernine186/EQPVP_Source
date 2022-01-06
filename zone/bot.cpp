@@ -4934,7 +4934,7 @@ void Bot::PerformTradeWithClient(int16 beginSlotID, int16 endSlotID, Client* cli
 		CalcBotStats(client->GetBotOption(Client::booStatsUpdate));
 }
 
-bool Bot::Death(Mob *killerMob, int32 damage, uint16 spell_id, EQ::skills::SkillType attack_skill) {
+bool Bot::Death(Mob *killerMob, int32 damage, uint16 spell_id, EQ::skills::SkillType attack_skill, int8 buffslot, bool iBuffTic) {
 	if(!NPC::Death(killerMob, damage, spell_id, attack_skill))
 		return false;
 
@@ -6789,10 +6789,10 @@ bool Bot::IsBotAttackAllowed(Mob* attacker, Mob* target, bool& hasRuleDefined) {
 				hasRuleDefined = true;
 				Result = true;
 			} else if(!target->IsNPC()) {
-	hasRuleDefined = true;
+				hasRuleDefined = true;
 				Result = false;
 			}
-	}
+		}
 	}
 	return Result;
 }
@@ -8605,6 +8605,8 @@ void Bot::ProcessBotGroupInvite(Client* c, std::string botName) {
 					g->SaveGroupLeaderAA();
 					database.SetGroupID(c->GetName(), g->GetID(), c->CharacterID());
 					database.SetGroupID(invitedBot->GetCleanName(), g->GetID(), invitedBot->GetBotID());
+				} else {
+					delete g;
 				}
 			} else {
 				AddBotToGroup(invitedBot, c->GetGroup());

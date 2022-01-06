@@ -283,8 +283,12 @@ first_client_update(true)
 	mercSlot = 0;
 	InitializeMercInfo();
 	SetMerc(0);
-    dynamiczone_removal_timer.Disable();
-	if (RuleI(World, PVPMinLevel) > 0 && level >= RuleI(World, PVPMinLevel) && m_pp.pvp == 0) SetPVP(true, false);
+
+	if (RuleI(PVP, Settings) > 0) SendPVPStats();
+    
+	if (RuleI(PVP, MinLevel) > 0 && level >= RuleI(PVP, MinLevel) && m_pp.pvp == 0) SetPVP(true, false);
+
+	dynamiczone_removal_timer.Disable();
 
 	//for good measure:
 	memset(&m_pp, 0, sizeof(m_pp));
@@ -304,11 +308,7 @@ first_client_update(true)
 		SetClientMaxLevel(client_max_level);
 	}
 	
-	PVPDeath = false;
-	PVPKiller = "";
-	
 	pvp_display = 0;
-	
 	m_matchdeath = false;
 
 	KarmaUpdateTimer = new Timer(RuleI(Chat, KarmaUpdateIntervalMS));
@@ -738,11 +738,7 @@ Client::Client()
 		SetClientMaxLevel(client_max_level);
 	}
 
-	PVPDeath = false;
-	PVPKiller = "";
-	
 	pvp_display = 0;
-	
 	m_matchdeath = false;
 
 	KarmaUpdateTimer = new Timer(RuleI(Chat, KarmaUpdateIntervalMS));
@@ -864,6 +860,7 @@ void Client::SendZoneInPackets()
 	SetSpawned();
 	if (GetPVP(false))	//force a PVP update until we fix the spawn struct
 		SendAppearancePacket(AT_PVP, GetPVP(false), true, false);
+	SendPVPStats();
 
 	//Send AA Exp packet:
 	if (GetLevel() >= 51)
@@ -5379,8 +5376,12 @@ void Client::SendPVPStats()
 	pvps->BestKillStreak = m_pp.PVPBestKillStreak;
 	pvps->WorstDeathStreak = m_pp.PVPWorstDeathStreak;
 	pvps->CurrentKillStreak = m_pp.PVPCurrentKillStreak;
+	pvps->Vitality = m_pp.PVPVitality;
+	pvps->Infamy = m_pp.PVPInfamy;
 
-	// TODO: Record and send other PVP Stats
+	database.GetLastPVPKill(this, pvps);
+	database.GetLastPVPDeath(this, pvps);
+	database.GetPVPKillsLast24Hours(this, pvps);
 
 	QueuePacket(outapp);
 	safe_delete(outapp);
@@ -6270,40 +6271,14 @@ void Client::SuspendMinion()
 	}
 }
 
-void Client::AddOrSplitPVPPoints(uint32 Points, uint32 Level)
-{
-	if(GetRaid())
-	{
-		GetRaid()->SplitPVPPoints(Points, Level);
-	}
-	else if(GetGroup())
-	{
-		GetGroup()->SplitPVPPoints(Points, Level);
-	}
-	else
-	{
-		AddPVPPoints(Points);
-	}
-}
-
 void Client::AddPVPPoints(uint32 Points)
 {
-
 	m_pp.PVPCurrentPoints += Points;
 	m_pp.PVPCareerPoints += Points;
 
-	this->Message(15, "You have earned %d PvP Points.", Points);
-	
 	Save();
 
 	SendPVPStats();
-}
-
-void Client::SetElo(uint16 Rating)
-{
-	m_epp.elo = Rating;
-
-	Save();
 }
 
 void Client::AddCrystals(uint32 Radiant, uint32 Ebon)
@@ -6680,7 +6655,7 @@ void Client::CheckEmoteHail(Mob *target, const char* message)
 	}
 	uint16 emoteid = target->GetEmoteID();
 	if(emoteid != 0)
-		target->CastToNPC()->DoNPCEmote(HAILED,emoteid, this);
+		target->CastToNPC()->DoNPCEmote(HAILED,emoteid);
 }
 
 void Client::MarkSingleCompassLoc(float in_x, float in_y, float in_z, uint8 count)
@@ -9985,56 +9960,6 @@ void Client::PlayerDmg()
 	stats_timer.Start(RuleI(Character, PVPStatSecs));
 }
 
-bool Client::GetCanPoints()
-{
-	auto now = std::chrono::high_resolution_clock::now();
-
-	if(static_cast<uint32>(std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count()) - m_pp.pvp2 >= RuleI(Character, PVPPointsTimer))
-		return true;
-
-	return false;
-}
-
-void Client::Accumulate(std::string MobName, uint32 damage)
-{
-	pvp_stats[MobName] += damage;
-	Log(Logs::Detail, Logs::Combat, "[%s] Accumulated damage for %s [%d]", GetCleanName(), MobName.c_str(), pvp_stats[MobName]);
-}
-
-void Client::SaveStats(std::string killer, uint32 lasthit) {
-	int overdamage = static_cast<int>(GetHP());
-	overdamage = abs(overdamage);
-
-	json j(pvp_stats);
-	std::string s = escapeJsonString(j.dump());
-	Log(Logs::Detail, Logs::Combat, "[%s] Saving damage, killed by %s: %s [%d]", GetCleanName(), killer.c_str(), s.c_str(), overdamage);
-	std::string query = StringFormat("INSERT INTO pvp_stats VALUES (\"\", \"%s\", \"%d\", \"%d\", \"%s\", NOW());", killer.c_str(), lasthit, overdamage, s.c_str());
-	database.QueryDatabase(query);
-	pvp_stats.clear();
-	have_stats = false;
-	stats_timer.Disable();
-}
-
-std::string Client::escapeJsonString(const std::string& input) {
-    std::ostringstream ss;
-    for (auto iter = input.cbegin(); iter != input.cend(); iter++) {
-    //C++98/03:
-    //for (std::string::const_iterator iter = input.begin(); iter != input.end(); iter++) {
-        switch (*iter) {
-            case '\\': ss << "\\\\"; break;
-            case '"': ss << "\\\""; break;
-            case '/': ss << "\\/"; break;
-            case '\b': ss << "\\b"; break;
-            case '\f': ss << "\\f"; break;
-            case '\n': ss << "\\n"; break;
-            case '\r': ss << "\\r"; break;
-            case '\t': ss << "\\t"; break;
-            default: ss << *iter; break;
-        }
-    }
-    return ss.str();
-}
-
 void Client::StartFFA()
 {
 	FFA = true;
@@ -10472,14 +10397,6 @@ bool Client::GotoPlayer(std::string player_name)
 	return false;
 }
 
-std::string Client::GetIPString()
-{
-	struct in_addr in;
-	in.s_addr = GetIP();
-	std::string myip (inet_ntoa(in));
-	return myip;
-}
-
 bool Client::HasInstantDisc(uint16 skill_type)
 {
 	if(GetClass() == MONK)
@@ -10855,6 +10772,112 @@ void Client::MovePCDynamicZone(const std::string& zone_name)
 	MovePCDynamicZone(zone_id);
 }
 
+
+void Client::SendPVPLeaderBoard()
+{
+	auto outapp = new EQApplicationPacket(OP_PVPLeaderBoardReply, sizeof(PVPLeaderBoard_Struct));
+	PVPLeaderBoard_Struct *pvplb = (PVPLeaderBoard_Struct *)outapp->pBuffer;
+
+	database.GetPVPLeaderBoard(this, pvplb, "pvp_kills");
+
+	QueuePacket(outapp);
+	safe_delete(outapp);
+}
+int Client::CalculatePVPPoints(Client* killer, Client* victim)
+{
+	int points, level_difference, scoring_modifier, infamy_difference;
+	int base_score = RuleI(PVP, BaseScore);
+	int level_weight_mult = RuleI(PVP, LevelWeightMultiplier);
+	
+	level_difference = abs(victim->GetLevel() - killer->GetLevel());
+	infamy_difference = abs((int)victim->m_pp.PVPInfamy - (int)killer->m_pp.PVPInfamy);
+
+	LogDebug("Client::CalculatePVPPoints(): base_score [{}], level_weight_mult [{}], level_difference [{}], infamy_difference [{}], victim_infamy [{}], killer_infamy [{}]", 
+		base_score, level_weight_mult, level_difference, infamy_difference, victim->m_pp.PVPInfamy, killer->m_pp.PVPInfamy);
+
+	//original calc
+	//scoring_modifier = ( level_difference + infamy_difference + (vitality*=-1.0) ) * 5.0;
+
+	scoring_modifier = (level_weight_mult * level_difference + infamy_difference);
+	points = (base_score + scoring_modifier);
+
+	LogDebug("Client::CalculatePVPPoints(): scoring_modifier [{}], points [{}]", scoring_modifier, points);
+
+	//if the level difference is positive, don't let infamy difference zero out score
+	if (level_difference >= 0 && points < (base_score + level_difference))
+		points = (base_score + level_difference);
+
+	//don't zero out score for large infamy differences in an even fight
+	if (level_difference == 0 && points < 0)
+		points = 1;
+
+	//Brynja:if there are 0 or 1 kill in the last 24 hrs, GetKillCount24Hours = 1,
+	//if 2 kills, =2.
+	if (database.GetKillCountDays(killer, victim, RuleI(PVP, KillCountDays) > RuleI(PVP, KillCountDaysLimit)))
+		points = 0;
+
+	if (points < 0)
+		points = 0;
+
+	LogDebug("Client::CalculatePVPPoints(): final points [{}]", points);
+
+	return points;
+}
+void Client::HandlePVPDeath(void)
+{
+	m_pp.PVPDeaths += 1;
+	m_pp.PVPInfamy = 0;
+	m_pp.PVPCurrentKillStreak = 0;
+	m_pp.PVPCurrentDeathStreak += 1;
+
+	if (m_pp.PVPCurrentDeathStreak > m_pp.PVPWorstDeathStreak)
+		m_pp.PVPWorstDeathStreak = m_pp.PVPCurrentDeathStreak;
+
+	Save();
+
+	SendPVPStats();
+}
+void Client::HandlePVPKill(uint32 Points)
+{
+	m_pp.PVPCurrentPoints += Points;
+	m_pp.PVPCareerPoints += Points;
+
+	m_pp.PVPKills +=1;
+	m_pp.PVPCurrentKillStreak +=1;
+	m_pp.PVPCurrentDeathStreak = 0;
+
+	if (m_pp.PVPInfamy < RuleI(PVP, InfamyCap))
+		m_pp.PVPInfamy += 1; //Brynja: for now, 1 killstreak = 1 infamy
+
+	if (m_pp.PVPCurrentKillStreak > m_pp.PVPBestKillStreak)
+		m_pp.PVPBestKillStreak = m_pp.PVPCurrentKillStreak;
+
+	SetPointTime();
+
+	Save();
+
+	SendPVPStats();
+}
+
+bool Client::GetCanPoints()
+{
+	auto now = std::chrono::high_resolution_clock::now();
+
+	if(static_cast<uint32>(std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count()) - m_pp.pvp2 >= RuleI(PVP, PointsTimer))
+		return true;
+
+	return false;
+}
+
+void Client::SetPointTime()
+{
+		auto now = std::chrono::high_resolution_clock::now();
+		m_pp.pvp2 = static_cast<uint32>(std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count());
+		LogCombat("Epoch in s: [{}]", m_pp.pvp2);
+		Save();
+}
+
+
 void Client::RemoveItem(uint32 item_id, uint32 quantity)
 {
 	EQ::ItemInstance *item = nullptr;
@@ -10881,7 +10904,8 @@ void Client::RemoveItem(uint32 item_id, uint32 quantity)
 				if ((removed_count + stack_size) <= quantity) {
 					removed_count += stack_size;
 					DeleteItemInInventory(slot_id, stack_size, true);
-				} else {
+				}
+				else {
 					int amount_left = (quantity - removed_count);
 					if (amount_left > 0 && stack_size >= amount_left) {
 						removed_count += amount_left;
@@ -10891,6 +10915,23 @@ void Client::RemoveItem(uint32 item_id, uint32 quantity)
 			}
 		}
 	}
+}
+
+int Client::GetIPExemption()
+{
+	return database.GetIPExemption(GetIPString());
+}
+
+std::string Client::GetIPString()
+{
+	in_addr client_ip{};
+	client_ip.s_addr = GetIP();
+	return inet_ntoa(client_ip);
+}
+
+void Client::SetIPExemption(int exemption_amount)
+{
+	database.SetIPExemption(GetIPString(), exemption_amount);
 }
 
 int GetMaxSpellGems()

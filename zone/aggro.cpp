@@ -1398,9 +1398,9 @@ bool Mob::PassCharismaCheck(Mob* caster, uint16 spell_id) {
 			return true;
 
 		if (RuleB(Spells, CharismaCharmDuration))
-			resist_check = ResistSpell(spells[spell_id].resisttype, spell_id, caster,false,0,true,true);
+			resist_check = CheckResistSpell(spells[spell_id].resisttype, spell_id, caster, this, false, 0, true, true);
 		else
-			resist_check = ResistSpell(spells[spell_id].resisttype, spell_id, caster, false,0, false, true);
+			resist_check = ResistSpell(spells[spell_id].resisttype, spell_id, caster, false,0, false, true);		
 
 		//2: The mob makes a resistance check against the charm
 		if (resist_check == 100)

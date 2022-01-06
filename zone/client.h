@@ -241,10 +241,9 @@ public:
 	bool GotoPlayer(std::string player_name);
 
 	//abstract virtual function implementations required by base abstract class
-	virtual bool Death(Mob* killerMob, int32 damage, uint16 spell_id, EQ::skills::SkillType attack_skill);
+	virtual bool Death(Mob* killerMob, int32 damage, uint16 spell_id, EQ::skills::SkillType attack_skill, int8 buffslot = -1, bool iBuffTic = false);
 	virtual void Damage(Mob* from, int32 damage, uint16 spell_id, EQ::skills::SkillType attack_skill, bool avoidable = true, int8 buffslot = -1, bool iBuffTic = false, eSpecialAttacks special = eSpecialAttacks::None);
 
-	int UpdateElo(Mob* killer, Mob* dead);
 	// New Melee Code
 	bool Attack2(Mob* other, int hand = EQ::invslot::slotPrimary, int damagePct = 100);
 	int GetBaseDamage2(Mob* defender = nullptr, int slot = EQ::invslot::slotPrimary);
@@ -363,6 +362,8 @@ public:
 	void SetRevoked(bool rev) { revoked = rev; }
 	inline uint32 GetIP() const { return ip; }
 	std::string GetIPString();
+	int GetIPExemption();
+	void SetIPExemption(int exemption_amount);
 	inline bool GetHideMe() const { return gm_hide_me; }
 	void SetHideMe(bool hm);
 	inline uint16 GetPort() const { return port; }
@@ -622,11 +623,7 @@ public:
 	bool UpdateLDoNPoints(int32 points, uint32 theme);
 	void SetPVPPoints(uint32 Points) { m_pp.PVPCurrentPoints = Points; }
 	uint32 GetPVPPoints() { return m_pp.PVPCurrentPoints; }
-	uint32 GetLifetimePVPPoints() { return m_pp.PVPCareerPoints; }
-	uint16 GetCurrentElo() { return m_epp.elo; }
 	void AddPVPPoints(uint32 Points);
-	void AddOrSplitPVPPoints(uint32 Points, uint32 Level);
-	void SetElo(uint16 Rating);
 	uint32 GetRadiantCrystals() { return m_pp.currentRadCrystals; }
 	void SetRadiantCrystals(uint32 Crystals) { m_pp.currentRadCrystals = Crystals; }
 	uint32 GetEbonCrystals() { return m_pp.currentEbonCrystals; }
@@ -797,6 +794,7 @@ public:
 	bool CanPvP(Client * c);
  	int GetAlignment();
 	int GetPVPRaceTeamBySize();
+
 	void GMKill();
 	inline bool IsMedding() const {return medding;}
 	inline uint16 GetDuelTarget() const { return duel_target; }
@@ -1120,7 +1118,14 @@ public:
 	int GetAggroCount();
 	void IncrementAggroCount(bool raid_target = false);
 	void DecrementAggroCount();
+	
+	int CalculatePVPPoints(Client* killer, Client* victim);
+
+	void HandlePVPDeath(void);
+	void HandlePVPKill(uint32 points);
 	void SendPVPStats();
+	void SendPVPLeaderBoard();
+
 	void SendDisciplineTimers();
 	void SendRespawnBinds();
 
@@ -1392,11 +1397,8 @@ public:
 
 	bool GetFFA() { return FFA; }
 	
-	void SetPVPKill(std::string killer) { PVPDeath = true; PVPKiller = killer; }
-	void ClearPVPKill() { PVPDeath = false; PVPKiller = ""; }
 	bool GetCanPoints();
 	void SetPointTime();
-	
 	void SetFake(bool isfake) { fake = isfake; }
 	bool GetFake() { return fake; }
 	
@@ -1563,8 +1565,6 @@ private:
 	bool AbilityTimer;
 	int Haste; //precalced value
 	uint32 tmSitting; // time stamp started sitting, used for HP regen bonus added on MAY 5, 2004
-	bool PVPDeath;
-	std::string PVPKiller;
 	uint32 pvp_display;
 
 	bool display_mob_info_window;
@@ -1599,7 +1599,6 @@ private:
 	void DoZoneSuccess(ZoneChange_Struct *zc, uint16 zone_id, uint32 instance_id, float dest_x, float dest_y, float dest_z, float dest_h, int8 ignore_r);
 	void ZonePC(uint32 zoneID, uint32 instance_id, float x, float y, float z, float heading, uint8 ignorerestrictions, ZoneMode zm);
 	void ProcessMovePC(uint32 zoneID, uint32 instance_id, float x, float y, float z, float heading, uint8 ignorerestrictions = 0, ZoneMode zm = ZoneSolicited);
-	std::string escapeJsonString(const std::string& input);
 
 	glm::vec3 m_ZoneSummonLocation;
 	uint16 zonesummon_id;
@@ -1623,12 +1622,10 @@ private:
 	bool can_coth;
 	bool can_gflux;
 	bool have_stats;
-	std::map<std::string, int32> pvp_stats;
 
 	bool first_client_update;
 
 	bool HasStats() { return have_stats; }
-	void SaveStats(std::string killer, uint32 lasthit);
 	void Accumulate(std::string MobName, uint32 damage);
 
 	bool FFA;

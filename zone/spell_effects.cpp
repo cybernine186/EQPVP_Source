@@ -3379,17 +3379,27 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 	return true;
 }
 
-int Mob::CalcSpellEffectValue(uint16 spell_id, int effect_id, int caster_level, uint32 instrument_mod, Mob *caster,
-			      int ticsremaining, uint16 caster_id)
+int Mob::CalcSpellEffectValue(uint16 spell_id, int effect_id, int caster_level, uint32 instrument_mod, Mob *caster, int ticsremaining, uint16 caster_id, bool pvp)
 {
-	int formula, base, max, effect_value;
-
 	if (!IsValidSpell(spell_id) || effect_id < 0 || effect_id >= EFFECT_COUNT)
 		return 0;
 
-	formula = spells[spell_id].formula[effect_id];
-	base = spells[spell_id].base[effect_id];
-	max = spells[spell_id].max[effect_id];
+	int formula = spells[spell_id].formula[effect_id];
+	int base = spells[spell_id].base[effect_id];
+	int max = spells[spell_id].max[effect_id];
+	int durationformula = spells[spell_id].buffdurationformula;
+	int duration = spells[spell_id].buffduration;
+	int effect_value = 0;
+	int oval = 0;
+
+	if (pvp)
+	{
+		durationformula = spells[spell_id].pvp_duration;
+		duration = spells[spell_id].pvp_duration_cap;
+	}
+
+	LogSpells("Mob::CalcSpellEffectValue():  PVP [{}], formula [{}], base [{}], max [{}], caster_level [{}], spell_id [{}], duration [{}], ticsremaining [{}]", pvp, formula, base, max, caster_level, spell_id, duration, ticsremaining);
+
 
 	if (IsBlankSpellEffect(spell_id, effect_id))
 		return 0;
@@ -3833,7 +3843,7 @@ void Mob::DoBuffTic(const Buffs_Struct &buff, int slot, Mob *caster)
 			if (!PassCastRestriction(false, spells[buff.spellid].base2[i], true))
 				break;
 			effect_value = CalcSpellEffectValue(buff.spellid, i, buff.casterlevel, buff.instrument_mod,
-							    caster, buff.ticsremaining);
+							    caster, buff.ticsremaining, 0, buff.pvp);
 			Log(Logs::Detail, Logs::Spells, "Effect value:%d caster:%d.",effect_value,caster);
 			// Handle client cast DOTs here.
 			if (caster && (effect_value < 0)) {
@@ -3869,7 +3879,7 @@ void Mob::DoBuffTic(const Buffs_Struct &buff, int slot, Mob *caster)
 			break;
 		}
 		case SE_HealOverTime: {
-			effect_value = CalcSpellEffectValue(buff.spellid, i, buff.casterlevel, buff.instrument_mod);
+			effect_value = CalcSpellEffectValue(buff.spellid, i, buff.casterlevel, buff.instrument_mod, nullptr, 0, 0, buff.pvp);
 			if (caster)
 				effect_value = caster->GetActSpellHealing(buff.spellid, effect_value);
 
@@ -3884,8 +3894,7 @@ void Mob::DoBuffTic(const Buffs_Struct &buff, int slot, Mob *caster)
 		}
 
 		case SE_BardAEDot: {
-			effect_value =
-			    CalcSpellEffectValue(buff.spellid, i, buff.casterlevel, buff.instrument_mod, caster);
+			effect_value = CalcSpellEffectValue(buff.spellid, i, buff.casterlevel, buff.instrument_mod, caster, 0, 0, buff.pvp);
 
 			if ((!RuleB(Spells, PreNerfBardAEDoT) && IsMoving()) || invulnerable ||
 			    /*effect_value > 0 ||*/ DivineAura())
@@ -3909,7 +3918,7 @@ void Mob::DoBuffTic(const Buffs_Struct &buff, int slot, Mob *caster)
 		}
 
 		case SE_Hate: {
-			effect_value = CalcSpellEffectValue(buff.spellid, i, buff.casterlevel, buff.instrument_mod);
+			effect_value = CalcSpellEffectValue(buff.spellid, i, buff.casterlevel, buff.instrument_mod, nullptr, 0, 0, buff.pvp);
 			if (caster) {
 				if (effect_value > 0) {
 					if (caster) {
@@ -4061,7 +4070,10 @@ void Mob::DoBuffTic(const Buffs_Struct &buff, int slot, Mob *caster)
 		case SE_CastOnFadeEffectNPC:
 		case SE_CastOnFadeEffectAlways: {
 			if (buff.ticsremaining == 0) {
-				SpellFinished(spells[buff.spellid].base[i], this, EQ::spells::CastingSlot::Item, 0, -1, spells[spells[buff.spellid].base[i]].ResistDiff);
+				if(buff.pvp)
+					SpellFinished(spells[buff.spellid].base[i], this, EQ::spells::CastingSlot::Item, 0, -1, spells[spells[buff.spellid].base[i]].pvpresistbase);
+				else
+					SpellFinished(spells[buff.spellid].base[i], this, EQ::spells::CastingSlot::Item, 0, -1, spells[spells[buff.spellid].base[i]].ResistDiff);
 			}
 			break;
 		}

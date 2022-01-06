@@ -2888,7 +2888,7 @@ XS(XS__countitem) {
 }
 
 XS(XS__getitemname);
-XS(XS__getitemname) {	
+XS(XS__getitemname) {
 	dXSARGS;
 	if (items != 1)
 		Perl_croak(aTHX_ "Usage: quest::getitemname(uint32 item_id)");
@@ -2911,9 +2911,8 @@ XS(XS__getnpcnamebyid) {
 
 	dXSTARG;
 	uint32 npc_id = (int) SvIV(ST(0));
-	const char *npc_name = quest_manager.getnpcnamebyid(npc_id);
-
-	sv_setpv(TARG, npc_name);
+	auto npc_name = quest_manager.getnpcnamebyid(npc_id);
+	sv_setpv(TARG, npc_name.c_str());
 	XSprePUSH;
 	PUSHTARG;
 	XSRETURN(1);
@@ -3191,7 +3190,7 @@ XS(XS__CheckInstanceByCharID) {
 	if (items != 2) {
 		Perl_croak(aTHX_ "Usage: quest::CheckInstanceByCharID(uint16 instance_id, uint32 char_id)");
 	}
-	
+
 	bool RETVAL;
 	dXSTARG;
 
@@ -3301,8 +3300,9 @@ XS(XS__getcharnamebyid) {
 
 	Const_char *RETVAL;
 	uint32     char_id = (int) SvUV(ST(0));
+	auto       name    = quest_manager.getcharnamebyid(char_id);
 
-	RETVAL = quest_manager.getcharnamebyid(char_id);
+	RETVAL = name.c_str();
 
 	sv_setpv(TARG, RETVAL);
 	XSprePUSH;

@@ -189,23 +189,26 @@ void handle_npc_death(QuestInterface *parse, lua_State* L, NPC* npc, Mob *init, 
 
 	Seperator sep(data.c_str());
 	lua_pushinteger(L, std::stoi(sep.arg[0]));
-	lua_setfield(L, -2, "damage");
+	lua_setfield(L, -2, "killer_id");
 
-	int spell_id = std::stoi(sep.arg[1]);
+	lua_pushinteger(L, std::stoi(sep.arg[1]));
+	lua_setfield(L, -2, "killer_damage");
+
+	int spell_id = std::stoi(sep.arg[2]);
 	if(IsValidSpell(spell_id)) {
 		Lua_Spell l_spell(&spells[spell_id]);
 		luabind::adl::object l_spell_o = luabind::adl::object(L, l_spell);
 		l_spell_o.push(L);
-		lua_setfield(L, -2, "spell");
+		lua_setfield(L, -2, "killer_spell");
 	} else {
 		Lua_Spell l_spell(nullptr);
 		luabind::adl::object l_spell_o = luabind::adl::object(L, l_spell);
 		l_spell_o.push(L);
-		lua_setfield(L, -2, "spell");
+		lua_setfield(L, -2, "killer_spell");
 	}
 
-	lua_pushinteger(L, std::stoi(sep.arg[2]));
-	lua_setfield(L, -2, "skill_id");
+	lua_pushinteger(L, std::stoi(sep.arg[3]));
+	lua_setfield(L, -2, "killer_skill");
 }
 
 void handle_npc_cast(QuestInterface *parse, lua_State* L, NPC* npc, Mob *init, std::string data, uint32 extra_data,
@@ -270,24 +273,27 @@ void handle_player_death(QuestInterface *parse, lua_State* L, Client* client, st
 	l_mob_o.push(L);
 	lua_setfield(L, -2, "other");
 
+	lua_pushinteger(L, std::stoi(sep.arg[0]));
+	lua_setfield(L, -2, "killer_id");
+
 	lua_pushinteger(L, std::stoi(sep.arg[1]));
-	lua_setfield(L, -2, "damage");
+	lua_setfield(L, -2, "killer_damage");
 
 	int spell_id = std::stoi(sep.arg[2]);
 	if(IsValidSpell(spell_id)) {
 		Lua_Spell l_spell(&spells[spell_id]);
 		luabind::adl::object l_spell_o = luabind::adl::object(L, l_spell);
 		l_spell_o.push(L);
-		lua_setfield(L, -2, "spell");
+		lua_setfield(L, -2, "killer_spell");
 	} else {
 		Lua_Spell l_spell(nullptr);
 		luabind::adl::object l_spell_o = luabind::adl::object(L, l_spell);
 		l_spell_o.push(L);
-		lua_setfield(L, -2, "spell");
+		lua_setfield(L, -2, "killer_spell");
 	}
 
 	lua_pushinteger(L, std::stoi(sep.arg[3]));
-	lua_setfield(L, -2, "skill");
+	lua_setfield(L, -2, "killer_skill");
 }
 
 void handle_player_timer(QuestInterface *parse, lua_State* L, Client* client, std::string data, uint32 extra_data,

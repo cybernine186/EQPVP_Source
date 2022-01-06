@@ -138,7 +138,6 @@ class BaseGuildManager
 
 				uint32 leader_char_id;
 				uint8 minstatus;
-				uint16 elo;
 				//tribute is not in here on purpose, since it is only valid in world!
 				RankInfo ranks[GUILD_MAX_RANK + 1];
 		};

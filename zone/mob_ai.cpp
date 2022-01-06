@@ -2031,8 +2031,9 @@ void Mob::AI_Event_Engaged(Mob *attacker, bool yell_for_help)
 				if (!CastToNPC()->GetCombatEvent() && GetHP() > 0) {
 					parse->EventNPC(EVENT_COMBAT, CastToNPC(), attacker, "1", 0);
 					uint16 emoteid = GetEmoteID();
-					if(emoteid != 0)
-						CastToNPC()->DoNPCEmote(ENTERCOMBAT,emoteid, attacker);
+					if (emoteid != 0) {
+						CastToNPC()->DoNPCEmote(ENTERCOMBAT, emoteid);
+					}
 					CastToNPC()->SetCombatEvent(true);
 				}
 			}
@@ -2066,7 +2067,7 @@ void Mob::AI_Event_NoLongerEngaged() {
 			uint16 emoteid = CastToNPC()->GetEmoteID();
 			parse->EventNPC(EVENT_COMBAT, CastToNPC(), nullptr, "0", 0);
 			if(emoteid != 0)
-				CastToNPC()->DoNPCEmote(LEAVECOMBAT,emoteid, this);
+				CastToNPC()->DoNPCEmote(LEAVECOMBAT,emoteid);
 			CastToNPC()->SetCombatEvent(false);
 			}
 		}

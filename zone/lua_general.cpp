@@ -892,8 +892,12 @@ std::string lua_get_data_remaining(std::string bucket_name) {
 	return DataBucket::GetDataRemaining(bucket_name);
 }
 
-const char *lua_get_char_name_by_id(uint32 char_id) {
+std::string lua_get_char_name_by_id(uint32 char_id) {
 	return database.GetCharNameByID(char_id);
+}
+
+std::string lua_get_char_class_by_id(uint32 char_id) {
+	return database.GetCharClassByID(char_id);
 }
 
 uint32 lua_get_char_id_by_name(const char* name) {
@@ -928,7 +932,7 @@ int lua_get_group_id_by_char_id(uint32 char_id) {
 	return database.GetGroupIDByCharID(char_id);
 }
 
-const char *lua_get_npc_name_by_id(uint32 npc_id) {
+std::string lua_get_npc_name_by_id(uint32 npc_id) {
 	return quest_manager.getnpcnamebyid(npc_id);
 }
 
@@ -1167,6 +1171,10 @@ int lua_get_zone_id() {
 	return zone->GetZoneID();
 }
 
+int lua_get_zone_id_by_name(const char* zone_name) {
+	return ZoneID(zone_name);
+}
+
 const char *lua_get_zone_long_name() {
 	if(!zone)
 		return "";
@@ -1174,11 +1182,25 @@ const char *lua_get_zone_long_name() {
 	return zone->GetLongName();
 }
 
+const char *lua_get_zone_long_name_by_name(const char* zone_name) {
+	return ZoneLongName(
+		ZoneID(zone_name)
+	);
+}
+
+const char *lua_get_zone_long_name_by_id(uint32 zone_id) {
+	return ZoneLongName(zone_id);
+}
+
 const char *lua_get_zone_short_name() {
 	if(!zone)
 		return "";
 
 	return zone->GetShortName();
+}
+
+const char *lua_get_zone_short_name_by_id(uint32 zone_id) {
+	return ZoneName(zone_id);
 }
 
 int lua_get_zone_instance_id() {
@@ -2108,6 +2130,7 @@ luabind::scope lua_register_general() {
 		luabind::def("delete_data", (bool(*)(std::string))&lua_delete_data),
 		luabind::def("get_data_remaining", &lua_get_data_remaining),
 		luabind::def("get_char_name_by_id", &lua_get_char_name_by_id),
+		luabind::def("get_char_class_by_id", &lua_get_char_class_by_id),
 		luabind::def("get_char_id_by_name", (uint32(*)(const char*))&lua_get_char_id_by_name),
 		luabind::def("get_class_name", (std::string(*)(uint8))&lua_get_class_name),
 		luabind::def("get_class_name", (std::string(*)(uint8,uint8))&lua_get_class_name),
@@ -2164,8 +2187,12 @@ luabind::scope lua_register_general() {
 		luabind::def("get_qglobals", (luabind::adl::object(*)(lua_State*))&lua_get_qglobals),
 		luabind::def("get_entity_list", &lua_get_entity_list),
 		luabind::def("get_zone_id", &lua_get_zone_id),
+		luabind::def("get_zone_id_by_name", &lua_get_zone_id_by_name),
 		luabind::def("get_zone_long_name", &lua_get_zone_long_name),
+		luabind::def("get_zone_long_name_by_name", &lua_get_zone_long_name_by_name),
+		luabind::def("get_zone_long_name_by_id", &lua_get_zone_long_name_by_id),
 		luabind::def("get_zone_short_name", &lua_get_zone_short_name),
+		luabind::def("get_zone_short_name_by_id", &lua_get_zone_short_name_by_id),
 		luabind::def("get_zone_instance_id", &lua_get_zone_instance_id),
 		luabind::def("get_zone_instance_version", &lua_get_zone_instance_version),
 		luabind::def("get_zone_weather", &lua_get_zone_weather),

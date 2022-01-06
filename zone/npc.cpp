@@ -1070,7 +1070,7 @@ void NPC::UpdateEquipmentLight()
 void NPC::Depop(bool StartSpawnTimer) {
 	uint16 emoteid = this->GetEmoteID();
 	if(emoteid != 0)
-		this->DoNPCEmote(ONDESPAWN,emoteid,this);
+		this->DoNPCEmote(ONDESPAWN,emoteid);
 	p_depop = true;
 	if (StartSpawnTimer) {
 		if (respawn2 != 0) {
@@ -2789,54 +2789,29 @@ NPC_Emote_Struct* NPC::GetNPCEmote(uint16 emoteid, uint8 event_) {
 	return (nullptr);
 }
 
-void NPC::DoNPCEmote(uint8 event_, uint16 emoteid, Mob* target)
+void NPC::DoNPCEmote(uint8 event_, uint16 emoteid)
 {
-	if (this == nullptr || emoteid == 0)
+	if(this == nullptr || emoteid == 0)
 	{
 		return;
 	}
 
-	NPC_Emote_Struct* nes = GetNPCEmote(emoteid, event_);
-	if (nes == nullptr)
+	NPC_Emote_Struct* nes = GetNPCEmote(emoteid,event_);
+	if(nes == nullptr)
 	{
 		return;
 	}
 
-	std::string processed = nes->text;
-	replace_all(processed, "$mname", GetCleanName());
-	replace_all(processed, "$mracep", GetRaceNamePlural(GetRace()));
-	replace_all(processed, "$mrace", GetRaceName(GetRace()));
-	replace_all(processed, "$mclass", GetEQClassName(GetClass()));
-	if (target)
+	if(emoteid == nes->emoteid)
 	{
-		replace_all(processed, "$name", target->GetCleanName());
-		replace_all(processed, "$racep", GetRaceNamePlural(target->GetRace()));
-		replace_all(processed, "$race", GetRaceName(target->GetRace()));
-		replace_all(processed, "$class", GetEQClassName(target->GetClass()));
-	}
-	else
-	{
-		replace_all(processed, "$name", "foe");
-		replace_all(processed, "$racep", "races");
-		replace_all(processed, "$race", "race");
-		replace_all(processed, "$class", "class");
-	}
-
-	if (emoteid == nes->emoteid)
-	{
-		if (event_ == HAILED && GetTarget())
-		{
-			DoQuestPause(target);
-		}
-
-		if (nes->type == 1)
-			this->Emote("%s", processed.c_str());
-		else if (nes->type == 2)
-			this->Shout("%s", processed.c_str());
-		else if (nes->type == 3)
-			entity_list.MessageCloseString(this, true, 200, 10, GENERIC_STRING, processed.c_str());
+		if(nes->type == 1)
+			this->Emote("%s",nes->text);
+		else if(nes->type == 2)
+			this->Shout("%s",nes->text);
+		else if(nes->type == 3)
+			entity_list.MessageCloseString(this, true, 200, 10, GENERIC_STRING, nes->text);
 		else
-			this->Say("%s", processed.c_str());
+			this->Say("%s",nes->text);
 	}
 }
 

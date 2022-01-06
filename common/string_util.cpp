@@ -16,6 +16,7 @@
 
 #include "string_util.h"
 #include <algorithm>
+#include <cctype>
 
 #ifdef _WINDOWS
 	#include <windows.h>
@@ -35,7 +36,7 @@
 	#define va_copy(d,s) ((d) = (s))
 #endif
 
-// original source: 
+// original source:
 // https://github.com/facebook/folly/blob/master/folly/String.cpp
 //
 const std::string vStringFormat(const char* format, va_list args)
@@ -113,16 +114,68 @@ const std::string StringFormat(const char *format, ...)
 	return output;
 }
 
-std::vector<std::string> SplitString(const std::string &str, char delim) {
+std::vector<std::string> SplitString(const std::string &str, const char delim) {
 	std::vector<std::string> ret;
-	std::stringstream ss(str);
-    std::string item;
-
-    while(std::getline(ss, item, delim)) {
-        ret.push_back(item);
-    }
-
+	std::string::size_type start = 0;
+	auto end = str.find(delim);
+	while (end != std::string::npos) {
+		ret.emplace_back(str, start, end - start);
+		start = end + 1;
+		end = str.find(delim, start);
+	}
+	// this will catch the last word since the string is unlikely to end with a delimiter
+	if (str.length() > start)
+		ret.emplace_back(str, start, str.length() - start);
 	return ret;
+}
+
+// this one takes delimiter length into consideration
+std::vector<std::string> split_string(std::string s, std::string delimiter)
+{
+	size_t                   pos_start = 0, pos_end, delim_len = delimiter.length();
+	std::string              token;
+	std::vector<std::string> res;
+
+	while ((pos_end = s.find(delimiter, pos_start)) != std::string::npos) {
+		token     = s.substr(pos_start, pos_end - pos_start);
+		pos_start = pos_end + delim_len;
+		res.push_back(token);
+	}
+
+	res.push_back(s.substr(pos_start));
+	return res;
+}
+
+std::string get_between(const std::string &s, std::string start_delim, std::string stop_delim)
+{
+	if (s.find(start_delim) == std::string::npos && s.find(stop_delim) == std::string::npos) {
+		return "";
+	}
+
+	auto first_split = split_string(s, start_delim);
+	if (!first_split.empty()) {
+		std::string remaining_block = first_split[1];
+		auto        second_split    = split_string(remaining_block, stop_delim);
+		if (!second_split.empty()) {
+			std::string between = second_split[0];
+			return between;
+		}
+	}
+
+	return "";
+}
+
+std::string::size_type search_deliminated_string(const std::string &haystack, const std::string &needle, const char deliminator)
+{
+	// this shouldn't go out of bounds, even without obvious bounds checks
+	auto pos = haystack.find(needle);
+	while (pos != std::string::npos) {
+		auto c = haystack[pos + needle.length()];
+		if ((c == '\0' || c == deliminator) && (pos == 0 || haystack[pos - 1] == deliminator))
+			return pos;
+		pos = haystack.find(needle, pos + needle.length());
+	}
+	return std::string::npos;
 }
 
 std::string implode(std::string glue, std::vector<std::string> src)
@@ -142,6 +195,23 @@ std::string implode(std::string glue, std::vector<std::string> src)
 	final_output.resize (output.str().size () - glue.size());
 
 	return final_output;
+}
+
+std::vector<std::string> wrap(std::vector<std::string> &src, std::string character)
+{
+	std::vector<std::string> new_vector;
+	new_vector.reserve(src.size());
+
+	for (auto &e: src) {
+		if (e == "null") {
+			new_vector.emplace_back(e);
+			continue;
+		}
+
+		new_vector.emplace_back(character + e + character);
+	}
+
+	return new_vector;
 }
 
 std::string EscapeString(const std::string &s) {
@@ -259,7 +329,16 @@ void find_replace(std::string &string_subject, const std::string &search_string,
 		string_subject.replace(start_pos, search_string.length(), replace_string);
 		start_pos += replace_string.length();
 	}
+}
 
+std::string replace_string(std::string subject, const std::string &search, const std::string &replace)
+{
+	size_t pos = 0;
+	while ((pos = subject.find(search, pos)) != std::string::npos) {
+		subject.replace(pos, search.length(), replace);
+		pos += replace.length();
+	}
+	return subject;
 }
 
 void ParseAccountString(const std::string &s, std::string &account, std::string &loginserver)
@@ -528,21 +607,90 @@ bool isAlphaNumeric(const char *text)
 	return true;
 }
 
-void replace_all(std::string& in, std::string old, std::string repl)
+// Function to convert single digit or two digit number into words
+std::string convert2digit(int n, std::string suffix)
 {
-	for (std::string::size_type pos = 0;
-		(pos = in.find(old, pos)) != std::string::npos;
-		pos += repl.size())
-	{
-		in.replace(pos, old.size(), repl);
+	// if n is zero
+	if (n == 0) {
+		return "";
+	}
+
+	// split n if it is more than 19
+	if (n > 19) {
+		return NUM_TO_ENGLISH_Y[n / 10] + NUM_TO_ENGLISH_X[n % 10] + suffix;
+	}
+	else {
+		return NUM_TO_ENGLISH_X[n] + suffix;
 	}
 }
 
-std::string FormatName(const std::string& char_name) {
-    std::string formatted(char_name);
-    if (!formatted.empty()) {
-        std::transform(formatted.begin(), formatted.end(), formatted.begin(), ::tolower);
-        formatted[0] = ::toupper(formatted[0]);
-    }
-    return formatted;
+// Function to convert a given number (max 9-digits) into words
+std::string numberToWords(unsigned long long int n)
+{
+	// string to store word representation of given number
+	std::string res;
+
+	// this handles digits at ones & tens place
+	res = convert2digit((n % 100), "");
+
+	if (n > 100 && n % 100) {
+		res = "and " + res;
+	}
+
+	// this handles digit at hundreds place
+	res = convert2digit(((n / 100) % 10), "Hundred ") + res;
+
+	// this handles digits at thousands & tens thousands place
+	res = convert2digit(((n / 1000) % 100), "Thousand ") + res;
+
+	// this handles digits at hundred thousands & one millions place
+	res = convert2digit(((n / 100000) % 100), "Lakh, ") + res;
+
+	// this handles digits at ten millions & hundred millions place
+	res = convert2digit((n / 10000000) % 100, "Crore, ") + res;
+
+	// this handles digits at ten millions & hundred millions place
+	res = convert2digit((n / 1000000000) % 100, "Billion, ") + res;
+
+	return res;
+}
+
+// first letter capitalized and rest made lower case
+std::string FormatName(const std::string& char_name)
+{
+	std::string formatted(char_name);
+	if (!formatted.empty())
+	{
+		std::transform(formatted.begin(), formatted.end(), formatted.begin(), ::tolower);
+		formatted[0] = ::toupper(formatted[0]);
+	}
+	return formatted;
+}
+
+bool IsAllowedWorldServerCharacterList(char c)
+{
+	const char *valid_characters = ":[](){}.!@#$%^&*-=+<>/\\|'\"";
+	if (strchr(valid_characters, c)) {
+		return true;
+	}
+
+	return false;
+}
+
+void SanitizeWorldServerName(char *name)
+{
+	std::string server_long_name = name;
+	server_long_name.erase(
+		std::remove_if(
+			server_long_name.begin(),
+			server_long_name.end(),
+			[](char c) {
+				return !(std::isalpha(c) || std::isalnum(c) || std::isspace(c) || IsAllowedWorldServerCharacterList(c));
+			}
+		), server_long_name.end()
+	);
+
+	server_long_name = trim(server_long_name);
+
+	strcpy(name, server_long_name.c_str());
 }

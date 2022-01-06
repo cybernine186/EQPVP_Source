@@ -10160,7 +10160,7 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 				itm_to ? itm_to->GetID() : 0,
 				casting_spell_id);
 			database.SetMQDetectionFlag(AccountName(), GetName(), detect, zone->GetShortName());
-			Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
+			//Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
 			safe_delete_array(detect);
 			//Kick(); // Kick client to prevent client and server from getting out-of-sync inventory slots
 			// removed to prevent instant poofing
@@ -10209,7 +10209,7 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 
 void Client::Handle_OP_MoveMultipleItems(const EQApplicationPacket *app)
 {
-	Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
+	//Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
 	
 	LogDebug("ReportHack(): Name [{}], Account [{}], Zone [{}], Size [{}]", AccountName(), GetName(), zone->GetShortName(), app->size);
 
@@ -11399,16 +11399,12 @@ void Client::Handle_OP_PVPLeaderBoardDetailsRequest(const EQApplicationPacket *a
 		return;
 	}
 
-	PVPLeaderBoardDetailsRequest_Struct *req = (PVPLeaderBoardDetailsRequest_Struct *) app->pBuffer;
-
-	std::string name(req->Name);
+	PVPLeaderBoardDetailsRequest_Struct* pvplbdr = (PVPLeaderBoardDetailsRequest_Struct*)app->pBuffer;
 
 	auto outapp = new EQApplicationPacket(OP_PVPLeaderBoardDetailsReply, sizeof(PVPLeaderBoardDetailsReply_Struct));
-	PVPLeaderBoardDetailsReply_Struct *pvplbdrs = (PVPLeaderBoardDetailsReply_Struct *)outapp->pBuffer;
+	PVPLeaderBoardDetailsReply_Struct* pvplbdrs = (PVPLeaderBoardDetailsReply_Struct*)outapp->pBuffer;
 
-	database.GetLeaderboardDetail(name, pvplbdrs);
-
-	// TODO: Record and send this data.
+	database.GetPVPLeaderBoardDetails(pvplbdrs, pvplbdr->Name);
 
 	QueuePacket(outapp);
 	safe_delete(outapp);
@@ -11431,25 +11427,22 @@ void Client::Handle_OP_PVPLeaderBoardRequest(const EQApplicationPacket *app)
 		return;
 	}
 
-	PVPLeaderBoardRequest_Struct *pvplbrs = (PVPLeaderBoardRequest_Struct *)app->pBuffer;
-
-	uint32 sorttype = pvplbrs->SortType;
-
-	Log(Logs::General, Logs::None, "Size mismatch in OP_PVPLeaderBoardRequest expected %i got %i", sizeof(PVPLeaderBoardRequest_Struct), app->size);
-
-	int account_id = LSAccountID();
-
-	char CharName[24];
-
-	strcpy(CharName, GetCleanName());
+	PVPLeaderBoardRequest_Struct* pvplbrs = (PVPLeaderBoardRequest_Struct*)app->pBuffer;
 
 	auto outapp = new EQApplicationPacket(OP_PVPLeaderBoardReply, sizeof(PVPLeaderBoard_Struct));
-	PVPLeaderBoard_Struct *pvplb = (PVPLeaderBoard_Struct *)outapp->pBuffer;
+	PVPLeaderBoard_Struct* pvplb = (PVPLeaderBoard_Struct*)outapp->pBuffer;
 
-	database.GetLeaderboardData(sorttype, CharacterID(), pvplb);
+	if (pvplbrs->SortType == PVPSortByKills) {
+		database.GetPVPLeaderBoard(this, pvplb, "pvp_kills");
+	}
 
-																					// TODO: Record and send this data.
+	if (pvplbrs->SortType == PVPSortByPoints) {
+		database.GetPVPLeaderBoard(this, pvplb, "pvp_career_points");
+	}
 
+	if (pvplbrs->SortType == PVPSortByInfamy) {
+		database.GetPVPLeaderBoard(this, pvplb, "pvp_infamy");
+	}
 	QueuePacket(outapp);
 	safe_delete(outapp);
 }

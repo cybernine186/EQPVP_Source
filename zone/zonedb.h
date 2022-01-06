@@ -586,12 +586,15 @@ public:
 	uint32 LoadSaylinkID(const char* saylink_text, bool auto_insert = true);
 	uint32 SaveSaylinkID(const char* saylink_text);
 
-	/* PVP */
-	void PVPKill(uint32 kid, std::string kname, uint32 did, std::string dname, uint32 zone, int killpoints, int deathpoints);
-	void GetPVPStats(uint32 char_id, PVPStats_Struct *pvps);
-	void GetLeaderboardData(int sorttype, int char_id, PVPLeaderBoard_Struct *pvplb);
-	void GetLeaderboardDetail(std::string name, PVPLeaderBoardDetailsReply_Struct *pvplbdrs);
-
+	/* PVP Stats */
+	void GetLastPVPDeath(Client* client, PVPStats_Struct* pvps);
+	void GetLastPVPKill(Client* client, PVPStats_Struct* pvps);
+	void GetPVPLeaderBoard(Client* client, PVPLeaderBoard_Struct* pvplb, const char* sort_by);
+	void GetPVPLeaderBoardDetails(PVPLeaderBoardDetailsReply_Struct* pvplbdr, const char* name);
+	void GetPVPKillsLast24Hours(Client* client, PVPStats_Struct* pvps);	
+	int GetKillCountDays(Client* killer, Client* victim, int days = 1);	
+	bool RegisterPVPKill(Client* victim, Client* killer, uint32 points);
+	
 	/*
 		* Misc stuff.
 		* PLEASE DO NOT ADD TO THIS COLLECTION OF CRAP UNLESS YOUR METHOD
