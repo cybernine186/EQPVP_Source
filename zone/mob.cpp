@@ -191,6 +191,7 @@ Mob::Mob(
 
 	last_hp_percent = 0;
 	last_hp         = 0;
+	last_max_hp     = 0;
 
 	current_speed = base_runspeed;
 
@@ -1372,36 +1373,52 @@ void Mob::CreateHPPacket(EQApplicationPacket* app)
 	}
 }
 
-void Mob::SendHPUpdate(bool force_update_all)
-{
+void Mob::SendHPUpdate(bool skip_self, bool force_update_all) {
 
 	// If our HP is different from last HP update call - let's update selves
 	if (IsClient()) {
-		if (current_hp != last_hp || force_update_all) {
 
-			LogHPUpdate(
-				"[SendHPUpdate] Update HP of self [{}] current_hp [{}] max_hp [{}] last_hp [{}]",
-				GetCleanName(),
-				current_hp,
-				max_hp,
-				last_hp
-			);
+		// delay to allow the client to catch up on buff states
+		if (max_hp != last_max_hp)
+		{
+			last_max_hp = max_hp;
+			CastToClient()->hp_self_update_throttle_timer.Trigger();
+			return;
+		}
 
-			auto client_packet     = new EQApplicationPacket(OP_HPUpdate, sizeof(SpawnHPUpdate_Struct));
-			auto *hp_packet_client = (SpawnHPUpdate_Struct *) client_packet->pBuffer;
+		if (current_hp != last_hp || force_update_all)
+		{
 
-			hp_packet_client->cur_hp   = static_cast<uint32>(CastToClient()->GetHP() - itembonuses.HP);
-			hp_packet_client->spawn_id = GetID();
-			hp_packet_client->max_hp   = CastToClient()->GetMaxHP() - itembonuses.HP;
+			if (this->CastToClient()->hp_self_update_throttle_timer.Check() || force_update_all) {
 
-			CastToClient()->QueuePacket(client_packet);
+				LogHPUpdate(
+					"[SendHPUpdate] Update HP of self [{}] current_hp [{}] max_hp [{}] last_hp [{}]",
+					GetCleanName(),
+					current_hp,
+					max_hp,
+					last_hp
+					);
 
-			safe_delete(client_packet);
+				if (!skip_self || this->CastToClient()->ClientVersion() >= EQ::versions::ClientVersion::SoD) {
+					auto client_packet     = new EQApplicationPacket(OP_HPUpdate, sizeof(SpawnHPUpdate_Struct));
+					auto *hp_packet_client = (SpawnHPUpdate_Struct *) client_packet->pBuffer;
+	
+					hp_packet_client->cur_hp = std::min(GetHP(), 2147483646);
+					hp_packet_client->spawn_id = GetID();
+					hp_packet_client->max_hp   = std::min(GetMaxHP(), 2147483646);
+	
+					CastToClient()->QueuePacket(client_packet);
+	
+					safe_delete(client_packet);
+	
+					ResetHPUpdateTimer();
+	
+					CastToClient()->SendEdgeHPStats();
+				}
 
-			ResetHPUpdateTimer();
-
-			// Used to check if HP has changed to update self next round
-			last_hp = current_hp;
+				// Used to check if HP has changed to update self next round
+				last_hp = current_hp;
+			}
 		}
 	}
 
@@ -3321,7 +3338,7 @@ void Mob::SetTarget(Mob *mob)
 		GetOwner()->CastToClient()->UpdateXTargetType(MyPetTarget, mob);
 
 	if (this->IsClient() && this->GetTarget() && this->CastToClient()->hp_other_update_throttle_timer.Check()) {
-		this->GetTarget()->SendHPUpdate(true);
+		this->GetTarget()->SendHPUpdate(false, true);
 	}
 }
 

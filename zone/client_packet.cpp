@@ -4203,7 +4203,7 @@ void Client::Handle_OP_CastSpell(const EQApplicationPacket *app)
 								CastSpell(item->Click.Effect, castspell->target_id, slot, item->CastTime, 0, 0, castspell->inventoryslot);
 								//m_pp.spellSlotRefresh[1] = 1;
 								//GetPTimers().Clear(&database, (pTimerSpellStart + m_pp.mem_spells[1]));
-								SendHPUpdate(true);
+								SendHPUpdate(false, true);
 							}
 							else {
 								InterruptSpell(castspell->spell_id);
@@ -4226,7 +4226,7 @@ void Client::Handle_OP_CastSpell(const EQApplicationPacket *app)
 							CastSpell(item->Click.Effect, castspell->target_id, slot, item->CastTime, 0, 0, castspell->inventoryslot);
 							//m_pp.spellSlotRefresh[1] = 1;
 							//GetPTimers().Clear(&database, (pTimerSpellStart + m_pp.mem_spells[1]));
-							SendHPUpdate(true);
+							SendHPUpdate(false, true);
 						}
 						else {
 							InterruptSpell(castspell->spell_id);
@@ -8995,7 +8995,7 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket *app)
 						CastSpell(item->Click.Effect, target_id, CastingSlot::Item, item->CastTime, 0, 0, slot_id);
 						//m_pp.spellSlotRefresh[1] = 1;
 						//GetPTimers().Clear(&database, (pTimerSpellStart + m_pp.mem_spells[1]));
-						SendHPUpdate(true);
+						SendHPUpdate(false, true);
 					}
 				}
 				else
@@ -9027,7 +9027,7 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket *app)
 						CastSpell(augitem->Click.Effect, target_id, CastingSlot::Item, augitem->CastTime, 0, 0, slot_id);
 						//m_pp.spellSlotRefresh[1] = 1;
 						//GetPTimers().Clear(&database, (pTimerSpellStart + m_pp.mem_spells[1]));
-						SendHPUpdate(true);
+						SendHPUpdate(false, true);
 					}
 				}
 				else
@@ -10202,8 +10202,6 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 			InterrogateInventory(this, true, false, true, error);
 	}
 
-	SendHPUpdate(true);
-	SendManaUpdate();
 	return;
 }
 

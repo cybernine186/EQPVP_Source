@@ -13,10 +13,16 @@ struct cheat_packet {
 	char info[1024];
 };
 
+struct mac_address {
+	uint32 Type;
+	uint64 Address;
+	char Description[132];
+};
+
 struct anticheat_checksum_packet {
 	uint64 checksum;
 	uint32 dwFilesChecksum;
-	char data[2044];
+	struct mac_address mac_address[16];
 };
 
 struct Checksum_Struct {
@@ -62,12 +68,13 @@ public:
 	bool		ProcessAntiCheatPacket(uint32 account_id, const char* accountname, const EQApplicationPacket* app);
 	void		ChecksumDump(uint32 accountid, const char* accountname, const EQApplicationPacket* app);
 	void		UpdateAccountChecksum(uint32 accountid, uint32 ip);
+	void		UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description);
 	void		UpdateAuthorizedChecksums(uint32 accountid);
 
 private:
 
 	int16		admin = 0;
-	uint64		AntiCheatChecksum = 1860895845342163693;		// AntiCheat Checksum
+	uint64		AntiCheatChecksum = 7093768032982758;		// AntiCheat Checksum
 	uint32		AntiCheatFileChecksum = 0;						// AntiCheat File Checksum
 	bool		anticheat_loaded = false;
 	int8		OP_World_Client_CRC1_Count = 0;

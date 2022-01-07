@@ -178,12 +178,12 @@ bool AntiCheat::ProcessChecksumPacket(uint32 account_id, const char* accountname
 	bool result = false;
 
 	//if (size != sizeof(Checksum_Struct))
-	if (size != 2058)
+	/*if (size != 2318)
 	{
 		LogInfo("ProcessChecksumPacket(): Unexpected [{}] Packet Size, Size [{}], Account ID [{}], Account Name [{}]",
 			OpcodeNames[opcode], size, account_id, accountname);
 		return false;
-	}
+	}*/
 
 	// Client sends checksum in order, OP_World_Client_CRC1, OP_World_Client_CRC2, OP_World_Client_CRC3
 	switch (opcode)
@@ -223,9 +223,19 @@ bool AntiCheat::ProcessAntiCheatPacket(uint32 account_id, const char* accountnam
 {
 	anticheat_checksum_packet* cs = (anticheat_checksum_packet*)app->pBuffer;
 	EmuOpcode opcode = app->GetOpcode();
+	uint32 size = app->Size();
+
 	uint64 checksum = cs->checksum;
 	uint32 file_checksum = cs->dwFilesChecksum;
-	uint32 size = app->Size();
+
+	for (int i = 0; i < 16; i++)
+	{
+		if (cs->mac_address[i].Type >= 1)
+		{
+			simple_decrypt((unsigned char*)cs->mac_address[i].Description, sizeof(cs->mac_address[i].Description));
+			UpdateAccountMAC(account_id, cs->mac_address[i].Type, cs->mac_address[i].Address, cs->mac_address[i].Description);
+		}
+	}
 
 	AntiCheatFileChecksum = file_checksum;
 	anticheat_loaded = true;
@@ -261,6 +271,22 @@ void AntiCheat::UpdateAccountChecksum(uint32 accountid, uint32 ip)
 		OP_World_Client_CRC3_Current,
 		AntiCheatChecksum,
 		AntiCheatFileChecksum);
+
+	m_db->QueryDatabase(query);
+}
+
+void AntiCheat::UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description)
+{
+	std::string query = fmt::format ( SQL (INSERT INTO account_mac 
+										(account_id,
+										type,
+										address,
+										description)
+										VALUES('{}', '{}', '{}', '{}') ON DUPLICATE KEY UPDATE count=count+1),
+										accountid,
+										type,
+										address,
+										description);
 
 	m_db->QueryDatabase(query);
 }
