@@ -1392,11 +1392,13 @@ void Mob::SendHPUpdate(bool skip_self, bool force_update_all) {
 			if (this->CastToClient()->hp_self_update_throttle_timer.Check() || force_update_all) {
 
 				LogHPUpdate(
-					"[SendHPUpdate] Update HP of self [{}] current_hp [{}] max_hp [{}] last_hp [{}]",
+					"[SendHPUpdate] Update HP of self [{}], current_hp [{}], max_hp [{}], last_max_hp [{}], last_hp [{}], skip_self [{}]",
 					GetCleanName(),
 					current_hp,
 					max_hp,
-					last_hp
+					last_hp,
+					last_max_hp,
+					(skip_self ? "true" : "false")
 					);
 
 				if (!skip_self || this->CastToClient()->ClientVersion() >= EQ::versions::ClientVersion::SoD) {

@@ -357,7 +357,7 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 						Damage(caster, dmg, spell_id, spell.skill, false, buffslot, false);
 
 					if (IsClient())
-						CastToClient()->SendHPUpdate(true);
+						CastToClient()->SendHPUpdate(false, true);
 				}
 				else if (dmg > 0) {
 					//healing spell...
