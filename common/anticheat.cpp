@@ -63,12 +63,12 @@ bool AntiCheat::ChecksumVerificationFinal(uint32 account_id, const char* account
 	LogInfo("ChecksumVerificationFinal(): AntiCheatFileChecksum [{}]", AntiCheatFileChecksum);
 
 	// Determine if client has sent all checksum packets including anticheat
-	if ((OP_World_Client_CRC1_Count == 0) ||
-		(OP_World_Client_CRC2_Count == 0) ||
-		(OP_World_Client_CRC3_Count == 0) ||
-		(OP_World_Client_CRC1_Current == 0) ||
-		(OP_World_Client_CRC2_Current == 0) ||
-		(OP_World_Client_CRC3_Current == 0) ||
+	if ((OP_World_Client_CRC1_Count < 0) ||
+		(OP_World_Client_CRC2_Count < 0) ||
+		(OP_World_Client_CRC3_Count < 0) ||
+		(OP_World_Client_CRC1_Current < 0) ||
+		(OP_World_Client_CRC2_Current < 0) ||
+		(OP_World_Client_CRC3_Current < 0) ||
 		!anticheat_loaded)
 	{
 		LogInfo("ChecksumVerificationFinal(): Client failed to send some or all OP_World_Client_CRC packets, possible hack attempt to bypass verification. Account ID [{}], Account Name [{}]", account_id, accountname);

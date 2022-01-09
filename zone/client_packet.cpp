@@ -5956,25 +5956,31 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 		return;
 	}
 	else {
-	//	SetHP(GetHP() - (damage * RuleR(Character, EnvironmentDamageMulipliter)));
-		SetHP(GetHP() - damage);
-		//Damage(this, damage, SPELL_UNKNOWN, EQ::skills::SkillHandtoHand, false);
-		/* EVENT_ENVIRONMENTAL_DAMAGE */
-	//	int final_damage = (damage * RuleR(Character, EnvironmentDamageMulipliter));
-	//	char buf[24];
-	//	snprintf(buf, 23, "%u %u %i", ed->damage, ed->dmgtype, final_damage);
-		//SetHP(GetHP() - 1);
-		//Damage(0, damage, SPELL_UNKNOWN, EQ::skills::SkillHandtoHand, false);
-	//	parse->EventPlayer(EVENT_ENVIRONMENTAL_DAMAGE, this, buf, 0);
-	}
-        if(GetHP() <= 0)
-			Damage(this, 32000, SPELL_UNKNOWN, EQ::skills::SkillHandtoHand, false);
+		SetHP(GetHP() - (damage * RuleR(Character, EnvironmentDamageMulipliter)));
 
-	//if (GetHP() <= 0) {
-	//	mod_client_death_env();
-	//	Death(0, damage, SPELL_UNKNOWN, EQ::skills::SkillHandtoHand);
-	//}
-	//SendHPUpdate();
+		// Prevent users from dying to environmental damage, exploiting, and dying to pvp
+		if (RuleB(Character, EnvironmentDamageExploitFix))
+		{
+			if (GetHP() < 100)
+				SetHP(100);
+		}
+
+		/* EVENT_ENVIRONMENTAL_DAMAGE */
+		int final_damage = (damage * RuleR(Character, EnvironmentDamageMulipliter));
+		std::string export_string = fmt::format(
+			"{} {} {}",
+			ed->damage,
+			ed->dmgtype,
+			final_damage
+		);
+		parse->EventPlayer(EVENT_ENVIRONMENTAL_DAMAGE, this, export_string, 0);
+	}
+
+	if (GetHP() <= 0)
+	{
+		mod_client_death_env();
+		Death(0, 32000, SPELL_UNKNOWN, EQ::skills::SkillHandtoHand);
+	}
 	SendHPUpdate();
 	return;
 }
@@ -6009,13 +6015,17 @@ void Client::Handle_OP_FaceChange(const EQApplicationPacket *app)
 
 void Client::Handle_OP_FeignDeath(const EQApplicationPacket *app)
 {
-	if (GetClass() != MONK)
+	if (!HasSkill(EQ::skills::SkillFeignDeath))
+	{
+		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "Handle_OP_FeignDeath was sent from a class without skill.", zone->GetShortName());
 		return;
+	}
+	
 	if (!p_timers.Expired(&database, pTimerFeignDeath, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
 		return;
 	}
-	
+
 	int reuse = FeignDeathReuseTime;
 	reuse -= GetSkillReuseTime(EQ::skills::SkillFeignDeath);
 
@@ -11175,48 +11185,35 @@ void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 		return;
 
 	p_timers.Start(pTimerBeggingPickPocket, 8);
+	auto outapp = new EQApplicationPacket(OP_PickPocket, sizeof(sPickPocket_Struct));
+	sPickPocket_Struct* pick_out = (sPickPocket_Struct*)outapp->pBuffer;
+	pick_out->coin = 0;
+	pick_out->from = victim->GetID();
+	pick_out->to = GetID();
+	pick_out->myskill = GetSkill(EQ::skills::SkillPickPockets);
+	pick_out->type = 0;
+	//if we do not send this packet the client will lock up and require the player to relog.
+	
 	if (victim == this) {
 		Message(0, "You catch yourself red-handed.");
-		auto outapp = new EQApplicationPacket(OP_PickPocket, sizeof(sPickPocket_Struct));
-		sPickPocket_Struct* pick_out = (sPickPocket_Struct*)outapp->pBuffer;
-		pick_out->coin = 0;
-		pick_out->from = victim->GetID();
-		pick_out->to = GetID();
-		pick_out->myskill = GetSkill(EQ::skills::SkillPickPockets);
-		pick_out->type = 0;
-		//if we do not send this packet the client will lock up and require the player to relog.
-		QueuePacket(outapp);
-		safe_delete(outapp);
 	}
 	else if (victim->GetOwnerID()) {
 		Message(0, "You cannot steal from pets!");
-		auto outapp = new EQApplicationPacket(OP_PickPocket, sizeof(sPickPocket_Struct));
-		sPickPocket_Struct* pick_out = (sPickPocket_Struct*)outapp->pBuffer;
-		pick_out->coin = 0;
-		pick_out->from = victim->GetID();
-		pick_out->to = GetID();
-		pick_out->myskill = GetSkill(EQ::skills::SkillPickPockets);
-		pick_out->type = 0;
-		//if we do not send this packet the client will lock up and require the player to relog.
-		QueuePacket(outapp);
-		safe_delete(outapp);
+	}
+	else if (Distance(GetPosition(), victim->GetPosition()) > 20) {
+		Message(Chat::Red, "Attempt to pickpocket out of range detected.");
+		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "OP_PickPocket was sent from outside combat range.", zone->GetShortName());
 	}
 	else if (victim->IsNPC()) {
+		safe_delete(outapp);
 		victim->CastToNPC()->PickPocket(this);
+		return;
 	}
 	else {
 		Message(0, "Stealing from clients not yet supported.");
-		auto outapp = new EQApplicationPacket(OP_PickPocket, sizeof(sPickPocket_Struct));
-		sPickPocket_Struct* pick_out = (sPickPocket_Struct*)outapp->pBuffer;
-		pick_out->coin = 0;
-		pick_out->from = victim->GetID();
-		pick_out->to = GetID();
-		pick_out->myskill = GetSkill(EQ::skills::SkillPickPockets);
-		pick_out->type = 0;
-		//if we do not send this packet the client will lock up and require the player to relog.
-		QueuePacket(outapp);
-		safe_delete(outapp);
 	}
+	QueuePacket(outapp);
+	safe_delete(outapp);
 }
 
 void Client::Handle_OP_PopupResponse(const EQApplicationPacket *app)
@@ -14137,10 +14134,16 @@ void Client::Handle_OP_TaskHistoryRequest(const EQApplicationPacket *app)
 		taskstate->SendTaskHistory(this, ths->TaskIndex);
 }
 
-void Client::Handle_OP_Taunt(const EQApplicationPacket *app)
+void Client::Handle_OP_Taunt(const EQApplicationPacket* app)
 {
 	if (app->size != sizeof(ClientTarget_Struct)) {
 		std::cout << "Wrong size on OP_Taunt. Got: " << app->size << ", Expected: " << sizeof(ClientTarget_Struct) << std::endl;
+		return;
+	}
+
+	if (!HasSkill(EQ::skills::SkillTaunt))
+	{
+		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "Handle_OP_Taunt was sent from a class without skill.", zone->GetShortName());
 		return;
 	}
 
@@ -14156,6 +14159,10 @@ void Client::Handle_OP_Taunt(const EQApplicationPacket *app)
 	if (!zone->CanDoCombat()) {
 		Message(Chat::Red, "You cannot taunt in a no combat zone.");
 		return;
+	}
+
+	if (Distance(GetPosition(), GetTarget()->CastToNPC()->GetPosition()) > 20) {
+		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "Handle_OP_Taunt was sent from outside combat range.", zone->GetShortName());
 	}
 
 	Taunt(GetTarget()->CastToNPC(), false);
