@@ -719,7 +719,7 @@ Client::Client()
 	mercSlot = 0;
 	InitializeMercInfo();
 	SetMerc(0);
-	if (RuleI(World, PVPMinLevel) > 0 && level >= RuleI(World, PVPMinLevel) && m_pp.pvp == 0) SetPVP(true, false);
+	if (RuleI(PVP, MinLevel) > 0 && level >= RuleI(PVP, MinLevel) && m_pp.pvp == 0) SetPVP(true, false);
 
 	//for good measure:
 	memset(&m_pp, 0, sizeof(m_pp));
@@ -9421,7 +9421,7 @@ void Client::CheckRegionTypeChanges()
 	last_region_type = new_region;
 
 	// PVP is the only state we need to keep track of, so we can just return now for PVP servers
-	if (RuleI(World, PVPSettings) > 0)
+	if (RuleI(PVP, Settings) > 0)
 		return;
 
 	if (last_region_type == RegionTypePVP)
@@ -9835,14 +9835,19 @@ bool Client::CanPvP(Client *c) {
 		if (zone->GetFFA() || c->GetFFA())
 			return true;
 		
-		// Make sure both players not below minimum pvp level
-		int rule_min_level = RuleI(World, PVPMinLevel);
-		if (GetLevel() < rule_min_level || c->GetLevel() < rule_min_level)
+		// Is target required level for pvp
+		if (GetLevel() < WorldPVPMinLevel() || c->GetLevel() < WorldPVPMinLevel())
+		{
+			LogDebug("Client::CanPvP World:WorldPVPMinLevel Failed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
 			return false;
+		}
+		else
+		{
+			LogDebug("Client::CanPvP World:WorldPVPMinLevel Passed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
+		}
 		
-		int rule_level_diff = RuleI(World, PVPLevelDifference);
-		int diff = GetLevel() - c->GetLevel();
-		if (diff < -rule_level_diff || diff > rule_level_diff)
+		// Determine if clients are in range
+		if (!PVPLevelDifference(c))
 			return false;
 				
 		return true;
@@ -9862,93 +9867,6 @@ bool Client::CanPvP(Client *c) {
 		
 		return false;
 	}
-
-/*	
-	MatchSystem *ms = zone->m_matchsystem;
-
-	std::string p1 (GetName());
-	std::string p2 (c->GetName());
-
-	if (ms->IsRunning())
-		return (ms->CanPlayersMatchAttack(p1, p2));
-
-	if ((ms->IsInitialized() || ms->IsBuffingCounting() || ms->IsBuffing() || ms->IsRunningCounting()) && !GetGM())
-		return false;
-
-	if (zone->GetFFA() || c->GetFFA())
-		return true;
-
-	//Dueling overrides normal PvP logic
-	if (IsDueling() && c->IsDueling() && GetDuelTarget() == c->GetID() && c->GetDuelTarget() == GetID())
-		return true;
-
-	//If PVPLevelDifference is enabled, only allow PVP if players are of proper range
-	int rule_level_diff = 0;
-	if (RuleI(World, PVPSettings) == 4)
-		rule_level_diff = 100; //Sullon Zek rules can attack anyone of opposing deity.
-	if (RuleI(World, PVPLevelDifference) > 0)
-		rule_level_diff = RuleI(World, PVPLevelDifference);
-
-	if (rule_level_diff > 0) {
-		int level_diff = 0;
-		if (c->GetLevel() > GetLevel())
-			level_diff = c->GetLevel() - GetLevel();
-		else
-			level_diff = GetLevel() - c->GetLevel();
-		if (level_diff > rule_level_diff)
-			return false;
-	}
-
-	//players need to be proper level for pvp
-	int rule_min_level = 0;
-	if (RuleI(World, PVPSettings) == 4)
-		rule_min_level = 6;
-	if (RuleI(World, PVPMinLevel) > 0)
-		rule_min_level = RuleI(World, PVPMinLevel);
-
-	if (rule_min_level > 0 && (GetLevel() < rule_min_level || c->GetLevel() < rule_min_level))
-		return false;
-
-	//is deity pvp rule enabled? If so, if we're same alignment, don't allow pvp
-	if ((RuleI(World, PVPSettings) == 4 || RuleB(World, PVPUseDeityBasedPVP)) && GetAlignment() == c->GetAlignment())
-		return false;
-
-	//VZTZ Zek PVP Setting
-	if ((RuleI(World, PVPSettings) == 2 || RuleB(World, PVPUseTeamsBySizeBasedPVP)) && GetPVPRaceTeamBySize() == c->GetPVPRaceTeamBySize())
-		return false;
-
-	//Check if players are flagged pvp. This may need to be removed later
-	if (!GetPVP() || !c->GetPVP()) return false;
-
-	return true;
-*/
-}
-
-//GetAlignment returns 0 = neutral, 1 = good, 2 = evil, used for pvp sullon zek rules
-int Client::GetAlignment() {
-	if (GetDeity() == EQ::deity::DeityErollisiMarr ||
-		GetDeity() == EQ::deity::DeityMithanielMarr ||
-		GetDeity() == EQ::deity::DeityRodcetNife ||
-		GetDeity() == EQ::deity::DeityQuellious ||
-		GetDeity() == EQ::deity::DeityTunare) return 1; //good
-	if (GetDeity() == EQ::deity::DeityBertoxxulous ||
-		GetDeity() == EQ::deity::DeityCazicThule ||
-		GetDeity() == EQ::deity::DeityInnoruuk ||
-		GetDeity() == EQ::deity::DeityRallosZek) return 2; //evil
-	return 0; //neutral
-}
-
-//GetPVPRaceSize returns based on racial divisions
-int Client::GetPVPRaceTeamBySize() {
-	if (GetRace() == HUMAN || GetRace() == BARBARIAN || GetRace() == ERUDITE || GetRace() == DRAKKIN)
-		return 1;
-	if (GetRace() == GNOME || GetRace() == HALFLING || GetRace() == DWARF || GetRace() == FROGLOK)
-		return 2;
-	if (GetRace() == HIGH_ELF || GetRace() == WOOD_ELF || GetRace() == HALF_ELF || GetRace() == VAHSHIR)
-		return 3;
-	if (GetRace() == DARK_ELF || GetRace() == OGRE || GetRace() == TROLL || GetRace() == IKSAR)
-		return 4;
-	return 1;
 }
 
 void Client::PlayerDmg()
@@ -10773,6 +10691,145 @@ void Client::MovePCDynamicZone(const std::string& zone_name)
 	MovePCDynamicZone(zone_id);
 }
 
+bool Client::PVPLevelDifference(Client *c)
+{
+	int rule_level_diff = RuleI(PVP, LevelDifference);
+
+	// If rule is set to anything other than 0 its custom
+	if(rule_level_diff == 0) {
+		if(RuleI(PVP, Settings) == 1)
+		{
+			rule_level_diff = 4;
+		}
+		// Vallon/Tallon Zek
+		else if(RuleI(PVP, Settings) == 2)
+		{
+			rule_level_diff = 8;
+		}
+		// Sullon Zek
+		else if(RuleI(PVP, Settings) == 4)
+		{
+			LogDebug("Client::CanPvP World:PVPLevelDifference Passed, Sullon Zek Rules any level");
+			rule_level_diff = 100;
+		}
+	}
+
+	LogDebug("Client::CanPvP World:PVPLevelDifference Rule Level Diff: [{}], Level: [{}], Other Level: [{}]", rule_level_diff, GetLevel(), c->GetLevel());
+
+	// Compare Levels
+	if (abs(GetLevel() - c->GetLevel()) > rule_level_diff)
+	{
+		LogDebug("Client::CanPvP World:PVPLevelDifference Failed, Failed Difference [{}]", abs(GetLevel() - c->GetLevel()));
+		return false;
+	}
+
+	LogDebug("Client::CanPvP World:PVPLevelDifference Passed");
+	return true;
+}
+
+bool Client::WorldPVPUseGuildBasedPVP(Client *c)
+{
+
+	if(RuleI(PVP, Settings) != 3)
+		return true;
+
+	if((GuildID() == c->GuildID()) && (IsInAGuild() && c->IsInAGuild()))
+	{
+		LogDebug("Client::CanPvP World:WorldPVPUseGuildBasedPVP Failed, Client [{}], Other [{}], IsInAGuild [{}], IsInAGuild Other [{}]", GuildID(), c->GuildID(), IsInAGuild(), c->IsInAGuild());
+		return false;
+	}
+
+	LogDebug("Client::CanPvP World:WorldPVPUseGuildBasedPVP Passed, Client [{}], Other [{}]", GuildID(), c->GuildID());
+	return true;
+}
+
+bool Client::WorldPVPUseTeamsBySizeBasedPVP(Client *c)
+{
+
+	if(RuleI(PVP, Settings) != 2)
+		return true;
+
+	if(GetPVPRaceTeamBySize() == c->GetPVPRaceTeamBySize())
+	{
+		LogDebug("Client::CanPvP World:WorldPVPUseTeamsBySizeBasedPVP Failed, Client [{}], Other [{}]", GetPVPRaceTeamBySize(), c->GetPVPRaceTeamBySize());
+		return false;
+	}
+
+	LogDebug("Client::CanPvP World:WorldPVPUseTeamsBySizeBasedPVP Passed, Client [{}], Other [{}]", GetPVPRaceTeamBySize(), c->GetPVPRaceTeamBySize());
+	return true;
+}
+
+bool Client::WorldPVPUseDeityBasedPVP(Client *c)
+{
+
+	if(RuleI(PVP, Settings) != 4)
+		return true;
+
+	if(GetAlignment() == c->GetAlignment())
+	{
+		LogDebug("Client::CanPvP World:WorldPVPUseDeityBasedPVP Failed, Client [{}], Other [{}]", GetAlignment(), c->GetAlignment());
+		return false;
+	}
+
+	LogDebug("Client::CanPvP World:WorldPVPUseDeityBasedPVP Passed, Client [{}], Other [{}]", GetAlignment(), c->GetAlignment());
+	return true;
+}
+
+int Client::WorldPVPMinLevel()
+{
+	int rule_min_level = RuleI(PVP, MinLevel);
+
+	// If rule is set to anything other than 0 its custom
+	if(rule_min_level == 0)
+	{
+		switch(RuleI(PVP, Settings))
+		{
+			case 1: // Rallos Zek
+				rule_min_level = 6;
+			break;
+
+			case 2: // Vallon/Tallon Zek (Size)
+				rule_min_level = 6;
+			break;
+
+			case 3: // Vallon/Tallon Zek (Guild)
+				rule_min_level = 6;
+			break;
+
+			case 4: // Sullon Zek
+				rule_min_level = 6;
+			break;
+		}
+	}
+	return rule_min_level;
+}
+
+//GetAlignment returns 0 = neutral, 1 = good, 2 = evil, used for pvp sullon zek rules
+int Client::GetAlignment() {
+	if (GetDeity() == EQ::deity::DeityErollisiMarr ||
+		GetDeity() == EQ::deity::DeityMithanielMarr ||
+		GetDeity() == EQ::deity::DeityRodcetNife ||
+		GetDeity() == EQ::deity::DeityQuellious ||
+		GetDeity() == EQ::deity::DeityTunare) return 1; //good
+	if (GetDeity() == EQ::deity::DeityBertoxxulous ||
+		GetDeity() == EQ::deity::DeityCazicThule ||
+		GetDeity() == EQ::deity::DeityInnoruuk ||
+		GetDeity() == EQ::deity::DeityRallosZek) return 2; //evil
+	return 0; //neutral
+}
+
+//GetPVPRaceSize returns based on racial divisions
+int Client::GetPVPRaceTeamBySize() {
+	if (GetRace() == HUMAN || GetRace() == BARBARIAN || GetRace() == ERUDITE || GetRace() == DRAKKIN)
+		return 1;
+	if (GetRace() == GNOME || GetRace() == HALFLING || GetRace() == DWARF || GetRace() == FROGLOK)
+		return 2;
+	if (GetRace() == HIGH_ELF || GetRace() == WOOD_ELF || GetRace() == HALF_ELF || GetRace() == VAHSHIR)
+		return 3;
+	if (GetRace() == DARK_ELF || GetRace() == OGRE || GetRace() == TROLL || GetRace() == IKSAR)
+		return 4;
+	return 1;
+}
 
 void Client::SendPVPLeaderBoard()
 {

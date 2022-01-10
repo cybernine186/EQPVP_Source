@@ -147,7 +147,7 @@ void Client::SendLogServer()
 	if(RuleB(Chat, EnableVoiceMacros))
 		l->enablevoicemacros = 1;
 
-	l->enable_pvp = (RuleI(World, PVPSettings));
+	l->enable_pvp = (RuleI(PVP, Settings));
 
 	if(RuleB(World, IsGMPetitionWindowEnabled))
 		l->enable_petition_wnd = 1;

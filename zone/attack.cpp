@@ -1871,7 +1871,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		{
 			int pvpleveldifference = 0;
 
-			if (RuleI(World, PVPSettings) == 4)
+			if (RuleI(PVP, Settings) == 4)
 				pvpleveldifference = 5; //Sullon Zek
 
 			if (pvpleveldifference > 0) {
@@ -5005,7 +5005,7 @@ bool Mob::TryRootFadeByDamage(int buffslot, Mob* attacker) {
 	if (IsDetrimentalSpell(spellbonuses.Root[1]) && spellbonuses.Root[1] != buffslot) {
 		BreakChance = RuleI(Spells, RootBreakFromSpells);
 		if (attacker && attacker->IsClient() && IsClient()) {
-			if (RuleI(World, PVPSettings) > 0) //All PVP servers is default 75% chance for root to break
+			if (RuleI(PVP, Settings) > 0) //All PVP servers is default 75% chance for root to break
 				BreakChance = 75;
 
 			if (RuleI(Spells, PVPRootBreakFromSpells) > 0)
