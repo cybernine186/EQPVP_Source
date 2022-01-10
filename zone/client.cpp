@@ -3915,7 +3915,8 @@ void Client::LinkDead()
 	}
 	Raid *raid = entity_list.GetRaidByClient(this);
 	if(raid){
-		raid->MemberZoned(this);
+		raid->RemoveMember(this->GetCleanName());
+		//raid->MemberZoned(this); Voidd: Causing crash with anti-plug?
 	}
     Expedition* expedition = GetExpedition();
     if (expedition)

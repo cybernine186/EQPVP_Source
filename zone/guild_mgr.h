@@ -79,8 +79,7 @@ public:
 	uint32	GetFreeID() { return id+1; }
 	//called by worldserver when it receives a message from world.
 	void ProcessWorldPacket(ServerPacket *pack);
-	bool	DBSetElo(uint32 guild_id, uint16 rating);
-	uint16  DBGetElo(uint32 guild_id);
+
 	void ListGuilds(Client *c) const;
 	void DescribeGuild(Client *c, uint32 guild_id) const;
 

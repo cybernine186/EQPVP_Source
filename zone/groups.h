@@ -41,7 +41,7 @@ public:
 protected:
 	friend class EntityList;
 	//use of this function is highly discouraged
-	void SetID(uint32 set_id) { id = set_id; }
+	inline void SetID(uint32 set_id) { id = set_id; }
 private:
 	uint32 id;
 };
@@ -56,7 +56,6 @@ public:
 	void	AddMember(const char* NewMemberName);
 	void	SendUpdate(uint32 type,Mob* member);
 	void	SendLeadershipAAUpdate();
-	void	SendWorldGroup(uint32 zone_id,Mob* zoningmember);
 	bool	DelMemberOOZ(const char *Name);
 	bool	DelMember(Mob* oldmember,bool ignoresender = false);
 	void	DisbandGroup(bool joinraid = false);
@@ -77,8 +76,8 @@ public:
 	void	GroupMessageString(Mob* sender, uint32 type, uint32 string_id, const char* message,const char* message2=0,const char* message3=0,const char* message4=0,const char* message5=0,const char* message6=0,const char* message7=0,const char* message8=0,const char* message9=0, uint32 distance = 0);
 	uint32	GetTotalGroupDamage(Mob* other);
 	void	SplitMoney(uint32 copper, uint32 silver, uint32 gold, uint32 platinum, Client *splitter = nullptr);
-	void	SetLeader(Mob* newleader){ leader=newleader; };
-	Mob*	GetLeader() { return leader; };
+	inline	void SetLeader(Mob* newleader){ leader=newleader; };
+	inline	Mob* GetLeader() { return leader; };
 	const char*	GetLeaderName() { return membername[0]; };
 	void	SendHPManaEndPacketsTo(Mob* newmember);
 	void	SendHPPacketsFrom(Mob* member);
@@ -86,7 +85,7 @@ public:
 	void SendEndurancePacketFrom(Mob* member);
 	bool	UpdatePlayer(Mob* update);
 	void	MemberZoned(Mob* removemob);
-	bool	IsLeader(Mob* leadertest) { return leadertest==leader; };
+	inline	bool IsLeader(Mob* leadertest) { return leadertest==leader; };
 	uint8	GroupCount();
 	uint32	GetHighestLevel();
 	uint32	GetLowestLevel();
@@ -98,8 +97,8 @@ public:
 	void	BalanceHP(int32 penalty, float range = 0, Mob* caster = nullptr, int32 limit = 0);
 	void	BalanceMana(int32 penalty, float range = 0, Mob* caster = nullptr, int32 limit = 0);
 	void	HealGroup(uint32 heal_amt, Mob* caster, float range = 0);
-	void	SetGroupAAs(GroupLeadershipAA_Struct *From) { memcpy(&LeaderAbilities, From, sizeof(GroupLeadershipAA_Struct)); }
-	void	GetGroupAAs(GroupLeadershipAA_Struct *Into) { memcpy(Into, &LeaderAbilities, sizeof(GroupLeadershipAA_Struct)); }
+	inline	void SetGroupAAs(GroupLeadershipAA_Struct *From) { memcpy(&LeaderAbilities, From, sizeof(GroupLeadershipAA_Struct)); }
+	inline	void GetGroupAAs(GroupLeadershipAA_Struct *Into) { memcpy(Into, &LeaderAbilities, sizeof(GroupLeadershipAA_Struct)); }
 	void	UpdateGroupAAs();
 	void	SaveGroupLeaderAA();
 	void	MarkNPC(Mob* Target, int Number);
@@ -124,7 +123,7 @@ public:
 	void	NotifyMainAssist(Client *c, uint8 toggle = 0);
 	void	NotifyPuller(Client *c, uint8 toggle = 0);
 	void	NotifyMarkNPC(Client *c);
-	uint32	GetNPCMarkerID() { return NPCMarkerID; }
+	inline	uint32 GetNPCMarkerID() { return NPCMarkerID; }
 	void	SetMainTank(const char *NewMainTankName);
 	void	SetMainAssist(const char *NewMainAssistName);
 	void	SetPuller(const char *NewPullerName);
@@ -137,7 +136,7 @@ public:
 	void	SetNPCMarker(const char *NewNPCMarkerName);
 	void	UnMarkNPC(uint16 ID);
 	void	SendMarkedNPCsToMember(Client *c, bool Clear = false);
-	int		GetLeadershipAA(int AAID) { return LeaderAbilities.ranks[AAID]; }
+	inline int GetLeadershipAA(int AAID) { return LeaderAbilities.ranks[AAID]; }
 	void	ClearAllNPCMarks();
 	void	QueueHPPacketsForNPCHealthAA(Mob* sender, const EQApplicationPacket* app);
 	void	QueueClients(Mob *sender, const EQApplicationPacket *app, bool ack_required = true, bool ignore_sender = true, float distance = 0);
@@ -145,13 +144,13 @@ public:
 	const char *GetClientNameByIndex(uint8 index);
 	void UpdateXTargetMarkedNPC(uint32 Number, Mob *m);
 	void SetDirtyAutoHaters();
-	XTargetAutoHaters *GetXTargetAutoMgr() { return &m_autohatermgr; }
+	inline XTargetAutoHaters *GetXTargetAutoMgr() { return &m_autohatermgr; }
 	void JoinRaidXTarget(Raid *raid, bool first = false);
 
 	void SetGroupMentor(int percent, char *name);
 	void ClearGroupMentor();
-	int GetMentorPercent() { return mentor_percent; }
-	Client *GetMentoree() { return mentoree; }
+	inline int GetMentorPercent() { return mentor_percent; }
+	inline Client *GetMentoree() { return mentoree; }
 
 	Mob* members[MAX_GROUP_MEMBERS];
 	char	membername[MAX_GROUP_MEMBERS][64];

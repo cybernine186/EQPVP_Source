@@ -24,6 +24,7 @@
 #include "guild_mgr.h"
 #include "worldserver.h"
 #include "zonedb.h"
+#include "zone_store.h"
 
 ZoneGuildManager guild_mgr;
 GuildBankManager *GuildBanks;
@@ -496,46 +497,6 @@ void ZoneGuildManager::SendGuildMemberUpdateToWorld(const char *MemberName, uint
 	worldserver.SendPacket(pack);
 
 	safe_delete(pack);
-}
-
-bool ZoneGuildManager::DBSetElo(uint32 guild_id, uint16 rating) {
-	if(m_db == nullptr) {
-		LogGuilds("Requested to set the ELO for guild [{}] when we have no database object", guild_id);
-		return false;
-	}
-
-    std::string query = StringFormat("UPDATE guilds SET elo='%d' WHERE id=%d",rating, guild_id);
-	auto results = m_db->QueryDatabase(query);
-
-	if (!results.Success())
-	{
-		return false;
-	}
-
-	LogGuilds("Set guild ELO for guild [{}] to [{}] in the database", guild_id, rating);
-
-	return true;	
-}
-
-uint16 ZoneGuildManager::DBGetElo(uint32 guild_id) {
-	if(m_db == nullptr) {
-		LogGuilds("Requested to get the ELO for guild [{}] when we have no database object", guild_id);
-		return false;
-	}
-
-    std::string query = StringFormat("SELECT elo FROM guilds WHERE id=%d", guild_id);
-	auto results = m_db->QueryDatabase(query);
-
-	if (!results.Success())
-	{
-		return false;
-	}
-
-	LogGuilds("Got guild ELO for guild [{}] in the database", guild_id);
-
-	auto row = results.begin();
-
-	return static_cast<uint16>(atoi(row[0]));
 }
 
 void ZoneGuildManager::RequestOnlineGuildMembers(uint32 FromID, uint32 GuildID)
