@@ -1769,6 +1769,29 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			if (zone->GetLockout())
 				database.SetLockout(CharacterID(), zone->GetZoneID());
 
+			// PVP World Emote
+			std::string query;
+			std::string victimMessage;
+			std::string killerMessage;
+
+			// Victim Message
+			if (IsInAGuild())
+			{
+				victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
+			}
+			else
+				victimMessage = StringFormat("%s", GetCleanName());
+
+			// Killer Message
+			if (killerMob->CastToClient()->IsInAGuild())
+			{
+				killerMessage = StringFormat("%s <%s>", killerMob->GetCleanName(), guild_mgr.GetGuildName(killerMob->CastToClient()->GuildID()));
+			}
+			else
+				killerMessage = StringFormat("%s", killerMob->GetCleanName());
+
+			worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s has been slain by %s.", zone->GetLongName(), victimMessage.c_str(), killerMessage.c_str());
+
 			// PVP Point System
 			Client* victim = this;
 			std::vector<EQ::Any> args;
