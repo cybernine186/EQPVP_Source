@@ -120,7 +120,6 @@ const SPDat_Spell_Struct* spells;
 int32 SPDAT_RECORDS = -1;
 const ZoneConfig *Config;
 double frame_time = 0.0;
-AntiCheat anticheat;
 
 void Shutdown();
 void UpdateWindowTitle(char* iNewTitle);
@@ -255,9 +254,6 @@ int main(int argc, char** argv) {
 	/* Guilds */
 	guild_mgr.SetDatabase(&database);
 	GuildBanks = nullptr;
-
-	// AntiCheat
-	anticheat.SetDatabase(&database);
 
 	/**
 	 * NPC Scale Manager

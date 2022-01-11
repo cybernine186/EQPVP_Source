@@ -595,6 +595,9 @@ public:
 	int GetKillCountDays(Client* killer, Client* victim, int days = 1);	
 	bool RegisterPVPKill(Client* victim, Client* killer, uint32 points);
 	
+	/* Anti-Cheat */
+	void UpdateAuthorizedChecksums(uint32 accountid);
+
 	/*
 		* Misc stuff.
 		* PLEASE DO NOT ADD TO THIS COLLECTION OF CRAP UNLESS YOUR METHOD

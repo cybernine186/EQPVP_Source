@@ -109,7 +109,6 @@ const WorldConfig *Config;
 EQEmuLogSys LogSys;
 WebInterfaceList web_interface;
 WorldContentService content_service;
-AntiCheat anticheat;
 
 void CatchSignal(int sig_num);
 void CheckForServerScript(bool force_download = false);
@@ -275,7 +274,6 @@ int main(int argc, char** argv) {
 	LoadDatabaseConnections();
 
 	guild_mgr.SetDatabase(&database);
-	anticheat.SetDatabase(&database);
 
 	/**
 	 * Logging

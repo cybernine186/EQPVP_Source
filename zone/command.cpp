@@ -9010,9 +9010,7 @@ void command_opcode(Client *c, const Seperator *sep) {
 void command_updatechecksum(Client* c, const Seperator* sep) {
 	if (c)
 	{
-		AntiCheat anticheat;
-		anticheat.SetDatabase(&database);
-		anticheat.UpdateAuthorizedChecksums(c->AccountID());
+		database.UpdateAuthorizedChecksums(c->AccountID());
 
 		if (c)
 		{

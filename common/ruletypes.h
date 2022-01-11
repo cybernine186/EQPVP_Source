@@ -291,10 +291,6 @@ RULE_BOOL(World, EnableChecksumVerification, false, "Enable or Disable the Check
 RULE_BOOL(World, ChecksumDump, false, "Enable or Disable the dump of all CRC packets to `checksum_dump`")
 RULE_CATEGORY_END()
 
-RULE_CATEGORY(AntiCheat)
-
-RULE_CATEGORY_END()
-
 RULE_CATEGORY(Zone)
 RULE_INT(Zone, ClientLinkdeadMS, 90000, "The time a client remains link dead on the server after a sudden disconnection (milliseconds)")
 RULE_INT(Zone, ClientAntiplugMS, 20000, "the time until a client is forced out a zone line upon plug")

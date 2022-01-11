@@ -5750,3 +5750,12 @@ bool ZoneDatabase::GetFakeAuth(std::string charname, uint32* oWID, uint32* oAccI
 	
 	return true;
 }
+
+void ZoneDatabase::UpdateAuthorizedChecksums(uint32 accountid)
+{
+	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `OP_World_Client_CRC1` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'OP_World_Client_CRC1'", accountid));
+	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `OP_World_Client_CRC2` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'OP_World_Client_CRC2'", accountid));
+	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `OP_World_Client_CRC3` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'OP_World_Client_CRC3'", accountid));
+	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `AntiCheatChecksum` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'AntiCheatChecksum'", accountid));
+	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `AntiCheatFileChecksum` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'AntiCheatFileChecksum'", accountid));
+}

@@ -5660,6 +5660,30 @@ struct SayLinkBodyFrame_Struct {
 /*056*/
 };
 
+struct cheat_packet {
+	short bIsCheating;
+	char info[1024];
+};
+
+struct mac_address {
+	uint32 Type;
+	uint64 Address;
+	char Description[132];
+};
+
+struct anticheat_checksum_packet {
+	uint64 checksum;
+	uint32 dwFilesChecksum;
+	struct mac_address mac_address[16];
+};
+
+struct Checksum_Struct {
+	uint64 checksum;
+	uint32 test1;
+	uint32 test2;
+	//uint8  data[2048];
+};
+
 // Restore structure packing to default
 #pragma pack()
 

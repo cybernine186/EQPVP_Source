@@ -71,6 +71,17 @@ public:
 	inline EQ::versions::ClientVersion	GetClientVersion()	{ return m_ClientVersion; }
 	inline ClientListEntry* GetCLE()		{ return cle; }
 	inline void			SetCLE(ClientListEntry* iCLE)			{ cle = iCLE; }
+
+	// Anti-Cheat
+	bool ChecksumVerificationFinal(uint32 account_id, const char* accountname, uint32 ip = 0);
+	bool ChecksumVerificationZoning(uint32 account_id, const char* accountname);
+	bool ProcessChecksumPacket(uint32 account_id, const char* accountname, const EQApplicationPacket* app);
+	bool ProcessAntiCheatPacket(uint32 account_id, const char* accountname, const EQApplicationPacket* app);
+	void ChecksumDump(uint32 accountid, const char* accountname, const EQApplicationPacket* app);
+	void UpdateAccountChecksum(uint32 accountid, uint32 ip);
+	void UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description);
+
+
 private:
 
 	uint32	ip;
@@ -83,6 +94,18 @@ private:
 	Timer	autobootup_timeout;
 	uint32	zone_waiting_for_bootup;
 	bool	enter_world_triggered;
+
+	// Anti-Cheat
+	int16		admin = 0;
+	uint64		AntiCheatChecksum = 7093768032982758;		// AntiCheat Checksum
+	uint32		AntiCheatFileChecksum = 0;						// AntiCheat File Checksum
+	bool		anticheat_loaded = false;
+	int8		OP_World_Client_CRC1_Count = 0;
+	int8		OP_World_Client_CRC2_Count = 0;
+	int8		OP_World_Client_CRC3_Count = 0;
+	uint64		OP_World_Client_CRC1_Current = 0;		// eqgame.exe
+	uint64		OP_World_Client_CRC2_Current = 0;		// SkillCaps.txt
+	uint64		OP_World_Client_CRC3_Current = 0;		// BaseData.txt
 
 	bool StartInTutorial;
 	EQ::versions::ClientVersion m_ClientVersion;
