@@ -593,7 +593,7 @@ public:
 	void GetPVPLeaderBoardDetails(PVPLeaderBoardDetailsReply_Struct* pvplbdr, const char* name);
 	void GetPVPKillsLast24Hours(Client* client, PVPStats_Struct* pvps);	
 	int GetKillCountDays(Client* killer, Client* victim, int days = 1);	
-	bool RegisterPVPKill(Client* victim, Client* killer, uint32 points);
+	void RegisterPVPKill(Client* victim, uint32 points, Client* killer1, Client* killer2 = nullptr, Client* killer3 = nullptr, Client* killer4 = nullptr, Client* killer5 = nullptr, Client* killer6 = nullptr);
 	
 	/* Anti-Cheat */
 	void UpdateAuthorizedChecksums(uint32 accountid);

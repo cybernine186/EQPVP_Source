@@ -5308,19 +5308,51 @@ void ZoneDatabase::GetPVPLeaderBoard(Client* client, PVPLeaderBoard_Struct* pvpl
 		count++;
 	}
 }
-bool ZoneDatabase::RegisterPVPKill(Client* killer, Client* victim, uint32 points)
+void ZoneDatabase::RegisterPVPKill(Client* victim, uint32 points, Client* killer1, Client* killer2, Client* killer3, Client* killer4, Client* killer5, Client* killer6)
 {
+	if (killer1 == nullptr)
+		return;
+
+	// Killer1
 	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())", 
-		killer->CharacterID(), killer->GetName(), killer->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
+		killer1->CharacterID(), killer1->GetName(), killer1->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
 
-	auto results = QueryDatabase(query);
-
-	if (!results.Success())
+	// Killer2
+	if (killer2)
 	{
-		return false;
+		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+			killer2->CharacterID(), killer2->GetName(), killer2->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
 	}
 
-	return true;
+	// Killer3
+	if (killer3)
+	{
+		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+			killer3->CharacterID(), killer3->GetName(), killer3->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
+	}
+
+	// Killer4
+	if (killer4)
+	{
+		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+			killer4->CharacterID(), killer4->GetName(), killer4->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
+	}
+
+	// Killer5
+	if (killer5)
+	{
+		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+			killer5->CharacterID(), killer5->GetName(), killer5->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
+	}
+
+	// Killer6
+	if (killer6)
+	{
+		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+			killer6->CharacterID(), killer6->GetName(), killer6->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
+	}
+
+	auto results = QueryDatabase(query);
 }
 void ZoneDatabase::GetLastPVPKill(Client* killer, PVPStats_Struct* pvps)
 {

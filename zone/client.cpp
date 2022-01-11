@@ -10891,8 +10891,6 @@ void Client::HandlePVPDeath(void)
 	if (m_pp.PVPCurrentDeathStreak > m_pp.PVPWorstDeathStreak)
 		m_pp.PVPWorstDeathStreak = m_pp.PVPCurrentDeathStreak;
 
-	Save();
-
 	SendPVPStats();
 }
 void Client::HandlePVPKill(uint32 Points)
@@ -10911,9 +10909,6 @@ void Client::HandlePVPKill(uint32 Points)
 		m_pp.PVPBestKillStreak = m_pp.PVPCurrentKillStreak;
 
 	SetPointTime();
-
-	Save();
-
 	SendPVPStats();
 }
 

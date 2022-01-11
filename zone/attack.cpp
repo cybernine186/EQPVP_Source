@@ -1816,33 +1816,30 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				{
 					uint8 gcount = group->GroupCount();
 
-					//Brynja: pvp points are divided evenly among group members, rounded down
-					pvp_points = pvp_points - floor(pvp_points / gcount);
+					// PVP points are divided evenly among group members, rounded up
+					pvp_points = ceil(pvp_points / gcount);
+
+					database.RegisterPVPKill(victim, pvp_points,
+						group->members[0] != nullptr ? group->members[0]->CastToClient() : nullptr,
+						group->members[1] != nullptr ? group->members[1]->CastToClient() : nullptr,
+						group->members[2] != nullptr ? group->members[2]->CastToClient() : nullptr,
+						group->members[3] != nullptr ? group->members[3]->CastToClient() : nullptr,
+						group->members[4] != nullptr ? group->members[4]->CastToClient() : nullptr,
+						group->members[5] != nullptr ? group->members[5]->CastToClient() : nullptr);
 
 					for (int i = 0; i < 6; i++)
 					{
 						if (group->members[i] != nullptr)
 						{
-							if (database.RegisterPVPKill(group->members[i]->CastToClient(), victim, pvp_points))
-							{
-								group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
-							}
-							else {
-								group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points, however there was an error in recording your kill and no points will be awarded.", pvp_points);
-							}
+							group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
 							group->members[i]->CastToClient()->HandlePVPKill(pvp_points);
 						}
 					}
 				}
 			}
 			else {
-				if (database.RegisterPVPKill(killerMob->CastToClient(), victim, pvp_points))
-				{
-					killerMob->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
-				}
-				else {
-					killerMob->CastToClient()->Message(15, "You have earned %d PvP Points, however there was an error in recording your kill and no points will be awarded.", pvp_points);
-				}
+				database.RegisterPVPKill(victim, pvp_points, killerMob->CastToClient());
+				killerMob->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
 				killerMob->CastToClient()->HandlePVPKill(pvp_points);
 			}
 			this->HandlePVPDeath();
