@@ -1853,7 +1853,7 @@ void Client::SetMaxHP() {
 		return;
 	SetHP(CalcMaxHP());
 	SendHPUpdate();
-	Save();
+	//Save();
 }
 
 bool Client::UpdateLDoNPoints(int32 points, uint32 theme)
@@ -6277,8 +6277,7 @@ void Client::AddPVPPoints(uint32 Points)
 	m_pp.PVPCurrentPoints += Points;
 	m_pp.PVPCareerPoints += Points;
 
-	Save();
-
+	//Save();
 	SendPVPStats();
 }
 
@@ -10891,7 +10890,7 @@ void Client::HandlePVPDeath(void)
 	if (m_pp.PVPCurrentDeathStreak > m_pp.PVPWorstDeathStreak)
 		m_pp.PVPWorstDeathStreak = m_pp.PVPCurrentDeathStreak;
 
-	SendPVPStats();
+	//SendPVPStats();
 }
 void Client::HandlePVPKill(uint32 Points)
 {
@@ -10909,7 +10908,7 @@ void Client::HandlePVPKill(uint32 Points)
 		m_pp.PVPBestKillStreak = m_pp.PVPCurrentKillStreak;
 
 	SetPointTime();
-	SendPVPStats();
+	//SendPVPStats();
 }
 
 bool Client::GetCanPoints()
@@ -10927,9 +10926,8 @@ void Client::SetPointTime()
 		auto now = std::chrono::high_resolution_clock::now();
 		m_pp.pvp2 = static_cast<uint32>(std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count());
 		LogCombat("Epoch in s: [{}]", m_pp.pvp2);
-		Save();
+		//Save();
 }
-
 
 void Client::RemoveItem(uint32 item_id, uint32 quantity)
 {
