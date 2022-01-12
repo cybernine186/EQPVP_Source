@@ -4434,7 +4434,7 @@ bool Mob::SpellOnTarget(uint16 spell_id, Mob *spelltar, bool reflect, bool use_r
 			if (this != spelltar && spelltar->IsClient() && IsClient())
 			{
 				CastToClient()->UpdateRestTimer(spelltar->CastToClient()->GetRestTimer());
-				if(abs(spelltar->GetLevel() - GetLevel()) > 4)
+				if(abs(spelltar->GetLevel() - GetLevel()) > RuleI(PVP, LevelDifference))
 					CastToClient()->StartFFA();
 			}
 			entity_list.AddHealAggro(spelltar, this, CheckHealAggroAmount(spell_id, spelltar, (spelltar->GetMaxHP() - spelltar->GetHP())), isclicky);
