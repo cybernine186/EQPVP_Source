@@ -587,12 +587,10 @@ public:
 	uint32 SaveSaylinkID(const char* saylink_text);
 
 	/* PVP Stats */
-	void GetLastPVPDeath(Client* client, PVPStats_Struct* pvps);
-	void GetLastPVPKill(Client* client, PVPStats_Struct* pvps);
 	void GetPVPLeaderBoard(Client* client, PVPLeaderBoard_Struct* pvplb, const char* sort_by);
 	void GetPVPLeaderBoardDetails(PVPLeaderBoardDetailsReply_Struct* pvplbdr, const char* name);
+	void LoadCharacterPVPRecentKills(uint32 character_id, PlayerProfile_Struct* pp);
 	void GetPVPKillsLast24Hours(Client* client, PVPStats_Struct* pvps);	
-	int GetKillCountDays(Client* killer, Client* victim, int days = 1);	
 	void RegisterPVPKill(Client* victim, uint32 points, Client* killer1, Client* killer2 = nullptr, Client* killer3 = nullptr, Client* killer4 = nullptr, Client* killer5 = nullptr, Client* killer6 = nullptr);
 	
 	/* Anti-Cheat */

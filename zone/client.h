@@ -1129,8 +1129,8 @@ public:
 	
 	int CalculatePVPPoints(Client* killer, Client* victim);
 
-	void HandlePVPDeath(void);
-	void HandlePVPKill(uint32 points);
+	void HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 killer_race, uint8 killer_class, uint32 killer_zone_id, uint32 points = 0);
+	void HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points = 0);
 	void SendPVPStats();
 	void SendPVPLeaderBoard();
 

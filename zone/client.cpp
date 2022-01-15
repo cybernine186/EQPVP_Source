@@ -283,9 +283,6 @@ first_client_update(true)
 	mercSlot = 0;
 	InitializeMercInfo();
 	SetMerc(0);
-
-	if (RuleI(PVP, Settings) > 0) SendPVPStats();
-    
 	if (RuleI(PVP, MinLevel) > 0 && level >= RuleI(PVP, MinLevel) && m_pp.pvp == 0) SetPVP(true, false);
 
 	dynamiczone_removal_timer.Disable();
@@ -860,7 +857,6 @@ void Client::SendZoneInPackets()
 	SetSpawned();
 	if (GetPVP(false))	//force a PVP update until we fix the spawn struct
 		SendAppearancePacket(AT_PVP, GetPVP(false), true, false);
-	SendPVPStats();
 
 	//Send AA Exp packet:
 	if (GetLevel() >= 51)
@@ -5379,9 +5375,22 @@ void Client::SendPVPStats()
 	pvps->CurrentKillStreak = m_pp.PVPCurrentKillStreak;
 	pvps->Vitality = m_pp.PVPVitality;
 	pvps->Infamy = m_pp.PVPInfamy;
+	strcpy(pvps->LastKill.Name, m_pp.PVPLastKill.Name);
+	pvps->LastKill.Level = m_pp.PVPLastKill.Level;
+	pvps->LastKill.Race = m_pp.PVPLastKill.Race;
+	pvps->LastKill.Class = m_pp.PVPLastKill.Class;
+	pvps->LastKill.Zone = m_pp.PVPLastKill.Zone;
+	pvps->LastKill.Time = m_pp.PVPLastKill.Time;
+	pvps->LastKill.Points = m_pp.PVPLastKill.Points;
+	strcpy(pvps->LastDeath.Name, m_pp.PVPLastDeath.Name);
+	pvps->LastDeath.Level = m_pp.PVPLastDeath.Level;
+	pvps->LastDeath.Race = m_pp.PVPLastDeath.Race;
+	pvps->LastDeath.Class = m_pp.PVPLastDeath.Class;
+	pvps->LastDeath.Zone = m_pp.PVPLastDeath.Zone;
+	pvps->LastDeath.Time = m_pp.PVPLastDeath.Time;
+	pvps->LastDeath.Points = m_pp.PVPLastDeath.Points;
 
-	database.GetLastPVPKill(this, pvps);
-	database.GetLastPVPDeath(this, pvps);
+
 	database.GetPVPKillsLast24Hours(this, pvps);
 
 	QueuePacket(outapp);
@@ -6276,8 +6285,6 @@ void Client::AddPVPPoints(uint32 Points)
 {
 	m_pp.PVPCurrentPoints += Points;
 	m_pp.PVPCareerPoints += Points;
-
-	//Save();
 	SendPVPStats();
 }
 
@@ -10840,6 +10847,7 @@ void Client::SendPVPLeaderBoard()
 	QueuePacket(outapp);
 	safe_delete(outapp);
 }
+
 int Client::CalculatePVPPoints(Client* killer, Client* victim)
 {
 	int points, level_difference, scoring_modifier, infamy_difference;
@@ -10868,11 +10876,8 @@ int Client::CalculatePVPPoints(Client* killer, Client* victim)
 	if (level_difference == 0 && points < 0)
 		points = 1;
 
-	//Brynja:if there are 0 or 1 kill in the last 24 hrs, GetKillCount24Hours = 1,
-	//if 2 kills, =2.
-	if (database.GetKillCountDays(killer, victim, RuleI(PVP, KillCountDays) > RuleI(PVP, KillCountDaysLimit)))
-		points = 0;
-
+	//if (database.GetKillCountDays(killer, victim, RuleI(PVP, KillCountDays) > RuleI(PVP, KillCountDaysLimit)))
+		//points = 0;
 	if (points < 0)
 		points = 0;
 
@@ -10880,35 +10885,45 @@ int Client::CalculatePVPPoints(Client* killer, Client* victim)
 
 	return points;
 }
-void Client::HandlePVPDeath(void)
+
+void Client::HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 killer_race, uint8 killer_class, uint32 killer_zone_id, uint32 points)
 {
 	m_pp.PVPDeaths += 1;
 	m_pp.PVPInfamy = 0;
 	m_pp.PVPCurrentKillStreak = 0;
 	m_pp.PVPCurrentDeathStreak += 1;
-
 	if (m_pp.PVPCurrentDeathStreak > m_pp.PVPWorstDeathStreak)
 		m_pp.PVPWorstDeathStreak = m_pp.PVPCurrentDeathStreak;
-
-	//SendPVPStats();
+	strcpy(m_pp.PVPLastDeath.Name, killer_name);
+	m_pp.PVPLastDeath.Level = killer_level;
+	m_pp.PVPLastDeath.Race = killer_race;
+	m_pp.PVPLastDeath.Class = killer_class;
+	m_pp.PVPLastDeath.Zone = killer_zone_id;
+	m_pp.PVPLastDeath.Time = time(nullptr);
+	m_pp.PVPLastDeath.Points = points;
 }
-void Client::HandlePVPKill(uint32 Points)
-{
-	m_pp.PVPCurrentPoints += Points;
-	m_pp.PVPCareerPoints += Points;
 
+void Client::HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points)
+{
+	m_pp.PVPCurrentPoints += points;
+	m_pp.PVPCareerPoints += points;
 	m_pp.PVPKills +=1;
 	m_pp.PVPCurrentKillStreak +=1;
 	m_pp.PVPCurrentDeathStreak = 0;
-
 	if (m_pp.PVPInfamy < RuleI(PVP, InfamyCap))
-		m_pp.PVPInfamy += 1; //Brynja: for now, 1 killstreak = 1 infamy
-
+		m_pp.PVPInfamy += 1;
 	if (m_pp.PVPCurrentKillStreak > m_pp.PVPBestKillStreak)
 		m_pp.PVPBestKillStreak = m_pp.PVPCurrentKillStreak;
+	strcpy(m_pp.PVPLastKill.Name, victim_name);
+	m_pp.PVPLastKill.Level = victim_level;
+	m_pp.PVPLastKill.Race = victim_race;
+	m_pp.PVPLastKill.Class = victim_class;
+	m_pp.PVPLastKill.Zone = victim_zone_id;
+	m_pp.PVPLastKill.Time = time(nullptr);
+	m_pp.PVPLastKill.Points = points;
 
+	SendPVPStats();
 	SetPointTime();
-	//SendPVPStats();
 }
 
 bool Client::GetCanPoints()

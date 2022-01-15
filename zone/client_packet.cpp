@@ -890,8 +890,6 @@ void Client::CompleteConnect()
 	alternate_currency_loaded = true;
 	ProcessAlternateCurrencyQueue();
 
-	SendPVPStats();
-
 	/* This needs to be set, this determines whether or not data was loaded properly before a save */
 	client_data_loaded = true;
 
@@ -1316,6 +1314,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	database.LoadCharacterPotions(cid, &m_pp); /* Load Character Potion Belt */
 	database.LoadCharacterCurrency(cid, &m_pp); /* Load Character Currency into PP */
 	database.LoadCharacterData(cid, &m_pp, &m_epp); /* Load Character Data from DB into PP as well as E_PP */
+	database.LoadCharacterPVPRecentKills(cid, &m_pp); /* Load Character PVP Recent 50 Kills*/
 	database.LoadCharacterSkills(cid, &m_pp); /* Load Character Skills */
 	database.LoadCharacterInspectMessage(cid, &m_inspect_message); /* Load Character Inspect Message */
 	database.LoadCharacterSpellBook(cid, &m_pp); /* Load Character Spell Book */

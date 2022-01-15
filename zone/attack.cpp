@@ -1761,7 +1761,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		// Check for PVP Kill
 		if ((killerMob->IsClient() && killerMob != this) || (killerMob->IsPet() && killerMob->GetOwner()->IsClient()))
 		{
-			// If Pet gets killm give credit to owner
+			// If Pet gets kill give credit to owner
 			if (killerMob->IsPet() && killerMob->GetOwner()->IsClient())
 				killerMob = killerMob->GetOwner();
 
@@ -1815,11 +1815,12 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				if (group != 0)
 				{
 					uint8 gcount = group->GroupCount();
+					int grp_pvp_points = ceil(pvp_points / gcount);
 
-					// PVP points are divided evenly among group members, rounded up
-					pvp_points = ceil(pvp_points / gcount);
+					if (pvp_points >= 1 && grp_pvp_points < 1)
+						grp_pvp_points = 1;
 
-					database.RegisterPVPKill(victim, pvp_points,
+					database.RegisterPVPKill(victim, grp_pvp_points,
 						group->members[0] != nullptr ? group->members[0]->CastToClient() : nullptr,
 						group->members[1] != nullptr ? group->members[1]->CastToClient() : nullptr,
 						group->members[2] != nullptr ? group->members[2]->CastToClient() : nullptr,
@@ -1831,8 +1832,8 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					{
 						if (group->members[i] != nullptr)
 						{
-							group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
-							group->members[i]->CastToClient()->HandlePVPKill(pvp_points);
+							group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points.", grp_pvp_points);
+							group->members[i]->CastToClient()->HandlePVPKill(killerMob->GetCleanName(), killerMob->GetLevel(), killerMob->GetRace(), killerMob->GetClass(), killerMob->GetZoneID(), grp_pvp_points);
 						}
 					}
 				}
@@ -1840,9 +1841,9 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			else {
 				database.RegisterPVPKill(victim, pvp_points, killerMob->CastToClient());
 				killerMob->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
-				killerMob->CastToClient()->HandlePVPKill(pvp_points);
+				killerMob->CastToClient()->HandlePVPKill(GetCleanName(), GetLevel(), GetRace(), GetClass(), GetZoneID(), pvp_points);
 			}
-			this->HandlePVPDeath();
+			this->HandlePVPDeath(killerMob->GetCleanName(), killerMob->GetLevel(), killerMob->GetRace(), killerMob->GetClass(), killerMob->GetZoneID());
 		}
 	}
 
