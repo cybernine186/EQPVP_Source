@@ -3,7 +3,6 @@
 *.obj
 
 # Libraries
-*.lib
 *.a
 
 # Shared objects (inc. Windows DLLs)
@@ -19,12 +18,6 @@
 
 .bash_history
 
-# CMake
-CMakeCache.txt
-CMakeFiles
-Makefile
-cmake_install.cmake
-install_manifest.txt
 [Bb]uild*/
 log/
 logs/
@@ -32,11 +25,9 @@ vcpkg/
 perl/
 
 .vs/
-
 .idea/*
 *cbp
 
-submodules/*
 cmake-build-debug/
 build/*
 
@@ -47,12 +38,10 @@ build/*
 *.vcxproj
 *.vcxproj.filters
 *.vcxproj.user
-*.cmake
 *.ilk
 *.pdb
 *.sln
 *.dir/
-libs/
 bin/
 /Win32
 /x64
