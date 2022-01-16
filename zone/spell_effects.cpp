@@ -154,8 +154,8 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 		{
 			EQApplicationPacket *outapp = MakeBuffsPacket(false);
 			CastToClient()->FastQueuePacket(&outapp);
-			EQApplicationPacket *outapp2 = MakeBuffsPacket(true);
-			entity_list.QueueClientsByTarget(this, outapp2, false, nullptr, true, false, EQ::versions::maskSoDAndLater);
+			// EQApplicationPacket *outapp2 = MakeBuffsPacket(true);
+			// entity_list.QueueClientsByTarget(this, outapp2, false, nullptr, true, false, EQ::versions::maskSoDAndLater);
 		}
 		
 		// Event Implementation - By Your Powers Combined
@@ -4509,21 +4509,21 @@ void Mob::BuffFadeBySlot(int slot, bool iRecalcBonuses)
 #endif
 		(IsMerc() && GetOwner() && GetOwner()->IsClient() && !GetOwner()->CastToClient()->GetPVP()) )
 	{
-		EQApplicationPacket *outapp = MakeBuffsPacket();
+		// EQApplicationPacket *outapp = MakeBuffsPacket();
 
-		entity_list.QueueClientsByTarget(this, outapp, false, nullptr, true, false, EQ::versions::maskSoDAndLater);
-		if(IsClient() && GetTarget() == this) {
-			CastToClient()->QueuePacket(outapp);
-		}
+		// entity_list.QueueClientsByTarget(this, outapp, false, nullptr, true, false, EQ::versions::maskSoDAndLater);
+		// if(IsClient() && GetTarget() == this) {
+			// CastToClient()->QueuePacket(outapp);
+		// }
 
-		safe_delete(outapp);
+		// safe_delete(outapp);
 	}
 
-	if (IsNPC()) {
-		EQApplicationPacket *outapp = MakeBuffsPacket();
-		entity_list.QueueClientsByTarget(this, outapp, false, nullptr, true, false, EQ::versions::maskSoDAndLater, true);
-		safe_delete(outapp);
-	}
+	// if (IsNPC()) {
+		// EQApplicationPacket *outapp = MakeBuffsPacket();
+		// entity_list.QueueClientsByTarget(this, outapp, false, nullptr, true, false, EQ::versions::maskSoDAndLater, true);
+		// safe_delete(outapp);
+	// }
 
 	if (IsClient() && CastToClient()->ClientVersionBit() & EQ::versions::maskUFAndLater)
 	{

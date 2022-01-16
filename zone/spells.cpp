@@ -3749,21 +3749,21 @@ int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_overrid
 #endif
 		(IsMerc() && GetOwner() && GetOwner()->IsClient() && !GetOwner()->CastToClient()->GetPVP()))
 	{
-		EQApplicationPacket *outapp = MakeBuffsPacket();
+		//EQApplicationPacket *outapp = MakeBuffsPacket();
 
-		entity_list.QueueClientsByTarget(this, outapp, false, nullptr, true, false, EQ::versions::maskSoDAndLater);
+		// entity_list.QueueClientsByTarget(this, outapp, false, nullptr, true, false, EQ::versions::maskSoDAndLater);
 
-		if(IsClient() && GetTarget() == this)
-			CastToClient()->QueuePacket(outapp);
+		// if(IsClient() && GetTarget() == this)
+			// CastToClient()->QueuePacket(outapp);
 
-		safe_delete(outapp);
+		// safe_delete(outapp);
 	}
 
-	if (IsNPC()) {
-		EQApplicationPacket *outapp = MakeBuffsPacket();
-		entity_list.QueueClientsByTarget(this, outapp, false, nullptr, true, false, EQ::versions::maskSoDAndLater, true);
-		safe_delete(outapp);
-	}
+	// if (IsNPC()) {
+		// EQApplicationPacket *outapp = MakeBuffsPacket();
+		// entity_list.QueueClientsByTarget(this, outapp, false, nullptr, true, false, EQ::versions::maskSoDAndLater, true);
+		// safe_delete(outapp);
+	// }
 
 	// recalculate bonuses since we stripped/added buffs
 	CalcBonuses();
@@ -7432,14 +7432,14 @@ void Mob::SendPetBuffsToClient()
 
 void Mob::SendBuffsToClient(Client *c)
 {
-	if(!c)
-		return;
+	// if(!c)
+		// return;
 
-	if (c->ClientVersionBit() & EQ::versions::maskSoDAndLater)
-	{
-		EQApplicationPacket *outapp = MakeBuffsPacket();
-		c->FastQueuePacket(&outapp);
-	}
+	// if (c->ClientVersionBit() & EQ::versions::maskSoDAndLater)
+	// {
+		// EQApplicationPacket *outapp = MakeBuffsPacket();
+		// c->FastQueuePacket(&outapp);
+	// }
 }
 
 EQApplicationPacket *Mob::MakeBuffsPacket(bool for_target)
@@ -7461,7 +7461,6 @@ EQApplicationPacket *Mob::MakeBuffsPacket(bool for_target)
 	//Create it for a targeting window, else create it for a create buff packet.
 	if(for_target)
 	{
-		count = 0;
 		outapp = new EQApplicationPacket(OP_TargetBuffs, sizeof(BuffIcon_Struct) + sizeof(BuffIconEntry_Struct) * count);
 	}
 	else
