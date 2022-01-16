@@ -355,12 +355,6 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 				zc2->success = ZONE_ERROR_NOTREADY;
 				entity->CastToMob()->SetZone(ztz->current_zone_id, ztz->current_instance_id);
 				entity->CastToClient()->SetZoning(false);
-				auto spellidtoapply = RuleI(Zone, PEQZoneDebuff2);
-				entity->CastToClient()->Message(Chat::Shout, "You are currently locked out of the zone you are attempting to travel to. Your buffs have been stripped, and you have been cursed with %s", spells[spellidtoapply].id != SPELL_UNKNOWN ? spells[spellidtoapply].name : "an unknown spell. [bug]");
-				if (spellidtoapply != SPELL_UNKNOWN)
-				{
-					entity->CastToClient()->SpellFinished(spellidtoapply, 0, EQ::spells::CastingSlot::Item, 0, -1, 0);
-				}
 			}
 			else {
 				if (RuleB(RoZ, EnableAntiplug) && ztz->requested_zone_id != zone->GetZoneID())

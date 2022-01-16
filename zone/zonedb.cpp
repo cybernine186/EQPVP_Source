@@ -5643,7 +5643,7 @@ int ZoneDatabase::CheckLockout(uint32 char_id, uint32 zone_id)
 		}
 		else
 		{
-			return atoi(row[1]);
+			return difference;
 		}
 	}
 	return 0;

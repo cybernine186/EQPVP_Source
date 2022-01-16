@@ -35,6 +35,7 @@ extern QueryServ* QServ;
 extern WorldServer worldserver;
 extern Zone* zone;
 
+#include "../common/content/world_content_service.h"
 
 void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 #ifdef BOTS
@@ -53,6 +54,9 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 	DumpPacket(app);
 #endif
 	ZoneChange_Struct* zc=(ZoneChange_Struct*)app->pBuffer;
+
+	LogDebug("Client::Handle_OP_ZoneChange: char_name [{}], instanceID [{}], success [{}], x [{}], y [{}], z [{}], zoneID [{}], zone_reason [{}]", zc->char_name, zc->instanceID, zc->success, zc->x, zc->y, zc->z, zc->zoneID, zc->zone_reason);
+
 
 	uint16 target_zone_id = 0;
 	uint16 target_instance_id = zc->instanceID;
@@ -166,11 +170,11 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 	}
 
 	/* Load up the Safe Coordinates, restrictions and verify the zone name*/
-	float safe_x, safe_y, safe_z;
-	int16 minstatus = 0;
-	uint8 minlevel = 0;
+	float safe_x, safe_y, safe_z, safe_heading;
+	int16 min_status = AccountStatus::Player;
+	uint8 min_level = 0;
 	char flag_needed[128];
-	if(!database.GetSafePoints(target_zone_name, database.GetInstanceVersion(target_instance_id), &safe_x, &safe_y, &safe_z, &minstatus, &minlevel, flag_needed)) {
+	if(!database.GetSafePoints(target_zone_name, database.GetInstanceVersion(target_instance_id), &safe_x, &safe_y, &safe_z, &min_status, &min_level, flag_needed)) {
 		//invalid zone...
 		Message(Chat::Red, "Invalid target zone while getting safe points.");
 		LogError("Zoning [{}]: Unable to get safe coordinates for zone [{}]", GetName(), target_zone_name);
@@ -178,48 +182,59 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 		return;
 	}
 
-	char buf[10];
-	snprintf(buf, 9, "%d", target_zone_id);
-	buf[9] = '\0';
-	parse->EventPlayer(EVENT_ZONE, this, buf, 0);
+	std::string export_string = fmt::format("{}", target_zone_id);
+	parse->EventPlayer(EVENT_ZONE, this, export_string, 0);
 
 	//handle circumvention of zone restrictions
 	//we need the value when creating the outgoing packet as well.
-	uint8 ignorerestrictions = zonesummon_ignorerestrictions;
+	uint8 ignore_restrictions = zonesummon_ignorerestrictions;
 	zonesummon_ignorerestrictions = 0;
 
-	float dest_x=0, dest_y=0, dest_z=0, dest_h;
-	dest_h = GetHeading();
+	float target_x = 0, target_y = 0, target_z = 0, target_heading = 0;
 	switch(zone_mode) {
 	case EvacToSafeCoords:
 	case ZoneToSafeCoords:
-		LogDebug("Zoning [{}] to safe coords ([{}],[{}],[{}]) in [{}] ([{}])", GetName(), safe_x, safe_y, safe_z, target_zone_name, target_zone_id);
-		dest_x = safe_x;
-		dest_y = safe_y;
-		dest_z = safe_z;
+		LogDebug(
+			"Zoning [{}] to safe coords ([{}], [{}], [{}], [{}]) in [{}] ([{}])",
+			GetName(),
+			safe_x,
+			safe_y,
+			safe_z,
+			safe_heading,
+			target_zone_name,
+			target_zone_id
+		);
+		target_x = safe_x;
+		target_y = safe_y;
+		target_z = safe_z;
+		target_heading = safe_heading;
 		break;
 	case GMSummon:
-		dest_x = m_ZoneSummonLocation.x;
-		dest_y = m_ZoneSummonLocation.y;
-		dest_z = m_ZoneSummonLocation.z;
-		ignorerestrictions = 1;
+		target_x = m_ZoneSummonLocation.x;
+		target_y = m_ZoneSummonLocation.y;
+		target_z = m_ZoneSummonLocation.z;
+		target_heading = 0;
+		ignore_restrictions = 1;
 		break;
 	case GateToBindPoint:
-		dest_x = m_pp.binds[0].x;
-		dest_y = m_pp.binds[0].y;
-		dest_z = m_pp.binds[0].z;
+		target_x = m_pp.binds[0].x;
+		target_y = m_pp.binds[0].y;
+		target_z = m_pp.binds[0].z;
+		target_heading = m_pp.binds[0].heading;
 		break;
 	case ZoneToBindPoint:
-		dest_x = m_pp.binds[0].x;
-		dest_y = m_pp.binds[0].y;
-		dest_z = m_pp.binds[0].z;
-		ignorerestrictions = 1;	//can always get to our bind point? seems exploitable
+		target_x = m_pp.binds[0].x;
+		target_y = m_pp.binds[0].y;
+		target_z = m_pp.binds[0].z;
+		target_heading = m_pp.binds[0].heading;
+		ignore_restrictions = 1;	//can always get to our bind point? seems exploitable
 		break;
 	case ZoneSolicited: //we told the client to zone somewhere, so we know where they are going.
 		//recycle zonesummon variables
-		dest_x = m_ZoneSummonLocation.x;
-		dest_y = m_ZoneSummonLocation.y;
-		dest_z = m_ZoneSummonLocation.z;
+		target_x = m_ZoneSummonLocation.x;
+		target_y = m_ZoneSummonLocation.y;
+		target_z = m_ZoneSummonLocation.z;
+		//target_heading = m_ZoneSummonLocation.w;
 		break;
 	case ZoneUnsolicited: //client came up with this on its own.
 		//client requested a zoning... what are the cases when this could happen?
@@ -230,21 +245,24 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 
 			//999999 is a placeholder for 'same as where they were from'
 			if(zone_point->target_x == 999999)
-				dest_x = GetX();
+				target_x = GetX();
 			else
-				dest_x = zone_point->target_x;
+				target_x = zone_point->target_x;
+
 			if(zone_point->target_y == 999999)
-				dest_y = GetY();
+				target_y = GetY();
 			else
-				dest_y = zone_point->target_y;
+				target_y = zone_point->target_y;
+
 			if(zone_point->target_z == 999999)
-				dest_z=GetZ();
+				target_z = GetZ();
 			else
-				dest_z = zone_point->target_z;
+				target_z = zone_point->target_z;
+
 			if(zone_point->target_heading == 999)
-				dest_h = GetHeading();
+				target_heading = GetHeading();
 			else
-				dest_h = zone_point->target_heading;
+				target_heading = zone_point->target_heading;
 
 			break;
 		}
@@ -268,12 +286,12 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 	//not sure when we would use ZONE_ERROR_NOTREADY
 
 	//enforce min status and level
-	if (!ignorerestrictions && (Admin() < minstatus || GetLevel() < minlevel))
+	if (!ignore_restrictions && (Admin() < min_status || GetLevel() < min_level))
 	{
 		myerror = ZONE_ERROR_NOEXPERIENCE;
 	}
 
-	if(!ignorerestrictions && flag_needed[0] != '\0') {
+	if(!ignore_restrictions && flag_needed[0] != '\0') {
 		//the flag needed string is not empty, meaning a flag is required.
 		if(Admin() < minStatusToIgnoreZoneFlags && !HasZoneFlag(target_zone_id))
 		{
@@ -284,50 +302,73 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 
 	//TODO: ADVENTURE ENTRANCE CHECK
 
+	/**
+	 * Expansion check
+	 */
+	if (content_service.GetCurrentExpansion() >= Expansion::Classic && !GetGM()) {
+
+		/**
+		 * Hit the zone cache first so we're not hitting the database every time someone attempts to zone
+		 */
+		bool      meets_zone_expansion_check = false;
+		bool      found_zone                 = false;
+		for (auto &z: zone_store.zones) {
+			if (z.short_name == target_zone_name && z.version == 0) {
+				found_zone = true;
+				if (z.expansion <= (content_service.GetCurrentExpansion() + 1)) {
+					meets_zone_expansion_check = true;
+					break;
+				}
+			}
+		}
+
+		/**
+		 * If we fail to find a cached zone lookup because someone just so happened to change some data, second attempt
+		 * In 99% of cases we would never get here and this would be fallback
+		 */
+		if (!found_zone) {
+			auto zones = ZoneRepository::GetWhere(database,
+				fmt::format(
+					"expansion <= {} AND short_name = '{}' and version = 0",
+					(content_service.GetCurrentExpansion() + 1),
+					target_zone_name
+				)
+			);
+
+			meets_zone_expansion_check = !zones.empty();
+		}
+
+		LogInfo(
+			"Checking zone request [{}] for expansion [{}] ({}) success [{}]",
+			target_zone_name,
+			(content_service.GetCurrentExpansion() + 1),
+			content_service.GetCurrentExpansionName(),
+			meets_zone_expansion_check ? "true" : "false"
+		);
+
+		if (!meets_zone_expansion_check) {
+			myerror = ZONE_ERROR_NOEXPANSION;
+		}
+	}
+
+	if (content_service.GetCurrentExpansion() >= Expansion::Classic && GetGM()) {
+		LogInfo("[{}] Bypassing Expansion zone checks because GM status is set", GetCleanName());
+	}
+
+	// Character Zone Lockout
+	int locktimer = database.CheckLockout(CharacterID(), zc->zoneID);
+	if (locktimer > 0 && !GetGM())
+	{
+		myerror = ZONE_ERROR_VALIDPC;
+		BuffFadeAll();
+	}
+
 	if(myerror == 1) {
-		entity_list.RemoveFromHateLists(this);
 		//we have successfully zoned
-		int lockout = 0;
-		int tzl = database.CheckLockout(CharacterID(), target_zone_id);
-		int bzl = database.CheckLockout(CharacterID(), -1);
-		if (tzl > 0)
-			lockout = tzl;
-		else if (bzl > 0)
-			lockout = bzl;
-		
-		if (lockout && !GetGM())
-		{
-			auto safePoint = zone->GetSafePoint();
-			DoZoneSuccess(zc, zone->GetZoneID(), zone->GetInstanceID(), safePoint.x, safePoint.y, safePoint.z, GetHeading(), ignorerestrictions);
-			BuffFadeAll();
-			auto spellidtoapply = RuleI(Zone, PEQZoneDebuff2);
-			Message(Chat::Shout, "You are currently locked out of the zone you are attempting to travel to. Your buffs have been stripped, and you have been cursed with %s", spells[spellidtoapply].id != SPELL_UNKNOWN ? spells[spellidtoapply].name : "an unknown spell. [bug]");
-			if (spellidtoapply != SPELL_UNKNOWN)
-			{
-				SpellFinished(spellidtoapply, 0, EQ::spells::CastingSlot::Item, 0, -1, 0);
-			}
-		}
-		else
-		{
-			if (zone->GetZoneID() == 187)
-			{
-				SetMana(CalcMaxMana() / 5);
-			}
-			//if (target_zone_id == 71)
-				//BuffFadeAll(); // airplane buff strip, disabled for 2.0
-			
-			
-			DoZoneSuccess(zc, target_zone_id, target_instance_id, dest_x, dest_y, dest_z, dest_h, ignorerestrictions);
-		}
+		DoZoneSuccess(zc, target_zone_id, target_instance_id, target_x, target_y, target_z, target_heading, ignore_restrictions);
 	} else {
 		LogError("Zoning [{}]: Rules prevent this char from zoning into [{}]", GetName(), target_zone_name);
 		SendZoneError(zc, myerror);
-		auto spellidtoapply = RuleI(Zone, PEQZoneDebuff2);
-		Message(Chat::Shout, "You are currently locked out of the zone you are attempting to travel to. Your buffs have been stripped, and you have been cursed with %s", spells[spellidtoapply].id != SPELL_UNKNOWN ? spells[spellidtoapply].name : "an unknown spell. [bug]");
-		if (spellidtoapply != SPELL_UNKNOWN)
-		{
-			SpellFinished(spellidtoapply, 0, EQ::spells::CastingSlot::Item, 0, -1, 0);
-		}
 	}
 }
 
