@@ -297,12 +297,15 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 		
 		if (lockout && !GetGM())
 		{
-			// shadowrest
-			if (target_zone_id != GetBindZoneID())
-				database.SetLockout(CharacterID(), -1, lockout);
-			zc->zoneID = 187;
+			auto safePoint = zone->GetSafePoint();
+			DoZoneSuccess(zc, zone->GetZoneID(), zone->GetInstanceID(), safePoint.x, safePoint.y, safePoint.z, GetHeading(), ignorerestrictions);
 			BuffFadeAll();
-			DoZoneSuccess(zc, 187, 0, -27.25, -245.5, 9.0, dest_h, ignorerestrictions);
+			auto spellidtoapply = RuleI(Zone, PEQZoneDebuff2);
+			Message(Chat::Shout, "You are currently locked out of the zone you are attempting to travel to. Your buffs have been stripped, and you have been cursed with %s", spells[spellidtoapply].id != SPELL_UNKNOWN ? spells[spellidtoapply].name : "an unknown spell. [bug]");
+			if (spellidtoapply != SPELL_UNKNOWN)
+			{
+				SpellFinished(spellidtoapply, 0, EQ::spells::CastingSlot::Item, 0, -1, 0);
+			}
 		}
 		else
 		{
@@ -319,7 +322,12 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 	} else {
 		LogError("Zoning [{}]: Rules prevent this char from zoning into [{}]", GetName(), target_zone_name);
 		SendZoneError(zc, myerror);
-		Stun(30000);
+		auto spellidtoapply = RuleI(Zone, PEQZoneDebuff2);
+		Message(Chat::Shout, "You are currently locked out of the zone you are attempting to travel to. Your buffs have been stripped, and you have been cursed with %s", spells[spellidtoapply].id != SPELL_UNKNOWN ? spells[spellidtoapply].name : "an unknown spell. [bug]");
+		if (spellidtoapply != SPELL_UNKNOWN)
+		{
+			SpellFinished(spellidtoapply, 0, EQ::spells::CastingSlot::Item, 0, -1, 0);
+		}
 	}
 }
 
