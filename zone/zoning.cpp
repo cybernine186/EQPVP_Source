@@ -319,6 +319,7 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 	} else {
 		LogError("Zoning [{}]: Rules prevent this char from zoning into [{}]", GetName(), target_zone_name);
 		SendZoneError(zc, myerror);
+		Stun(30000);
 	}
 }
 

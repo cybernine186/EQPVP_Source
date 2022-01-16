@@ -347,7 +347,7 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 			if (entity == 0)
 				break;
 
-			EQApplicationPacket *outapp;
+			EQApplicationPacket* outapp;
 			outapp = new EQApplicationPacket(OP_ZoneChange, sizeof(ZoneChange_Struct));
 			ZoneChange_Struct* zc2 = (ZoneChange_Struct*)outapp->pBuffer;
 
@@ -355,6 +355,7 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 				zc2->success = ZONE_ERROR_NOTREADY;
 				entity->CastToMob()->SetZone(ztz->current_zone_id, ztz->current_instance_id);
 				entity->CastToClient()->SetZoning(false);
+				entity->CastToMob()->Stun(30000);
 			}
 			else {
 				if (RuleB(RoZ, EnableAntiplug) && ztz->requested_zone_id != zone->GetZoneID())
