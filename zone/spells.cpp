@@ -3947,7 +3947,7 @@ bool Mob::SpellOnTarget(uint16 spell_id, Mob *spelltar, bool reflect, bool use_r
 
 	if(spelltar->IsPet() && IsClient() && spelltar->GetOwner()->IsClient()) {
 		owner_level = spelltar->GetOwner()->GetLevel();
-		if(IsDetrimentalSpell(spell_id) && (((abs(caster_level - owner_level) > 4) || (abs(owner_level - caster_level) > 4)) && !spelltar->GetOwner()->CastToClient()->GetFFA()) && !(zone->GetFFA()) && !CastToClient()->GetFFA() && !IsEffectInSpell(spell_id, SE_BindSight)) {
+		if(IsDetrimentalSpell(spell_id) && (((abs(caster_level - owner_level) > RuleI(PVP, LevelDifference)) || (abs(owner_level - caster_level) > RuleI(PVP, LevelDifference))) && !spelltar->GetOwner()->CastToClient()->GetFFA()) && !(zone->GetFFA()) && !CastToClient()->GetFFA() && !IsEffectInSpell(spell_id, SE_BindSight)) {
 			MessageString(Chat::SpellFailure, SPELL_NO_HOLD);
 			return false;
 		}
