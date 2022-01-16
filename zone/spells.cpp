@@ -7461,6 +7461,7 @@ EQApplicationPacket *Mob::MakeBuffsPacket(bool for_target)
 	//Create it for a targeting window, else create it for a create buff packet.
 	if(for_target)
 	{
+		count = 0;
 		outapp = new EQApplicationPacket(OP_TargetBuffs, sizeof(BuffIcon_Struct) + sizeof(BuffIconEntry_Struct) * count);
 	}
 	else
