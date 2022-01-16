@@ -1036,6 +1036,21 @@ void Mob::InterruptSpell(uint16 spellid, bool interrupt_bard)
 	InterruptSpell(0, 0x121, spellid, interrupt_bard);
 }
 
+void Mob::InterruptBardSong()
+{
+	// the interrupt message
+	auto outapp = new EQApplicationPacket(OP_InterruptCast, sizeof(InterruptCast_Struct));
+	InterruptCast_Struct* ic = (InterruptCast_Struct*)outapp->pBuffer;
+	ic->messageid = SONG_ENDS;
+	ic->spawnid = GetID();
+	outapp->priority = 5;
+	CastToClient()->QueuePacket(outapp);
+	safe_delete(outapp);
+
+	_StopSong();
+}
+
+
 // color not used right now
 void Mob::InterruptSpell(uint16 message, uint16 color, uint16 spellid, bool interrupt_bard)
 {

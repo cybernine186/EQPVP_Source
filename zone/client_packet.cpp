@@ -8923,6 +8923,11 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket *app)
 		return;
 	}
 
+	if (HasActiveSong())
+	{
+		InterruptBardSong();
+	}
+
 	spell_id = item->Click.Effect;
 
 	if

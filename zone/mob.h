@@ -370,6 +370,7 @@ public:
 	virtual bool IsImmuneToSpell(uint16 spell_id, Mob *caster);
 	virtual float GetAOERange(uint16 spell_id);
 	void InterruptSpell(uint16 spellid = SPELL_UNKNOWN, bool interrupt_bard = false);
+	void InterruptBardSong();
 	void InterruptSpell(uint16, uint16, uint16 spellid = SPELL_UNKNOWN, bool interrupt_bard = false);
 	void StopCasting();
 	inline bool IsCasting() const { return((casting_spell_id != 0)); }
