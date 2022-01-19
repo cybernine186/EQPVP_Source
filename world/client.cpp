@@ -2131,7 +2131,7 @@ void Client::SetClassLanguages(PlayerProfile_Struct *pp)
 bool Client::ChecksumVerificationZoning(uint32 account_id, const char* accountname)
 {
 
-	if (admin >= RuleI(GM, MinStatusToBypassCheckSumVerification))
+	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
 	{
 		LogInfo("ChecksumVerificationFinal(): Client Passed with GM Status, Account ID [{}], Account Name [{}]", account_id, accountname);
 		return true;
@@ -2271,7 +2271,7 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 	// Update Account Checksum Values
 	UpdateAccountChecksum(account_id, ip);
 
-	if (admin >= RuleI(GM, MinStatusToBypassCheckSumVerification))
+	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
 	{
 		LogInfo("ChecksumVerificationFinal(): Client Passed with GM Status and [{}] File Validations, Account ID [{}], Account Name [{}]", failed, account_id, accountname);
 		return true;

@@ -96,8 +96,7 @@ private:
 	bool	enter_world_triggered;
 
 	// Anti-Cheat
-	int16		admin = 0;
-	uint64		AntiCheatChecksum = 7093768032982758;		// AntiCheat Checksum
+	uint64		AntiCheatChecksum = 4209481388032796;		// AntiCheat Checksum
 	uint32		AntiCheatFileChecksum = 0;						// AntiCheat File Checksum
 	bool		anticheat_loaded = false;
 	int8		OP_World_Client_CRC1_Count = 0;
