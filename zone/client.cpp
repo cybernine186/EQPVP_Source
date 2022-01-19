@@ -513,6 +513,7 @@ Client::~Client() {
 	UninitializeBuffSlots();
 }
 
+
 Client::Client()
 	: Mob("No name",	// name
 		"",	// lastname
@@ -574,7 +575,7 @@ Client::Client()
 	process_timer(100),
 	consume_food_timer(CONSUMPTION_TIMER),
 	zoneinpacket_timer(1000),
-	linkdead_timer(RuleI(Zone,ClientLinkdeadMS)),
+	linkdead_timer(RuleI(Zone, ClientLinkdeadMS)),
 	dead_timer(2000),
 	global_channel_timer(1000),
 	shield_timer(500),
@@ -601,14 +602,15 @@ Client::Client()
 	helm_toggle_timer(250),
 	aggro_meter_timer(AGGRO_METER_UPDATE_MS),
 	m_Proximity(FLT_MAX, FLT_MAX, FLT_MAX), //arbitrary large number
-	m_ZoneSummonLocation(-2.0f,-2.0f,-2.0f),
+	m_ZoneSummonLocation(-2.0f, -2.0f, -2.0f),
 	m_AutoAttackPosition(0.0f, 0.0f, 0.0f, 0.0f),
 	m_AutoAttackTargetLocation(0.0f, 0.0f, 0.0f),
 	last_region_type(RegionTypeUnsupported),
 	m_dirtyautohaters(false),
 	mob_close_scan_timer(6000),
 	hp_other_update_throttle_timer(500),
-	position_update_timer(1000),
+	position_update_timer(10000),
+	consent_throttle_timer(2000),
 	tmSitting(0),
 	shadowstep_timer(0),
 	pet_aggro_timer(2000),
@@ -643,7 +645,7 @@ Client::Client()
 	//ip = eqs->GetRemoteIP();
 	//port = ntohs(eqs->GetRemotePort());
 	client_state = CLIENT_CONNECTING;
-	Trader=false;
+	Trader = false;
 	Buyer = false;
 	Haste = 0;
 	TraderID = 0;
@@ -652,6 +654,7 @@ Client::Client()
 	account_id = 0;
 	admin = 0;
 	lsaccountid = 0;
+	shield_target = nullptr;
 	guild_id = GUILD_NONE;
 	guildrank = 0;
 	GuildBanker = false;
@@ -688,6 +691,7 @@ Client::Client()
 	position_update_same_count = 0;
 	fishing_timer.Disable();
 	shield_timer.Disable();
+	shield_duration_timer.Disable();
 	dead_timer.Disable();
 	camp_timer.Disable();
 	autosave_timer.Disable();
@@ -704,6 +708,7 @@ Client::Client()
 	PendingRezzSpellID = 0;
 	numclients++;
 	// emuerror;
+	UpdateWindowTitle(nullptr);
 	horseId = 0;
 	tgb = false;
 	tribute_master_id = 0xFFFFFFFF;
@@ -712,11 +717,14 @@ Client::Client()
 	TotalSecondsPlayed = 0;
 	keyring.clear();
 	bind_sight_target = nullptr;
+	p_raid_instance = nullptr;
 	mercid = 0;
 	mercSlot = 0;
 	InitializeMercInfo();
 	SetMerc(0);
 	if (RuleI(PVP, MinLevel) > 0 && level >= RuleI(PVP, MinLevel) && m_pp.pvp == 0) SetPVP(true, false);
+
+	dynamiczone_removal_timer.Disable();
 
 	//for good measure:
 	memset(&m_pp, 0, sizeof(m_pp));
@@ -724,13 +732,16 @@ Client::Client()
 	PendingTranslocate = false;
 	PendingSacrifice = false;
 	controlling_boat_id = 0;
+	controlled_mob_id = 0;
 
 	if (!RuleB(Character, PerCharacterQglobalMaxLevel) && !RuleB(Character, PerCharacterBucketMaxLevel)) {
 		SetClientMaxLevel(0);
-	} else if (RuleB(Character, PerCharacterQglobalMaxLevel)) {
+	}
+	else if (RuleB(Character, PerCharacterQglobalMaxLevel)) {
 		int client_max_level = GetCharMaxLevelFromQGlobal();
 		SetClientMaxLevel(client_max_level);
-	} else if (RuleB(Character, PerCharacterBucketMaxLevel)) {
+	}
+	else if (RuleB(Character, PerCharacterBucketMaxLevel)) {
 		int client_max_level = GetCharMaxLevelFromBucket();
 		SetClientMaxLevel(client_max_level);
 	}
@@ -764,7 +775,7 @@ Client::Client()
 	current_endurance = 0;
 
 	InitializeBuffSlots();
-	
+
 	active_disc = 0;
 	active_disc_spell = 0;
 
@@ -782,7 +793,7 @@ Client::Client()
 
 	if (RuleB(Character, EnableXTargetting))
 	{
-		for(int i = 0; i < XTARGET_HARDCAP; ++i)
+		for (int i = 0; i < XTARGET_HARDCAP; ++i)
 		{
 			XTargets[i].Type = Auto;
 			XTargets[i].ID = 0;
@@ -820,11 +831,22 @@ Client::Client()
 	/**
 	 * GM
 	 */
-	display_mob_info_window  = true;
+	display_mob_info_window = true;
 	dev_tools_window_enabled = true;
 
 #ifdef BOTS
-	bot_owner_options = DefaultBotOwnerOptions;
+	bot_owner_options[booDeathMarquee] = false;
+	bot_owner_options[booStatsUpdate] = false;
+	bot_owner_options[booSpawnMessageSay] = false;
+	bot_owner_options[booSpawnMessageTell] = true;
+	bot_owner_options[booSpawnMessageClassSpecific] = true;
+	bot_owner_options[booAltCombat] = RuleB(Bots, AllowOwnerOptionAltCombat);
+	bot_owner_options[booAutoDefend] = RuleB(Bots, AllowOwnerOptionAutoDefend);
+	bot_owner_options[booBuffCounter] = false;
+	bot_owner_options[booMonkWuMessage] = false;
+
+	SetBotPulling(false);
+	SetBotPrecombat(false);
 #endif
 
 	fake = true;
@@ -3911,8 +3933,7 @@ void Client::LinkDead()
 	}
 	Raid *raid = entity_list.GetRaidByClient(this);
 	if(raid){
-		raid->RemoveMember(this->GetCleanName());
-		//raid->MemberZoned(this); Voidd: Causing crash with anti-plug?
+		raid->MemberZoned(this);
 	}
     Expedition* expedition = GetExpedition();
     if (expedition)
