@@ -32,7 +32,6 @@ public:
 
 	void SendSound();
 	void Save();
-	void Save(int commit_now);
 	void SaveBackup();
 	bool Connected();
 	bool InZone();

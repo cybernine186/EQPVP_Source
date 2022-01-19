@@ -5214,7 +5214,7 @@ void command_save(Client *c, const Seperator *sep)
 	if (c->GetTarget() == 0)
 		c->Message(Chat::White, "Error: no target");
 	else if (c->GetTarget()->IsClient()) {
-		if (c->GetTarget()->CastToClient()->Save(2))
+		if (c->GetTarget()->CastToClient()->Save())
 			c->Message(Chat::White, "%s successfully saved.",  c->GetTarget()->GetName());
 		else
 			c->Message(Chat::White, "Manual save for %s failed.",  c->GetTarget()->GetName());

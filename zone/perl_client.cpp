@@ -68,11 +68,10 @@ XS(XS_Client_Save); /* prototype to pass -Wmissing-prototypes */
 XS(XS_Client_Save) {
 	dXSARGS;
 	if (items != 2)
-		Perl_croak(aTHX_ "Usage: Client::Save(THIS, uint8 commit_now)");
+		Perl_croak(aTHX_ "Usage: Client::Save(THIS)");
 	{
 		Client *THIS;
 		bool  RETVAL;
-		uint8 iCommitNow = (uint8) SvUV(ST(1));
 
 		if (sv_derived_from(ST(0), "Client")) {
 			IV tmp = SvIV((SV *) SvRV(ST(0)));
@@ -82,7 +81,7 @@ XS(XS_Client_Save) {
 		if (THIS == nullptr)
 			Perl_croak(aTHX_ "THIS is nullptr, avoiding crash.");
 
-		RETVAL = THIS->Save(iCommitNow);
+		RETVAL = THIS->Save();
 		ST(0)            = boolSV(RETVAL);
 		sv_2mortal(ST(0));
 	}

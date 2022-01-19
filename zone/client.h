@@ -226,7 +226,7 @@ public:
 	~Client();
 
 	bool is_client_moving;
-	
+	bool has_client_saved_while_zoning; // Added to limit the number of Save() that is called while character is zoning, Only save once per zone, not 4 times.
 	bool sitting_for_attack;
 
 	void SetDisplayMobInfoWindow(bool display_mob_info_window);
@@ -378,9 +378,8 @@ public:
 	void GFluxTimer() { can_gflux = false; gflux_timer.Start(RuleI(World, PVPGFluxTimer)); }
 	bool CanGFlux() { return can_gflux; }
 
-	virtual bool Save() { return Save(0); }
-					bool Save(uint8 iCommitNow); // 0 = delayed, 1=async now, 2=sync now
-					void SaveBackup();
+	bool Save();
+	void SaveBackup();
 
 	/* New PP Save Functions */
 	bool SaveCurrency(){ return database.SaveCharacterCurrency(this->CharacterID(), &m_pp); }

@@ -824,7 +824,7 @@ void QuestManager::changedeity(int diety_id) {
 		{
 			initiator->SetDeity(diety_id);
 			initiator->Message(Chat::Yellow,"Your Deity has been changed/set to: %i", diety_id);
-			initiator->Save(1);
+			initiator->Save();
 			initiator->Kick("Deity change by QuestManager");
 		}
 		else
@@ -983,7 +983,7 @@ void QuestManager::permaclass(int class_id) {
 	QuestManagerCurrentQuestVars();
 	//Makes the client the class specified
 	initiator->SetBaseClass(class_id);
-	initiator->Save(2);
+	initiator->Save();
 	initiator->Kick("Base class change by QuestManager");
 }
 
@@ -991,7 +991,7 @@ void QuestManager::permarace(int race_id) {
 	QuestManagerCurrentQuestVars();
 	//Makes the client the race specified
 	initiator->SetBaseRace(race_id);
-	initiator->Save(2);
+	initiator->Save();
 	initiator->Kick("Base race change by QuestManager");
 }
 
@@ -999,7 +999,7 @@ void QuestManager::permagender(int gender_id) {
 	QuestManagerCurrentQuestVars();
 	//Makes the client the gender specified
 	initiator->SetBaseGender(gender_id);
-	initiator->Save(2);
+	initiator->Save();
 	initiator->Kick("Base gender change by QuestManager");
 }
 

@@ -28,11 +28,6 @@ void Lua_Client::Save() {
 	self->Save();
 }
 
-void Lua_Client::Save(int commit_now) {
-	Lua_Safe_Call_Void();
-	self->Save(commit_now);
-}
-
 void Lua_Client::SaveBackup() {
 	Lua_Safe_Call_Void();
 	self->SaveBackup();
