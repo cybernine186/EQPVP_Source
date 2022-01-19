@@ -623,7 +623,7 @@ bool Client::Process() {
 			}
 
 			if (autosave_timer.Check()) {
-				Save(0);
+				Save();
 			}
 
 			if (m_pp.intoxication > 0)

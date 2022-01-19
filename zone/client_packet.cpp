@@ -2100,7 +2100,7 @@ void Client::Handle_OP_AdventureMerchantPurchase(const EQApplicationPacket *app)
 	{
 		PutLootInInventory(EQ::invslot::slotCursor, *inst);
 	}
-	Save(1);
+	Save();
 }
 
 void Client::Handle_OP_AdventureMerchantRequest(const EQApplicationPacket *app)
@@ -2321,7 +2321,7 @@ void Client::Handle_OP_AdventureMerchantSell(const EQApplicationPacket *app)
 		break;
 	}
 
-	Save(1);
+	Save();
 }
 
 void Client::Handle_OP_AdventureRequest(const EQApplicationPacket *app)
@@ -2634,7 +2634,7 @@ void Client::Handle_OP_AltCurrencyPurchase(const EQApplicationPacket *app)
 			PutLootInInventory(EQ::invslot::slotCursor, *inst);
 		}
 
-		Save(1);
+		Save();
 	}
 }
 
@@ -2786,7 +2786,7 @@ void Client::Handle_OP_AltCurrencySell(const EQApplicationPacket *app)
 
 		FastQueuePacket(&outapp);
 		AddAlternateCurrencyValue(alt_cur_id, cost);
-		Save(1);
+		Save();
 	}
 }
 
@@ -13466,7 +13466,7 @@ void Client::Handle_OP_ShopPlayerSell(const EQApplicationPacket *app)
 	safe_delete(outapp);
 	SendMoneyUpdate();
 	t1.start();
-	Save(1);
+	Save();
 	t1.stop();
 	std::cout << "Save took: " << t1.getDuration() << std::endl;
 	return;

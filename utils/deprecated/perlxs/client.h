@@ -2,7 +2,7 @@
 //BEGIN CLIENT METHODS
 
 	void	SendSound();
-	bool	Save(int8 iCommitNow);
+	bool	Save();
 	void	SaveBackup();
 
 	inline bool	Connected();

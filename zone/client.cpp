@@ -378,6 +378,7 @@ first_client_update(true)
 
 	temp_pvp = false;
 	is_client_moving = false;
+	has_client_saved_while_zoning = false;
 	sitting_for_attack = false;
 	FFA = false;
 	ffa_timer.Disable();
@@ -480,7 +481,7 @@ Client::~Client() {
 
 	// we save right now, because the client might be zoning and the world
 	// will need this data right away
-	Save(2); // This fails when database destructor is called first on shutdown
+	Save(); // This fails when database destructor is called first on shutdown
 
 	safe_delete(taskstate);
 	safe_delete(KarmaUpdateTimer);
@@ -808,6 +809,7 @@ Client::Client()
 
 	temp_pvp = false;
 	is_client_moving = false;
+	has_client_saved_while_zoning = false;
 	sitting_for_attack = false;
 	FFA = false;
 	ffa_timer.Disable();
@@ -985,9 +987,15 @@ void Client::RemoveExpendedAA(int aa_id)
 	database.QueryDatabase(StringFormat("DELETE from `character_alternate_abilities` WHERE `id` = %d and `aa_id` = %d", character_id, aa_id));
 }
 
-bool Client::Save(uint8 iCommitNow) {
+bool Client::Save() {
 	if(!ClientDataLoaded())
 		return false;
+
+	if (has_client_saved_while_zoning == true)
+	{
+		LogDebug("Client::Save(): Character already saved, additional Save() is not required. Name [{}]", GetCleanName());
+		return true;
+	}
 
 	/* Wrote current basics to PP for saves */
 	m_pp.x = m_Position.x;
@@ -8029,7 +8037,7 @@ void Client::SetMaxXTargets(uint8 NewMax)
 
 	MaxXTargets = NewMax;
 
-	Save(0);
+	Save();
 
 	for(int i = MaxXTargets; i < XTARGET_HARDCAP; ++i)
 	{
@@ -10941,7 +10949,6 @@ void Client::SetPointTime()
 		auto now = std::chrono::high_resolution_clock::now();
 		m_pp.pvp2 = static_cast<uint32>(std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count());
 		LogCombat("Epoch in s: [{}]", m_pp.pvp2);
-		//Save();
 }
 
 void Client::RemoveItem(uint32 item_id, uint32 quantity)

@@ -466,7 +466,8 @@ void Client::DoZoneSuccess(ZoneChange_Struct *zc, uint16 zone_id, uint32 instanc
 	}
 
 	//Force a save so its waiting for them when they zone
-	Save(2);
+	Save();
+	has_client_saved_while_zoning = true; // Called after the first Save(), all other Save() during zoning will be ignored
 
 	if (zone_id == zone->GetZoneID() && instance_id == zone->GetInstanceID()) {
 		// No need to ask worldserver if we're zoning to ourselves (most
