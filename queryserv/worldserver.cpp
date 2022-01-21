@@ -88,8 +88,12 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		break;
 	}
 	case ServerOP_QSSendDiscordMessage: {
-		auto strBuffer    = new char[pack->ReadUInt32() + 1];
-		pack->ReadString(strBuffer);
+		ServerPacket pack;
+		pack.pBuffer = (uchar*)p.Data();
+		pack.opcode = opcode;
+		pack.size = (uint32)p.Length();
+		auto strBuffer    = new char[pack.ReadUInt32() + 1];
+		pack.ReadString(strBuffer);
 		std::string message(strBuffer);
 		DiscordBot::SendDiscordMessage(message);
 		safe_delete_array(strBuffer);
