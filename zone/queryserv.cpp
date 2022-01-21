@@ -48,3 +48,12 @@ void QueryServ::PlayerLogEvent(int Event_Type, int Character_ID, std::string Eve
 			Event_Type, Character_ID, EscapeString(Event_Desc).c_str());
 	SendQuery(query);
 }
+
+void QueryServ::SendDiscordMessage(const std::string &Message)
+{
+		auto pack = new ServerPacket(ServerOP_QSSendDiscordMessage, Message.length() + 5);
+		pack->WriteUInt32(Message.length());
+		pack->WriteString(Message.c_str());
+		worldserver.SendPacket(pack);
+		safe_delete(pack);
+}

@@ -248,6 +248,7 @@
 #define ServerOP_CZSetEntityVariableByNPCTypeID		0x5018
 #define ServerOP_WWMarquee							0x5019
 #define ServerOP_QSPlayerDropItem					0x5020
+#define ServerOP_QSSendDiscordMessage					0x5021
 
 #define ServerOP_AntiplugZoneNotification			0x6000
 #define ServerOP_AntiplugRelogClear					0x6001
@@ -257,7 +258,7 @@
 #define ServerOP_WorldRepop							0x7000
 
 /* Query Serv Generic Packet Flag/Type Enumeration */
-enum { QSG_LFGuild = 0 }; 
+enum { QSG_LFGuild = 0 };
 enum {	QSG_LFGuild_PlayerMatches = 0, QSG_LFGuild_UpdatePlayerInfo, QSG_LFGuild_RequestPlayerInfo, QSG_LFGuild_UpdateGuildInfo, QSG_LFGuild_GuildMatches,
 	QSG_LFGuild_RequestGuildInfo };
 

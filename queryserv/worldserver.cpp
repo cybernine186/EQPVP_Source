@@ -27,6 +27,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 
 #include "database.h"
 #include "lfguild.h"
+#include "discordbot.h"
 #include "queryservconfig.h"
 #include "worldserver.h"
 #include <iomanip>
@@ -84,6 +85,14 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		break;
 	}
 	case ServerOP_KeepAlive: {
+		break;
+	}
+	case ServerOP_QSSendDiscordMessage: {
+		auto strBuffer    = new char[pack->ReadUInt32() + 1];
+		pack->ReadString(strBuffer);
+		std::string message(strBuffer);
+		DiscordBot::SendDiscordMessage(message);
+		safe_delete_array(strBuffer);
 		break;
 	}
 	case ServerOP_Speech: {
