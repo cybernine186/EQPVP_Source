@@ -141,7 +141,7 @@ Corpse* Corpse::LoadCharacterCorpseEntity(uint32 in_dbid, uint32 in_charid, std:
 	pc->consented_guild_id = guild_consent_id;
 
 	pc->UpdateEquipmentLight(); // itemlist populated above..need to determine actual values
-	
+
 	safe_delete_array(pcs);
 
 	return pc;
@@ -339,7 +339,7 @@ Corpse::Corpse(Client* client, int32 in_rezexp) : Mob (
 		// TODO soulbound items need not be added to corpse, but they need
 		// to go into the regular slots on the player, out of bags
 		std::list<uint32> removed_list;
-		
+
 		// ideally, we would start at invslot::slotGeneral1 and progress to invslot::slotCursor..
 		// ..then regress and process invslot::EQUIPMENT_BEGIN through invslot::EQUIPMENT_END...
 		// without additional work to database loading of player corpses, this order is not
@@ -621,7 +621,7 @@ bool Corpse::Save() {
 	end = itemlist.end();
 	for (; cur != end; ++cur) {
 		ServerLootItem_Struct* item = *cur;
-		memcpy((char*)&dbpc->items[x++], (char*)item, sizeof(ServerLootItem_Struct));
+		memcpy((char*)&dbpc->items[x++], (char*)item, sizeof(player_lootitem::ServerLootItem_Struct));
 	}
 
 	/* Create New Corpse*/
@@ -790,6 +790,45 @@ void Corpse::RemoveItem(ServerLootItem_Struct* item_data)
 	}
 }
 
+void Corpse::RemoveItemByID(uint32 item_id, int quantity) {
+	if (!database.GetItem(item_id)) {
+		return;
+	}
+
+	if (!HasItem(item_id)) {
+		return;
+	}
+
+	int removed_count = 0;
+	for (auto current_item = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* sitem = *current_item;
+		if (removed_count == quantity) {
+			break;
+		}
+
+		if (sitem && sitem->item_id == item_id) {
+			int stack_size = sitem->charges > 1 ? sitem->charges : 1;
+			if ((removed_count + stack_size) <= quantity) {
+				removed_count += stack_size;
+				is_corpse_changed = true;
+				itemlist.erase(current_item);
+			} else {
+				int amount_left = (quantity - removed_count);
+				if (amount_left > 0) {
+					if (stack_size > amount_left) {
+						removed_count += amount_left;
+						sitem->charges -= amount_left;
+						is_corpse_changed = true;
+					} else if (stack_size == amount_left) {
+						removed_count += amount_left;
+						itemlist.erase(current_item);
+					}
+				}
+			}
+		}
+	}
+}
+
 void Corpse::SetCash(uint32 in_copper, uint32 in_silver, uint32 in_gold, uint32 in_platinum) {
 	this->copper = in_copper;
 	this->silver = in_silver;
@@ -825,22 +864,7 @@ bool Corpse::Process() {
 	}
 
 	if (corpse_graveyard_timer.Check()) {
-		if (zone->HasGraveyard()) {
-			Save();
-			player_corpse_depop = true;
-			database.SendCharacterCorpseToGraveyard(corpse_db_id, zone->graveyard_zoneid(),
-				(zone->GetZoneID() == zone->graveyard_zoneid()) ? zone->GetInstanceID() : 0, zone->GetGraveyardPoint());
-			corpse_graveyard_timer.Disable();
-			auto pack = new ServerPacket(ServerOP_SpawnPlayerCorpse, sizeof(SpawnPlayerCorpse_Struct));
-			SpawnPlayerCorpse_Struct* spc = (SpawnPlayerCorpse_Struct*)pack->pBuffer;
-			spc->player_corpse_id = corpse_db_id;
-			spc->zone_id = zone->graveyard_zoneid();
-			worldserver.SendPacket(pack);
-			safe_delete(pack);
-			LogDebug("Moved [{}] player corpse to the designated graveyard in zone [{}]", this->GetName(), database.GetZoneName(zone->graveyard_zoneid()));
-			corpse_db_id = 0;
-		}
-
+		MovePlayerCorpseToGraveyard();
 		corpse_graveyard_timer.Disable();
 		return false;
 	}
@@ -928,7 +952,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 		// return;
 	}
 
-	if(is_locked && client->Admin() < 100) {
+	if(is_locked && client->Admin() < AccountStatus::GMAdmin) {
 		SendLootReqErrorPacket(client, LootResponse::SomeoneElse);
 		client->Message(Chat::Red, "Error: Corpse locked by GM.");
 		return;
@@ -941,7 +965,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 		SendLootReqErrorPacket(client, LootResponse::TooFar);
 		return;
 	}
-	
+
 	if (being_looted_by != 0xFFFFFFFF && being_looted_by != client->GetID()) {
 		SendLootReqErrorPacket(client, LootResponse::SomeoneElse);
 		return;
@@ -952,7 +976,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 
 	// loot_request_type is scoped to class Corpse and reset on a per-loot session basis
 	if (client->GetGM()) {
-		if (client->Admin() >= 100)
+		if (client->Admin() >= AccountStatus::GMAdmin)
 			loot_request_type = LootRequestType::GMAllowed;
 		else
 			loot_request_type = LootRequestType::GMPeek;
@@ -976,7 +1000,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 		}
 
 	}
-	
+
 	LogInventory("MakeLootRequestPackets() LootRequestType [{}] for [{}]", (int) loot_request_type, client->GetName());
 
 	if (loot_request_type == LootRequestType::Forbidden) {
@@ -1011,6 +1035,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 
 		outapp->priority = 6;
 		client->QueuePacket(outapp);
+
 		safe_delete(outapp);
 	}
 	else {
@@ -1047,10 +1072,6 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 
 		safe_delete(outapp);
 	}
-	
-	// test
-	if (loot_request_type >= LootRequestType::AllowedPVPAll && !RuleB(Inventory, PVPCanLootItems))
-		return;
 
 	// process items
 	auto timestamps = database.GetItemRecastTimestamps(client->CharacterID());
@@ -1081,199 +1102,26 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 
 	auto loot_slot = EQ::invslot::CORPSE_BEGIN;
 	auto corpse_mask = client->GetInv().GetLookup()->CorpseBitmask;
-	
-	int i = 0, j = 0, filter = 0;
-	const EQ::ItemData* item = nullptr;
-	bool reachend = false;
-	ItemList::iterator cur,end;
-	cur = itemlist.begin();
-	end = itemlist.end();
-	
-	bool notradeaug = false;
-	
-	ServerLootItem_Struct* notradeaugitem = nullptr;
-	
-	// PVP loot filtering
-	if (loot_request_type >= LootRequestType::AllowedPVPAll && RuleB(Inventory, PVPCanLootItems))
-	{
-		while (!reachend)
-		{
-			i = 0;
-			j = 0;
-			cur = itemlist.begin();
-			for(; cur != end; ++cur)
-			{
-				ServerLootItem_Struct* item_data = *cur;
-				item_data->lootslot = 0xFFFF;
-				
-				if (j < 31)
-				{
-					item = database.GetItem(item_data->item_id);
-					if(client && item)
-					{
-						EQ::ItemInstance* inst = database.CreateItem(item, item_data->charges, item_data->aug_1, item_data->aug_2, item_data->aug_3, item_data->aug_4, item_data->aug_5, item_data->aug_6, item_data->attuned);
-						if(inst) {
-							notradeaug = false;
-							for (int k = EQ::invaug::SOCKET_BEGIN; k <= EQ::invaug::SOCKET_END; k++) {
-								EQ::ItemInstance *auginst=inst->GetAugment(k);
-								if (auginst && auginst->GetItem() && auginst->GetItem()->NoDrop == 0)
-								{
-									notradeaug = true;
-									notradeaugitem = item_data;
-								}
-							}
-							if(!((loot_request_type >= LootRequestType::AllowedPVPAll && inst->GetItem()->NoDrop == 0 && !inst->GetItem()->ArtifactFlag) ||  // Don't show notrade items on PvP corpses
-							(notradeaug) ||
-							(loot_request_type >= LootRequestType::AllowedPVPAll && RuleI(Inventory, PVPLootableEquipSlots) == 0 && item_data->equip_slot < 22 && !inst->GetItem()->ArtifactFlag) || // Don't show equipped items on PvP corpses
-							(loot_request_type >= LootRequestType::AllowedPVPAll && inst->GetItem()->BagSlots > 0 && !RuleB(Inventory, PVPCanLootContainer)) ||
-							(filter >= 1 ? (item->ItemType == EQ::item::ItemTypeFood || item->ItemType == EQ::item::ItemTypeDrink) : false) ||
-							(filter >= 2 ? (item->Stackable && item->Price <= 1000) : false) ||
-							(filter >= 3 ? (!(item->Magic) && item->Price < 5000) : false) ||
-							(filter >= 4 ? (item->Stackable && item->Price < 5000) : false) ||
-							(filter >= 5 ? (item->ID == 14524) : false) || // pumice
-							(filter >= 6 ? (!(item->Magic) && item->Price < 10000) : false) ||
-							(filter >= 7 ? (item->Stackable && item->Price < 10000) : false) ||
-							(filter >= 8 ? (!(item->Magic) && item->Price < 20000) : false) ||
-							(filter >= 9 ? (item->Stackable && item->Price < 20000) : false) ||
-							(filter >= 10 ? (!(item->Magic) && item->Price < 50000) : false) ||
-							(filter >= 11 ? (item->Stackable && item->Price < 50000) : false)
-							))
-							{
-								j++;
-							}
-							safe_delete(inst);
-						}
-						
-						item_data->lootslot = i;
-					}
-				}
-				else
-				{
-					j++;
-					filter++;
-					break;
-				}
-				
-				i++;
-			}
-			if(j <= 31)
-				reachend = true;
-		}
-	}
-	
-	//std::vector<EQApplicationPacket*> mypackets;
-	
+
 	for (auto item_data : itemlist) {
 		// every loot session must either set all items' lootslots to 'invslot::SLOT_INVALID'
 		// or to a valid enumerated client-versioned corpse slot (lootslot is not equip_slot)
 		item_data->lootslot = 0xFFFF;
-		
+
 		// align server and client corpse slot mappings so translators can function properly
 		while (loot_slot <= EQ::invslot::CORPSE_END && (((uint64)1 << loot_slot) & corpse_mask) == 0)
 			++loot_slot;
-		
 		if (loot_slot > EQ::invslot::CORPSE_END)
 			continue;
-		
-
 
 		if (IsPlayerCorpse()) {
-			/*
 			if (loot_request_type == LootRequestType::AllowedPVPSingle && loot_slot != EQ::invslot::CORPSE_BEGIN)
 				continue;
-			*/
-			
-			const auto *item = database.GetItem(item_data->item_id);
-			
-			// PVP loot
-			if (loot_request_type >= LootRequestType::AllowedPVPAll && RuleB(Inventory, PVPCanLootItems))
-			{
-				if(!RuleB(Inventory, PVPCanLootNoTrade) && !item->NoDrop && !item->ArtifactFlag)
-					continue;
-				
-				if (item_data == notradeaugitem)
-					continue;
-				
-				if(!RuleB(Inventory, PVPCanLootContainer) && item->BagSlots > 0)
-					continue;
-				
-				if (item_data->equip_slot <= 22 && !item->ArtifactFlag) // no worn
-					continue;
-				
-				if (filter >= 1)
-				{
-					if (item->ItemType == EQ::item::ItemTypeFood || item->ItemType == EQ::item::ItemTypeDrink)
-						continue;
-				}
-				
-				if (filter >= 2)
-				{
-					if (item->Stackable && item->Price <= 1000)
-						continue;
-				}
-				
-				if (filter >= 3)
-				{
-					if (!(item->Magic) && item->Price < 5000)
-						continue;
-				}
-				
-				if (filter >= 4)
-				{
-					if (item->Stackable && item->Price < 5000)
-						continue;
-				}
-				
-				if (filter >= 5)
-				{
-					if (item->ID == 14524)
-						continue;
-				}
-				
-				if (filter >= 6)
-				{
-					if (!(item->Magic) && item->Price < 10000)
-						continue;
-				}
-				
-				if (filter >= 7)
-				{
-					if (item->Stackable && item->Price < 10000)
-						continue;
-				}
-				
-				if (filter >= 8)
-				{
-					if (!(item->Magic) && item->Price < 20000)
-						continue;
-				}
-				
-				if (filter >= 9)
-				{
-					if (item->Stackable && item->Price < 20000)
-						continue;
-				}
-				
-				if (filter >= 10)
-				{
-					if (!(item->Magic) && item->Price < 50000)
-						continue;
-				}
-				
-				if (filter >= 11)
-				{
-					if (item->Stackable && item->Price < 50000)
-						continue;
-				}
-			}
-			// regular player corpse loot
-			else
-			{
-				if (item_data->equip_slot < EQ::invslot::POSSESSIONS_BEGIN || item_data->equip_slot > EQ::invslot::POSSESSIONS_END)
-					continue;
-			}
+
+			if (item_data->equip_slot < EQ::invslot::POSSESSIONS_BEGIN || item_data->equip_slot > EQ::invslot::POSSESSIONS_END)
+				continue;
 		}
-		
+
 		const auto *item = database.GetItem(item_data->item_id);
 		auto inst = database.CreateItem(
 			item,
@@ -1295,25 +1143,10 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 		LogInventory("MakeLootRequestPackets() Slot [{}], Item [{}]", loot_slot, item->Name);
 
 		client->SendItemPacket(loot_slot, inst, ItemPacketLoot);
-		
-		/*
-		EQApplicationPacket* mypacket = client->GetItemPacket(loot_slot, inst, ItemPacketLoot);
-		if (mypacket)
-			mypackets.push_back(mypacket);
-		*/
-		
 		safe_delete(inst);
-		
+
 		item_data->lootslot = loot_slot++;
 	}
-	
-	/*
-	for (int i = 0; i < mypackets.size(); i++)
-	{
-		Log(Logs::General, Logs::Debug, "Address: %d", mypackets[i]);
-		//client->FastQueuePacket(&(mypackets[i]));
-	}
-	*/
 
 	// Disgrace: Client seems to require that we send the packet back...
 	client->QueuePacket(app);
@@ -1372,17 +1205,14 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 	}
 
 	if (IsPlayerCorpse() && !CanPlayerLoot(client->CharacterID()) && !become_npc &&
-		(char_id != client->CharacterID() && client->Admin() < 150)) {
+		(char_id != client->CharacterID() && client->Admin() < AccountStatus::GMLeadAdmin)) {
 		client->Message(Chat::Red, "Error: This is a player corpse and you dont own it.");
 		client->QueuePacket(app);
 		SendEndLootErrorPacket(client);
 		return;
 	}
-	
-	if (loot_request_type >= LootRequestType::AllowedPVPAll && !RuleB(Inventory, PVPCanLootItems))
-		return;
 
-	if (is_locked && client->Admin() < 100) {
+	if (is_locked && client->Admin() < AccountStatus::GMAdmin) {
 		client->QueuePacket(app);
 		SendLootReqErrorPacket(client, LootResponse::SomeoneElse);
 		client->Message(Chat::Red, "Error: Corpse locked by GM.");
@@ -1428,55 +1258,8 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 			inst = database.CreateItem(item);
 		}
 	}
-	
-	bool pvploot = false;
 
-	if (client && inst)
-	{
-		int slot = item_data->equip_slot;
-		
-		if (GetCharID() != client->CharacterID() && IsPlayerCorpse()) { //PVP Looting
-			pvploot = true;
-			if (inst->GetItem()->NoDrop == 0 && !RuleB(Inventory, PVPCanLootNoTrade) && !item->ArtifactFlag) {
-				client->Message(13, "You may not loot NO DROP items from this corpse.");
-				client->QueuePacket(app);
-				SendEndLootErrorPacket(client);
-				ResetLooter();
-				delete inst;
-				return;
-			}
-
-                        if (inst->GetItem()->ItemType == EQ::item::ItemTypeAllInstrumentTypes) {
-                                client->Message(13, "You may not loot instruments from this corpse.");
-                                client->QueuePacket(app);
-                                SendEndLootErrorPacket(client);
-                                ResetLooter();
-                                delete inst;
-                                return;
-                        }
-
-			if (inst->GetItem()->BagSlots > 0 && !RuleB(Inventory, PVPCanLootContainer)) {
-				client->Message(13, "You may not loot containers from this corpse.");
-				client->QueuePacket(app);
-				SendEndLootErrorPacket(client);
-				ResetLooter();
-				delete inst;
-				return;
-			}
-
-			if (RuleI(Inventory, PVPLootableEquipSlots) == 0 && item_data->equip_slot <= 22 && !item->ArtifactFlag) {
-				//int bit = 1 << item_data->equip_slot;
-				//if (!RuleI(Inventory, PVPLootableEquipSlots) && bit == 0) {
-					client->Message(13, "This item is equipped in a slot you cannot loot from.");
-					client->QueuePacket(app);
-					SendEndLootErrorPacket(client);
-					ResetLooter();
-					delete inst;
-					return;
-				//}
-			}
-		}
-		
+	if (client && inst) {
 		if (client->CheckLoreConflict(item)) {
 			client->MessageString(Chat::White, LOOT_LORE_ERROR);
 			client->QueuePacket(app);
@@ -1502,35 +1285,41 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 			}
 		}
 
-		char buf[88];
-		char q_corpse_name[64];
-		strcpy(q_corpse_name, corpse_name);
-		snprintf(buf, 87, "%d %d %s", inst->GetItem()->ID, inst->GetCharges(),
-		EntityList::RemoveNumbers(q_corpse_name));
-		buf[87] = '\0';
+		std::string export_string = fmt::format(
+			"{} {} {} {}",
+			inst->GetItem()->ID,
+			inst->GetCharges(),
+			EntityList::RemoveNumbers(corpse_name),
+			GetID()
+		);
 		std::vector<EQ::Any> args;
 		args.push_back(inst);
 		args.push_back(this);
-		if (parse->EventPlayer(EVENT_LOOT, client, buf, 0, &args) != 0) {
-			lootitem->auto_loot = -1;
-			client->MessageString(Chat::Red, LOOT_NOT_ALLOWED, inst->GetItem()->Name);
-			client->QueuePacket(app);
-			delete inst;
-			return;
+		bool prevent_loot = false;
+		
+		if (parse->EventPlayer(EVENT_LOOT, client, export_string, 0, &args) != 0) {
+			prevent_loot = true;
 		}
 
-
-		// do we want this to have a fail option too?
-		parse->EventItem(EVENT_LOOT, client, inst, this, buf, 0);
+		// do we want this to have a fail option too? Sure?
+		if (parse->EventItem(EVENT_LOOT, client, inst, this, export_string, 0) != 0) {
+			prevent_loot = true;
+		}
+		
+		if (prevent_loot) {
+			lootitem->auto_loot = -1;
+			client->QueuePacket(app);
+			safe_delete(inst);
+			return;
+		}
+		
 
 		// safe to ACK now
 		client->QueuePacket(app);
 
 		if (!IsPlayerCorpse() && RuleB(Character, EnableDiscoveredItems)) {
 			if (client && !client->GetGM() && !client->IsDiscovered(inst->GetItem()->ID))
-			{
 				client->DiscoverItem(inst->GetItem()->ID);
-			}
 		}
 
 		if (zone->adv_data) {
@@ -1592,17 +1381,6 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 		linker.GenerateLink();
 
 		client->MessageString(Chat::Loot, LOOTED_MESSAGE, linker.Link().c_str());
-		
-		if (pvploot)
-		{
-			std::string lootee(GetName());
-			std::string query;
-			std::size_t pos = lootee.find("\'", 0);
-			lootee = lootee.substr(0, pos);
-			worldserver.SendEmoteMessage(0, 0, 15, "%s has looted %s from %s! %d", client->GetName(), linker.Link().c_str(), lootee.c_str(), slot);
-			query = StringFormat("INSERT INTO wireint(_from, _to, message) VALUES (\"%s\", \"%s\", \"%s has looted %s from %s! %d\");", client->GetName(), lootee.c_str(), client->GetName(), inst->GetItem()->Name, lootee.c_str(), slot);
-			database.QueryDatabase(query);
-		}
 
 		if (!IsPlayerCorpse()) {
 			Group *g = client->GetGroup();
@@ -1643,7 +1421,7 @@ void Corpse::EndLoot(Client* client, const EQApplicationPacket* app) {
 	safe_delete(outapp);
 
 	this->being_looted_by = 0xFFFFFFFF;
-	if (this->IsEmpty() && (!IsPlayerCorpse() || char_id == client->CharacterID()))
+	if (this->IsEmpty())
 		Delete();
 	else
 		Save();
@@ -1660,62 +1438,151 @@ void Corpse::FillSpawnStruct(NewSpawn_Struct* ns, Mob* ForWho) {
 }
 
 void Corpse::QueryLoot(Client* to) {
-	int x = 0, y = 0; // x = visible items, y = total items
-	to->Message(Chat::White, "Coin: %ip, %ig, %is, %ic", platinum, gold, silver, copper);
+	if (itemlist.size() > 0) {
+		int player_corpse_limit = to->GetInv().GetLookup()->InventoryTypeSize.Corpse;
+		to->Message(
+			Chat::White,
+			fmt::format(
+				"Loot | Name: {} ID: {}",
+				GetName(),
+				GetNPCTypeID()
+			).c_str()
+		);
 
-	ItemList::iterator cur,end;
-	cur = itemlist.begin();
-	end = itemlist.end();
+		int item_count = 0;
+		for (auto current_item : itemlist) {
+			int item_number = (item_count + 1);
+			if (!current_item) {
+				LogError("Corpse::QueryLoot() - ItemList error, null item.");
+				continue;
+			}
 
-	int corpselootlimit = EQ::inventory::StaticLookup(EQ::versions::ConvertClientVersionToMobVersion(to->ClientVersion()))->InventoryTypeSize.Corpse;
+			if (!current_item->item_id || !database.GetItem(current_item->item_id)) {
+				LogError("Corpse::QueryLoot() - Database error, invalid item.");
+				continue;
+			}
 
-	for(; cur != end; ++cur) {
-		ServerLootItem_Struct* sitem = *cur;
+			EQ::SayLinkEngine linker;
+			linker.SetLinkType(EQ::saylink::SayLinkLootItem);
+			linker.SetLootData(current_item);
 
-		if (IsPlayerCorpse()) {
-			if (sitem->equip_slot >= EQ::invbag::GENERAL_BAGS_BEGIN && sitem->equip_slot <= EQ::invbag::CURSOR_BAG_END)
-				sitem->lootslot = 0xFFFF;
-			else
-				x < corpselootlimit ? sitem->lootslot = x : sitem->lootslot = 0xFFFF;
-
-			const EQ::ItemData* item = database.GetItem(sitem->item_id);
-
-			if (item)
-				to->Message((sitem->lootslot == 0xFFFF), "LootSlot: %i (EquipSlot: %i) Item: %s (%d), Count: %i", static_cast<int16>(sitem->lootslot), sitem->equip_slot, item->Name, item->ID, sitem->charges);
-			else
-				to->Message((sitem->lootslot == 0xFFFF), "Error: 0x%04x", sitem->item_id);
-
-			if (sitem->lootslot != 0xFFFF)
-				x++;
-
-			y++;
+			to->Message(
+				Chat::White,
+				fmt::format(
+					"Item {} | Name: {} ({}){}",
+					item_number,
+					linker.GenerateLink().c_str(),
+					current_item->item_id,
+					(
+						current_item->charges > 1 ?
+						fmt::format(
+							" Amount: {}",
+							current_item->charges
+						) :
+						""
+					)
+				).c_str()
+			);
+			item_count++;
 		}
-		else {
-			sitem->lootslot=y;
-			const EQ::ItemData* item = database.GetItem(sitem->item_id);
+	}
 
-			if (item)
-				to->Message(Chat::White, "LootSlot: %i Item: %s (%d), Count: %i", sitem->lootslot, item->Name, item->ID, sitem->charges);
-			else
-				to->Message(Chat::White, "Error: 0x%04x", sitem->item_id);
+	bool has_money = (
+		platinum > 0 ||
+		gold > 0 ||
+		silver > 0 ||
+		copper > 0
+	);
+	if (has_money) {
+		to->Message(
+			Chat::White,
+			fmt::format(
+				"Money | {}",
+				ConvertMoneyToString(
+					platinum,
+					gold,
+					silver,
+					copper
+				)
+			).c_str()
+		);
+	}
+}
 
-			y++;
+bool Corpse::HasItem(uint32 item_id) {
+	if (!database.GetItem(item_id)) {
+		return false;
+	}
+
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (!loot_item) {
+			LogError("Corpse::HasItem() - ItemList error, null item");
+			continue;
+		}
+
+		if (!loot_item->item_id || !database.GetItem(loot_item->item_id)) {
+			LogError("Corpse::HasItem() - Database error, invalid item");
+			continue;
+		}
+
+		if (loot_item->item_id == item_id) {
+			return true;
+		}
+	}	
+	return false;
+}
+
+uint16 Corpse::CountItem(uint32 item_id) {
+	uint16 item_count = 0;
+	if (!database.GetItem(item_id)) {
+		return item_count;
+	}
+
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (!loot_item) {
+			LogError("Corpse::CountItem() - ItemList error, null item");
+			continue;
+		}
+
+		if (!loot_item->item_id || !database.GetItem(loot_item->item_id)) {
+			LogError("Corpse::CountItem() - Database error, invalid item");
+			continue;
+		}
+
+		if (loot_item->item_id == item_id) {
+			item_count += loot_item->charges;
 		}
 	}
+	return item_count;
+}
 
-	if (IsPlayerCorpse()) {
-		to->Message(Chat::White, "%i visible %s (%i total) on %s (DBID: %i).", x, x==1?"item":"items", y, this->GetName(), this->GetCorpseDBID());
+uint32 Corpse::GetItemIDBySlot(uint16 loot_slot) {
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (loot_item->lootslot == loot_slot) {
+			return loot_item->item_id;
+		}
 	}
-	else {
-		to->Message(Chat::White, "%i %s on %s.", y, y==1?"item":"items", this->GetName());
+	return 0;
+}
+
+uint16 Corpse::GetFirstSlotByItemID(uint32 item_id) {
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (loot_item->item_id == item_id) {
+			return loot_item->lootslot;
+		}
 	}
+	return 0;
 }
 
 bool Corpse::Summon(Client* client, bool spell, bool CheckDistance) {
 	uint32 dist2 = 10000; // pow(100, 2);
 	if (!spell) {
 		if (this->GetCharID() == client->CharacterID()) {
-			if (IsLocked() && client->Admin() < 100) {
+			if (IsLocked() && client->Admin() < AccountStatus::GMAdmin) {
 				client->Message(Chat::Red, "That corpse is locked by a GM.");
 				return false;
 			}
@@ -1830,21 +1697,21 @@ void Corpse::UpdateEquipmentLight()
 	for (auto iter = itemlist.begin(); iter != itemlist.end(); ++iter) {
 		if ((*iter)->equip_slot < EQ::invslot::EQUIPMENT_BEGIN || (*iter)->equip_slot > EQ::invslot::EQUIPMENT_END) { continue; }
 		if ((*iter)->equip_slot == EQ::invslot::slotAmmo) { continue; }
-		
+
 		auto item = database.GetItem((*iter)->item_id);
 		if (item == nullptr) { continue; }
-		
+
 		if (EQ::lightsource::IsLevelGreater(item->Light, m_Light.Type[EQ::lightsource::LightEquipment]))
 			m_Light.Type[EQ::lightsource::LightEquipment] = item->Light;
 	}
-	
+
 	uint8 general_light_type = 0;
 	for (auto iter = itemlist.begin(); iter != itemlist.end(); ++iter) {
 		if ((*iter)->equip_slot < EQ::invslot::GENERAL_BEGIN || (*iter)->equip_slot > EQ::invslot::GENERAL_END) { continue; }
-		
+
 		auto item = database.GetItem((*iter)->item_id);
 		if (item == nullptr) { continue; }
-		
+
 		if (!item->IsClassCommon()) { continue; }
 		if (item->Light < 9 || item->Light > 13) { continue; }
 
@@ -1884,4 +1751,72 @@ void Corpse::LoadPlayerCorpseDecayTime(uint32 corpse_db_id){
 	else {
 		corpse_graveyard_timer.SetTimer(3000);
 	}
+}
+
+void Corpse::SendWorldSpawnPlayerCorpseInZone(uint32_t zone_id)
+{
+	auto pack = std::make_unique<ServerPacket>(ServerOP_SpawnPlayerCorpse, sizeof(SpawnPlayerCorpse_Struct));
+	SpawnPlayerCorpse_Struct* spc = reinterpret_cast<SpawnPlayerCorpse_Struct*>(pack->pBuffer);
+	spc->player_corpse_id = corpse_db_id;
+	spc->zone_id = zone_id;
+	worldserver.SendPacket(pack.get());
+}
+
+bool Corpse::MovePlayerCorpseToGraveyard()
+{
+	if (IsPlayerCorpse() && zone && zone->HasGraveyard())
+	{
+		Save();
+
+		uint16_t instance_id = (zone->GetZoneID() == zone->graveyard_zoneid()) ? zone->GetInstanceID() : 0;
+		database.SendCharacterCorpseToGraveyard(corpse_db_id, zone->graveyard_zoneid(), instance_id, zone->GetGraveyardPoint());
+		SendWorldSpawnPlayerCorpseInZone(zone->graveyard_zoneid());
+
+		corpse_db_id = 0;
+		player_corpse_depop = true;
+		corpse_graveyard_timer.Disable();
+
+		LogDebug("Moved [{}] player corpse to the designated graveyard in zone [{}]", GetName(), ZoneName(zone->graveyard_zoneid()));
+		return true;
+	}
+
+	return false;
+}
+
+bool Corpse::MovePlayerCorpseToNonInstance()
+{
+	if (IsPlayerCorpse() && zone && zone->GetInstanceID() != 0)
+	{
+		Save();
+
+		database.SendCharacterCorpseToNonInstance(corpse_db_id);
+		SendWorldSpawnPlayerCorpseInZone(zone->GetZoneID());
+
+		corpse_db_id = 0;
+		player_corpse_depop = true;
+		corpse_graveyard_timer.Disable();
+
+		LogDebug("Moved [{}] player corpse to non-instance version of zone [{}]", GetName(), ZoneName(zone->GetZoneID()));
+		return true;
+	}
+
+	return false;
+}
+
+std::vector<int> Corpse::GetLootList() {
+	std::vector<int> corpse_items;
+	for (auto current_item  = itemlist.begin(); current_item != itemlist.end(); ++current_item) {
+		ServerLootItem_Struct* loot_item = *current_item;
+		if (!loot_item) {
+			LogError("Corpse::GetLootList() - ItemList error, null item");
+			continue;
+		}
+
+		if (std::find(corpse_items.begin(), corpse_items.end(), loot_item->item_id) != corpse_items.end()) {
+			continue;
+		}
+		
+		corpse_items.push_back(loot_item->item_id);
+	}
+	return corpse_items;
 }
