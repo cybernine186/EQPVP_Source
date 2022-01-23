@@ -2029,7 +2029,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					new_corpse->SetPlayerKillItemID(0);
 
 
-				if (killerMob && killerMob->IsClient() && killerMob->CastToClient()->GetGroup())
+				if (killerMob && killerMob->IsClient() && killerMob->CastToClient()->GetGroup() && killerMob != this)
 				{
 					Group* cgroup = entity_list.GetGroupByClient(killerMob->CastToClient());
 					if (cgroup != nullptr)
@@ -2042,7 +2042,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 						new_corpse->Save();
 					}
 				}
-				else if (killerMob->IsClient())
+				else if (killerMob->IsClient() && killerMob != this)
 				{
 					killerMob->CastToClient()->AddMoneyToPP(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), true);
 					new_corpse->RemoveCash();
