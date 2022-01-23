@@ -1790,7 +1790,9 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			else
 				killerMessage = StringFormat("%s", killerMob->GetCleanName());
 
-			worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s has been slain by %s.", zone->GetLongName(), victimMessage.c_str(), killerMessage.c_str());
+		  std::string pvpmsg = StringFormat("[%s] %s has been slain by %s.", zone->GetLongName(), victimMessage.c_str(), killerMessage.c_str());
+			worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
+			QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg); // sent to qserv background process
 
 			// PVP Point System
 			Client* victim = this;

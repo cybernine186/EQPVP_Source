@@ -75,7 +75,7 @@ ZoneServer::ZoneServer(std::shared_ptr<EQ::Net::ServertalkServerConnection> conn
 			zone_boot_timer.Disable();
 		}
 	}));
-	
+
 	m_pvpstats = new PVPStats;
 
 	this->console = console;
@@ -1236,6 +1236,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 	case ServerOP_QSPlayerLogMoves:
 	case ServerOP_QSPlayerLogMerchantTransactions:
 	case ServerOP_QSPlayerDropItem:
+	case ServerOP_QSSendDiscordMessage:
 	{
 		QSLink.SendPacket(pack);
 		break;
@@ -1348,14 +1349,14 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 	case ServerOP_AntiplugZoneNotification:
 	{
 		Log(Logs::General, Logs::Debug, "RELAYING ANTIPLUG PACKET");
-		
+
 		AntiplugZoneNotification_Struct *ap = (AntiplugZoneNotification_Struct *)pack->pBuffer;
-		
-		// notify client list for antiplug relog timer	
+
+		// notify client list for antiplug relog timer
 		uint32 lsid = ap->login_id;
 		client_list.SetRelogTimer(lsid);
 		// end notify
-		
+
 		ZoneServer* zs = zoneserver_list.FindByZoneID(ap->zone_id);
 		if (zs)
 			zs->SendPacket(pack);
@@ -1384,7 +1385,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		scss->duration = 8000;
 		scss->intensity = 8;
 		zoneserver_list.SendPacket(shakepack);
-		
+
 		// send world repop packet to zones
 		zoneserver_list.SendPacket(pack);
 	}
@@ -1511,17 +1512,17 @@ PVPStats::PVPStats()
 
 PVPStats::~PVPStats()
 {
-	
+
 }
 
 void PVPStats::Process()
 {
 	auto it = std::begin(m_data);
-	
+
 	while (it != std::end(m_data))
 	{
 		auto it2 = std::begin(it->second);
-		
+
 		while (it2 != std::end(it->second))
 		{
 			time_t raw_time;
@@ -1532,7 +1533,7 @@ void PVPStats::Process()
 				break;
 			it2++;
 		}
-		
+
 		// check empty
 		if (it->second.empty())
 		{
@@ -1551,17 +1552,17 @@ void PVPStats::GenerateKillData(std::string killer, std::string killee, std::str
 	int total_dispels = 0;
 	int over_damage = 0;
 	int last_hit = 0;
-	
+
 	// used for individual player statistics
 	std::map<std::string, StatCompile_Struct> player_stats;
-	
+
 	auto it = m_data.find(killee);
-	
+
 	if (it == std::end(m_data))
 	{
 		return;
 	}
-	
+
 	auto it2 = std::begin(it->second);
 	while (it2 != std::end(it->second))
 	{
@@ -1570,7 +1571,7 @@ void PVPStats::GenerateKillData(std::string killer, std::string killee, std::str
 		{
 			total_hits++;
 			total_damage += it2->Value;
-			
+
 			auto it3 = player_stats.find(std::string(it2->Source));
 			if (it3 == std::end(player_stats))
 			{
@@ -1621,7 +1622,7 @@ void PVPStats::GenerateKillData(std::string killer, std::string killee, std::str
 		else if (it2->Type == STAT_DISPEL)
 		{
 			total_dispels += it2->Value;
-			
+
 			auto it3 = player_stats.find(std::string(it2->Source));
 			if (it3 == std::end(player_stats))
 			{
@@ -1651,14 +1652,14 @@ void PVPStats::GenerateKillData(std::string killer, std::string killee, std::str
 		}
 		it2++;
 	}
-	
+
 	std::string myjson = StringFormat(R"({"killer":"%s","killee":"%s","total_hits":%d,"total_damage":%d,"last_hit":%d,"over_damage":%d,"total_dispels":%d,"zone":"%s",)", killer.c_str(), killee.c_str(), total_hits, total_damage, last_hit, over_damage, total_dispels, zonename.c_str());
-	
+
 	auto it4 = std::begin(player_stats);
 	auto it4p1 = it4;
 	it4p1++;
 	int palcount = 0;
-	
+
 	while (it4 != std::end(player_stats))
 	{
 		myjson += StringFormat(R"("pal%d":{"name":"%s","melee_hits":%d,"melee_damage":%d,"spell_hits":%d,"spell_damage":%d,"dispels":%d})", palcount, it4->first.c_str(), it4->second.MeleeHits, it4->second.MeleeDamage, it4->second.SpellHits, it4->second.SpellDamage, it4->second.Dispels);
@@ -1669,9 +1670,9 @@ void PVPStats::GenerateKillData(std::string killer, std::string killee, std::str
 		if (it4p1 != std::end(player_stats))
 			it4p1++;
 	}
-	
+
 	myjson += StringFormat(R"(,"palcount":%d)", palcount);
-	
+
 	myjson += "}";
 
 	database.InsertKillStats(myjson);
@@ -1682,7 +1683,7 @@ void PVPStats::AddData(PVPStatData_Struct data)
 	std::string source(data.Source);
 	std::string target(data.Target);
 	auto it = m_data.find(target);
-	
+
 	if (it == m_data.end())
 	{
 		// no entry found - create it
@@ -1696,7 +1697,7 @@ void PVPStats::AddData(PVPStatData_Struct data)
 		// entry found - add to it
 		it->second.push_back(data);
 	}
-	
+
 	// kill type - process the data
 	if (data.Type == STAT_KILL)
 	{
@@ -1704,10 +1705,10 @@ void PVPStats::AddData(PVPStatData_Struct data)
 		it->second.clear();
 		m_data.erase(it);
 	}
-	
+
 	time_t current_time;
 	time(&current_time);
-	
+
 	if (m_processTimer < current_time - 10)
 	{
 		m_processTimer = current_time;
