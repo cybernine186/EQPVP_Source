@@ -2171,7 +2171,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		Save();
 		if(!ClientFinishedLoading())
 			database.ClearBuffsAndCoin(std::string(GetName()));
-		if (killerMob && killerMob->IsClient())
+		if (killerMob && killerMob->IsClient() && killerMob != this)
 		{
 			GoToShadowrest();
 		}
