@@ -1532,8 +1532,16 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 	//if (!pvp_attacked_timer.Check() && other && other->IsClient())
 	//	pvp_attacked_timer.Start(60000);
 
-	if ((other->IsClient() || (other && other->IsPet() && other->GetOwner()->IsClient())) && other != this)
+	if ((other && other->IsClient() || (other && other->IsPet() && other->GetOwner()->IsClient())) && other != this)
+	{
+
+		if(other && other->IsClient())
+			other->CastToClient()->PlayerDmg();
 		CastToClient()->PlayerDmg();
+
+		if (other && other->IsPet() && other->GetOwner()->IsClient())
+			other->GetOwner()->CastToClient()->PlayerDmg();
+	}
 	
 	int PvPMitigation = RuleI(World, PVPMeleeMitigation);
 	// Blasting ourselfs is considered PvP
@@ -1627,7 +1635,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	if (iBuffTic && buffslot >= 0)
 		caster_charid = buffs[buffslot].caster_charid;
 	else
-		caster_charid = killerMob->GetID();
+		caster_charid = killerMob ? killerMob->GetID() : 0;
 
 	std::string export_string = fmt::format(
 		"{} {} {} {}",
@@ -2117,7 +2125,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		Save();
 		if(!ClientFinishedLoading())
 			database.ClearBuffsAndCoin(std::string(GetName()));
-		if (killerMob->IsClient())
+		if (killerMob && killerMob->IsClient())
 		{
 			GoToShadowrest();
 		}

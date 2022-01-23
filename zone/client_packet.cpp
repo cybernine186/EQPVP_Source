@@ -5972,27 +5972,31 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 	if (admin >= minStatusToAvoidFalling && GetGM()) {
 		Message(Chat::Red, "Your GM status protects you from %i points of type %i environmental damage.", ed->damage, ed->dmgtype);
 		SetHP(GetHP() - 1);//needed or else the client wont acknowledge
+		SendHPUpdate();
 		return;
 	}
 	else if (GetInvul()) {
 		Message(Chat::Red, "Your invuln status protects you from %i points of type %i environmental damage.", ed->damage, ed->dmgtype);
 		SetHP(GetHP() - 1);//needed or else the client wont acknowledge
+		SendHPUpdate();
 		return;
 	}
 	else if (zone->GetZoneID() == 183 || zone->GetZoneID() == 184) {
 		// Hard coded tutorial and load zones for no fall damage
+		SendHPUpdate();
 		return;
 	}
 	else {
-		SetHP(GetHP() - (damage * RuleR(Character, EnvironmentDamageMulipliter)));
-
+		
 		// Prevent users from dying to environmental damage, exploiting, and dying to pvp
-		if (RuleB(Character, EnvironmentDamageExploitFix) && pvp_attacked_timer.GetRemainingTime() < RuleI(PVP, AttackTimer))
+		if (RuleB(Character, EnvironmentDamageExploitFix) && pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
 		{
-			if (GetHP() < 100)
-				SetHP(100);
+			SendHPUpdate();
+			return;
 		}
 
+		SetHP(GetHP() - (damage * RuleR(Character, EnvironmentDamageMulipliter)));
+		SendHPUpdate();
 		/* EVENT_ENVIRONMENTAL_DAMAGE */
 		int final_damage = (damage * RuleR(Character, EnvironmentDamageMulipliter));
 		std::string export_string = fmt::format(
