@@ -1790,7 +1790,9 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			else
 				killerMessage = StringFormat("%s", killerMob->GetCleanName());
 
-			worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s has been slain by %s.", zone->GetLongName(), victimMessage.c_str(), killerMessage.c_str());
+		  std::string pvpmsg = StringFormat("[%s] %s has been slain by %s.", zone->GetLongName(), victimMessage.c_str(), killerMessage.c_str());
+			worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
+			QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg); // sent to qserv background process
 
 			// PVP Point System
 			Client* victim = this;
@@ -2078,6 +2080,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			MatchSystem* ms = zone->m_matchsystem;
 			database.MoveCharacterToZone(this->CharacterID(), zone->GetShortName(), ms->GetBindX(), ms->GetBindY(), ms->GetBindZ());
 		}
+		current_mana = 0; // no need to update client with pkt here aka SetMana(0);
 		Save();
 		if(!ClientFinishedLoading())
 			database.ClearBuffsAndCoin(std::string(GetName()));

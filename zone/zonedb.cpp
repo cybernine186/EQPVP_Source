@@ -83,19 +83,19 @@ bool ZoneDatabase::SaveZoneCFG(uint32 zoneid, uint16 instance_id, NewZone_Struct
 }
 
 bool ZoneDatabase::GetZoneCFG(
-	uint32 zoneid, 
-	uint16 instance_id, 
-	NewZone_Struct *zone_data, 
-	bool &can_bind, 
-	bool &can_combat, 
-	bool &can_levitate, 
-	bool &can_castoutdoor, 
-	bool &is_city, 
-	bool &is_hotzone, 
-	bool &allow_mercs, 
+	uint32 zoneid,
+	uint16 instance_id,
+	NewZone_Struct *zone_data,
+	bool &can_bind,
+	bool &can_combat,
+	bool &can_levitate,
+	bool &can_castoutdoor,
+	bool &is_city,
+	bool &is_hotzone,
+	bool &allow_mercs,
 	double &max_movement_update_range,
-	uint8 &zone_type, 
-	int &ruleset, 
+	uint8 &zone_type,
+	int &ruleset,
 	char **map_filename) {
 
 	*map_filename = new char[100];
@@ -249,7 +249,7 @@ bool ZoneDatabase::GetZoneCFG(
 
 	for (index = 0; index < 4; index++)
 		zone_data->snow_duration[index] = atof(row[52 + index]);
-	
+
 	zone_data->ffa = atoi(row[61]);
 	zone_data->lockout = atoi(row[62]);
 
@@ -288,7 +288,7 @@ void ZoneDatabase::UpdateRespawnTime(uint32 spawn2_id, uint16 instance_id, uint3
 		time_left,
 		instance_id
 	);
-	
+
     QueryDatabase(query);
 
 	return;
@@ -900,7 +900,7 @@ uint32 ZoneDatabase::GetCharIDByItemSerial(int SerialNumber) {
         return 0;
 
 	if (results.RowCount() == 0) {
-        LogTrading("Bad result from query\n"); 
+        LogTrading("Bad result from query\n");
 		fflush(stdout);
         return 0;
     }
@@ -1316,9 +1316,9 @@ bool ZoneDatabase::LoadCharacterSpellBook(uint32 character_id, PlayerProfile_Str
 		"`character_spells`		"
 		"WHERE `id` = %u ORDER BY `slot_id`", character_id);
 	auto results = database.QueryDatabase(query);
-	
+
 	/* Initialize Spells */
-	
+
 	memset(pp->spell_book, 0xFF, (sizeof(uint32) * EQ::spells::SPELLBOOK_SIZE));
 
 	// We have the ability to block loaded spells by max id on a per-client basis..
@@ -1334,7 +1334,7 @@ bool ZoneDatabase::LoadCharacterSpellBook(uint32 character_id, PlayerProfile_Str
 			continue;
 		if (id < 3 || id > SPDAT_RECORDS) // 3 ("Summon Corpse") is the first scribable spell in spells_us.txt
 			continue;
-		
+
 		pp->spell_book[idx] = id;
 	}
 
@@ -2716,7 +2716,7 @@ const NPCType *ZoneDatabase::LoadNPCTypesData(uint32 npc_type_id, bool bulk_load
 		}
 
 		temp_npctype_data->assistradius = (int32)atoi(row[50]);
-		
+
 		/*
 		if (temp_npctype_data->assistradius < 0)
 			temp_npctype_data->assistradius = temp_npctype_data->aggroradius;
@@ -3741,6 +3741,10 @@ void ZoneDatabase::SaveBuffs(Client *client) {
 		if (buffs[index].spellid == SPELL_UNKNOWN)
             continue;
 
+	  // fade i.e. DA at 4s will last forever if you keep zone hopping
+		if (buffs[index].ticsremaining <= 1) // might need to be <= 0
+			continue;
+
 		if (IsBardSong(buffs[index].spellid))
 			continue;
 
@@ -3785,7 +3789,7 @@ void ZoneDatabase::LoadBuffs(Client *client)
 
 		if (!IsValidSpell(atoul(row[0])))
 			continue;
-		
+
 		buffs[slot_id].spellid = atoul(row[0]);
 		buffs[slot_id].casterlevel = atoi(row[2]);
 		buffs[slot_id].ticsremaining = atoi(row[4]);
@@ -3804,7 +3808,7 @@ void ZoneDatabase::LoadBuffs(Client *client)
 		buffs[slot_id].pvp = atoi(row[16]);
 		buffs[slot_id].caster_charid = atoi(row[17]);
 		buffs[slot_id].last_effect = atoi(row[19]);
-		
+
 		Client *caster = entity_list.GetClientByCharID(atoul(row[17]));
 
 		if (caster) {
@@ -4210,9 +4214,9 @@ bool ZoneDatabase::LoadFactionData()
 	faction_array = new Faction *[max_faction + 1];
 
 	memset(faction_array, 0, (sizeof(Faction*) * (max_faction + 1)));
-	
+
 	std::vector<size_t> faction_ids;
-	
+
 	// load factions
     query = "SELECT `id`, `name`, `base` FROM `faction_list`";
 
@@ -4240,7 +4244,7 @@ bool ZoneDatabase::LoadFactionData()
 		faction_array[index]->base = atoi(fr_row[2]);
 		faction_array[index]->min = MIN_PERSONAL_FACTION;
 		faction_array[index]->max = MAX_PERSONAL_FACTION;
-		
+
 		faction_ids.push_back(index);
 	}
 
@@ -4276,7 +4280,7 @@ bool ZoneDatabase::LoadFactionData()
 	else {
 		LogInfo("Unable to load Faction Base data...");
 	}
-	
+
 	// load race, class and diety modifiers
 	query = fmt::format("SELECT `faction_id`, `mod`, `mod_name` FROM `faction_list_mod` WHERE `faction_id` IN ({})", faction_id_criteria);
 
@@ -4399,6 +4403,18 @@ uint32 ZoneDatabase::SendCharacterCorpseToGraveyard(uint32 dbid, uint32 zone_id,
                                     zone_id, xcorpse, ycorpse, position.z, position.w, dbid);
 	QueryDatabase(query);
 	return dbid;
+}
+
+void ZoneDatabase::SendCharacterCorpseToNonInstance(uint32 corpse_db_id)
+{
+	if (corpse_db_id != 0)
+	{
+		auto query = fmt::format(SQL(
+			UPDATE character_corpses SET instance_id = 0 WHERE id = {};
+		), corpse_db_id);
+
+		QueryDatabase(query);
+	}
 }
 
 uint32 ZoneDatabase::GetCharacterCorpseDecayTimer(uint32 corpse_db_id){
@@ -5390,7 +5406,7 @@ void ZoneDatabase::RegisterPVPKill(Client* victim, uint32 points, Client* killer
 		return;
 
 	// Killer1
-	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())", 
+	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
 		killer1->CharacterID(), killer1->GetName(), killer1->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
 
 	// Killer2
@@ -5617,9 +5633,9 @@ int ZoneDatabase::CheckLockout(uint32 char_id, uint32 zone_id)
 		else*/
 		//if(atoi(row[0]) - atoi(row[1]) > RuleI(Zone, LockoutTime))
 		int difference = atoi(row[0]) - atoi(row[1]);
-	
+
 		int lockout_duration = 0;
-		
+
 		if (zone_id == -1)
 		{
 			std::string query = StringFormat("SELECT zone_id FROM character_lockout WHERE char_id = %d AND zone_id <> -1 ORDER BY thetime DESC", char_id);
@@ -5632,8 +5648,8 @@ int ZoneDatabase::CheckLockout(uint32 char_id, uint32 zone_id)
 		{
 			lockout_duration = GetZoneLockoutTime(zone_id) * 60;
 		}
-		
-		
+
+
 		if(difference > lockout_duration)
 		{
 			// delete row
@@ -5667,7 +5683,7 @@ bool ZoneDatabase::CheckRaidSpawn(uint32 sid)
 {
 	std::string query = StringFormat("SELECT id FROM raid_spawns WHERE id = %u", sid);
 	auto results = QueryDatabase(query);
-	
+
 	if (results.RowCount() != 0)
 	{
 		return true;
@@ -5690,21 +5706,21 @@ std::string ZoneDatabase::GetGuildName(std::string character)
 	auto results = QueryDatabase(query);
 	auto row = results.begin();
 	int charid = atoi(row[0]);
-	
+
 	query = StringFormat("SELECT guild_id FROM guild_members WHERE char_id = %i", charid);
 	results = QueryDatabase(query);
 	if (results.RowCount() == 0)
 		return "";
 	row = results.begin();
-	
+
 	int guildid = atoi(row[0]);
-	
+
 	query = StringFormat("SELECT name FROM guilds WHERE id = %i", guildid);
 	results = QueryDatabase(query);
 	row = results.begin();
-	
+
 	std::string guildname (row[0]);
-	
+
 	return guildname;
 }
 
@@ -5788,16 +5804,16 @@ bool ZoneDatabase::GetFakeAuth(std::string charname, uint32* oWID, uint32* oAccI
 {
 	std::string query = StringFormat("SELECT account_id, id FROM character_data WHERE name = '%s'", charname.c_str());
 	auto results = QueryDatabase(query);
-	
+
 	if (results.RowCount() == 0)
 		return false;
-	
+
 	auto row = results.begin();
 	*oWID = 0;
 	*oAccID = atoi(row[0]);
 	*oCharID = atoi(row[1]);
 	*oStatus = 0;
-	
+
 	return true;
 }
 

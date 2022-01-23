@@ -38,4 +38,3 @@ class WorldServer
 		std::unique_ptr<EQ::Net::ServertalkClient> m_connection;
 };
 #endif
-
