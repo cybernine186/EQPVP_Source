@@ -1998,7 +1998,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			std::string tmp;
 			database.GetVariable("ServerType", tmp);
 			// If Pet gets kill give credit to owner
-			if (killerMob->IsPet() && killerMob->GetOwner()->IsClient())
+			if (killerMob && killerMob->IsPet() && killerMob->GetOwner()->IsClient())
 				killerMob = killerMob->GetOwner();
 
 			if (tmp[0] == '1' && tmp[1] == '\0' && killerMob != nullptr && killerMob->IsClient()) {
