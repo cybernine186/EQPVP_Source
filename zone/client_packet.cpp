@@ -5313,6 +5313,7 @@ void Client::Handle_OP_Death(const EQApplicationPacket *app)
 	if (GetHP() > 0)
 		return;
 
+	pvp_attacked_timer.Disable();
 	Mob* killer = entity_list.GetMob(ds->killer_id);
 	Death(killer, ds->damage, ds->spell_id, (EQ::skills::SkillType)ds->attack_skill);
 	return;
@@ -5986,7 +5987,7 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 		SetHP(GetHP() - (damage * RuleR(Character, EnvironmentDamageMulipliter)));
 
 		// Prevent users from dying to environmental damage, exploiting, and dying to pvp
-		if (RuleB(Character, EnvironmentDamageExploitFix))
+		if (RuleB(Character, EnvironmentDamageExploitFix) && pvp_attacked_timer.GetRemainingTime() < RuleI(PVP, AttackTimer))
 		{
 			if (GetHP() < 100)
 				SetHP(100);
@@ -12624,52 +12625,25 @@ void Client::Handle_OP_RezzAnswer(const EQApplicationPacket *app)
 	LogSpells("Received OP_RezzAnswer from client. Pendingrezzexp is [{}], action is [{}]",
 		PendingRezzXP, ra->action ? "ACCEPT" : "DECLINE");
 
-	if(GetBindZoneID() == zone->GetZoneID() && DistanceSquared(GetPosition(), glm::vec3(GetBindX(), GetBindY(), GetBindZ())) <= 10000)
+
+	OPRezzAnswer(ra->action, ra->spellid, ra->zone_id, ra->instance_id, ra->x, ra->y, ra->z);
+
+	if (ra->action == 1 && pvp_attacked_timer.GetRemainingTime() == -1)
 	{
-		OPRezzAnswer(ra->action, ra->spellid, ra->zone_id, ra->instance_id, ra->x, ra->y, ra->z);
-
-		if (ra->action == 1)
+		uint32 timeleft;
+		if (timeleft = database.CheckLockout(CharacterID(), ra->zone_id))
 		{
-			uint32 timeleft;
-			if (timeleft = database.CheckLockout(CharacterID(), ra->zone_id))
-			{
-				database.ClearLockout(CharacterID(), ra->zone_id);
-				if (timeleft == database.CheckLockout(CharacterID(), -1))
-					database.ClearLockout(CharacterID(), -1);
-			}
-
-			EQApplicationPacket* outapp = app->Copy();
-			// Send the OP_RezzComplete to the world server. This finds it's way to the zone that
-			// the rezzed corpse is in to mark the corpse as rezzed.
-			outapp->SetOpcode(OP_RezzComplete);
-			worldserver.RezzPlayer(outapp, 0, 0, OP_RezzComplete);
-			safe_delete(outapp);
+			database.ClearLockout(CharacterID(), ra->zone_id);
+			if (timeleft == database.CheckLockout(CharacterID(), -1))
+				database.ClearLockout(CharacterID(), -1);
 		}
-	}
-	else
-	{
-		if(can_rez)
-			OPRezzAnswer(ra->action, ra->spellid, ra->zone_id, ra->instance_id, ra->x, ra->y, ra->z);
-		else
-			OPRezzAnswer(0, ra->spellid, ra->zone_id, ra->instance_id, ra->x, ra->y, ra->z);
 
-		if (can_rez && ra->action == 1)
-		{
-			uint32 timeleft;
-			if (timeleft = database.CheckLockout(CharacterID(), ra->zone_id))
-			{
-				database.ClearLockout(CharacterID(), ra->zone_id);
-				if (timeleft == database.CheckLockout(CharacterID(), -1))
-					database.ClearLockout(CharacterID(), -1);
-			}
-
-			EQApplicationPacket* outapp = app->Copy();
-			// Send the OP_RezzComplete to the world server. This finds it's way to the zone that
-			// the rezzed corpse is in to mark the corpse as rezzed.
-			outapp->SetOpcode(OP_RezzComplete);
-			worldserver.RezzPlayer(outapp, 0, 0, OP_RezzComplete);
-			safe_delete(outapp);
-		}
+		EQApplicationPacket* outapp = app->Copy();
+		// Send the OP_RezzComplete to the world server. This finds it's way to the zone that
+		// the rezzed corpse is in to mark the corpse as rezzed.
+		outapp->SetOpcode(OP_RezzComplete);
+		worldserver.RezzPlayer(outapp, 0, 0, OP_RezzComplete);
+		safe_delete(outapp);
 	}
 	return;
 }

@@ -142,6 +142,7 @@ zoneinpacket_timer(1000),
 linkdead_timer(RuleI(Zone,ClientLinkdeadMS)),
 dead_timer(2000),
 global_channel_timer(1000),
+pvp_attacked_timer(60000),
 fishing_timer(8000),
 endupkeep_timer(1000),
 forget_timer(0),
@@ -251,6 +252,7 @@ first_client_update(true)
 	pQueuedSaveWorkID = 0;
 	position_update_same_count = 0;
 	fishing_timer.Disable();
+	pvp_attacked_timer.Disable();
 	shield_timer.Disable();
     shield_duration_timer.Disable();
 	dead_timer.Disable();
@@ -580,6 +582,7 @@ Client::Client()
 	dead_timer(2000),
 	global_channel_timer(1000),
 	shield_timer(500),
+	pvp_attacked_timer(60000),
 	fishing_timer(8000),
 	endupkeep_timer(1000),
 	forget_timer(0),
@@ -690,6 +693,7 @@ Client::Client()
 	npclevel = 0;
 	pQueuedSaveWorkID = 0;
 	position_update_same_count = 0;
+	pvp_attacked_timer.Disable();
 	fishing_timer.Disable();
 	shield_timer.Disable();
 	shield_duration_timer.Disable();
@@ -9912,6 +9916,7 @@ void Client::PlayerDmg()
 	rez_timer.Start(RuleI(World, PVPRezBoxTimer));
 	coth_timer.Start(RuleI(World, PVPCotHTimer));
 	stats_timer.Start(RuleI(Character, PVPStatSecs));
+	pvp_attacked_timer.Start(RuleI(PVP, AttackTimer));
 }
 
 void Client::StartFFA()
@@ -10930,6 +10935,8 @@ void Client::HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 
 	m_pp.PVPLastDeath.Zone = killer_zone_id;
 	m_pp.PVPLastDeath.Time = time(nullptr);
 	m_pp.PVPLastDeath.Points = points;
+
+	SetPointTime();
 }
 
 void Client::HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points)
@@ -10952,7 +10959,6 @@ void Client::HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 v
 	m_pp.PVPLastKill.Points = points;
 
 	SendPVPStats();
-	SetPointTime();
 }
 
 bool Client::GetCanPoints()
@@ -10969,7 +10975,7 @@ void Client::SetPointTime()
 {
 		auto now = std::chrono::high_resolution_clock::now();
 		m_pp.pvp2 = static_cast<uint32>(std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count());
-		LogCombat("Epoch in s: [{}]", m_pp.pvp2);
+		LogCombat("Client::SetPointTime(): Epoch in s: [{}]", m_pp.pvp2);
 }
 
 void Client::RemoveItem(uint32 item_id, uint32 quantity)

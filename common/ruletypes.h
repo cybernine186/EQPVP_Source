@@ -183,7 +183,6 @@ RULE_INT(Character, FFAMessageFrequency, 30, "")
 RULE_INT(Character, SwimmingSkillUpMod, -30, "")
 RULE_REAL(Character, GroupExpBonusPerMember, 0.10, "")
 RULE_INT(Character, PVPAppearanceResends, 3, "")
-RULE_INT(Character, PVPRespawnManaPercent, 0, "")
 RULE_INT(Character, TargetCommandIndoorNoLOSRange, 50, "")
 RULE_CATEGORY_END()
 
@@ -973,7 +972,8 @@ RULE_INT(PVP, KillCountDays, 1, "PVP Point System Kill Count Days. Prevent attac
 RULE_INT(PVP, KillCountDaysLimit, 1, "PVP Point System Kill Count Days. Prevent attacker from obtaining PVP points from the same victim within the number of days.")
 RULE_INT(PVP, PointsCap, 32, "PVP Point System Cap Per Player.")
 RULE_INT(PVP, PointsTimer, 600, "PVP Point System Delay Timer.")
-RULE_INT(PVP, RespawnManaPercent, 100, "How much mana to respawn with.")
+RULE_INT(PVP, RespawnManaPercent, 20, "How much mana to respawn with when died from PVP.")
+RULE_INT(PVP, AttackTimer, 60000, "How much time to pass before client is attacked that they are considered not in pvp combat.")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(RoZ)

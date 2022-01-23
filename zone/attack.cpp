@@ -1528,6 +1528,13 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 	if (spell_id == 0)
 		spell_id = SPELL_UNKNOWN;
 
+	//handle EVENT_PVP. Resets after we have not been attacked for 12 seconds
+	//if (!pvp_attacked_timer.Check() && other && other->IsClient())
+	//	pvp_attacked_timer.Start(60000);
+
+	if ((other->IsClient() || (other && other->IsPet() && other->GetOwner()->IsClient())) && other != this)
+		CastToClient()->PlayerDmg();
+	
 	int PvPMitigation = RuleI(World, PVPMeleeMitigation);
 	// Blasting ourselfs is considered PvP
 	//Don't do PvP mitigation if the caster is damaging himself
@@ -1737,6 +1744,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 		if (killerMob->IsClient() && (IsDueling() || killerMob->CastToClient()->IsDueling()))
 		{
+			SetMana(RuleI(PVP, RespawnManaPercent));
 			SetDueling(false);
 			SetDuelTarget(0);
 			if (killerMob->IsClient() && killerMob->CastToClient()->IsDueling() && killerMob->CastToClient()->GetDuelTarget() == GetID())
@@ -1761,6 +1769,8 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		// Check for PVP Kill
 		if ((killerMob->IsClient() && killerMob != this) || (killerMob->IsPet() && killerMob->GetOwner()->IsClient()))
 		{
+			SetMana(RuleI(PVP, RespawnManaPercent));
+
 			// If Pet gets kill give credit to owner
 			if (killerMob->IsPet() && killerMob->GetOwner()->IsClient())
 				killerMob = killerMob->GetOwner();
@@ -1769,85 +1779,90 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			if (zone->GetLockout())
 				database.SetLockout(CharacterID(), zone->GetZoneID());
 
-			// PVP World Emote
-			std::string query;
-			std::string victimMessage;
-			std::string killerMessage;
-
-			// Victim Message
-			if (IsInAGuild())
+			// Determine if victim can be killed for points/kills
+			if (GetCanPoints())
 			{
-				victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
-			}
-			else
-				victimMessage = StringFormat("%s", GetCleanName());
+				// PVP Point System
+				Client* victim = this;
+				int pvp_points = 0;
+				int accountcount = database.SharedAccountCount(killerMob->CastToClient()->AccountID(), victim->AccountID());
 
-			// Killer Message
-			if (killerMob->CastToClient()->IsInAGuild())
-			{
-				killerMessage = StringFormat("%s <%s>", killerMob->GetCleanName(), guild_mgr.GetGuildName(killerMob->CastToClient()->GuildID()));
-			}
-			else
-				killerMessage = StringFormat("%s", killerMob->GetCleanName());
-
-			worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s has been slain by %s.", zone->GetLongName(), victimMessage.c_str(), killerMessage.c_str());
-
-			// PVP Point System
-			Client* victim = this;
-			std::vector<EQ::Any> args;
-			args.push_back(victim);
-
-			int pvp_points = 0;
-			int accountcount = database.SharedAccountCount(killerMob->CastToClient()->AccountID(), victim->AccountID());
-
-			if (accountcount == 0)
-			{
-				pvp_points = CalculatePVPPoints(killerMob->CastToClient(), victim);
-
-				if (pvp_points > RuleI(PVP, PointsCap))
-					pvp_points = RuleI(PVP, PointsCap);
-
-				LogDebug("Client::Death(): accountcount [{}], pvp_points [{}]", accountcount, pvp_points);
-
-				if (killerMob->CastToClient()->isgrouped)
+				if (accountcount == 0)
 				{
-					Group* group = entity_list.GetGroupByClient(killerMob->CastToClient());
+					pvp_points = CalculatePVPPoints(killerMob->CastToClient(), victim);
 
-					if (group != 0)
+					if (pvp_points > RuleI(PVP, PointsCap))
+						pvp_points = RuleI(PVP, PointsCap);
+
+					LogDebug("Client::Death(): accountcount [{}], pvp_points [{}]", accountcount, pvp_points);
+
+					if (killerMob->CastToClient()->isgrouped)
 					{
-						uint8 gcount = group->GroupCount();
-						int grp_pvp_points = ceil(pvp_points / gcount);
+						Group* group = entity_list.GetGroupByClient(killerMob->CastToClient());
 
-						if (pvp_points >= 1 && grp_pvp_points < 1)
-							grp_pvp_points = 1;
-
-						database.RegisterPVPKill(victim, grp_pvp_points,
-							group->members[0] != nullptr ? group->members[0]->CastToClient() : nullptr,
-							group->members[1] != nullptr ? group->members[1]->CastToClient() : nullptr,
-							group->members[2] != nullptr ? group->members[2]->CastToClient() : nullptr,
-							group->members[3] != nullptr ? group->members[3]->CastToClient() : nullptr,
-							group->members[4] != nullptr ? group->members[4]->CastToClient() : nullptr,
-							group->members[5] != nullptr ? group->members[5]->CastToClient() : nullptr);
-
-						for (int i = 0; i < 6; i++)
+						if (group != 0)
 						{
-							if (group->members[i] != nullptr)
+							uint8 gcount = group->GroupCount();
+							int grp_pvp_points = ceil(pvp_points / gcount);
+
+							if (pvp_points >= 1 && grp_pvp_points < 1)
+								grp_pvp_points = 1;
+
+							database.RegisterPVPKill(victim, grp_pvp_points,
+								group->members[0] != nullptr ? group->members[0]->CastToClient() : nullptr,
+								group->members[1] != nullptr ? group->members[1]->CastToClient() : nullptr,
+								group->members[2] != nullptr ? group->members[2]->CastToClient() : nullptr,
+								group->members[3] != nullptr ? group->members[3]->CastToClient() : nullptr,
+								group->members[4] != nullptr ? group->members[4]->CastToClient() : nullptr,
+								group->members[5] != nullptr ? group->members[5]->CastToClient() : nullptr);
+
+							for (int i = 0; i < 6; i++)
 							{
-								group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points.", grp_pvp_points);
-								group->members[i]->CastToClient()->HandlePVPKill(killerMob->GetCleanName(), killerMob->GetLevel(), killerMob->GetRace(), killerMob->GetClass(), killerMob->GetZoneID(), grp_pvp_points);
+								if (group->members[i] != nullptr)
+								{
+									group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points.", grp_pvp_points);
+									group->members[i]->CastToClient()->HandlePVPKill(killerMob->GetCleanName(), killerMob->GetLevel(), killerMob->GetRace(), killerMob->GetClass(), killerMob->GetZoneID(), grp_pvp_points);
+								}
 							}
 						}
 					}
+					else {
+						database.RegisterPVPKill(victim, pvp_points, killerMob->CastToClient());
+						killerMob->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
+						killerMob->CastToClient()->HandlePVPKill(GetCleanName(), GetLevel(), GetRace(), GetClass(), GetZoneID(), pvp_points);
+					}
+
+					this->HandlePVPDeath(killerMob->GetCleanName(), killerMob->GetLevel(), killerMob->GetRace(), killerMob->GetClass(), killerMob->GetZoneID());
+
+					// PVP World Emote
+					std::string query;
+					std::string victimMessage;
+					std::string killerMessage;
+
+					// Victim Message
+					if (IsInAGuild())
+					{
+						victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
+					}
+					else
+						victimMessage = StringFormat("%s", GetCleanName());
+
+					// Killer Message
+					if (killerMob->CastToClient()->IsInAGuild())
+					{
+						killerMessage = StringFormat("%s <%s>", killerMob->GetCleanName(), guild_mgr.GetGuildName(killerMob->CastToClient()->GuildID()));
+					}
+					else
+						killerMessage = StringFormat("%s", killerMob->GetCleanName());
+
+					worldserver.SendEmoteMessage(0, 0, 15, "[%s] %s has been slain by %s", zone->GetLongName(), victimMessage.c_str(), killerMessage.c_str());
 				}
 				else {
-					database.RegisterPVPKill(victim, pvp_points, killerMob->CastToClient());
-					killerMob->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
-					killerMob->CastToClient()->HandlePVPKill(GetCleanName(), GetLevel(), GetRace(), GetClass(), GetZoneID(), pvp_points);
+					killerMob->CastToClient()->Message(15, "You may not earn PVP points or kills for killing characters on accounts you share");
 				}
-				this->HandlePVPDeath(killerMob->GetCleanName(), killerMob->GetLevel(), killerMob->GetRace(), killerMob->GetClass(), killerMob->GetZoneID());
 			}
 			else {
-				killerMob->CastToClient()->Message(15, "You may not earn PVP points or kills for killing characters on accounts you share.");
+				killerMob->CastToClient()->Message(15, "You may not earn PVP points or kills for killing characters that has been recently killed");
 			}
 		}
 	}
@@ -2078,7 +2093,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			MatchSystem* ms = zone->m_matchsystem;
 			database.MoveCharacterToZone(this->CharacterID(), zone->GetShortName(), ms->GetBindX(), ms->GetBindY(), ms->GetBindZ());
 		}
-		current_mana = 0; // no need to update client with pkt here aka SetMana(0);
+		
 		Save();
 		if(!ClientFinishedLoading())
 			database.ClearBuffsAndCoin(std::string(GetName()));
@@ -3466,8 +3481,6 @@ void Mob::CommonDamage(Mob* attacker, int &damage, const uint16 spell_id, const 
 		{
 			if (CastToClient()->GetFeigned() && !iBuffTic)
 				CastToClient()->SetFeigned(false);
-			if ((attacker->IsClient() || (attacker && attacker->IsPet() && attacker->GetOwner()->IsClient())) && attacker != this)
-				CastToClient()->PlayerDmg();
 		}
 		//if there is some damage being done and theres an attacker involved
 		if (attacker) {
