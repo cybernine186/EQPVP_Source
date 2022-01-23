@@ -2054,8 +2054,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				else if (killerMob->IsClient() && killerMob != this)
 				{
 					killerMob->CastToClient()->AddMoneyToPP(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), true);
-					std::string lang_msg = "PVP Kill: ";
-					lang_msg += GetCleanName();
 					char buf[128];
 					buf[63] = '\0';
 					std::string msg = "You receive";
