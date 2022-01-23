@@ -2090,7 +2090,10 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 						one = true;
 					}
 
-					killerMob->Message(Chat::Green, msg.c_str());
+					if (one)
+					{
+						killerMob->Message(Chat::Green, msg.c_str());
+					}
 					new_corpse->RemoveCash();
 					new_corpse->Save();
 				}
