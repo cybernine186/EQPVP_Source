@@ -4866,7 +4866,7 @@ void Client::DiscoverItem(uint32 itemid) {
 
 	std::string discovered_message = StringFormat("%s has discovered %s", GetCleanName(), item->Name);
 	worldserver.SendEmoteMessage(0, 0, 14, "%s", discovered_message.c_str());
-	QServ->SendDiscordMessage(discovered_message); // sent to qserv background process
+	QServ->SendDiscordMessage(DiscordBot::Channel::ItemDiscovery, discovered_message); // sent to qserv background process
 
 	parse->EventPlayer(EVENT_DISCOVER_ITEM, this, "", itemid);
 }
