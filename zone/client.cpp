@@ -306,7 +306,7 @@ first_client_update(true)
 		int client_max_level = GetCharMaxLevelFromBucket();
 		SetClientMaxLevel(client_max_level);
 	}
-	
+
 	pvp_display = 0;
 	m_matchdeath = false;
 
@@ -336,7 +336,7 @@ first_client_update(true)
 	current_endurance = 0;
 
 	InitializeBuffSlots();
-	
+
 	active_disc = 0;
 	active_disc_spell = 0;
 
@@ -872,7 +872,7 @@ void Client::SendZoneInPackets()
 	outapp->priority = 6;
 	QueuePacket(outapp);
 	safe_delete(outapp);
-	
+
 	pvp_display = RuleI(Character, PVPAppearanceResends);
 
 	// Inform the world about the client
@@ -1182,7 +1182,7 @@ bool Client::SendAllPackets() {
 	// Antiplug don't send packets
 	if (fake)
 		return false;
-	
+
 	CLIENTPACKET* cp = nullptr;
 	while (!clientpackets.empty()) {
 		cp = clientpackets.front().get();
@@ -1200,11 +1200,11 @@ void Client::QueuePacket(const EQApplicationPacket* app, bool ack_req, CLIENT_CO
 		if(GetFilter(filter) == FilterHide)
 			return; //Client has this filter on, no need to send packet
 	}
-	
+
 	// Antiplug don't send packets
 	if (fake)
 		return;
-	
+
 	if(client_state != CLIENT_CONNECTED && required_state == CLIENT_CONNECTED){
 		AddPacket(app, ack_req);
 		return;
@@ -1225,7 +1225,7 @@ void Client::FastQueuePacket(EQApplicationPacket** app, bool ack_req, CLIENT_CON
 	// Antiplug don't send packets
 	if (fake)
 		return;
-	
+
 	// if the program doesnt care about the status or if the status isnt what we requested
 	if (required_state != CLIENT_CONNECTINGALL && client_state != required_state) {
 		// todo: save packets for later use
@@ -4865,9 +4865,12 @@ void Client::DiscoverItem(uint32 itemid) {
 									"discovered_date = UNIX_TIMESTAMP(), account_status = %i",
 									itemid, GetName(), Admin());
 	auto results = database.QueryDatabase(query);
-	
+
 	const EQ::ItemData* item = database.GetItem(itemid);
-	worldserver.SendEmoteMessage(0, 0, 14, "%s has discovered %s", GetCleanName(), item->Name);
+
+	std::string discovered_message = StringFormat("%s has discovered %s", GetCleanName(), item->Name);
+	worldserver.SendEmoteMessage(0, 0, 14, "%s", discovered_message.c_str());
+	QServ->SendDiscordMessage(DiscordBot::Channel::ItemDiscovery, discovered_message); // sent to qserv background process
 
 	parse->EventPlayer(EVENT_DISCOVER_ITEM, this, "", itemid);
 }
@@ -8504,7 +8507,7 @@ FACTION_VALUE Client::GetFactionLevel(uint32 char_id, uint32 npc_id, uint32 p_ra
 	{
 		return FACTION_ALLY;
 	}
-		
+
 	FACTION_VALUE fac = FACTION_INDIFFERENT;
 	int32 tmpFactionValue;
 	FactionMods fmods;
@@ -9289,7 +9292,7 @@ void Client::QuestReward(Mob* target, uint32 copper, uint32 silver, uint32 gold,
 		const EQ::ItemData* item = database.GetItem(itemid);
 		SummonItem(itemid, item->MaxCharges, 0, 0, 0, 0, 0, 0, false, EQ::invslot::slotCursor);
 	}
-	
+
 	if (faction)
 	{
 		if (target && target->IsNPC())
@@ -9840,17 +9843,17 @@ void Client::InitInnates()
 bool Client::CanPvP(Client *c) {
 	if (c == nullptr)
 		return false;
-	
+
 	if(GetPVP() == false || c->GetPVP() == false)
 		return false;
 
 	// Shadowrest and Bazaar no PvP period
 	if (zone->GetZoneID() == 187)
 		return false;
-	
+
 	Log(Logs::General, Logs::Debug, "CanPVP ZoneID: %d", zone->GetZoneID());
 	Log(Logs::General, Logs::Debug, "CanPVP ZoneSN: %s", zone->GetShortName());
-	
+
 	if (zone->GetZoneID() == 151)
 		return false;
 /*
@@ -9870,10 +9873,10 @@ bool Client::CanPvP(Client *c) {
 		//Dueling overrides normal PvP logic
 		if (IsDueling() && c->IsDueling() && GetDuelTarget() == c->GetID() && c->GetDuelTarget() == GetID())
 			return true;
-		
+
 		if (zone->GetFFA() || c->GetFFA())
 			return true;
-		
+
 		// Is target required level for pvp
 		if (GetLevel() < WorldPVPMinLevel() || c->GetLevel() < WorldPVPMinLevel())
 		{
@@ -9884,11 +9887,11 @@ bool Client::CanPvP(Client *c) {
 		{
 			LogDebug("Client::CanPvP World:WorldPVPMinLevel Passed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
 		}
-		
+
 		// Determine if clients are in range
 		if (!PVPLevelDifference(c))
 			return false;
-				
+
 		return true;
 	}
 	else
@@ -9897,13 +9900,13 @@ bool Client::CanPvP(Client *c) {
 
 		std::string p1 (GetName());
 		std::string p2 (c->GetName());
-		
+
 		if (ms->IsRunning())
 			return (ms->CanPlayersMatchAttack(p1, p2));
-		
+
 		if (GetGM())
 			return true;
-		
+
 		return false;
 	}
 }
@@ -10360,8 +10363,8 @@ bool Client::HasInstantDisc(uint16 skill_type)
 {
 	if(GetClass() == MONK)
 	{
-		if((skill_type == EQ::skills::SkillFlyingKick && GetActiveDisc() == disc_thunderkick) || 
-			(skill_type == EQ::skills::SkillEagleStrike && GetActiveDisc() == disc_ashenhand) || 
+		if((skill_type == EQ::skills::SkillFlyingKick && GetActiveDisc() == disc_thunderkick) ||
+			(skill_type == EQ::skills::SkillEagleStrike && GetActiveDisc() == disc_ashenhand) ||
 			(skill_type == EQ::skills::SkillDragonPunch && GetActiveDisc() == disc_silentfist))
 			return true;
 	}
@@ -10887,11 +10890,11 @@ int Client::CalculatePVPPoints(Client* killer, Client* victim)
 	int points, level_difference, scoring_modifier, infamy_difference;
 	int base_score = RuleI(PVP, BaseScore);
 	int level_weight_mult = RuleI(PVP, LevelWeightMultiplier);
-	
+
 	level_difference = abs(victim->GetLevel() - killer->GetLevel());
 	infamy_difference = abs((int)victim->m_pp.PVPInfamy - (int)killer->m_pp.PVPInfamy);
 
-	LogDebug("Client::CalculatePVPPoints(): base_score [{}], level_weight_mult [{}], level_difference [{}], infamy_difference [{}], victim_infamy [{}], killer_infamy [{}]", 
+	LogDebug("Client::CalculatePVPPoints(): base_score [{}], level_weight_mult [{}], level_difference [{}], infamy_difference [{}], victim_infamy [{}], killer_infamy [{}]",
 		base_score, level_weight_mult, level_difference, infamy_difference, victim->m_pp.PVPInfamy, killer->m_pp.PVPInfamy);
 
 	//original calc

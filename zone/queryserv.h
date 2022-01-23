@@ -1,7 +1,7 @@
 #ifndef QUERYSERV_ZONE_H
 #define QUERYSERV_ZONE_H
 
-
+#include "../common/discordbot_config.h"
 /*
 	enum PlayerGenericLogEventTypes
 	These Enums are for the generic logging table that are not complex and require more advanced logic
@@ -21,7 +21,7 @@ enum PlayerGenericLogEventTypes {
 	Player_Log_Issued_Commands,
 	Player_Log_Money_Transactions,
 	Player_Log_Alternate_Currency_Transactions,
-}; 
+};
 
 
 class QueryServ{
@@ -30,6 +30,7 @@ class QueryServ{
 		~QueryServ();
 		void SendQuery(std::string Query);
 		void PlayerLogEvent(int Event_Type, int Character_ID, std::string Event_Desc);
+		void SendDiscordMessage(DiscordBot::Channel Channel, const std::string &Message);
 };
 
-#endif /* QUERYSERV_ZONE_H */ 
+#endif /* QUERYSERV_ZONE_H */

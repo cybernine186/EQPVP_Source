@@ -269,7 +269,7 @@ public:
 	bool CastDiscipline(uint8 disc_id, uint8 level_to_use);
 	void SetActiveDisc(uint8 value, int16 spellid) { active_disc = value; active_disc_spell = spellid; }
 	// End New Melee Code
-	
+
 	virtual bool HasRaid() { return (GetRaid() ? true : false); }
 	virtual bool HasGroup() { return (GetGroup() ? true : false); }
 	virtual Raid* GetRaid() { return entity_list.GetRaidByClient(this); }
@@ -373,7 +373,7 @@ public:
 	void UpdateLFP();
 
 	void PCYellForHelp(Mob* sender, Mob *attacker);
-	
+
 	bool CanCotH() { return can_coth; }
 	void GFluxTimer() { can_gflux = false; gflux_timer.Start(RuleI(World, PVPGFluxTimer)); }
 	bool CanGFlux() { return can_gflux; }
@@ -685,6 +685,7 @@ public:
 	void SacrificeConfirm(Client* caster);
 	void Sacrifice(Client* caster);
 	void GoToDeath();
+	void GoToShadowrest();
 	inline const int32 GetInstanceID() const { return zone->GetInstanceID(); }
 	void SetZoning(bool in) { bZoning = in; }
 
@@ -1126,7 +1127,7 @@ public:
 	int GetAggroCount();
 	void IncrementAggroCount(bool raid_target = false);
 	void DecrementAggroCount();
-	
+
 	int CalculatePVPPoints(Client* killer, Client* victim);
 
 	void HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 killer_race, uint8 killer_class, uint32 killer_zone_id, uint32 points = 0);
@@ -1404,12 +1405,12 @@ public:
 	uint32 trapid; //ID of trap player has triggered. This is cleared when the player leaves the trap's radius, or it despawns.
 
 	bool GetFFA() { return FFA; }
-	
+
 	bool GetCanPoints();
 	void SetPointTime();
 	void SetFake(bool isfake) { fake = isfake; }
 	bool GetFake() { return fake; }
-	
+
 	void SetRampaging() { m_rampaging = true; }
 	void ClearRampaging() { m_rampaging = false; }
 	void SetLastPositionBeforeBulkUpdate(glm::vec4 in_last_position_before_bulk_update);
@@ -1514,10 +1515,10 @@ private:
 	uint8 playeraction;
 
 	EQStreamInterface* eqs;
-	
+
 	bool fake;
 	bool m_matchdeath;
-	
+
 	bool m_rampaging;
 
 	uint32 ip;

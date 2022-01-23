@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "../common/packet_functions.h"
 #include "../common/servertalk.h"
 #include "../common/net/packet.h"
+#include "../common/discordbot.h"
 
 #include "database.h"
 #include "lfguild.h"
@@ -84,6 +85,19 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		break;
 	}
 	case ServerOP_KeepAlive: {
+		break;
+	}
+	case ServerOP_QSSendDiscordMessage: {
+		ServerPacket pack;
+		pack.pBuffer = (uchar*)p.Data();
+		pack.opcode = opcode;
+		pack.size = (uint32)p.Length();
+		DiscordBot::Channel channel = static_cast<DiscordBot::Channel>(pack.ReadUInt32());
+		auto strBuffer    = new char[pack.ReadUInt32() + 1];
+		pack.ReadString(strBuffer);
+		DiscordBot::SendDiscordMessage(channel, strBuffer);
+		safe_delete_array(strBuffer);
+		pack.pBuffer = nullptr;
 		break;
 	}
 	case ServerOP_Speech: {
