@@ -1534,7 +1534,7 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 
 	if ((other && other->IsClient() || (other && other->IsPet() && other->GetOwner()->IsClient())) && other != this)
 	{
-		Client* other_client = other->IsPet() && other-<GetOwner()->IsClient ? other->GetOwner() : (owner->IsClient() ? owner->CastToClient() : nullptr);
+		Client* other_client = other->IsPet() && other->GetOwner()->IsClient ? other->GetOwner() : ((other->IsClient() ? other->CastToClient() : nullptr));
 
 		if(other_client)
 			other_client->PlayerDmg(this);
