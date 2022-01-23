@@ -2034,9 +2034,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					Group* cgroup = entity_list.GetGroupByClient(killerMob->CastToClient());
 					if (cgroup != nullptr)
 					{
-						std::string lang_msg = "PVP Kill: ";
-						lang_msg += GetCleanName();
-						cgroup->GroupMessage(killerMob, 0, 100, lang_msg.c_str());
 						cgroup->SplitMoney(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), killerMob->CastToClient());
 						new_corpse->RemoveCash();
 						new_corpse->Save();
@@ -2047,7 +2044,41 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					killerMob->CastToClient()->AddMoneyToPP(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), true);
 					std::string lang_msg = "PVP Kill: ";
 					lang_msg += GetCleanName();
-					killerMob->Message(Chat::Group, lang_msg.c_str());
+					char buf[128];
+					buf[63] = '\0';
+					std::string msg = "You receive";
+					bool one = false;
+
+					if (new_corpse->GetPlatinum() > 0) {
+						snprintf(buf, 63, " %u platinum", new_corpse->GetPlatinum());
+						msg += buf;
+						one = true;
+					}
+					if (new_corpse->GetGold() > 0) {
+						if (one)
+							msg += ",";
+						snprintf(buf, 63, " %u gold", new_corpse->GetGold());
+						msg += buf;
+						one = true;
+					}
+					if (new_corpse->GetSilver() > 0) {
+						if (one)
+							msg += ",";
+						snprintf(buf, 63, " %u silver", new_corpse->GetSilver());
+						msg += buf;
+						one = true;
+					}
+					if (new_corpse->GetCopper() > 0) {
+						if (one)
+							msg += ",";
+						//this message is not 100% accurate for the splitter
+						//if they are receiving any roundoff
+						snprintf(buf, 63, " and %u copper.", new_corpse->GetCopper());
+						msg += buf;
+						one = true;
+					}
+
+					killerMob->Message(Chat::Green, msg.c_str());
 					new_corpse->RemoveCash();
 					new_corpse->Save();
 				}
