@@ -5989,7 +5989,6 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 		return;
 	}
 	else {
-		Client* killerPlayer = nullptr;
 		if (pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
 		{
 			Client* mob = entity_list.GetClientByCharID(last_attack_character_id);
