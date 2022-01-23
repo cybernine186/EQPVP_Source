@@ -1908,6 +1908,11 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	}
 	else if (killerMob)
 	{
+
+		// If Pet gets kill give credit to owner
+		if (killerMob->IsPet() && killerMob->GetOwner()->IsClient())
+			killerMob = killerMob->GetOwner();
+
 		if (killerMob->IsClient())
 		{
 			int pvpleveldifference = 0;
@@ -1984,15 +1989,22 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 			std::string tmp;
 			database.GetVariable("ServerType", tmp);
+			// If Pet gets kill give credit to owner
+			if (killerMob->IsPet() && killerMob->GetOwner()->IsClient())
+				killerMob = killerMob->GetOwner();
+
 			if (tmp[0] == '1' && tmp[1] == '\0' && killerMob != nullptr && killerMob->IsClient()) {
 				database.GetVariable("PvPreward", tmp);
 				int reward = atoi(tmp.c_str());
 				if (reward == 3) {
 					database.GetVariable("PvPitem", tmp);
 					int pvpitem = atoi(tmp.c_str());
-					if (pvpitem>0 && pvpitem<200000)
+					if (pvpitem > 0 && pvpitem < 200000)
 						new_corpse->SetPlayerKillItemID(pvpitem);
 				}
+
+				else if (reward == 3)
+					new_corpse->SetPlayerKillItemID(-1);
 				else if (reward == 2)
 					new_corpse->SetPlayerKillItemID(-1);
 				else if (reward == 1)
@@ -2007,28 +2019,36 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 				if (ms->IsActive())
 					new_corpse->SetPlayerKillItemID(0);
-				/*if (killerMob->CastToClient()->isgrouped) {
-				Group* group = entity_list.GetGroupByClient(killerMob->CastToClient());
-				if (group != 0)
+
+
+				if (killerMob && killerMob->IsClient() && killerMob->CastToClient()->GetGroup())
 				{
-				for (int i = 0; i<6; i++)
+					Group* cgroup = entity_list.GetGroupByClient(killerMob->CastToClient());
+					if (cgroup != nullptr)
+					{
+						std::string lang_msg = "PVP Kill: ";
+						lang_msg += GetCleanName();
+						cgroup->GroupMessage(killerMob, 0, 100, lang_msg.c_str());
+						cgroup->SplitMoney(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), killerMob->CastToClient());
+						new_corpse->RemoveCash();
+						new_corpse->Save();
+					}
+				}
+				else if (killerMob->IsClient())
 				{
-				if (group->members[i] != nullptr)
-				{
-				new_corpse->AllowPlayerLoot(group->members[i], i);
+					killerMob->CastToClient()->AddMoneyToPP(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), true);
+					new_corpse->RemoveCash();
+					new_corpse->Save();
 				}
-				}
-				}
-				}*/
+
+				entity_list.AddCorpse(new_corpse, GetID());
+				SetID(0);
+
+				//send the become corpse packet to everybody else in the zone.
+				entity_list.QueueClients(this, &app2, true);
+
+				LeftCorpse = true;
 			}
-
-			entity_list.AddCorpse(new_corpse, GetID());
-			SetID(0);
-
-			//send the become corpse packet to everybody else in the zone.
-			entity_list.QueueClients(this, &app2, true);
-
-			LeftCorpse = true;
 		}
 	}
 	else {
