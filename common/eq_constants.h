@@ -571,7 +571,7 @@ namespace Zones {
 	constexpr uint16 THALASSIUS = 417; // Thalassius, the Coral Keep
 	constexpr uint16 ATIIKI = 418; // Jewel of Atiiki
 	constexpr uint16 ZHISZA = 419; // Zhisza, the Shissar Sanctuary
-	constexpr uint16 SILYSSAR = 420; // Silyssar, New Chelsith
+	constexpr uint16 MISFITS = 420; // Island of Misfits
 	constexpr uint16 SOLTERIS = 421; // Solteris, the Throne of Ro
 	constexpr uint16 BARREN = 422; // Barren Coast
 	constexpr uint16 BURIEDSEA = 423; // The Buried Sea

@@ -375,7 +375,7 @@ inline const char* StaticGetZoneName(uint32 zoneID) {
 		case 417: return "thalassius";
 		case 418: return "atiiki";
 		case 419: return "zhisza";
-		case 420: return "silyssar";
+		case 420: return "misfits";
 		case 421: return "solteris";
 		case 422: return "barren";
 		case 423: return "buriedsea";
