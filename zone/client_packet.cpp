@@ -5959,6 +5959,8 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 
 	int damage = ed->damage;
 
+	Client* killerPlayer = nullptr;
+
 	if (ed->dmgtype == 252) {
 
 		int mod = spellbonuses.ReduceFallDamage + itembonuses.ReduceFallDamage + aabonuses.ReduceFallDamage;
@@ -5987,12 +5989,15 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 		return;
 	}
 	else {
-		
-		// Prevent users from dying to environmental damage, exploiting, and dying to pvp
-		if (RuleB(Character, EnvironmentDamageExploitFix) && pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
+		Client* killerPlayer = nullptr;
+		if (pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
 		{
-			SendHPUpdate();
-			return;
+			Client* mob = entity_list.GetClientByCharID(last_attack_character_id);
+
+			if (mob)
+			{
+				killerPlayer = mob;
+			}
 		}
 
 		SetHP(GetHP() - (damage * RuleR(Character, EnvironmentDamageMulipliter)));
@@ -6011,7 +6016,7 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 	if (GetHP() <= 0)
 	{
 		mod_client_death_env();
-		Death(0, 32000, SPELL_UNKNOWN, EQ::skills::SkillHandtoHand);
+		Death(killerPlayer, 32000, SPELL_UNKNOWN, EQ::skills::SkillHandtoHand);
 	}
 	SendHPUpdate();
 	return;

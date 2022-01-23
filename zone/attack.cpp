@@ -1534,13 +1534,12 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 
 	if ((other && other->IsClient() || (other && other->IsPet() && other->GetOwner()->IsClient())) && other != this)
 	{
+		Client* other_client = other->IsPet() && other-<GetOwner()->IsClient ? other->GetOwner() : (owner->IsClient() ? owner->CastToClient() : nullptr);
 
-		if(other && other->IsClient())
-			other->CastToClient()->PlayerDmg();
-		CastToClient()->PlayerDmg();
+		if(other_client)
+			other_client->PlayerDmg(this);
 
-		if (other && other->IsPet() && other->GetOwner()->IsClient())
-			other->GetOwner()->CastToClient()->PlayerDmg();
+		CastToClient()->PlayerDmg(other_client->CastToClient());
 	}
 	
 	int PvPMitigation = RuleI(World, PVPMeleeMitigation);
@@ -1735,6 +1734,16 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 	if (GetMerc()) {
 		GetMerc()->Suspend();
+	}
+
+	if (killerMob == this && pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
+	{
+		Client* mob = entity_list.GetClientByCharID(last_attack_character_id);
+
+		if (mob)
+		{
+			killerMob = mob;
+		}
 	}
 
 	if (killerMob != nullptr)

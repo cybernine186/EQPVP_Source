@@ -193,6 +193,7 @@ first_client_update(true)
 		ClientFilters[client_filter] = FilterShow;
 	m_rampaging = false;
 	can_rez = true;
+	last_attack_character_id = 0;
 	have_stats = false;
 	can_coth = true;
 	can_gflux = true;
@@ -640,6 +641,7 @@ Client::Client()
 	conn_state = NoPacketsReceived;
 	client_data_loaded = false;
 	feigned = false;
+	last_attack_character_id = 0;
 	berserk = false;
 	dead = false;
 	eqs = nullptr;
@@ -9911,11 +9913,14 @@ bool Client::CanPvP(Client *c) {
 	}
 }
 
-void Client::PlayerDmg()
+void Client::PlayerDmg(Client* in_mob)
 {
 	can_rez = false;
 	can_coth = false;
 	have_stats = true;
+
+	last_attack_character_id = in_mob->CharacterID();
+
 	rez_timer.Start(RuleI(World, PVPRezBoxTimer));
 	coth_timer.Start(RuleI(World, PVPCotHTimer));
 	stats_timer.Start(RuleI(Character, PVPStatSecs));

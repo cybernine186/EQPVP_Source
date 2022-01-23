@@ -1631,6 +1631,7 @@ private:
 	bool can_coth;
 	bool can_gflux;
 	bool have_stats;
+	uint32 last_attack_character_id;
 
 	bool first_client_update;
 
@@ -1643,7 +1644,7 @@ private:
 	Timer ffa_save_timer;
 	Timer ffa_message_timer;
 
-	void PlayerDmg();
+	void PlayerDmg(Client* in_mob);
 
 	uint8 shadowstep_update;
 
