@@ -4044,6 +4044,7 @@ void Mob::DoBuffTic(const Buffs_Struct &buff, int slot, Mob *caster)
 
 					if (zone->random.Real(0.0, 100.0) < break_chance) {
 						BuffModifyDurationBySpellID(buff.spellid, 3);
+						MessageString(Chat::Spells, INVIS_BEGIN_BREAK);
 					}
 				}
 			}
