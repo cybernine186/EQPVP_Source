@@ -556,12 +556,12 @@ bool Mob::AvoidDamage(Mob *other, DamageHitInfo &hit)
 		}
 		if (IsClient())
 			CastToClient()->CheckIncreaseSkill(EQ::skills::SkillParry, other, -10);
-		
+
 		if (spellbonuses.ParryChance == 10000 || aabonuses.ParryChance == 10000 || itembonuses.ParryChance == 10000) {
 			hit.damage_done = DMG_PARRIED;
 			return true;
 		}
-		
+
 		int chance = GetSkill(EQ::skills::SkillParry) + 100;
 		chance /= 75;
 
@@ -1567,7 +1567,7 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 	*/
 
 	damage = std::min(damage * PvPMitigation / 100, damage);
-	
+
 	if (other && IsClient() && damage > 0) {
 		//this->CastToClient()->Accumulate(other->GetCleanName(), damage);
 		zone->m_pvpstatinterface->Damage(other->GetCleanName(), GetCleanName(), damage, attack_skill);
@@ -1667,7 +1667,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 	rez_timer.Disable();
 	LogCombat("Fatal blow dealt by [{}] with [{}] damage, spell [{}], skill [{}]", killerMob ? killerMob->GetName() : "Unknown", damage, spell, attack_skill);
-	
+
 	/*
 	#1: Send death packet to everyone
 	*/
@@ -1984,7 +1984,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					new_corpse->SetPlayerKillItemID(1);
 				else
 					new_corpse->SetPlayerKillItemID(0);
-				
+
 				if (fake)	// Manual client load on plug doesn't create lootable PVP corpse
 					new_corpse->SetPlayerKillItemID(0);
 
@@ -2019,7 +2019,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	else {
 		BuffFadeDetrimental();
 	}
-	
+
 	auto relogclearpack = new ServerPacket(ServerOP_AntiplugRelogClear, sizeof(AntiplugRelogClear_Struct));
 	AntiplugRelogClear_Struct *rc = (AntiplugRelogClear_Struct *)relogclearpack->pBuffer;
 	rc->ls_id = LSAccountID();
@@ -2081,7 +2081,14 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		Save();
 		if(!ClientFinishedLoading())
 			database.ClearBuffsAndCoin(std::string(GetName()));
-		GoToDeath();
+		if (killerMob->IsClient())
+		{
+			GoToShadowrest();
+		}
+		else
+		{
+			GoToDeath();
+		}
 	}
 
 	/* QS: PlayerLogDeaths */
@@ -2277,7 +2284,7 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 				give_exp = temp_owner;
 		}
 	}
-	
+
 	if (npcfinish)
 		give_exp = killer_mob;
 
@@ -2286,7 +2293,7 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 	Client *give_exp_client = nullptr;
 	if (give_exp && give_exp->IsClient())
 		give_exp_client = give_exp->CastToClient();
-	
+
 	//do faction hits even if we are a merchant, so long as a player killed us
 	if (give_exp_client && !RuleB(NPC, EnableMeritBasedFaction))
 		hate_list.DoFactionHits(GetNPCFactionID());
@@ -2301,7 +2308,7 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 		finalxp = give_exp_client->mod_client_xp(finalxp, this);
 		if(GetNPCGuildID() > 0)
 			finalxp = 0;
-		
+
 		if (kr) {
 			if (!IsLdonTreasure && MerchantType == 0) {
 				if (!(isPet && ownerIsClient))
@@ -3391,8 +3398,8 @@ bool Mob::CheckDoubleAttack()
 }
 
 void Mob::CommonDamage(Mob* attacker, int &damage, const uint16 spell_id, const EQ::skills::SkillType skill_used, bool &avoidable, const int8 buffslot, const bool iBuffTic, eSpecialAttacks special) {
-	
-	LogCombat("Mob::CommonDamage(): victim [{}], attacker [{}], damage [{}], spell_id [{}], skill_used [{}], avoidable [{}], buffslot [{}], iBuffTic [{}]", 
+
+	LogCombat("Mob::CommonDamage(): victim [{}], attacker [{}], damage [{}], spell_id [{}], skill_used [{}], avoidable [{}], buffslot [{}], iBuffTic [{}]",
 		GetCleanName(), attacker?attacker->CastToClient()->GetCleanName():buffs[buffslot].caster_name, damage, spell_id, skill_used, avoidable, buffslot, iBuffTic);
 
 	// This method is called with skill_used=ABJURE for Damage Shield damage.
@@ -3457,7 +3464,7 @@ void Mob::CommonDamage(Mob* attacker, int &damage, const uint16 spell_id, const 
 			}
 		}
 	}
-	
+
 	Log(Logs::General, Logs::AA, "Final Damage Processing damage: %d", damage);
 
 	if (damage > 0) {
@@ -4160,7 +4167,7 @@ void Mob::TrySpellProc(const EQ::ItemInstance *inst, const EQ::ItemData *weapon,
 		if (IsPet() && hand != EQ::invslot::slotPrimary) //Pets can only proc spell procs from their primay hand (ie; beastlord pets)
 			continue; // If pets ever can proc from off hand, this will need to change
 
-		if (SpellProcs[i].base_spellID == POISON_PROC && 
+		if (SpellProcs[i].base_spellID == POISON_PROC &&
 		    	(!weapon || weapon->ItemType != EQ::item::ItemType1HPiercing))
 			continue; // Old school poison will only proc with 1HP equipped.
 
@@ -4180,7 +4187,7 @@ void Mob::TrySpellProc(const EQ::ItemInstance *inst, const EQ::ItemData *weapon,
 			// Spell procs (buffs)
 			if (SpellProcs[i].spellID != SPELL_UNKNOWN) {
 				if (SpellProcs[i].base_spellID == POISON_PROC) {
-					poison_slot=i;					
+					poison_slot=i;
 					continue; // Process the poison proc last per @mackal
 				}
 
@@ -4231,7 +4238,7 @@ void Mob::TrySpellProc(const EQ::ItemInstance *inst, const EQ::ItemData *weapon,
 				RemoveProcFromWeapon(spell_id);
 			}
 		}
-	}	
+	}
 
 	if (HasSkillProcs() && hand != EQ::invslot::slotRange) { //We check ranged skill procs within the attack functions.
 		uint16 skillinuse = 28;
@@ -5025,7 +5032,7 @@ bool Mob::TryRootFadeByDamage(int buffslot, Mob* attacker) {
 
 	if (attacker->CastingSpellID() == 940) // Manastone
 		return false;
-		
+
 	int BreakChance = 0;
 
 	if (IsDetrimentalSpell(spellbonuses.Root[1]) && spellbonuses.Root[1] != buffslot) {
@@ -5087,15 +5094,15 @@ bool Mob::TrySnareFadeByDamage(Mob* attacker) {
 
 	if (!attacker)
 		return false;
-	
+
 	int SnareSlot = GetFirstSnareSlot();
-	
+
 	if (SnareSlot < 0)
 		return false;
 
 	if (attacker->CastingSpellID() == 940) // Manastone
 		return false;
-		
+
 	int BreakChance = RuleI(Spells, PVPSnareBreakFromSpells);
 
 	int level_diff = attacker->GetLevel() - GetLevel();
@@ -5479,7 +5486,7 @@ void Client::DoAttackRounds(Mob *target, int hand, bool IsFromSpell, bool target
 {
 	if (!target)
 		return;
-	
+
 	// Sit Damage
 	if (target->IsClient())
 	{
@@ -5521,7 +5528,7 @@ void Client::DoAttackRounds(Mob *target, int hand, bool IsFromSpell, bool target
 					Attack2(target, hand);
 					auto flurrychance = aabonuses.FlurryChance + spellbonuses.FlurryChance +
 						itembonuses.FlurryChance;
-						
+
 					if (flurrychance && zone->random.Roll(flurrychance)) {
 						Attack2(target, hand);
 						if (zone->random.Roll(flurrychance))
@@ -5547,7 +5554,7 @@ bool Mob::CheckDualWield()
 	int per_inc = spellbonuses.DualWieldChance + aabonuses.DualWieldChance + itembonuses.DualWieldChance;
 	if (per_inc)
 		chance += chance * per_inc / 100;
-	
+
 	return zone->random.Int(1, 375) <= chance;
 }
 
@@ -5840,7 +5847,7 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 				baseDamage = 200;
 		}
 	}*/
-	
+
 	int damageBonus = 0;
 	if (hand == EQ::invslot::slotPrimary)
 		damageBonus = GetDamageBonus();
@@ -5878,9 +5885,9 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 			//try a finishing blow.. if successful end the attack
 			if(TryFinishingBlow2(other, skillinuse, damageBonus))
 				return (true);
-			
+
 			damage = damageBonus + CalcMeleeDamage(other, baseDamage, skillinuse);
-			
+
 			if (damagePct <= 0)
 				damagePct = 100;
 			damage = damage * damagePct / 100;
@@ -5899,13 +5906,13 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 
 		}
 	}
-	
+
 
 
 	// Hate Generation is on a per swing basis, regardless of a hit, miss, or block, its always the same.
 	// If we are this far, this means we are atleast making a swing.
 	other->AddToHateList(this, hate);
-	
+
 	// Melee Mitigation Effect no longer in CalcMeleeDamage()
 	damage += damage * other->GetSpellBonuses().MeleeMitigationEffect / 100;
 
@@ -5993,7 +6000,7 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 			else
 				dmg += weapon->BaneDmgAmt;
 		}
-		
+
 		if (weapon->BaneDmgRace == defender->GetRace())
 		{
 			if (GetLevel() < weapon->RecLevel)
@@ -6009,7 +6016,7 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 	}
 	else if (slot == EQ::invslot::slotPrimary || slot == EQ::invslot::slotSecondary)
 		dmg = GetHandToHandDamage();
-	
+
 	return dmg;
 }
 
@@ -6151,7 +6158,7 @@ bool Mob::IsImmuneToMelee(Mob* attacker, int slot)
 		&& (slot == EQ::invslot::slotPrimary || slot == EQ::invslot::slotSecondary || slot == EQ::invslot::slotHands)
 	)
 		magicWeapon = true;
-		
+
 	if (!magicWeapon && GetSpecialAbility(IMMUNE_MELEE_NONMAGICAL))
 	{
 		if (attacker->IsNPC() && !attacker->GetSpecialAbility(SPECATK_MAGICAL) && attacker->GetLevel() < MAGIC_ATTACK_LEVEL)
@@ -6195,7 +6202,7 @@ bool Mob::IsImmuneToMelee(Mob* attacker, int slot)
 		}
 		else
 		{
-			if (!attacker->GetSpecialAbility(SPECATK_BANE)				
+			if (!attacker->GetSpecialAbility(SPECATK_BANE)
 				&& (!weapon || (weapon->BaneDmgBody != GetBodyType() && weapon->BaneDmgRace != GetRace()))
 			)
 				return true;
@@ -6217,14 +6224,14 @@ bool Mob::AvoidDamage2(Mob* attacker, int32 &damage, bool noRiposte, bool isRang
 	* -4 - dodge
 	*
 	*/
-	
-	
+
+
 	// skip if client target is sitting
 	if (IsClient() && CastToClient()->sitting_for_attack)
 	{
 		return false;
 	}
-	
+
 	Mob *defender = this;
 
 	bool InFront = attacker->InFrontMob(this, attacker->GetX(), attacker->GetY());
@@ -6364,7 +6371,7 @@ bool Mob::AvoidanceCheck(Mob* attacker, EQ::skills::SkillType skillinuse)
 	int toHit = attacker->GetToHit(skillinuse);
 	int avoidance = defender->GetAvoidance();
 	int percentMod = 0;
-	
+
 	Log(Logs::Detail, Logs::Attack, "AvoidanceCheck: %s attacked by %s;  Avoidance: %i  To-Hit: %i", defender->GetName(), attacker->GetName(), avoidance, toHit);
 
 	// Hit Chance percent modifier
@@ -6375,16 +6382,16 @@ bool Mob::AvoidanceCheck(Mob* attacker, EQ::skills::SkillType skillinuse)
 		attacker->itembonuses.HitChanceEffect[EQ::skills::HIGHEST_SKILL + 1] +
 		attacker->spellbonuses.HitChanceEffect[EQ::skills::HIGHEST_SKILL + 1] +
 		attacker->aabonuses.HitChanceEffect[EQ::skills::HIGHEST_SKILL + 1];
-		
+
 	Log(Logs::General, Logs::Attack, "Attacker Bonus Chance to Hit: %i%%", percentMod);
 
 	// Avoidance chance percent modifier
 	// Disciplines: Evasive, Precision, Voiddance, Fortitude
 	//percentMod -= (defender->spellbonuses.AvoidMeleeChanceEffect + defender->itembonuses.AvoidMeleeChanceEffect);
 	percentMod -= (defender->spellbonuses.AvoidMeleeChanceEffect + defender->itembonuses.AvoidMeleeChanceEffect + defender->aabonuses.AvoidMeleeChanceEffect);
-	
+
 	Log(Logs::General, Logs::Attack, "Attacker and Defender Combined Bonus Chance to Hit: %i%%", percentMod);
-	
+
 	if (percentMod != 0)
 	{
 		if (skillinuse == EQ::skills::SkillArchery && percentMod > 0)
@@ -6410,7 +6417,7 @@ bool Mob::AvoidanceCheck(Mob* attacker, EQ::skills::SkillType skillinuse)
 			}
 		}
 	}
-	
+
 	// Classic Melee Boost
 	uint32 classbit = GetPlayerClassBit(attacker->GetClass());
 	uint32 meleehybridbitmask = 477;
@@ -6419,7 +6426,7 @@ bool Mob::AvoidanceCheck(Mob* attacker, EQ::skills::SkillType skillinuse)
 	uint32 attoff = attacker->GetSkill(EQ::skills::SkillOffense);
 	uint32 targdef = GetSkill(EQ::skills::SkillDefense);
 	bool ispvp = attacker->IsClient() && IsClient();
-	
+
 	if (ispvp && (meleehybridbitmask & classbit) && RuleB(Combat, DexAgiHitMod))
 	{
 		int dex = attacker->GetDEX();
@@ -6465,7 +6472,7 @@ bool Mob::AvoidanceCheck(Mob* attacker, EQ::skills::SkillType skillinuse)
 		// flat 5% increased hit chance for hybrids
 		else if (classbit & hybridbitmask)
 			hitChance += RuleR(Combat, HybridHitBoost);
-		
+
 		// flat 5% increase hit chance for off > def
 		if (attoff > targdef)
 		{
@@ -6569,7 +6576,7 @@ bool Mob::TryFinishingBlow2(Mob *defender, EQ::skills::SkillType skillinuse, uin
 		{
 			// was changed to DamageMessages - maybe should be something else
 			entity_list.FilteredMessageCloseString(this, false, RuleI(Range, DamageMessages),
-				Chat::MeleeCrit, FilterMeleeCrits, FINISHING_BLOW, 
+				Chat::MeleeCrit, FilterMeleeCrits, FINISHING_BLOW,
 				GetName());
 			DoSpecialAttackDamage(defender, skillinuse, 1, FB_Dmg + dmgBonus);
 			return true;
@@ -6595,14 +6602,14 @@ int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType sk
 
 	// mitigation roll
 	int roll = RollD202(offense, defender->GetMitigation());
-	
+
 	if (defender->IsClient() && defender->CastToClient()->sitting_for_attack)
 		roll = 20;
-	
+
 	// SE_MinDamageModifier[186] for disciplines: Fellstrike, Innerflame, Duelist, Bestial Rage
 	// min hit becomes 4 x weapon damage + 1 x damage bonus
 	int minHit = baseDamage * GetMeleeMinDamageMod_SE(skill) / 100;
-	
+
 
 	// Jeremy Change
 	if (minHit < baseDamage && IsClient())
@@ -6615,7 +6622,7 @@ int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType sk
 
 	// SE_MeleeMitigation[168] for disciplines: Defensive (-50), Stonestance & Protective Spirit (-90)
 	//											Aggressive (+50)
-	
+
 	// placed in NPC::Attack2( now
 	//baseDamage += baseDamage * defender->GetSpellBonuses().MeleeMitigationEffect / 100;
 
@@ -6632,7 +6639,7 @@ int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType sk
 
 	if (IsClient())
 		CastToClient()->RollDamageMultiplier2(offense, damage);
-	
+
 	return damage;
 }
 
@@ -6654,7 +6661,7 @@ int Mob::GetMitigation()
 	int mit;
 
 	if (IsSummonedClientPet())
-	{		
+	{
 		mit = GetAC();
 	}
 	else
@@ -6700,7 +6707,7 @@ int Client::GetMitigation(bool ignoreCap)
 	int32 acSum = itembonuses.AC;
 	uint8 playerClass = GetClass();
 	uint8 level = GetLevel();
-	
+
 	acSum = 4 * acSum / 3;
 
 	// anti-twink
@@ -7136,7 +7143,7 @@ int Client::GetOffense(EQ::skills::SkillType skill)
 	{
 		offense = offense + GetLevel() * 4 - 216;
 	}
-	
+
 	return offense;
 }
 
@@ -7186,7 +7193,7 @@ void Mob::TryCriticalHit2(Mob *defender, uint16 skill, int32 &damage, int32 minB
 			}
 		}
 	}
-	
+
 	//2: Try Melee Critical
 	if (IsClient())
 	{
@@ -7245,7 +7252,7 @@ void Mob::TryCriticalHit2(Mob *defender, uint16 skill, int32 &damage, int32 minB
 	if (critChance > 0)
 	{
 		critChance /= 100.0f;
-		
+
 		Log(Logs::General, Logs::Combat, "%s trying Crit Roll - chance: %f", GetCleanName(), critChance);
 		if (zone->random.Roll(critChance))
 		{
@@ -7417,7 +7424,7 @@ uint32 Client::RollDamageMultiplier2(uint32 offense, int& damage)
 		baseBonus = 10;
 	if (offense < 115)		// this is not in the Sony code paste, but a great many logs confirm this
 		rollChance = 0;
-		
+
 	Mob* targ = GetTarget();
 	bool target_sitting = targ && targ->IsClient() && targ->CastToClient()->sitting_for_attack;
 
@@ -7428,7 +7435,7 @@ uint32 Client::RollDamageMultiplier2(uint32 offense, int& damage)
 		roll = zone->random.Int(0, baseBonus) + 100;
 		if (roll > maxExtra)
 			roll = maxExtra;
-		
+
 		if (target_sitting)
 			roll = maxExtra;
 
@@ -7502,7 +7509,7 @@ int Mob::RollD202(double offense, double mitigation)
 }
 
 bool NPC::Attack2(Mob* other, int hand, int damagePct)
-{   
+{
 	if (!other) {
 		SetTarget(nullptr);
 		Log(Logs::General, Logs::Error, "A null Mob object was passed to NPC::Attack() for evaluation!");
@@ -7514,11 +7521,11 @@ bool NPC::Attack2(Mob* other, int hand, int damagePct)
 
 	if (other->HasDied())
 		return false;
-	
+
 	if(!CombatRange(other))
 		return false;
-	
-	
+
+
 
 	/*
 	if(IsPet() && GetOwner()->IsClient() && other->IsMezzed()) {
@@ -7527,7 +7534,7 @@ bool NPC::Attack2(Mob* other, int hand, int damagePct)
 		return false;
 	}
 	*/
-	
+
 	int damage = 1;
 
 	if(!GetTarget())
@@ -7604,7 +7611,7 @@ bool NPC::Attack2(Mob* other, int hand, int damagePct)
 	int baseDamage = GetBaseDamage();
 	int damageBonus = GetDamageBonus();
 	int hate = baseDamage / 2;
-	
+
 	//do attack animation regardless of whether or not we can hit below
 	int8 charges = 0;
 	EQ::ItemInstance weapon_inst(weapon, charges);
@@ -7649,7 +7656,7 @@ bool NPC::Attack2(Mob* other, int hand, int damagePct)
 		if (damagePct <= 0)
 			damagePct = 100;
 		damage = damage * damagePct / 100;
-		
+
 		damage += damage * other->GetSpellBonuses().MeleeMitigationEffect / 100;
 
 		if (other->IsClient() && IsPet() && GetUltimateOwner()->IsClient())
@@ -7680,7 +7687,7 @@ bool NPC::Attack2(Mob* other, int hand, int damagePct)
 	//I doubt this works...
 	if (!GetTarget())
 		return true; //We killed them
-	
+
 /*
 	if(!other->HasDied())
 	{

@@ -61,7 +61,7 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 	uint16 target_zone_id = 0;
 	uint16 target_instance_id = zc->instanceID;
 	ZonePoint* zone_point = nullptr;
-	
+
 	//figure out where they are going.
 	if(zc->zoneID == 0) {
 		//client dosent know where they are going...
@@ -412,9 +412,9 @@ void Client::SendZoneError(ZoneChange_Struct *zc, int8 err)
 void Client::DoZoneSuccess(ZoneChange_Struct *zc, uint16 zone_id, uint32 instance_id, float dest_x, float dest_y, float dest_z, float dest_h, int8 ignore_r) {
 	//this is called once the client is fully allowed to zone here
 	//it takes care of all the activities which occur when a client zones out
-	
+
 	std::string name(GetName());
-	
+
 	if(zone->m_matchsystem->IsPlayerInMatch(name))
 		zone->m_matchsystem->Left(name);
 
@@ -453,7 +453,7 @@ void Client::DoZoneSuccess(ZoneChange_Struct *zc, uint16 zone_id, uint32 instanc
 	m_pp.heading = dest_h;
 	m_pp.zone_id = zone_id;
 	m_pp.zoneInstance = instance_id;
-	
+
 	for (int i = 0; i < 15; i++)
 	{
 		if (IsInvulnerabilitySpell(buffs[i].spellid) && buffs[i].ticsremaining > 0)
@@ -640,7 +640,7 @@ void Client::ZonePC(uint32 zoneID, uint32 instance_id, float x, float y, float z
 	}
 	iZoneNameLength = strlen(pZoneName);
 	glm::vec3 safePoint;
-	
+
 	MatchSystem* ms = zone->m_matchsystem;
 
 	switch(zm) {
@@ -688,11 +688,11 @@ void Client::ZonePC(uint32 zoneID, uint32 instance_id, float x, float y, float z
 				z = m_Position.z = m_pp.binds[0].z;
 				heading = m_pp.binds[0].heading;
 			}
-			
+
 			m_matchdeath = false;
 
 			zonesummon_ignorerestrictions = 1;
-			LogDebug("Player [{}] has died and will be zoned to bind point in zone: [{}] at LOC x=[{}], y=[{}], z=[{}], heading=[{}]", 
+			LogDebug("Player [{}] has died and will be zoned to bind point in zone: [{}] at LOC x=[{}], y=[{}], z=[{}], heading=[{}]",
 					GetName(), pZoneName, m_pp.binds[0].x, m_pp.binds[0].y, m_pp.binds[0].z, m_pp.binds[0].heading);
 			break;
 		case SummonPC:
@@ -701,8 +701,8 @@ void Client::ZonePC(uint32 zoneID, uint32 instance_id, float x, float y, float z
 			SetHeading(heading);
 			break;
 		case Rewind:
-			LogDebug("[{}] has requested a /rewind from [{}], [{}], [{}], to [{}], [{}], [{}] in [{}]", GetName(), 
-					m_Position.x, m_Position.y, m_Position.z, 
+			LogDebug("[{}] has requested a /rewind from [{}], [{}], [{}], to [{}], [{}], [{}] in [{}]", GetName(),
+					m_Position.x, m_Position.y, m_Position.z,
 					m_RewindLocation.x, m_RewindLocation.y, m_RewindLocation.z, zone->GetShortName());
 			m_ZoneSummonLocation = glm::vec3(x, y, z);
 			m_Position = glm::vec4(m_ZoneSummonLocation, 0.0f);
@@ -929,6 +929,10 @@ void Client::GoToDeath() {
 		MovePC(zone->GetZoneID(), 0, 0.0f, 0.0f, 0.0f, 0.0f, 1, ZoneToBindPoint);
 	else
 		MovePC(m_pp.binds[0].zoneId, m_pp.binds[0].instance_id, 0.0f, 0.0f, 0.0f, 0.0f, 1, ZoneToBindPoint);
+}
+
+void Client::GoToShadowrest() {
+	MovePC(RuleI(PVP, ShadowrestZoneID), 0, RuleR(PVP, ShadowrestZoneX), RuleR(PVP, ShadowrestZoneY), RuleR(PVP, ShadowrestZoneZ), RuleR(PVP, ShadowrestZoneHeading), 1, ZoneSolicited);
 }
 
 void Client::SetZoneFlag(uint32 zone_id) {

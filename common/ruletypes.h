@@ -229,7 +229,7 @@ RULE_REAL(Pets, AttackCommandRange, 150, "Range at which a pet will respond to a
 RULE_BOOL(Pets, UnTargetableSwarmPet, false, "Setting whether swarm pets should be targetable")
 RULE_REAL(Pets, PetPowerLevelCap, 10, "Maximum number of levels a player pet can go up with pet power")
 RULE_BOOL(Pets, CanTakeNoDrop, false, "Setting whether anyone can give no-drop items to pets")
-RULE_BOOL(Pets, PetFactionIgnoresOwnerFeignDeathStatus, true, "") // Controls whether an NPC considers a pet's owner's feign death status for the purposes of determining faction status 
+RULE_BOOL(Pets, PetFactionIgnoresOwnerFeignDeathStatus, true, "") // Controls whether an NPC considers a pet's owner's feign death status for the purposes of determining faction status
 RULE_BOOL(Pets, PVPSummonedPetTreatedAsOwnerForResists, true, "") // In PvP, summoned pets are considered to be players and equivalent to their owner's level for determining PvP specific resists
 RULE_CATEGORY_END()
 
@@ -974,6 +974,11 @@ RULE_INT(PVP, KillCountDaysLimit, 1, "PVP Point System Kill Count Days. Prevent 
 RULE_INT(PVP, PointsCap, 32, "PVP Point System Cap Per Player.")
 RULE_INT(PVP, PointsTimer, 600, "PVP Point System Delay Timer.")
 RULE_INT(PVP, RespawnManaPercent, 100, "How much mana to respawn with.")
+RULE_INT(PVP, ShadowrestZoneID, 187, "The zone to go to on PVP death.")
+RULE_REAL(PVP, ShadowrestZoneX, 0.0, "The Shadowrest X location on PVP death.")
+RULE_REAL(PVP, ShadowrestZoneY, 0.0, "The Shadowrest Y location on PVP death.")
+RULE_REAL(PVP, ShadowrestZoneZ, 0.0, "The Shadowrest Z location on PVP death.")
+RULE_REAL(PVP, ShadowrestZoneHeading, 0.0, "The Shadowrest heading on PVP death.")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(RoZ)
