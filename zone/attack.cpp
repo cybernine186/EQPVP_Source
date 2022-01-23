@@ -2047,7 +2047,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					killerMob->CastToClient()->AddMoneyToPP(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), true);
 					std::string lang_msg = "PVP Kill: ";
 					lang_msg += GetCleanName();
-					Message(Chat::Group, lang_msg.c_str());
+					killerMob->Message(Chat::Group, lang_msg.c_str());
 					new_corpse->RemoveCash();
 					new_corpse->Save();
 				}
