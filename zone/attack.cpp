@@ -1539,7 +1539,8 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 		if(other_client)
 			other_client->PlayerDmg(this);
 
-		CastToClient()->PlayerDmg(other_client->CastToClient());
+		if(other_client)
+			CastToClient()->PlayerDmg(other_client->CastToClient());
 	}
 	
 	int PvPMitigation = RuleI(World, PVPMeleeMitigation);
