@@ -2035,7 +2035,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				if (fake)	// Manual client load on plug doesn't create lootable PVP corpse
 					new_corpse->SetPlayerKillItemID(0);
 
-				MatchSystem *ms = zone->m_matchsystem;
+				MatchSystem* ms = zone->m_matchsystem;
 
 				if (ms->IsActive())
 					new_corpse->SetPlayerKillItemID(0);
@@ -2095,15 +2095,15 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					new_corpse->RemoveCash();
 					new_corpse->Save();
 				}
-
-				entity_list.AddCorpse(new_corpse, GetID());
-				SetID(0);
-
-				//send the become corpse packet to everybody else in the zone.
-				entity_list.QueueClients(this, &app2, true);
-
-				LeftCorpse = true;
 			}
+
+			entity_list.AddCorpse(new_corpse, GetID());
+			SetID(0);
+
+			//send the become corpse packet to everybody else in the zone.
+			entity_list.QueueClients(this, &app2, true);
+
+			LeftCorpse = true;
 		}
 	}
 	else {
