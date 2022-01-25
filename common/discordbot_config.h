@@ -10,8 +10,8 @@ namespace DiscordBot
   constexpr char UserAgent[] = "PoDBot (http://vztz.org, v0.1)";
   constexpr char YellowTextChannel[] = "/api/channels/934658253902708736/messages";
   constexpr char ItemDiscoveryChannel[] = "/api/channels/934658203189395486/messages";
-  constexpr char OOCChannel[] = "/api/channels/933936128313155637/messages";
-  constexpr char WorldEmoteChannel[] = "/api/channels/933936128313155637/messages";
+  constexpr char OOCChannel[] = "/api/channels/UNUSED/messages";
+  constexpr char WorldEmoteChannel[] = "/api/channels/935370474345611365/messages";
 
   enum class Channel : uint32
   {
