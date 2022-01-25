@@ -4865,7 +4865,7 @@ void Client::DiscoverItem(uint32 itemid) {
 	if (Admin() >= AccountStatus::Guide)
 		return;
 
-	if (!IsDiscovered(itemid))
+	if (IsDiscovered(itemid))
 		return;
 
 
