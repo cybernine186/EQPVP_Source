@@ -1798,7 +1798,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				database.SetLockout(CharacterID(), zone->GetZoneID());
 
 			// Determine if victim can be killed for points/kills
-			if (GetCanPoints())
+			if (GetCanPoints() && Admin() <= AccountStatus::Guide)
 			{
 				// PVP Point System
 				Client* victim = this;
@@ -2083,13 +2083,15 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 							msg += ",";
 						//this message is not 100% accurate for the splitter
 						//if they are receiving any roundoff
-						snprintf(buf, 63, " and %u copper.", new_corpse->GetCopper());
+						snprintf(buf, 63, " and %u copper", new_corpse->GetCopper());
 						msg += buf;
 						one = true;
 					}
 
 					if (one)
 					{
+						snprintf(buf, 63, " from %s's corpse.", new_corpse->GetCleanName());
+						msg += buf;
 						killerMob->Message(Chat::Green, msg.c_str());
 					}
 					new_corpse->RemoveCash();
@@ -3800,10 +3802,11 @@ void Mob::CommonDamage(Mob* attacker, int &damage, const uint16 spell_id, const 
 		else
 			a->special = 0;
 		a->hit_heading = attacker ? attacker->GetHeading() : 0.0f;
-		if (RuleB(Combat, MeleePush) && damage > 0 && !IsRooted() &&
-			(IsClient() || zone->random.Roll(RuleI(Combat, MeleePushChance))) && spell_id != 940) { //disable push for Manastone
+		if (RuleB(Combat, MeleePush) && damage > 0 && !IsRooted() && (IsClient() || zone->random.Roll(RuleI(Combat, MeleePushChance))))
+		{
 			a->force = EQ::skills::GetSkillMeleePushForce(skill_used);
-			if (IsNPC()) {
+			if (IsNPC() && GetOwnerOrSelf()->IsClient())
+			{
 				if (attacker->IsNPC())
 					a->force *= 0.10f; // 2013 change that disabled NPC vs NPC push
 				else
@@ -3814,9 +3817,10 @@ void Mob::CommonDamage(Mob* attacker, int &damage, const uint16 spell_id, const 
 					ForcedMovement = 3;
 				}
 			}
-			if (IsClient() && attacker->IsClient())
+
+			if ((IsClient() && attacker->IsClient()) || (IsClient() && attacker->IsPet() && attacker->GetOwner()->IsClient()))
 			{
-				a->force *= RuleR(Combat, PVPPushMultiplier);
+				a->force *= RuleR(PVP, PushMultiplier);
 			}
 		}
 

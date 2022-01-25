@@ -228,6 +228,7 @@ RULE_REAL(Pets, AttackCommandRange, 150, "Range at which a pet will respond to a
 RULE_BOOL(Pets, UnTargetableSwarmPet, false, "Setting whether swarm pets should be targetable")
 RULE_REAL(Pets, PetPowerLevelCap, 10, "Maximum number of levels a player pet can go up with pet power")
 RULE_BOOL(Pets, CanTakeNoDrop, false, "Setting whether anyone can give no-drop items to pets")
+RULE_BOOL(Pets, IsLoSRequired, false, "Setting whether or not pets require los to attack")
 RULE_BOOL(Pets, PetFactionIgnoresOwnerFeignDeathStatus, true, "") // Controls whether an NPC considers a pet's owner's feign death status for the purposes of determining faction status
 RULE_BOOL(Pets, PVPSummonedPetTreatedAsOwnerForResists, true, "") // In PvP, summoned pets are considered to be players and equivalent to their owner's level for determining PvP specific resists
 RULE_CATEGORY_END()
@@ -436,12 +437,14 @@ RULE_BOOL(Spells, AllowItemTGB, false, "TGB doesn't work with items on live, cus
 RULE_BOOL(Spells, NPCInnateProcOverride, true, "NPC innate procs override the target type to single target")
 RULE_BOOL(Spells, OldRainTargets, false, "use old incorrectly implemented max targets for rains")
 RULE_BOOL(Spells, NPCSpellPush, false, "enable spell push on NPCs")
+RULE_BOOL(Spells, CazicTouchTargetsPetOwner, true, "If True, causes Cazic Touch to swap targets from pet to pet owner if a pet is tanking.")
 RULE_INT(Spells, PVPRootBreakFromSpells, 75, "") // Chance for root to break from spell damage in PVP
 RULE_INT(Spells, PVPSnareBreakFromSpells, 50, "") // Chance for snare to break from spell damage in PVP
 RULE_REAL(Spells, NPCRangeBonus, 1.5, "")
 RULE_BOOL(Spells, HybridCastTimeReduction, true, "")
 RULE_BOOL(Spells, ClickyCasting, true, "")
 RULE_BOOL(Spells, NoBeneficialDetrimentalBlock, true, "")
+RULE_BOOL(Spells, LOSCheckOnSpellFinished, true, "Enable Line of Sight check on Spell Finished")
 RULE_BOOL(Spells, GroupCrossDispel, false, "")
 RULE_BOOL(Spells, GuildCrossDispel, false, "")
 RULE_INT(Spells, PVPResistDebuffBonus, 150, "")	// Multiplier for resist debuffs in pvp - client reflects 150%
@@ -624,7 +627,6 @@ RULE_REAL(Combat, ClientACMultiplier, 1.0, "")
 RULE_REAL(Combat, NPCACMultiplier, 1.0, "")
 RULE_INT(Combat, ClientPVEACBoost, 30, "")
 RULE_REAL(Combat, NPCPushMultiplier, 1.0, "")
-RULE_REAL(Combat, PVPPushMultiplier, 0.5, "")
 RULE_BOOL(Combat, MonkTripleAttack, true, "")
 RULE_INT ( Combat, RogueCritThrowingChance, 25, "") //Rogue throwing crit bonus
 RULE_INT ( Combat, RogueDeadlyStrikeChance, 80, "") //Rogue chance throwing from behind crit becomes a deadly strike
@@ -974,6 +976,7 @@ RULE_INT(PVP, PointsCap, 32, "PVP Point System Cap Per Player.")
 RULE_INT(PVP, PointsTimer, 600, "PVP Point System Delay Timer.")
 RULE_INT(PVP, RespawnManaPercent, 100, "How much mana to respawn with when died from PVP.")
 RULE_INT(PVP, AttackTimer, 60000, "How much time to pass before client is attacked that they are considered not in pvp combat.")
+RULE_REAL(PVP, PushMultiplier, 0.5, "")
 RULE_INT(PVP, ShadowrestZoneID, 420, "The zone to go to on PVP death.")
 RULE_REAL(PVP, ShadowrestZoneX, -54.87, "The Shadowrest X location on PVP death.")
 RULE_REAL(PVP, ShadowrestZoneY, 19.47, "The Shadowrest Y location on PVP death.")

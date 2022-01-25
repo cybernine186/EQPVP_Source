@@ -563,8 +563,9 @@ void Client::CompleteConnect()
 				entity_list.AddRaid(raid, raidid);
 				raid->LoadLeadership(); // Recreating raid in new zone, get leadership from DB
 			}
-			else
-				raid = nullptr;
+			else {
+				safe_delete(raid);
+			}
 		}
 		if (raid) {
 			SetRaidGrouped(true);
@@ -10431,6 +10432,11 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 			break;
 		}
 
+		if (RuleB(Pets, IsLoSRequired) && !CheckLosFN(target) && !mypet->CheckLosFN(target)) {
+			MessageString(Chat::Red, CANT_SEE_TARGET);
+			break;
+		}
+
 		// default range is 200, takes Z into account
 		// really they do something weird where they're added to the aggro list then remove them
 		// and will attack if they come in range -- too lazy, lets remove exploits for now
@@ -10450,7 +10456,10 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 					SetPetCommandState(PET_BUTTON_REGROUP, 0);
 				}
 
-                mypet->SetPetFeigned(false);
+				// fix GUI sit button to be unpressed and stop sitting regen
+				SetPetCommandState(PET_BUTTON_SIT, 0);
+				mypet->SetAppearance(eaStanding);
+				mypet->SetPetFeigned(false);
 
 				zone->AddAggroMob();
 				// classic acts like qattack
@@ -10477,6 +10486,11 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 			MessageString(Chat::NPCQuestSay, CANNOT_WAKE, mypet->GetCleanName(), GetTarget()->GetCleanName());
 			break;
 		}
+		
+		if (RuleB(Pets, IsLoSRequired) && !CheckLosFN(target) && !mypet->CheckLosFN(target)) {
+			MessageString(Chat::Red,CANT_SEE_TARGET);
+			break;
+		}
 
 		if (!mypet->IsAttackAllowed(GetTarget())) {
 			mypet->SayString(this, NOT_LEGAL_TARGET);
@@ -10494,7 +10508,10 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 					SetPetCommandState(PET_BUTTON_REGROUP, 0);
 				}
 
-                mypet->SetPetFeigned(false);
+				// fix GUI sit button to be unpressed and stop sitting regen
+				SetPetCommandState(PET_BUTTON_SIT, 0);
+				mypet->SetAppearance(eaStanding);
+				mypet->SetPetFeigned(false);
 
 				zone->AddAggroMob();
 				mypet->AddToHateList(GetTarget(), 1, 0, true, false, false, SPELL_UNKNOWN, true);
@@ -10556,8 +10573,13 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 
 		if ((mypet->GetPetType() == petAnimation && aabonuses.PetCommands[PetCommand]) || mypet->GetPetType() != petAnimation) {
 			if (mypet->IsNPC()) {
+
+				// Set Sit button to unpressed - send stand anim/end hpregen
+				SetPetCommandState(PET_BUTTON_SIT, 0);
+				mypet->SendAppearancePacket(AT_Anim, ANIM_STAND);
+				mypet->SetPetFeigned(false);
+
 				mypet->SayString(this, Chat::PetResponse, PET_GUARDINGLIFE);
-                mypet->SetPetFeigned(false);
 				mypet->SetPetOrder(SPO_Guard);
 				mypet->CastToNPC()->SaveGuardSpot(mypet->GetPosition());
 				if (!mypet->GetTarget()) // want them to not twitch if they're chasing something down
@@ -10575,9 +10597,12 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 
 		if ((mypet->GetPetType() == petAnimation && aabonuses.PetCommands[PetCommand]) || mypet->GetPetType() != petAnimation) {
 			mypet->SayString(this, Chat::PetResponse, PET_FOLLOWING);
-            mypet->SetPetFeigned(false);
 			mypet->SetPetOrder(SPO_Follow);
+
+			// fix GUI sit button to be unpressed - send stand anim/end hpregen
+			SetPetCommandState(PET_BUTTON_SIT, 0);
 			mypet->SendAppearancePacket(AT_Anim, ANIM_STAND);
+
 			if (mypet->IsPetStop()) {
 				mypet->SetPetStop(false);
 				SetPetCommandState(PET_BUTTON_STOP, 0);
@@ -10619,9 +10644,13 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 
 		if ((mypet->GetPetType() == petAnimation && aabonuses.PetCommands[PetCommand]) || mypet->GetPetType() != petAnimation) {
 			mypet->SayString(this, Chat::PetResponse, PET_GUARDME_STRING);
-            mypet->SetPetFeigned(false);
 			mypet->SetPetOrder(SPO_Follow);
+
+			// Set Sit button to unpressed - send stand anim/end hpregen
+			SetPetCommandState(PET_BUTTON_SIT, 0);
 			mypet->SendAppearancePacket(AT_Anim, ANIM_STAND);
+			mypet->SetPetFeigned(false);
+
 			if (mypet->IsPetStop()) {
 				mypet->SetPetStop(false);
 				SetPetCommandState(PET_BUTTON_STOP, 0);
@@ -10658,7 +10687,8 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 
 		if ((mypet->GetPetType() == petAnimation && aabonuses.PetCommands[PetCommand]) || mypet->GetPetType() != petAnimation) {
 			mypet->SayString(this, Chat::PetResponse, PET_SIT_STRING);
-            mypet->SetPetFeigned(false);
+			SetPetCommandState(PET_BUTTON_SIT, 0);
+			mypet->SetPetFeigned(false);
 			mypet->SetPetOrder(SPO_Follow);
 			mypet->SendAppearancePacket(AT_Anim, ANIM_STAND);
 		}
@@ -10669,7 +10699,8 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 
 		if ((mypet->GetPetType() == petAnimation && aabonuses.PetCommands[PetCommand]) || mypet->GetPetType() != petAnimation) {
 			mypet->SayString(this, Chat::PetResponse, PET_SIT_STRING);
-            mypet->SetPetFeigned(false);
+			SetPetCommandState(PET_BUTTON_SIT, 1);
+			mypet->SetPetFeigned(false);
 			mypet->SetPetOrder(SPO_Sit);
 			mypet->SetRunAnimSpeed(0);
 			if (!mypet->UseBardSpellLogic())	//maybe we can have a bard pet
@@ -13253,7 +13284,7 @@ void Client::Handle_OP_ShopPlayerBuy(const EQApplicationPacket *app)
 
 	if ((RuleB(Character, EnableDiscoveredItems)))
 	{
-		if (!GetGM() && !IsDiscovered(item_id))
+		if (!IsDiscovered(item_id))
 			DiscoverItem(item_id);
 	}
 

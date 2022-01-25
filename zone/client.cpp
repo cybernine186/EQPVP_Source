@@ -4862,6 +4862,13 @@ bool Client::IsDiscovered(uint32 itemid) {
 
 void Client::DiscoverItem(uint32 itemid) {
 
+	if (Admin() >= AccountStatus::Guide)
+		return;
+
+	if (!IsDiscovered(itemid))
+		return;
+
+
 	std::string query = StringFormat("INSERT INTO discovered_items "
 									"SET item_id = %lu, char_name = '%s', "
 									"discovered_date = UNIX_TIMESTAMP(), account_status = %i",

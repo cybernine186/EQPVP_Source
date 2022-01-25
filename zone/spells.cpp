@@ -820,94 +820,6 @@ bool Mob::CheckFizzle(uint16 spell_id)
 	return(true);
 }
 
-/*
-bool Client::CheckFizzle(uint16 spell_id)
-{
-	// GMs don't fizzle
-	if (GetGM()) return(true);
-
-	uint8 no_fizzle_level = 0;
-
-	//Live AA - Spell Casting Expertise, Mastery of the Past
-	no_fizzle_level = aabonuses.MasteryofPast + itembonuses.MasteryofPast + spellbonuses.MasteryofPast;
-
-	if (spells[spell_id].classes[GetClass()-1] < no_fizzle_level)
-		return true;
-
-	//is there any sort of focus that affects fizzling?
-
-	int par_skill;
-	int act_skill;
-
-	par_skill = spells[spell_id].classes[GetClass()-1] * 5 - 10;//IIRC even if you are lagging behind the skill levels you don't fizzle much
-	if (par_skill > 235)
-		par_skill = 235;
-
-	par_skill += spells[spell_id].classes[GetClass()-1]; // maximum of 270 for level 65 spell
-
-	act_skill = GetSkill(spells[spell_id].skill);
-	act_skill += GetLevel(); // maximum of whatever the client can cheat
-	act_skill += itembonuses.adjusted_casting_skill + spellbonuses.adjusted_casting_skill + aabonuses.adjusted_casting_skill;
-	LogSpells("Adjusted casting skill: [{}]+[{}]+[{}]+[{}]+[{}]=[{}]", GetSkill(spells[spell_id].skill), GetLevel(), itembonuses.adjusted_casting_skill, spellbonuses.adjusted_casting_skill, aabonuses.adjusted_casting_skill, act_skill);
-
-	//spell specialization
-	float specialize = GetSpecializeSkillValue(spell_id);
-	if(specialize > 0) {
-		switch(GetAA(aaSpellCastingMastery)){
-		case 1:
-			specialize = specialize * 1.05;
-			break;
-		case 2:
-			specialize = specialize * 1.15;
-			break;
-		case 3:
-			specialize = specialize * 1.3;
-			break;
-		}
-		if(((specialize/6.0f) + 15.0f) < zone->random.Real(0, 100)) {
-			specialize *= SPECIALIZE_FIZZLE / 200.0f;
-		} else {
-			specialize = 0.0f;
-		}
-	}
-
-	// == 0 --> on par
-	// > 0 --> skill is lower, higher chance of fizzle
-	// < 0 --> skill is better, lower chance of fizzle
-	// the max that diff can be is +- 235
-	float diff = par_skill + static_cast<float>(spells[spell_id].basediff) - act_skill;
-
-	// if you have high int/wis you fizzle less, you fizzle more if you are stupid
-	if(GetClass() == BARD)
-	{
-		diff -= (GetCHA() - 110) / 20.0;
-	}
-	else if (GetCasterClass() == 'W')
-	{
-		diff -= (GetWIS() - 125) / 20.0;
-	}
-	else if (GetCasterClass() == 'I')
-	{
-		diff -= (GetINT() - 125) / 20.0;
-	}
-
-	// base fizzlechance is lets say 5%, we can make it lower for AA skills or whatever
-	float basefizzle = 10;
-	float fizzlechance = basefizzle - specialize + diff / 5.0;
-
-	// always at least 1% chance to fail or 5% to succeed
-	fizzlechance = fizzlechance < 1 ? 1 : (fizzlechance > 95 ? 95 : fizzlechance);
-
-	float fizzle_roll = zone->random.Real(0, 100);
-
-	LogSpells("Check Fizzle [{}] spell [{}] fizzlechance: [{}]  diff: [{}] roll: [{}]", GetName(), spell_id, fizzlechance, diff, fizzle_roll);
-
-	if(fizzle_roll > fizzlechance)
-		return(true);
-	return(false);
-}
-*/
-
 bool Client::CheckFizzle(uint16 spell_id)
 {
 	// GMs don't fizzle
@@ -1220,6 +1132,18 @@ void Mob::CastedSpellFinished(uint16 spell_id, uint32 target_id, CastingSlot slo
 		LogSpells("Casting of [{}] canceled: invalid spell id", spell_id);
 		InterruptSpell();
 		return;
+	}
+	if(IsFeared()){ //cannot finish spells while feared.
+		InterruptSpell();
+		return;
+	}
+
+	if (IsDetrimentalSpell(spell_id) && spells[spell_id].range == 300) { //prevents bolt spells (300 range) from nuking the caster if the target zones or dies before spell finish.
+		target = entity_list.GetMob(target_id);
+		if (target == nullptr) {
+			InterruptSpell(spell_id);
+			return;
+		}
 	}
 
 	// prevent rapid recast - this can happen if somehow the spell gems
@@ -1639,14 +1563,11 @@ void Mob::CastedSpellFinished(uint16 spell_id, uint32 target_id, CastingSlot slo
 	// at this point the spell has successfully been cast
 	//
 
+	std::string export_string = fmt::format("{}", spell_id);
 	if(IsClient()) {
-		char temp[64];
-		sprintf(temp, "%d", spell_id);
-		parse->EventPlayer(EVENT_CAST, CastToClient(), temp, 0);
+		parse->EventPlayer(EVENT_CAST, CastToClient(), export_string, 0);
 	} else if(IsNPC()) {
-		char temp[64];
-		sprintf(temp, "%d", spell_id);
-		parse->EventNPC(EVENT_CAST, CastToNPC(), nullptr, temp, 0);
+		parse->EventNPC(EVENT_CAST, CastToNPC(), nullptr, export_string, 0);
 	}
 
 	if(bard_song_mode)
@@ -1680,17 +1601,13 @@ void Mob::CastedSpellFinished(uint16 spell_id, uint32 target_id, CastingSlot slo
 			SetMana(GetMana());
 
 			// skills
-		
-			if (slot != CastingSlot::Item && slot != CastingSlot::PotionBelt)
-			{
-				if (EQ::skills::IsCastingSkill(spells[spell_id].skill) && inventory_slot == 0xFFFFFFFF) {
-					c->CheckIncreaseSkill(spells[spell_id].skill, nullptr);
+			if (EQ::skills::IsCastingSkill(spells[spell_id].skill) && ((IsFromItem  && RuleB(Character, SkillUpFromItems)) || !IsFromItem)) {
+				c->CheckIncreaseSkill(spells[spell_id].skill, nullptr);
 
-					// increased chance of gaining channel skill if you regained concentration
-					c->CheckIncreaseSkill(EQ::skills::SkillChanneling, nullptr, regain_conc ? 5 : 0);
+				// increased chance of gaining channel skill if you regained concentration
+				c->CheckIncreaseSkill(EQ::skills::SkillChanneling, nullptr, regain_conc ? 5 : 0);
 
-					c->CheckSpecializeIncrease(spell_id);
-				}
+				c->CheckSpecializeIncrease(spell_id);
 			}
 		}
 	}
@@ -1828,8 +1745,12 @@ bool Mob::DetermineSpellTargets(uint16 spell_id, Mob *&spell_target, Mob *&ae_ce
 
 		case ST_TargetOptional:
 		{
-			if(!spell_target)
-				spell_target = this;
+			if (!spell_target)
+			{
+				LogSpells("Mob::DetermineSpellTargets(): Spell [{}], canceled: invalid target (normal)", spell_id);
+				MessageString(Chat::Red, SPELL_NEED_TAR);
+				return false;	// can't cast these unless we have a target
+			}
 			CastAction = SingleTarget;
 			break;
 		}
@@ -2368,9 +2289,7 @@ bool Mob::SpellFinished(uint16 spell_id, Mob *spell_target, CastingSlot slot, ui
 	//determine the type of spell target we have
 	CastAction_type CastAction;
 	if(!DetermineSpellTargets(spell_id, spell_target, ae_center, CastAction, slot, isproc))
-	{
 		return(false);
-	}
 
 	LogSpells("Spell [{}]: target type [{}], target [{}], AE center [{}]", spell_id, CastAction, spell_target?spell_target->GetName():"NONE", ae_center?ae_center->GetName():"NONE");
 
