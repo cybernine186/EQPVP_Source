@@ -42,6 +42,8 @@ namespace DiscordBot
     case Channel::OOC:
       path = OOCChannel;
       break;
+    case Channel::WorldEmote:
+      path = WorldEmoteChannel;
     default:
       return; // no valid channel, dont send http
     }
