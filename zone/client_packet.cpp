@@ -1693,6 +1693,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 		hp_flop_packet_client->spawn_id = GetID();
 		hp_flop_packet_client->max_hp   = std::min(GetMaxHP(), 2147483646);
 
+		flop_client_packet->priority = 6;
 		FastQueuePacket(&flop_client_packet);
 		/// naez TODONT
 	}
