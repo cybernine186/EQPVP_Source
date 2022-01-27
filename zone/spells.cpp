@@ -229,8 +229,7 @@ bool Mob::CastSpell(uint16 spell_id, uint16 target_id, CastingSlot slot,
 		return(false);
 	}
 
-	if (spellbonuses.NegateIfCombat)
-		BuffFadeByEffect(SE_NegateIfCombat);
+	CommonBreakInvisibleFromCombat(); // break mobs (pets) and dont trust clients to cancel all the other ones on their own
 
 	if(IsClient() && GetTarget() && IsHarmonySpell(spell_id))
 	{

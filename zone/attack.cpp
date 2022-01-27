@@ -1465,6 +1465,8 @@ void Mob::DoAttack(Mob *other, DamageHitInfo &hit, ExtraAttackOptions *opts)
 		return;
 	LogCombat("[{}]::DoAttack vs [{}] base [{}] min [{}] offense [{}] tohit [{}] skill [{}]", GetName(),
 		other->GetName(), hit.base_damage, hit.min_damage, hit.offense, hit.tohit, hit.skill);
+	
+	CommonBreakInvisibleFromCombat(); // pets break invis, but not our Scale of Wolf
 
 	// check to see if we hit..
 	if (other->AvoidDamage(this, hit)) {
@@ -5579,6 +5581,8 @@ void Client::DoAttackRounds(Mob *target, int hand, bool IsFromSpell, bool target
 {
 	if (!target)
 		return;
+	
+	CommonBreakInvisibleFromCombat(); // don't trust client-side to break them
 
 	// Sit Damage
 	if (target->IsClient())
