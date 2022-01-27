@@ -87,6 +87,7 @@ public:
 	void	MemberZoned(Mob* removemob);
 	inline	bool IsLeader(Mob* leadertest) { return leadertest==leader; };
 	uint8	GroupCount();
+	uint8	GroupCountInZone();
 	uint32	GetHighestLevel();
 	uint32	GetLowestLevel();
 	void	QueuePacket(const EQApplicationPacket *app, bool ack_req = true);

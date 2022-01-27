@@ -1820,7 +1820,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 						if (group != 0)
 						{
-							uint8 gcount = group->GroupCount();
+							uint8 gcount = group->GroupCountInZone();
 							int grp_pvp_points = ceil(pvp_points / gcount);
 
 							if (pvp_points >= 1 && grp_pvp_points < 1)
