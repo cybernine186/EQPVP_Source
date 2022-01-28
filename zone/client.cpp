@@ -9856,15 +9856,12 @@ bool Client::CanPvP(Client *c) {
 	if(GetPVP() == false || c->GetPVP() == false)
 		return false;
 
-	// Shadowrest and Bazaar no PvP period
-	if (zone->GetZoneID() == 187)
+	// Shadowrest and Bazaar and Misfits no PvP period
+	if (zone->GetZoneID() == 187 || zone->GetZoneID() == 151 || zone->GetZoneID() == 420)
 		return false;
 
 	Log(Logs::General, Logs::Debug, "CanPVP ZoneID: %d", zone->GetZoneID());
 	Log(Logs::General, Logs::Debug, "CanPVP ZoneSN: %s", zone->GetShortName());
-
-	if (zone->GetZoneID() == 151)
-		return false;
 /*
 	if((database.GetCharacterFFATime(c->CharacterID()) != 0) && ((std::time(0) - database.GetCharacterFFATime(c->CharacterID())) <= 300)) {
 		return true;
