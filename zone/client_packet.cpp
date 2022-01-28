@@ -4870,6 +4870,24 @@ void Client::Handle_OP_Consider(const EQApplicationPacket *app)
 	if (tmob == 0)
 		return;
 
+	if (tmob->IsClient())
+	{
+		auto pvper = tmob->CastToClient();
+		if (CanPvP(pvper))
+		{
+			// skip all the bullshit below, and display white con with meme
+			if (GuildID() == pvper->GuildID())
+			{
+				Message(Chat::White, "%s regards you as an ally -- Get ready for PvP, get buffed.", tmob->GetCleanName());
+			}
+			else
+			{
+				Message(Chat::White, "%s glares at you threateningly -- Get ready for PvP, get buffed.", tmob->GetCleanName());
+			}
+			return;
+		}
+	}
+
 	if (tmob->GetClass() == LDON_TREASURE)
 	{
 		Message(Chat::Yellow, "%s", tmob->GetCleanName());
