@@ -1134,6 +1134,17 @@ uint8 Group::GroupCount() {
 	return MemberCount;
 }
 
+uint8 Group::GroupCountInZone() {
+	uint8 membercount = 0;
+	for (uint8 i = 0; i < MAX_GROUP_MEMBERS; ++i) {
+		// Don't split with Mercs or Bots
+		if (members[i] != nullptr && members[i]->IsClient()) {
+			++membercount;
+		}
+	}
+	return membercount;
+}
+
 uint32 Group::GetHighestLevel()
 {
 	uint32 level = 1;
