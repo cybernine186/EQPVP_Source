@@ -1686,7 +1686,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 		FastQueuePacket(&outapp);
 		
 		/// naez TODO: reset HP with OP_PlayerProfile instead
-		auto flop_client_packet     = new EQApplicationPacket(OP_HPUpdate, sizeof(SpawnHPUpdate_Struct));
+		/*auto flop_client_packet     = new EQApplicationPacket(OP_HPUpdate, sizeof(SpawnHPUpdate_Struct));
 		auto *hp_flop_packet_client = (SpawnHPUpdate_Struct *) flop_client_packet->pBuffer;
 
 		hp_flop_packet_client->cur_hp = std::min(GetHP(), 2147483646);
@@ -1694,7 +1694,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 		hp_flop_packet_client->max_hp   = std::min(GetMaxHP(), 2147483646);
 
 		flop_client_packet->priority = 6;
-		FastQueuePacket(&flop_client_packet);
+		FastQueuePacket(&flop_client_packet); */
 		/// naez TODONT
 	}
 
@@ -1808,6 +1808,24 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	outapp->priority = 6;
 	QueuePacket(outapp);
 	safe_delete(outapp);
+	
+	
+	
+	if(!fake)
+	{
+		auto flop_client_packet     = new EQApplicationPacket(OP_HPUpdate, sizeof(SpawnHPUpdate_Struct));
+		auto *hp_flop_packet_client = (SpawnHPUpdate_Struct *) flop_client_packet->pBuffer;
+
+		hp_flop_packet_client->cur_hp = std::min(GetHP(), 2147483646);
+		hp_flop_packet_client->spawn_id = GetID();
+		hp_flop_packet_client->max_hp   = std::min(GetMaxHP(), 2147483646);
+
+		flop_client_packet->priority = 6;
+		FastQueuePacket(&flop_client_packet);
+		safe_delete(flop_client_packet);
+	}
+	
+	
 
 	if (ClientVersion() >= EQ::versions::ClientVersion::RoF) {
 		Handle_Connect_OP_ReqNewZone(nullptr);
