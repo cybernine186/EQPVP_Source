@@ -2206,7 +2206,7 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 		return false;
 	}
 
-	int passed = 0;
+	int failed = 0;
 
 	// Cycle thru every checksum
 	for (auto row = results.begin(); row != results.end(); ++row) {
@@ -2222,48 +2222,48 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 			if (OP_World_Client_CRC1_Current == checksum)
 			{
 				LogInfo("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC1_Current, account_id, accountname);
-				passed++;
 				continue;
 			}
 			LogInfo("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC1_Current, account_id, accountname);
+			failed++;
 			break;
 		case 2: // OP_World_Client_CRC2
 			if (OP_World_Client_CRC2_Current == checksum)
 			{
 				LogInfo("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC2_Current, account_id, accountname);
-				passed++; 
 				continue;
 			}
 			LogInfo("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC2_Current, account_id, accountname);
+			failed++;
 			break;
 		case 3: // OP_World_Client_CRC3
 			if (OP_World_Client_CRC3_Current == checksum)
 			{
 				LogInfo("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC3_Current, account_id, accountname);
-				passed++; 
 				continue;
 			}
 			LogInfo("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC3_Current, account_id, accountname);
+			failed++;
 			break;
 
 		case 4: // Anticheat
 			if (AntiCheatChecksum == checksum)
 			{
 				LogInfo("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, AntiCheatChecksum, account_id, accountname);
-				passed++; 
 				continue;
 			}
 			LogInfo("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, AntiCheatChecksum, account_id, accountname);
+			failed++;
 			break;
 
 		case 5: // AnticheatFile
 			if (AntiCheatFileChecksum == checksum)
 			{
 				LogInfo("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, AntiCheatFileChecksum, account_id, accountname);
-				passed++;
 				continue;
 			}
 			LogInfo("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, AntiCheatFileChecksum, account_id, accountname);
+			failed++;
 			break;
 		}
 	}
@@ -2273,19 +2273,18 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 
 	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
 	{
-		LogInfo("ChecksumVerificationFinal(): Client Passed with GM Status and [{}] File Validations, Account ID [{}], Account Name [{}]", passed, account_id, accountname);
+		LogInfo("ChecksumVerificationFinal(): Client Passed with GM Status and [{}] File Validations, Account ID [{}], Account Name [{}]", failed, account_id, accountname);
 		return true;
 	}
 
-	// Client passed all 4 validations
-	if (passed >= 4)
-	{
-		LogInfo("ChecksumVerificationFinal(): Client Passed File Validations. Account ID [{}], Account Name [{}]", passed, account_id, accountname); 
-		return true;
+	// Client failed 1 or more checksum validations
+	if (failed > 0) {
+		LogInfo("ChecksumVerificationFinal(): Client Failed [{}] File Validations. Account ID [{}], Account Name [{}]", failed, account_id, accountname);
+		return false;
 	}
 
-	LogInfo("ChecksumVerificationFinal(): Client Failed [{}] File Validations. Account ID [{}], Account Name [{}]", passed, account_id, accountname);
-	return false;
+	LogInfo("ChecksumVerificationFinal(): Client Passed File Validations. Account ID [{}], Account Name [{}]", failed, account_id, accountname);
+	return true;
 }
 
 bool Client::ProcessChecksumPacket(uint32 account_id, const char* accountname, const EQApplicationPacket* app)
