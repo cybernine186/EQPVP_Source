@@ -6,7 +6,7 @@
 
 namespace DiscordBot
 {
-  constexpr char BotAuthorization[] = "Bot OTMzOTM5NTYyMjI3NTkzMjM2.Yeo0_w.SHgQ3UQtPcPmT2WGmLSr_DVcUN4";
+  constexpr char BotAuthorization[] = "Bot OTMzOTM5NTYyMjI3NTkzMjM2.Yeo0_w.Wg6eiljIbtBkBnqqZxEFEe8ejnA";
   constexpr char UserAgent[] = "PoDBot (http://vztz.org, v0.1)";
   constexpr char YellowTextChannel[] = "/api/channels/934658253902708736/messages";
   constexpr char ItemDiscoveryChannel[] = "/api/channels/934658203189395486/messages";
