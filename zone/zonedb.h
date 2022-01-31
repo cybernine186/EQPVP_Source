@@ -459,8 +459,6 @@ public:
 	void		UpdateRespawnTime(uint32 id, uint16 instance_id,uint32 timeleft);
 	uint32		GetSpawnTimeLeft(uint32 id, uint16 instance_id);
 	void		UpdateSpawn2Status(uint32 id, uint8 new_status);
-	bool		CheckRaidSpawn(uint32 sid); // see if spawn2 is affected by NewVariance system
-	void		SetRaidSpawnTime(uint32 sid, uint32 length, uint32 type = 0); // add new spawn time to table for known timers
 
 	/* Grids/Paths  */
 	uint32		GetFreeGrid(uint16 zoneid);

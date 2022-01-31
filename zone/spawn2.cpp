@@ -105,95 +105,21 @@ Spawn2::~Spawn2()
 {
 }
 
-uint32 Spawn2::resetTimer(int type)
+uint32 Spawn2::resetTimer()
 {
 	uint32 rspawn = respawn_ * 1000;
-	
-	if (RuleB(NPC, NewVariance))
-	{
-		bool raidmob = false;
-		raidmob = database.CheckRaidSpawn(spawn2_id);
-		
-		if (raidmob)
-		{
-			if (spawn2_id == 368250) // Drusella exceptions
-				type = 3;
-			if (type == 1)
-			{
-				uint32 less = zone->random.Int(0, RuleI(World, JerianceWindow));
-				rspawn -= (less * 1000);
-			}
-			else if (type == 2)
-			{
-				// primetime jeriance
-					
-				timeval tv;
-				gettimeofday(&tv, nullptr);
-				uint32 current_time = tv.tv_sec;
-				
-				bool primetimespawn = false;
-				
-				while (!primetimespawn)
-				{
-					uint32 less = zone->random.Int(0, RuleI(World, JerianceWindow));
-					uint32 newrspawn = respawn_ - less;
-					uint32 spawntime =  current_time + newrspawn;
-					uint32 timeofday = spawntime % 86400;
 
-					if (timeofday <= 14400)
-					{
-						rspawn = newrspawn * 1000;
-						primetimespawn = true;
-					}
-				}
-			}
-			else if (type == 3)
-			{
-				// fixed static
-				// do nothing
-			}
-			else if (type == 4)
-			{
-				// small variance unknown
-				if (variance_ != 0) {
-					int var_over_2 = (variance_ * 1000) / 2;
-					rspawn = zone->random.Int(rspawn - var_over_2, rspawn + var_over_2);
+	if (variance_ != 0) {
+		int var_over_2 = (variance_ * 1000) / 2;
+		rspawn = zone->random.Int(rspawn - var_over_2, rspawn + var_over_2);
 
-					//put a lower bound on it, not a lot of difference below 100, so set that as the bound.
-					if(rspawn < 100)
-						rspawn = 100;
-				}
-			}
-			else
-			{
-				// do nothing
-			}
-		}
-		else
-		{
-			if (variance_ != 0) {
-				int var_over_2 = (variance_ * 1000) / 2;
-				rspawn = zone->random.Int(rspawn - var_over_2, rspawn + var_over_2);
-
-				//put a lower bound on it, not a lot of difference below 100, so set that as the bound.
-				if(rspawn < 100)
-					rspawn = 100;
-			}
-		}
+		//put a lower bound on it, not a lot of difference below 100, so set that as the bound.
+		if(rspawn < 100)
+			rspawn = 100;
 	}
-	else
-	{
-		if (variance_ != 0) {
-			int var_over_2 = (variance_ * 1000) / 2;
-			rspawn = zone->random.Int(rspawn - var_over_2, rspawn + var_over_2);
 
-			//put a lower bound on it, not a lot of difference below 100, so set that as the bound.
-			if(rspawn < 100)
-				rspawn = 100;
-		}
-	}
-	
 	return (rspawn);
+
 }
 
 uint32 Spawn2::despawnTimer(uint32 despawn_timer)
@@ -481,44 +407,9 @@ void Spawn2::ForceDespawn()
 void Spawn2::DeathReset(bool realdeath)
 {
 	//get our reset based on variance etc and store it locally
-	uint32 cur = 0;
-	
-	uint32 jeriancetype = 0;
-	bool raidmob = false;
-
-	if (RuleB(NPC, NewVariance))
-	{
-		raidmob = database.CheckRaidSpawn(spawn2_id);
-		if (raidmob)
-		{
-			uint32 myroll = zone->random.Int(1, 100);
-			if (myroll <= 30)
-				jeriancetype = 1;
-			else if (myroll <= 80)
-				jeriancetype = 2;
-			else if (myroll <= 90)
-				jeriancetype = 3;
-			else
-				jeriancetype = 4;
-			
-			cur = resetTimer(jeriancetype);
-		}
-		else
-			cur = resetTimer();
-	}
-	else
-	{
-		cur = resetTimer();
-	}
-	
+	uint32 cur = resetTimer();
 	//set our timer to our reset local
 	timer.Start(cur);
-	
-	if (RuleB(NPC, NewVariance))
-	{
-		if (raidmob)
-			database.SetRaidSpawnTime(spawn2_id, cur / 1000, jeriancetype);
-	}
 
 	//zero out our NPC since he is now gone
 	npcthis = nullptr;

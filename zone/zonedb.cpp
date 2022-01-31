@@ -5679,27 +5679,6 @@ uint8 ZoneDatabase::GetZoneLockoutTime(uint32 zone_id)
 	return atoi(row[0]);
 }
 
-bool ZoneDatabase::CheckRaidSpawn(uint32 sid)
-{
-	std::string query = StringFormat("SELECT id FROM raid_spawns WHERE id = %u", sid);
-	auto results = QueryDatabase(query);
-
-	if (results.RowCount() != 0)
-	{
-		return true;
-	}
-	else
-	{
-		return false;
-	}
-}
-
-void ZoneDatabase::SetRaidSpawnTime(uint32 sid, uint32 length, uint32 type)
-{
-	std::string query = StringFormat("UPDATE raid_spawns SET time = NOW() + INTERVAL %u SECOND, type = %u WHERE id = %u", length - 4*3600, type, sid);
-	QueryDatabase(query);
-}
-
 std::string ZoneDatabase::GetGuildName(std::string character)
 {
 	std::string query = StringFormat("SELECT id FROM character_data WHERE name = '%s'", character.c_str());
