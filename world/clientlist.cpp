@@ -277,7 +277,6 @@ void ClientList::DisconnectByIP(uint32 iIP) {
 				safe_delete(pack);
 			}
 			countCLEIPs->SetOnline(CLE_Status::Offline);
-			database.SetOnline(countCLEIPs->name(), 0);
 			iterator.RemoveCurrent();
 		}
 		iterator.Advance();
@@ -307,7 +306,6 @@ void ClientList::DisconnectCLE(ClientListEntry* entry) {
 				safe_delete(pack);
 			}
 			countCLEIPs->SetOnline(CLE_Status::Offline);
-			database.SetOnline(countCLEIPs->name(), 0);
 			iterator.RemoveCurrent();
 		}
 		iterator.Advance();

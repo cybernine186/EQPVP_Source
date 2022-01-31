@@ -1654,11 +1654,6 @@ void Database::SetLFG(uint32 CharID, bool LFG) {
 	QueryDatabase(query);
 }
 
-void Database::SetOnline(const char* name, bool online) { 
-	std::string query = StringFormat("update `character_data` SET `is_online` = %i WHERE `name` = '%s'",online, name);
-	QueryDatabase(query); 
-}
-
 void Database::SetFirstLogon(uint32 CharID, uint8 firstlogon) {
 	std::string query = StringFormat( "UPDATE `character_data` SET `firstlogon` = %i WHERE `id` = %i",firstlogon, CharID);
 	QueryDatabase(query);

@@ -274,7 +274,6 @@ public:
 	void	SetFirstLogon(uint32 CharID, uint8 firstlogon);
 	void	SetLFG(uint32 CharID, bool LFG);
 	void	SetLFP(uint32 CharID, bool LFP);
-	void	SetOnline(const char* char_name, bool online);
 	void	SetLoginFlags(uint32 CharID, bool LFP, bool LFG, uint8 firstlogon);
 
 	int		CountInvSnapshots();
