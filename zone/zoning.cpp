@@ -977,6 +977,9 @@ void Client::LoadZoneFlags() {
 		Mob * mypet = GetPet();
 		if (mypet)
 		{
+			if (mypet->GetID() == 598 && RuleB(RoZ, EpicPetDieOnZone)) {
+				mypet->Kill();
+				}
 			if (mypet->GetHP() > mypet->GetMaxHP() * RuleI(RoZ, PetZoneHP) / 100)
 			{
 				mypet->SetHP(mypet->GetMaxHP() * RuleI(RoZ, PetZoneHP) / 100);
