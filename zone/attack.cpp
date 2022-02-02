@@ -1037,14 +1037,12 @@ int Mob::offense(EQ::skills::SkillType skill)
 double Mob::RollD20(int offense, int mitigation)
 {
 	static double mods[] = {
-		0.1, 0.2, 0.3, 0.4, 0.5,
-		0.6, 0.7, 0.8, 0.9, 1.0,
-		1.1, 1.2, 1.3, 1.4, 1.5,
+		 1.0, 1.1, 1.2, 1.3, 1.4, 1.5,
 		1.6, 1.7, 1.8, 1.9, 2.0
 	};
 
 	if (IsClient() && CastToClient()->IsSitting())
-		return mods[19];
+		return mods[10];
 
 	auto atk_roll = zone->random.Roll0(offense + 5);
 	auto def_roll = zone->random.Roll0(mitigation + 5);
@@ -1097,7 +1095,7 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 
 	auto roll = RollD20(hit.offense, mitigation);
 	if (defender->IsNPC() && (attacker->IsClient() || attacker->IsPet())) {
-		roll = std::max(0.9, roll);
+		roll = std::max(2.0, roll);
 	}
 	if (IsClient() && CastToClient()->IsSitting()) {
 		roll = 2;
