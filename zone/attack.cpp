@@ -1037,14 +1037,12 @@ int Mob::offense(EQ::skills::SkillType skill)
 double Mob::RollD20(int offense, int mitigation)
 {
 	static double mods[] = {
-		0.1, 0.2, 0.3, 0.4, 0.5,
-		0.6, 0.7, 0.8, 0.9, 1.0,
-		1.1, 1.2, 1.3, 1.4, 1.5,
+		 1.0, 1.1, 1.2, 1.3, 1.4, 1.5,
 		1.6, 1.7, 1.8, 1.9, 2.0
 	};
 
 	if (IsClient() && CastToClient()->IsSitting())
-		return mods[19];
+		return mods[10];
 
 	auto atk_roll = zone->random.Roll0(offense + 5);
 	auto def_roll = zone->random.Roll0(mitigation + 5);
@@ -1097,15 +1095,14 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 
 	auto roll = RollD20(hit.offense, mitigation);
 	if (defender->IsNPC() && (attacker->IsClient() || attacker->IsPet())) {
-		roll = std::max(0.9, roll);
+		roll = std::max(2.0, roll);
 	}
 	if (IsClient() && CastToClient()->IsSitting()) {
-		roll = 2;
+		roll = std::max(2.0, roll);
 	}
 	// +0.5 for rounding, min to 1 dmg
 	// Str bonus
 	double str_bonus_damage = (((attacker->GetSTR() <= 255 ? attacker->GetSTR() : 255) / 25) * (attacker->GetLevel() / 60));
-	str_bonus_damage = 0;
 	if (attacker->IsClient()) {
 		hit.damage_done = std::max(static_cast<int>(roll * static_cast<double>(hit.base_damage) + 0.5 + str_bonus_damage), 1);
 	}
@@ -1594,7 +1591,13 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 			zone->m_pvpstatinterface->OverDamage(other->GetCleanName(), GetCleanName(), damage - GetHP());
 		}
 	}
-
+	if (RuleB(RoZ, AntiFriendlyFire)) {
+		if (other->IsClient() && other != this) {
+			if (other->CastToClient()->IsInAGuild() && other->CastToClient()->IsInGuild(this->CastToClient()->GuildID()) || other->CastToClient()->IsGrouped() && other->CastToClient()->GetGroup() == this->GetGroup()) {
+				damage = 1;
+			}
+		}
+	}
 	//do a majority of the work...
 	CommonDamage(other, damage, spell_id, attack_skill, avoidable, buffslot, iBuffTic, special);
 	SendHPUpdate();
@@ -2720,7 +2723,17 @@ void Mob::AddToHateList(Mob* other, uint32 hate /*= 0*/, int32 damage /*= 0*/, b
 	Mob* myowner = this->GetOwner();
 	Mob* targetmob = this->GetTarget();
 	bool on_hatelist = CheckAggro(other);
-
+	if (RuleB(RoZ, AntiFriendlyFire)) {
+		if (this->IsPet()) {
+			if (other && other->IsPet())
+				if (owner->IsClient() && myowner->IsClient())
+					if (owner->CastToClient()->IsInAGuild() && myowner->CastToClient()->IsInAGuild() && owner->CastToClient()->IsInGuild(myowner->CastToClient()->GuildID()) || owner->CastToClient()->IsGrouped() && myowner->CastToClient()->IsGrouped() && owner->CastToClient()->GetGroup() == myowner->CastToClient()->GetGroup())
+						return;
+			if (other && other->IsClient())
+				if (other->CastToClient()->IsInAGuild() && myowner->CastToClient()->IsInAGuild() && other->CastToClient()->IsInGuild(myowner->CastToClient()->GuildID()) || other->CastToClient()->IsGrouped() && myowner->CastToClient()->IsGrouped() && other->CastToClient()->GetGroup() == myowner->CastToClient()->GetGroup())
+					return;
+		}
+	}
 	if (other) {
 		AddRampage(other);
 		if (on_hatelist) { // odd reason, if you're not on the hate list, subtlety etc don't apply!
@@ -6106,7 +6119,7 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 				dmg += weapon->BaneDmgRaceAmt;
 		}
 
-		if (slot == EQ::invslot::slotRange && EQ::invslot::slotAmmo)
+		if (slot == EQ::invslot::slotRange && EQ::invslot::slotAmmo && CastToClient()->GetClass() == RANGER)
 		{
 			dmg += GetBaseDamage2(defender, EQ::invslot::slotAmmo);
 		}
@@ -6688,6 +6701,7 @@ bool Mob::TryFinishingBlow2(Mob *defender, EQ::skills::SkillType skillinuse, uin
 // For reference, NPC damage is: minHit = DB + DI*1; maxHit = DB + DI*20.  Clients do the same, but get a multiplier after it
 int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType skill)
 {
+	double str_bonus_damage = (((this->GetSTR() <= 255 ? this->GetSTR() : 255) / 25) * (this->GetLevel() / 60));
 	if (!defender || !baseDamage)
 		return 0;
 
@@ -6701,7 +6715,8 @@ int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType sk
 	int roll = RollD202(offense, defender->GetMitigation());
 
 	if (defender->IsClient() && defender->CastToClient()->sitting_for_attack)
-		roll = 20;
+		
+		roll = 20 + str_bonus_damage;
 
 	// SE_MinDamageModifier[186] for disciplines: Fellstrike, Innerflame, Duelist, Bestial Rage
 	// min hit becomes 4 x weapon damage + 1 x damage bonus
@@ -7344,6 +7359,7 @@ void Mob::TryCriticalHit2(Mob *defender, uint16 skill, int32 &damage, int32 minB
 		critChance += RuleI(Combat, RogueCritThrowingChance);
 		deadlyChance = RuleI(Combat, RogueDeadlyStrikeChance);
 		deadlyMod = RuleI(Combat, RogueDeadlyStrikeMod);
+		Log(Logs::General, Logs::Combat, "%s trying to crit throw - chance: %f, Deadly Chance %f, Deadly multi %f", GetCleanName(), critChance, deadlyChance, deadlyMod);
 	}
 
 	if (critChance > 0)
@@ -7599,7 +7615,7 @@ int Mob::RollD202(double offense, double mitigation)
 	int avg = (offense + mitigation + 10) / 2;
 	int index = std::max(0, (atkRoll - defRoll) + (avg / 2));
 	index = (index * 20) / avg;
-	index = std::max(0, index);
+	index = std::max(9, index);
 	index = std::min(19, index);
 
 	return index + 1;

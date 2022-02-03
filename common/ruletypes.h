@@ -984,6 +984,8 @@ RULE_REAL(PVP, ShadowrestZoneHeading, 86.2, "The Shadowrest heading on PVP death
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(RoZ)
+RULE_BOOL(RoZ, EpicPetDieOnZone, false, "Kill dumbass epic pets while zoning")
+RULE_BOOL(RoZ, AntiFriendlyFire, true, "")
 RULE_BOOL(RoZ, NewPVPSpellResists, true, "")
 RULE_INT(RoZ, NewPVPSpellResistSplitThreshold, 100, "")
 RULE_INT(RoZ, NewPVPSpellResistSplitResistRate, 45, "")
