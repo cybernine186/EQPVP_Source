@@ -1053,7 +1053,29 @@ double Mob::RollD20(int offense, int mitigation)
 	int index = std::max(0, (atk_roll - def_roll) + (avg / 2));
 
 	index = EQ::Clamp((index * 20) / avg, 0, 19);
+	LogCombat("Original D20 Rolling");
+	return mods[index];
+}
 
+double Mob::RollD10(int offense, int mitigation)
+{
+	static double mods[] = {
+		1.0, 1.1, 1.2, 1.3, 1.4, 1.5,
+		1.0, 1.1, 1.2, 1.3, 1.4, 1.5,
+		1.6, 1.7, 1.8, 1.9, 2.0
+	};
+
+	if (IsClient() && CastToClient()->IsSitting())
+		return mods[10];
+
+	auto atk_roll = zone->random.Roll0(offense + 5);
+	auto def_roll = zone->random.Roll0(mitigation + 5);
+
+	int avg = (offense + mitigation + 10) / 2;
+	int index = std::max(0, (atk_roll - def_roll) + (avg / 2));
+
+	index = EQ::Clamp((index * 20) / avg, 0, 19);
+	LogCombat("Client Rolling D10");
 	return mods[index];
 }
 
@@ -1095,19 +1117,20 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 		mitigation -= opts->armor_pen_flat;
 	}
 
-	auto roll = RollD20(hit.offense, mitigation);
+	auto roll = RollD202(hit.offense, mitigation);
+	auto roll2 = RollD10(hit.offense, mitigation);
 	if (defender->IsNPC() && (attacker->IsClient() || attacker->IsPet())) {
-		roll = std::max(2.0, roll);
+		roll2 = std::max(2.0, roll2);
 	}
 	if (IsClient() && CastToClient()->IsSitting()) {
-		roll = 2;
+		roll2 = 2;
 	}
 	// +0.5 for rounding, min to 1 dmg
 	// Str bonus
 	double str_bonus_damage = (((attacker->GetSTR() <= 255 ? attacker->GetSTR() : 255) / 25) * (attacker->GetLevel() / 60));
 	str_bonus_damage = 0;
 	if (attacker->IsClient()) {
-		hit.damage_done = std::max(static_cast<int>(roll * static_cast<double>(hit.base_damage) + 0.5 + str_bonus_damage), 1);
+		hit.damage_done = std::max(static_cast<int>(roll2 * static_cast<double>(hit.base_damage) + 0.5 + str_bonus_damage), 1);
 	}
 	else {
 		hit.damage_done = std::max(static_cast<int>(roll * static_cast<double>(hit.base_damage) + 0.5), 1);
@@ -6696,9 +6719,14 @@ int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType sk
 		baseDamage /= 2;
 
 	int offense = GetOffense(skill);
-
+	int roll = 0;
 	// mitigation roll
-	int roll = RollD202(offense, defender->GetMitigation());
+	if (IsNPC() || IsNPC() && !GetOwner()->IsClient()) {
+		roll = RollD202(offense, defender->GetMitigation());
+	}
+		else {
+			roll = RollD10(offense, defender->GetMitigation());
+		}
 
 	if (defender->IsClient() && defender->CastToClient()->sitting_for_attack)
 		roll = 20;
@@ -7601,7 +7629,7 @@ int Mob::RollD202(double offense, double mitigation)
 	index = (index * 20) / avg;
 	index = std::max(0, index);
 	index = std::min(19, index);
-
+	LogCombat("Mob Rolling D20");
 	return index + 1;
 }
 

@@ -191,6 +191,7 @@ public:
 	virtual int GetOffense(EQ::skills::SkillType skill);
 	bool IsSummonedClientPet() const { return summonedClientPet; }
 	int RollD202(double offense, double mitigation);
+	double RollD10(int offense, int mitigation); // CALL THIS FROM THE DEFENDER
 	inline void SetBashEnablingWeapon(bool val) { has_bashEnablingWeapon = val; }
 	bool HasBashEnablingWeapon() const { return has_bashEnablingWeapon; }
 	//void TryShielderDamage(Mob* attacker, int& damage, SkillUseTypes skill);
