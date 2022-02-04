@@ -1097,7 +1097,7 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 
 	auto roll = RollD20(hit.offense, mitigation);
 	if (defender->IsNPC() && (attacker->IsClient() || attacker->IsPet())) {
-		roll = std::max(0.9, roll);
+		roll = std::max(2.0, roll);
 	}
 	if (IsClient() && CastToClient()->IsSitting()) {
 		roll = std::max(2.0, roll);
@@ -6121,7 +6121,7 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 				dmg += weapon->BaneDmgRaceAmt;
 		}
 
-		if (slot == EQ::invslot::slotRange && slot == EQ::item::ItemTypeBow && EQ::invslot::slotAmmo)
+		if (slot == EQ::invslot::slotRange && EQ::invslot::slotAmmo && CastToClient()->GetClass() == RANGER)
 		{
 			dmg += GetBaseDamage2(defender, EQ::invslot::slotAmmo);
 		}
@@ -7617,7 +7617,7 @@ int Mob::RollD202(double offense, double mitigation)
 	int avg = (offense + mitigation + 10) / 2;
 	int index = std::max(0, (atkRoll - defRoll) + (avg / 2));
 	index = (index * 20) / avg;
-	index = std::max(0, index);
+	index = std::max(9, index);
 	index = std::min(19, index);
 
 	return index + 1;
