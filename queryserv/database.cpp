@@ -535,3 +535,17 @@ void Database::LoadLogSettings(EQEmuLogSys::LogSettings *log_settings)
 	delete[] categories_in_database;
 }
 
+std::string Database::GetDiscordAuthorization()
+{
+    std::string ret = "";
+
+    auto results = QueryDatabase("SELECT value FROM variables where varname = 'DiscordAuthorization'");
+
+    if (!results.Success() || results.RowCount() == 0)
+        return ret;
+
+    auto row = results.begin();
+    ret = row[0];
+
+    return ret;
+}

@@ -11,7 +11,7 @@
 
 namespace DiscordBot
 {
-  static void SendDiscordMessage(Channel channel, const std::string &Message)
+  static void SendDiscordMessage(std::string token, Channel channel, const std::string &Message)
   {
   	httplib::Client cli("https://discordapp.com:443");
     //httplib::Client cli("https://127.0.0.1:9000");
@@ -21,7 +21,7 @@ namespace DiscordBot
   	cli.set_write_timeout(5, 0); // 5 seconds
 
     httplib::Headers headers;
-    headers.insert(std::make_pair("Authorization", BotAuthorization));
+    headers.insert(std::make_pair("Authorization", token));
     headers.insert(std::make_pair("User-Agent", UserAgent));
 
     Json::Value body;
