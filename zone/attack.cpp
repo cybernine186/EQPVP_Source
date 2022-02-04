@@ -1061,7 +1061,6 @@ double Mob::RollD10(int offense, int mitigation)
 {
 	static double mods[] = {
 		1.0, 1.1, 1.2, 1.3, 1.4, 1.5,
-		1.0, 1.1, 1.2, 1.3, 1.4, 1.5,
 		1.6, 1.7, 1.8, 1.9, 2.0
 	};
 
@@ -1074,7 +1073,7 @@ double Mob::RollD10(int offense, int mitigation)
 	int avg = (offense + mitigation + 10) / 2;
 	int index = std::max(0, (atk_roll - def_roll) + (avg / 2));
 
-	index = EQ::Clamp((index * 20) / avg, 0, 19);
+	index = EQ::Clamp((index * sizeof(mods)) / avg, 0, 19);
 	LogCombat("Client Rolling D10");
 	return mods[index];
 }
