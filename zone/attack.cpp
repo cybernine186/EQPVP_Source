@@ -1119,7 +1119,7 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 
 	auto roll = RollD202(hit.offense, mitigation);
 	auto roll2 = RollD10(hit.offense, mitigation);
-	if (defender->IsNPC() && (attacker->IsClient() || attacker->IsPet())) {
+	if (defender->IsNPC() && (attacker->IsClient() || attacker->IsPet() && attacker->GetOwner()->IsClient())) {
 		roll2 = std::max(2.0, roll2);
 	}
 	if (IsClient() && CastToClient()->IsSitting()) {
