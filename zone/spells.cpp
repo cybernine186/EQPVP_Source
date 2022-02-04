@@ -6052,13 +6052,17 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 	{
 		int target_resist = GetResist(resist_type);
 		
+		int roz_pve_resist_check = 0;
 		// PVE resist check
 		if (spells[spell_id].ResistDiff < 0)
-			target_resist += spells[spell_id].ResistDiff;
+			roz_pve_resist_check = spells[spell_id].ResistDiff;
 		
+		int roz_pvp_resist_check = 0;
 		// PVP resist check
 		if (spells[spell_id].pvpresistbase < 0)
-			target_resist += spells[spell_id].pvpresistbase;
+			roz_pvp_resist_check = spells[spell_id].pvpresistbase;
+		
+		target_resist += std::min(roz_pve_resist_check, roz_pvp_resist_check);
 		
 		if (target_resist <= 0)
 			return 100.0;
