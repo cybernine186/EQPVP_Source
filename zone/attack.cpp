@@ -6724,7 +6724,7 @@ int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType sk
 		roll = RollD202(offense, defender->GetMitigation());
 	}
 		else {
-			roll = RollD10(offense, defender->GetMitigation());
+			roll = RollD10(offense, defender->GetMitigation()) * 10.f; // d10 returns 0.1-2.0, normalize to 1-20
 		}
 
 	if (defender->IsClient() && defender->CastToClient()->sitting_for_attack)
