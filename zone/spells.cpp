@@ -5464,7 +5464,7 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 	
 	// Regular Harm Touch with Unholy Aura is Lure Disease
 	if ((spell_id == 2821 || spell_id == 88) && caster->IsClient() && caster->CastToClient()->active_disc == disc_unholyaura)
-		target_resist = GetResist(5) - 150;
+		target_resist = GetResist(5) - 200;
 	
 	/*	Luclin Version where only PVP resists are capped at 255
 	if (target_resist > 255 && IsClient() && caster->GetUltimateOwner() && caster->GetUltimateOwner()->IsClient() && GetUltimateOwner() && GetUltimateOwner()->IsClient())
