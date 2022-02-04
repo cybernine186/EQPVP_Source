@@ -1065,7 +1065,7 @@ double Mob::RollD10(int offense, int mitigation)
 	};
 
 	if (IsClient() && CastToClient()->IsSitting())
-		return mods[10];
+		return mods[sizeof(mods)-1];
 
 	auto atk_roll = zone->random.Roll0(offense + 5);
 	auto def_roll = zone->random.Roll0(mitigation + 5);
@@ -1074,7 +1074,7 @@ double Mob::RollD10(int offense, int mitigation)
 	int index = std::max(0, (atk_roll - def_roll) + (avg / 2));
 
 	
-	index = EQ::Clamp((index * 11) / avg, 0, 10);
+	index = EQ::Clamp((index * sizeof(mods)) / avg, 0, sizeof(mods) - 1);
 	LogCombat("Client Rolling D10");
 	return mods[index];
 }
