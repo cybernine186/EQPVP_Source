@@ -5463,8 +5463,8 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 	int target_resist = GetResist(resist_type);
 	
 	// Regular Harm Touch with Unholy Aura is Lure Disease
-	if ((spell_id == 2821 || spell_id == 88) && caster->IsClient() && caster->CastToClient()->active_disc == disc_unholyaura)
-		target_resist = GetResist(5) - 150;
+	if ((spell_id == SPELL_HARM_TOUCH2 || spell_id == SPELL_HARM_TOUCH) && caster->IsClient() && caster->CastToClient()->active_disc == disc_unholyaura)
+		target_resist = GetResist(5) - 200;
 	
 	/*	Luclin Version where only PVP resists are capped at 255
 	if (target_resist > 255 && IsClient() && caster->GetUltimateOwner() && caster->GetUltimateOwner()->IsClient() && GetUltimateOwner() && GetUltimateOwner()->IsClient())
@@ -6052,13 +6052,17 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 	{
 		int target_resist = GetResist(resist_type);
 		
+		int roz_pve_resist_check = 0;
 		// PVE resist check
 		if (spells[spell_id].ResistDiff < 0)
-			target_resist += spells[spell_id].ResistDiff;
+			roz_pve_resist_check = spells[spell_id].ResistDiff;
 		
+		int roz_pvp_resist_check = 0;
 		// PVP resist check
 		if (spells[spell_id].pvpresistbase < 0)
-			target_resist += spells[spell_id].pvpresistbase;
+			roz_pvp_resist_check = spells[spell_id].pvpresistbase;
+		
+		target_resist += std::min(roz_pve_resist_check, roz_pvp_resist_check);
 		
 		if (target_resist <= 0)
 			return 100.0;
@@ -6104,7 +6108,7 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 		
 		Log(Logs::General, Logs::Debug, "Damage Reduction Percent: %f", damage_reduction_percent);
 		
-		if (damage_reduction_percent <= 0.0)
+		if ((spell_id == SPELL_HARM_TOUCH2 || spell_id == SPELL_HARM_TOUCH) || damage_reduction_percent <= 0.0)
 			return 100.0;
 		else
 			return 100.0 - damage_reduction_percent;
