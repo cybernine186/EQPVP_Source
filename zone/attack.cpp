@@ -1594,13 +1594,7 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 			zone->m_pvpstatinterface->OverDamage(other->GetCleanName(), GetCleanName(), damage - GetHP());
 		}
 	}
-	if (RuleB(RoZ, AntiFriendlyFire)) {
-		if (other->IsClient() && other != this) {
-			if (other->CastToClient()->IsInAGuild() && other->CastToClient()->IsInGuild(this->CastToClient()->GuildID()) || other->CastToClient()->IsGrouped() && other->CastToClient()->GetGroup() == this->GetGroup()) {
-				damage = 1;
-			}
-		}
-	}
+
 	//do a majority of the work...
 	CommonDamage(other, damage, spell_id, attack_skill, avoidable, buffslot, iBuffTic, special);
 	SendHPUpdate();
@@ -2726,17 +2720,7 @@ void Mob::AddToHateList(Mob* other, uint32 hate /*= 0*/, int32 damage /*= 0*/, b
 	Mob* myowner = this->GetOwner();
 	Mob* targetmob = this->GetTarget();
 	bool on_hatelist = CheckAggro(other);
-	if (RuleB(RoZ, AntiFriendlyFire)) {
-		if (this->IsPet()) {
-			if (other && other->IsPet())
-				if (owner->IsClient() && myowner->IsClient())
-					if (owner->CastToClient()->IsInAGuild() && myowner->CastToClient()->IsInAGuild() && owner->CastToClient()->IsInGuild(myowner->CastToClient()->GuildID()) || owner->CastToClient()->IsGrouped() && myowner->CastToClient()->IsGrouped() && owner->CastToClient()->GetGroup() == myowner->CastToClient()->GetGroup())
-						return;
-			if (other && other->IsClient())
-				if (other->CastToClient()->IsInAGuild() && myowner->CastToClient()->IsInAGuild() && other->CastToClient()->IsInGuild(myowner->CastToClient()->GuildID()) || other->CastToClient()->IsGrouped() && myowner->CastToClient()->IsGrouped() && other->CastToClient()->GetGroup() == myowner->CastToClient()->GetGroup())
-					return;
-		}
-	}
+
 	if (other) {
 		AddRampage(other);
 		if (on_hatelist) { // odd reason, if you're not on the hate list, subtlety etc don't apply!
