@@ -6104,7 +6104,7 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 		
 		Log(Logs::General, Logs::Debug, "Damage Reduction Percent: %f", damage_reduction_percent);
 		
-		if (damage_reduction_percent <= 0.0)
+		if (spell_id == SPELL_HARM_TOUCH || damage_reduction_percent <= 0.0)
 			return 100.0;
 		else
 			return 100.0 - damage_reduction_percent;
