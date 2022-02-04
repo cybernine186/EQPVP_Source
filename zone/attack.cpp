@@ -1089,7 +1089,7 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 		return;
 	}
 #endif
-
+	double str_bonus_damage = (((attacker->GetSTR() <= 255 ? attacker->GetSTR() : 255) / 25) * (attacker->GetLevel() / 60));
 	if (hit.damage_done < 0 || hit.base_damage == 0)
 		return;
 
@@ -1123,12 +1123,11 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 		roll2 = std::max(2.0, roll2);
 	}
 	if (IsClient() && CastToClient()->IsSitting()) {
-		roll2 = 2;
+		roll2 = 2 + str_bonus_damage;
 	}
 	// +0.5 for rounding, min to 1 dmg
 	// Str bonus
-	double str_bonus_damage = (((attacker->GetSTR() <= 255 ? attacker->GetSTR() : 255) / 25) * (attacker->GetLevel() / 60));
-	str_bonus_damage = 0;
+	
 	if (attacker->IsClient()) {
 		hit.damage_done = std::max(static_cast<int>(roll2 * static_cast<double>(hit.base_damage) + 0.5 + str_bonus_damage), 1);
 	}
