@@ -1505,6 +1505,7 @@ void Mob::DoThrowingAttackDmg(Mob *other, const EQ::ItemInstance *RangeWeapon, c
 			LogDebug("Throwing attack hit [{}].", other->GetName());
 
 			TotalDmg = CalcMeleeDamage(other, baseDamage, EQ::skills::SkillThrowing);
+			TryCriticalHit2(other, EQ::skills::SkillThrowing, TotalDmg);
 		}
 	}
 	// END NEW THROWING CODE
