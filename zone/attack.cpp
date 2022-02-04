@@ -6128,7 +6128,7 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 				dmg += weapon->BaneDmgRaceAmt;
 		}
 
-		if (slot == EQ::invslot::slotRange && EQ::invslot::slotAmmo)
+		if (slot == EQ::invslot::slotRange && slot == EQ::item::ItemTypeBow && EQ::invslot::slotAmmo)
 		{
 			dmg += GetBaseDamage2(defender, EQ::invslot::slotAmmo);
 		}
