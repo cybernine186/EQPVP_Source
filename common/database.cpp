@@ -1271,7 +1271,7 @@ bool Database::CheckNameFilter(const char* name, bool surname)
 	{
 		if(!isalpha(str_name[i]))
 		{
-			if (surname && !char_found && (str_name[i] == '\'' || str_name[i] == '`' || i < str_name.size()))
+			if (surname && !char_found && (str_name[i] == '\'' || str_name[i] == '`'))
 			{
 				char_found = true;
 				char_position = i;
