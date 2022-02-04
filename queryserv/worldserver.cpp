@@ -45,6 +45,9 @@ extern LFGuildManager lfguildmanager;
 
 WorldServer::WorldServer()
 {
+    DiscordToken = database.GetDiscordAuthorization();
+
+    DiscordBot::SendDiscordMessage(DiscordToken, DiscordBot::Channel::YellowText, "Testing DB");
 }
 
 WorldServer::~WorldServer()
@@ -88,16 +91,19 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		break;
 	}
 	case ServerOP_QSSendDiscordMessage: {
-		ServerPacket pack;
-		pack.pBuffer = (uchar*)p.Data();
-		pack.opcode = opcode;
-		pack.size = (uint32)p.Length();
-		DiscordBot::Channel channel = static_cast<DiscordBot::Channel>(pack.ReadUInt32());
-		auto strBuffer    = new char[pack.ReadUInt32() + 1];
-		pack.ReadString(strBuffer);
-		DiscordBot::SendDiscordMessage(channel, strBuffer);
-		safe_delete_array(strBuffer);
-		pack.pBuffer = nullptr;
+        if (DiscordToken != "")
+        {
+            ServerPacket pack;
+            pack.pBuffer = (uchar*)p.Data();
+            pack.opcode = opcode;
+            pack.size = (uint32)p.Length();
+            DiscordBot::Channel channel = static_cast<DiscordBot::Channel>(pack.ReadUInt32());
+            auto strBuffer    = new char[pack.ReadUInt32() + 1];
+            pack.ReadString(strBuffer);
+            DiscordBot::SendDiscordMessage(DiscordToken, channel, strBuffer);
+            safe_delete_array(strBuffer);
+            pack.pBuffer = nullptr;
+        }
 		break;
 	}
 	case ServerOP_Speech: {
