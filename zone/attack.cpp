@@ -1100,11 +1100,12 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 		roll = std::max(2.0, roll);
 	}
 	if (IsClient() && CastToClient()->IsSitting()) {
-		roll = std::max(2.0, roll);
+		roll = 2;
 	}
 	// +0.5 for rounding, min to 1 dmg
 	// Str bonus
 	double str_bonus_damage = (((attacker->GetSTR() <= 255 ? attacker->GetSTR() : 255) / 25) * (attacker->GetLevel() / 60));
+	str_bonus_damage = 0;
 	if (attacker->IsClient()) {
 		hit.damage_done = std::max(static_cast<int>(roll * static_cast<double>(hit.base_damage) + 0.5 + str_bonus_damage), 1);
 	}
@@ -6121,7 +6122,7 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 				dmg += weapon->BaneDmgRaceAmt;
 		}
 
-		if (slot == EQ::invslot::slotRange && EQ::invslot::slotAmmo && CastToClient()->GetClass() == RANGER)
+		if (slot == EQ::invslot::slotRange && EQ::invslot::slotAmmo)
 		{
 			dmg += GetBaseDamage2(defender, EQ::invslot::slotAmmo);
 		}
@@ -6703,7 +6704,6 @@ bool Mob::TryFinishingBlow2(Mob *defender, EQ::skills::SkillType skillinuse, uin
 // For reference, NPC damage is: minHit = DB + DI*1; maxHit = DB + DI*20.  Clients do the same, but get a multiplier after it
 int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType skill)
 {
-	double str_bonus_damage = (((this->GetSTR() <= 255 ? this->GetSTR() : 255) / 25) * (this->GetLevel() / 60));
 	if (!defender || !baseDamage)
 		return 0;
 
@@ -6717,8 +6717,7 @@ int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType sk
 	int roll = RollD202(offense, defender->GetMitigation());
 
 	if (defender->IsClient() && defender->CastToClient()->sitting_for_attack)
-		
-		roll = 20 + str_bonus_damage;
+		roll = 20;
 
 	// SE_MinDamageModifier[186] for disciplines: Fellstrike, Innerflame, Duelist, Bestial Rage
 	// min hit becomes 4 x weapon damage + 1 x damage bonus
@@ -7361,7 +7360,6 @@ void Mob::TryCriticalHit2(Mob *defender, uint16 skill, int32 &damage, int32 minB
 		critChance += RuleI(Combat, RogueCritThrowingChance);
 		deadlyChance = RuleI(Combat, RogueDeadlyStrikeChance);
 		deadlyMod = RuleI(Combat, RogueDeadlyStrikeMod);
-		Log(Logs::General, Logs::Combat, "%s trying to crit throw - chance: %f, Deadly Chance %f, Deadly multi %f", GetCleanName(), critChance, deadlyChance, deadlyMod);
 	}
 
 	if (critChance > 0)
@@ -7617,7 +7615,7 @@ int Mob::RollD202(double offense, double mitigation)
 	int avg = (offense + mitigation + 10) / 2;
 	int index = std::max(0, (atkRoll - defRoll) + (avg / 2));
 	index = (index * 20) / avg;
-	index = std::max(9, index);
+	index = std::max(0, index);
 	index = std::min(19, index);
 
 	return index + 1;

@@ -24,7 +24,9 @@
 #include "mob.h"
 #include "string_ids.h"
 #include "lua_parser.h"
+
 #include <string.h>
+
 extern double frame_time;
 
 int Mob::GetBaseSkillDamage(EQ::skills::SkillType skill, Mob *target)
@@ -1475,8 +1477,6 @@ void Mob::DoThrowingAttackDmg(Mob *other, const EQ::ItemInstance *RangeWeapon, c
 	//	NEW THROWING CODE
 	if (IsClient())
 	{
-		
-
 		if (!CanDoSpecialAttack(other))
 			return;
 		
@@ -1484,7 +1484,6 @@ void Mob::DoThrowingAttackDmg(Mob *other, const EQ::ItemInstance *RangeWeapon, c
 
 		int baseDamage = CastToClient()->GetBaseDamage2(other, EQ::invslot::slotRange);
 		int hate = baseDamage;
-		
 
 		if (IsImmuneToMelee(this, EQ::invslot::slotRange))
 		{
@@ -1506,7 +1505,6 @@ void Mob::DoThrowingAttackDmg(Mob *other, const EQ::ItemInstance *RangeWeapon, c
 			LogDebug("Throwing attack hit [{}].", other->GetName());
 
 			TotalDmg = CalcMeleeDamage(other, baseDamage, EQ::skills::SkillThrowing);
-			TryCriticalHit2(other, EQ::skills::SkillThrowing, TotalDmg);
 		}
 	}
 	// END NEW THROWING CODE
