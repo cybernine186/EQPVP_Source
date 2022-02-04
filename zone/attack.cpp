@@ -1117,13 +1117,13 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 		mitigation -= opts->armor_pen_flat;
 	}
 
-	auto roll = RollD202(hit.offense, mitigation);
+	auto roll = RollD202(hit.offense, mitigation) / 10.f; // d20-2 returns 1-20, normalize to 0.1-2.0
 	auto roll2 = RollD10(hit.offense, mitigation);
 	if (defender->IsNPC() && (attacker->IsClient() || attacker->IsPet() && attacker->GetOwner()->IsClient())) {
 		roll2 = std::max(2.0, roll2);
 	}
 	if (IsClient() && CastToClient()->IsSitting()) {
-		roll2 = 2 + str_bonus_damage;
+		roll2 = 2.0 + str_bonus_damage;
 	}
 	// +0.5 for rounding, min to 1 dmg
 	// Str bonus
