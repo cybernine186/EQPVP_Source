@@ -5852,6 +5852,9 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 	uint8 mylevel = GetLevel();
 	int baseDamage = GetBaseDamage2(other, hand);
 
+    if (IsClient()) // should be... in client virtual function >.>
+        baseDamage *= RuleR(Combat, ClientBaseDamageModifier);
+
 	// anti-twink damage caps.  Taken from decompiles
 	if (mylevel < 10)
 	{
@@ -5971,6 +5974,9 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 	if (hand == EQ::invslot::slotPrimary)
 		damageBonus = GetDamageBonus();
 	int hate = baseDamage + damageBonus;
+
+    if (IsClient()) // should be... in client virtual function >.>
+        damageBonus *= RuleR(Combat, ClientDamageBonusModifier);
 
 	if (other->IsImmuneToMelee(this, hand))
 	{
@@ -6644,7 +6650,7 @@ int Mob::GetToHit(EQ::skills::SkillType skill)
 			if (drunkReduction > 100)
 				drunkReduction = 100;
 			toHit = toHit * drunkReduction / 100;
-		}
+        }
 	}
 	else
 	{
@@ -6653,7 +6659,11 @@ int Mob::GetToHit(EQ::skills::SkillType skill)
 			accuracy += 2;		// level 1 and 2 NPCs parsed a few points higher than expected
 	}
 
-	toHit += accuracy;
+    toHit += accuracy;
+
+    if (IsClient())
+        toHit *= RuleR(Combat, ClientAccuracyModifier);
+
 	return toHit;
 }
 
@@ -7257,6 +7267,9 @@ int Client::GetOffense(EQ::skills::SkillType skill)
 	int offense = GetSkill(skill) + spellbonuses.ATK + itembonuses.ATK + (statBonus > 75 ? ((2 * statBonus - 150) / 3) : 0);
 	if (offense < 1)
 		offense = 1;
+
+    if (IsClient()) // should be, in client virtual function >.>
+        offense *= RuleR(Combat, ClientOffenseModifier);
 
 	if (GetClass() == RANGER && GetLevel() > 54)
 	{

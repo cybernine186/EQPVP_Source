@@ -71,7 +71,13 @@ int Mob::GetBaseSkillDamage(EQ::skills::SkillType skill, Mob *target)
 		}
 		if (ac_bonus > skill_bonus)
 			ac_bonus = skill_bonus;
-		return static_cast<int>(ac_bonus + skill_bonus);
+
+        int base =  static_cast<int>(ac_bonus + skill_bonus);
+
+        if (IsClient())
+            base *= RuleR(Combat, ClientFlyingKickModifier);
+
+        return base;
 	}
 	case EQ::skills::SkillKick: {
 		// there is some base *= 4 case in here?
@@ -121,6 +127,9 @@ int Mob::GetBaseSkillDamage(EQ::skills::SkillType skill, Mob *target)
 						base += target->CheckBaneDamage(inst);
 				}
 			}
+
+            base *= RuleR(Combat, ClientBackstabModifier);
+
 		} else if (IsNPC()) {
 			auto *npc = CastToNPC();
 			base = std::max(base, npc->GetBaseDamage());
