@@ -7269,6 +7269,9 @@ int Client::GetOffense(EQ::skills::SkillType skill)
 	if (offense < 1)
 		offense = 1;
 
+    if (IsClient()) // should be, in client virtual function >.>
+        offense *= RuleR(Combat, ClientOffenseModifier);
+
 	if (GetClass() == RANGER && GetLevel() > 54)
 	{
 		offense = offense + GetLevel() * 4 - 216;
