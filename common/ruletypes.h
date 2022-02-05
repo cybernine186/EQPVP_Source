@@ -647,6 +647,7 @@ RULE_REAL(Combat, ClientBaseDamageModifier, 1.0, "Multiplier to increase base me
 RULE_REAL(Combat, ClientFlyingKickModifier, 1.0, "Multiplier to increase Flying Kick damage (client only)")
 RULE_REAL(Combat, ClientBackstabModifier, 1.0, "Multiplier to increase Backstab damage (client only)")
 RULE_REAL(Combat, ClientOffenseModifier, 1.0, "Multiplier to increase Offense (client only)")
+RULE_REAL(Combat, ClientAccuracyModifier, 1.0, "Multiplier to increase Accuracy (client only)")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(NPC)

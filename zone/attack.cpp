@@ -6650,7 +6650,7 @@ int Mob::GetToHit(EQ::skills::SkillType skill)
 			if (drunkReduction > 100)
 				drunkReduction = 100;
 			toHit = toHit * drunkReduction / 100;
-		}
+        }
 	}
 	else
 	{
@@ -6659,7 +6659,11 @@ int Mob::GetToHit(EQ::skills::SkillType skill)
 			accuracy += 2;		// level 1 and 2 NPCs parsed a few points higher than expected
 	}
 
-	toHit += accuracy;
+    toHit += accuracy;
+
+    if (IsClient())
+        toHit *= RuleR(Combat, ClientAccuracyModifier);
+
 	return toHit;
 }
 
