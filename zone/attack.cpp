@@ -5852,6 +5852,9 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 	uint8 mylevel = GetLevel();
 	int baseDamage = GetBaseDamage2(other, hand);
 
+    if (IsClient()) // should be... in client virtual function >.>
+        baseDamage *= RuleR(Combat, ClientBaseDamageModifier);
+
 	// anti-twink damage caps.  Taken from decompiles
 	if (mylevel < 10)
 	{
@@ -5971,6 +5974,9 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 	if (hand == EQ::invslot::slotPrimary)
 		damageBonus = GetDamageBonus();
 	int hate = baseDamage + damageBonus;
+
+    if (IsClient()) // should be... in client virtual function >.>
+        damageBonus *= RuleR(Combat, ClientDamageBonusModifier);
 
 	if (other->IsImmuneToMelee(this, hand))
 	{
