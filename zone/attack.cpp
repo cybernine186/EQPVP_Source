@@ -1079,7 +1079,7 @@ double Mob::RollD10(int offense, int mitigation)
 	return mods[index];
 }
 
-void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions *opts)
+void Mob::MeleeMitigation(Mob* attacker, DamageHitInfo& hit, ExtraAttackOptions* opts)
 {
 #ifdef LUA_EQEMU
 	bool ignoreDefault = false;
@@ -1089,20 +1089,20 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 		return;
 	}
 #endif
-	double str_bonus_damage = (((attacker->GetSTR() <= 255 ? attacker->GetSTR() : 255) / 25) * (attacker->GetLevel() / 60));
+
 	if (hit.damage_done < 0 || hit.base_damage == 0)
 		return;
 
 	Mob* defender = this;
 
 	auto mitigation = defender->GetMitigationAC();
-	if(defender->IsNPC())
+	if (defender->IsNPC())
 		mitigation = defender->GetAC() * RuleR(Combat, NPCACMultiplier);
-	if(defender->IsClient())
+	if (defender->IsClient())
 	{
 		mitigation = defender->CastToClient()->GetRawItemAC();
 		mitigation *= RuleR(Combat, ClientACMultiplier);
-		if(attacker->IsNPC() && !(attacker->IsPet() && attacker->GetOwner()->IsClient()))
+		if (attacker->IsNPC() && !(attacker->IsPet() && attacker->GetOwner()->IsClient()))
 			mitigation += RuleI(Combat, ClientPVEACBoost);
 	}
 	//	if (IsClient() && attacker->IsClient())
@@ -1117,19 +1117,19 @@ void Mob::MeleeMitigation(Mob *attacker, DamageHitInfo &hit, ExtraAttackOptions 
 		mitigation -= opts->armor_pen_flat;
 	}
 
-	auto roll = RollD202(hit.offense, mitigation) / 10.f; // d20-2 returns 1-20, normalize to 0.1-2.0
-	auto roll2 = RollD10(hit.offense, mitigation);
-	if (defender->IsNPC() && (attacker->IsClient() || attacker->IsPet() && attacker->GetOwner()->IsClient())) {
-		roll2 = std::max(2.0, roll2);
+	auto roll = RollD20(hit.offense, mitigation);
+	if (defender->IsNPC() && (attacker->IsClient() || attacker->IsPet())) {
+		roll = std::max(0.9, roll);
 	}
 	if (IsClient() && CastToClient()->IsSitting()) {
-		roll2 = 2.0 + str_bonus_damage;
+		roll = 2;
 	}
 	// +0.5 for rounding, min to 1 dmg
 	// Str bonus
-	
+	double str_bonus_damage = (((attacker->GetSTR() <= 255 ? attacker->GetSTR() : 255) / 25) * (attacker->GetLevel() / 60));
+	str_bonus_damage = 0;
 	if (attacker->IsClient()) {
-		hit.damage_done = std::max(static_cast<int>(roll2 * static_cast<double>(hit.base_damage) + 0.5 + str_bonus_damage), 1);
+		hit.damage_done = std::max(static_cast<int>(roll * static_cast<double>(hit.base_damage) + 0.5 + str_bonus_damage), 1);
 	}
 	else {
 		hit.damage_done = std::max(static_cast<int>(roll * static_cast<double>(hit.base_damage) + 0.5), 1);
@@ -6718,14 +6718,9 @@ int Mob::CalcMeleeDamage(Mob* defender, int baseDamage, EQ::skills::SkillType sk
 		baseDamage /= 2;
 
 	int offense = GetOffense(skill);
-	int roll = 0;
+
 	// mitigation roll
-	if (IsNPC() || IsNPC() && !GetOwner()->IsClient()) {
-		roll = RollD202(offense, defender->GetMitigation());
-	}
-		else {
-			roll = RollD10(offense, defender->GetMitigation()) * 10.f; // d10 returns 0.1-2.0, normalize to 1-20
-		}
+	int roll = RollD202(offense, defender->GetMitigation());
 
 	if (defender->IsClient() && defender->CastToClient()->sitting_for_attack)
 		roll = 20;
