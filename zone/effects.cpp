@@ -937,13 +937,6 @@ void EntityList::AESpell(
 
 		caster_mob->SpellOnTarget(spell_id, current_mob, false, true, resist_adjust);
 
-		if (pbaemax)
-		{
-			if (current_mob->IsNPC())
-				pbaecount++;
-			if (pbaecount >= pbaemax)
-				break;
-		}
 
 		if (max_targets_allowed) { // if we have a limit, increment count
 			iCounter++;
