@@ -1001,6 +1001,10 @@ RULE_REAL(RoZ, MaxHarmTouchPVPDmg, 0.40, "Maximum Damage wont exceed rule in per
 RULE_REAL(RoZ, PercentHealAggroMultiplier, 1.0, "X Multiplier for PercentHeal Aggro")
 RULE_CATEGORY_END()
 
+RULE_CATEGORY(AntiCheat)
+RULE_INT(AntiCheat, MissingPatchAccountID, 0, "The account with characters to show if login info checksum failed.")
+RULE_CATEGORY_END()
+
 #undef RULE_CATEGORY
 #undef RULE_INT
 #undef RULE_REAL
