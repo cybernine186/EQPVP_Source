@@ -5370,6 +5370,7 @@ void ZoneDatabase::GetPVPLeaderBoardDetails(PVPLeaderBoardDetailsReply_Struct* p
 		pvplbdr->Points = atoi(row[9]);
 	}
 }
+
 void ZoneDatabase::GetPVPLeaderBoard(Client* client, PVPLeaderBoard_Struct* pvplb, const char* sort_by)
 {
 	int count = 0;
@@ -5400,6 +5401,21 @@ void ZoneDatabase::GetPVPLeaderBoard(Client* client, PVPLeaderBoard_Struct* pvpl
 		count++;
 	}
 }
+
+void ZoneDatabase::HandlePVPKill(Client* victim, uint32 points, uint32 char_id, const char* name, uint8 level)
+{
+	std::string query = StringFormat("UPDATE `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+		char_id, name, level, victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
+	QueryDatabase(query);
+}
+
+void ZoneDatabase::RegisterPVPKill(Client* victim, uint32 points, uint32 char_id, const char* name, uint8 level)
+{
+	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+		char_id, name, level, victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
+	QueryDatabase(query);
+}
+
 void ZoneDatabase::RegisterPVPKill(Client* victim, uint32 points, Client* killer1, Client* killer2, Client* killer3, Client* killer4, Client* killer5, Client* killer6)
 {
 	if (killer1 == nullptr)
@@ -5444,7 +5460,7 @@ void ZoneDatabase::RegisterPVPKill(Client* victim, uint32 points, Client* killer
 			killer6->CharacterID(), killer6->GetName(), killer6->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
 	}
 
-	auto results = QueryDatabase(query);
+	QueryDatabase(query);
 }
 
 double ZoneDatabase::GetAAEXPModifier(uint32 character_id, uint32 zone_id) const {

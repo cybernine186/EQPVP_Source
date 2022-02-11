@@ -277,7 +277,7 @@ bool Client::Process() {
 		if (ffa_timer.Check())
 		{
 			FFA = false;
-			Message(15, "You are no longer FFA.");
+			Message(Chat::Yellow, "You are no longer FFA.");
 			ffa_timer.Disable();
 			ffa_message_timer.Disable();
 			if (RuleB(World, RedNameFilter))
@@ -288,7 +288,7 @@ bool Client::Process() {
 		{
 			if (!ffa_message_timer.Enabled())
 			{
-				Message(15, "You are flagged FFA. Any player can attack you, but you are still restricted by level.");
+				Message(Chat::Yellow, "You are flagged FFA. Any player can attack you, but you are still restricted by level.");
 				ffa_message_timer.Start(RuleI(Character, FFAMessageFrequency) * 1000);
 			}
 			int32 ffa_time = ffa_timer.GetRemainingTime();
@@ -301,7 +301,7 @@ bool Client::Process() {
 		
 		if (ffa_message_timer.Check())
 		{
-			Message(15, "You are flagged FFA.");
+			Message(Chat::Yellow, "You are flagged FFA.");
 		}
 
 		if (GetMerc()) {

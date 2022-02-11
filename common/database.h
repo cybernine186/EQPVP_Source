@@ -206,6 +206,7 @@ public:
 	void    SetIPExemption(std::string account_ip, int exemption_amount);
 	int		SharedAccountCount(int account, int account2);
 	int		GetInstanceID(uint32 char_id, uint32 zone_id);
+	struct Character_PVP_Death	GetCharacterData(uint32 char_id);
 
 	/* Groups */
 

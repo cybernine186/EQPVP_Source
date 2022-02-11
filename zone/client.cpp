@@ -10902,17 +10902,17 @@ void Client::SendPVPLeaderBoard()
 	safe_delete(outapp);
 }
 
-int Client::CalculatePVPPoints(Client* killer, Client* victim)
+int Client::CalculatePVPPoints(uint8 killer_level, uint32 killer_PVPInfamy, uint8 victim_level, uint32 victim_PVPInfamy)
 {
 	int points, level_difference, scoring_modifier, infamy_difference;
 	int base_score = RuleI(PVP, BaseScore);
 	int level_weight_mult = RuleI(PVP, LevelWeightMultiplier);
 
-	level_difference = abs(victim->GetLevel() - killer->GetLevel());
-	infamy_difference = abs((int)victim->m_pp.PVPInfamy - (int)killer->m_pp.PVPInfamy);
+	level_difference = abs(victim_level - killer_level);
+	infamy_difference = abs((int)victim_PVPInfamy - (int)killer_PVPInfamy);
 
 	LogDebug("Client::CalculatePVPPoints(): base_score [{}], level_weight_mult [{}], level_difference [{}], infamy_difference [{}], victim_infamy [{}], killer_infamy [{}]",
-		base_score, level_weight_mult, level_difference, infamy_difference, victim->m_pp.PVPInfamy, killer->m_pp.PVPInfamy);
+		base_score, level_weight_mult, level_difference, infamy_difference, victim_PVPInfamy, killer_PVPInfamy);
 
 	//original calc
 	//scoring_modifier = ( level_difference + infamy_difference + (vitality*=-1.0) ) * 5.0;
@@ -10979,6 +10979,22 @@ void Client::HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 v
 	m_pp.PVPLastKill.Points = points;
 
 	SendPVPStats();
+}
+
+void Client::SendCrossZoneHandlePVPKill(const char* killer_name, const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points)
+{
+	auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_HandlePVPKill, sizeof(HandlePVPKill_Struct)));
+	auto buf = reinterpret_cast<HandlePVPKill_Struct*>(pack->pBuffer);
+	
+	strn0cpy(buf->killer_name, killer_name, sizeof(buf->killer_name));
+	strn0cpy(buf->victim_name, victim_name, sizeof(buf->victim_name));
+	buf->victim_level = victim_level;
+	buf->victim_race = victim_race;
+	buf->victim_class = victim_class;
+	buf->victim_zone_id = victim_zone_id;
+	buf->points = points;
+
+	worldserver.SendPacket(pack.get());
 }
 
 bool Client::GetCanPoints()

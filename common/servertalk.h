@@ -233,6 +233,7 @@
 #define ServerOP_CZSetEntityVariableByGuildID 0x4024
 #define ServerOP_CZClientMessage 0x4025
 #define ServerOP_CZClientMessageString 0x4026
+#define ServerOP_CZClientMessageString 0x4026
 
 /**
  * QueryServer
@@ -248,13 +249,13 @@
 #define ServerOP_CZSetEntityVariableByNPCTypeID		0x5018
 #define ServerOP_WWMarquee							0x5019
 #define ServerOP_QSPlayerDropItem					0x5020
-#define ServerOP_QSSendDiscordMessage					0x5021
+#define ServerOP_QSSendDiscordMessage				0x5021
 
 #define ServerOP_AntiplugZoneNotification			0x6000
 #define ServerOP_AntiplugRelogClear					0x6001
 
 #define ServerOP_PVPStatData						0x6010
-
+#define ServerOP_HandlePVPKill						0x6011
 #define ServerOP_WorldRepop							0x7000
 
 /* Query Serv Generic Packet Flag/Type Enumeration */
@@ -1617,6 +1618,16 @@ struct PVPStatData_Struct {
 
 struct WorldRepop_Struct {
 	uint32		delay;
+};
+
+struct HandlePVPKill_Struct {
+	char	killer_name[32];
+	char	victim_name[32];
+	uint8	victim_level;
+	uint16	victim_race;
+	uint8	victim_class;
+	uint32	victim_zone_id;
+	uint32	points;
 };
 
 #pragma pack()

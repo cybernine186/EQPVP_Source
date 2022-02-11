@@ -591,6 +591,8 @@ public:
 	void LoadCharacterPVPRecentKills(uint32 character_id, PlayerProfile_Struct* pp);
 	void GetPVPKillsLast24Hours(Client* client, PVPStats_Struct* pvps);	
 	void RegisterPVPKill(Client* victim, uint32 points, Client* killer1, Client* killer2 = nullptr, Client* killer3 = nullptr, Client* killer4 = nullptr, Client* killer5 = nullptr, Client* killer6 = nullptr);
+	void RegisterPVPKill(Client* victim, uint32 points, uint32 char_id, const char* name, uint8 level);
+	void HandlePVPKill(Client* victim, uint32 points, uint32 char_id, const char* name, uint8 level);
 	
 	/* Anti-Cheat */
 	void UpdateAuthorizedChecksums(uint32 accountid);
