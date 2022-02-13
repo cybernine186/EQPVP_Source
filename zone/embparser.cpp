@@ -119,7 +119,8 @@ const char *QuestEventSubroutines[_LargestEventID] = {
 	"EVENT_DEATH_ZONE",
 	"EVENT_USE_SKILL",
 	"EVENT_COMBINE_VALIDATE",
-	"EVENT_BOT_COMMAND"
+	"EVENT_BOT_COMMAND",
+	"EVENT_COMBINE"
 };
 
 PerlembParser::PerlembParser() : perl(nullptr)
@@ -1623,6 +1624,11 @@ void PerlembParser::ExportEventVariables(
 			ExportVar(package_name.c_str(), "langid", extradata);
 			break;
 		}
+		case EVENT_COMBINE: {
+			ExportVar(package_name.c_str(), "container_slot", std::stoi(data));
+			break;
+		}
+
 
 		default: {
 			break;
