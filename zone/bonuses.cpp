@@ -127,6 +127,7 @@ void Client::CalcBonuses()
 	if (timer != consume_food_timer.GetTimerTime())
 		consume_food_timer.SetTimer(timer);
 	SendEdgeStatBulkUpdate();
+	SendHPUpdate(false, true);
 }
 
 int Client::CalcRecommendedLevelBonus(uint8 level, uint8 reclevel, int basestat)
