@@ -183,7 +183,6 @@ RULE_INT(Character, FFAMessageFrequency, 30, "")
 RULE_INT(Character, SwimmingSkillUpMod, -30, "")
 RULE_REAL(Character, GroupExpBonusPerMember, 0.10, "")
 RULE_INT(Character, PVPAppearanceResends, 3, "")
-RULE_INT(Character, TargetCommandIndoorNoLOSRange, 50, "")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(Mercs)
