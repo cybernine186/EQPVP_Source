@@ -180,7 +180,6 @@ RULE_BOOL(Character, VeliousDiscs, true, "")
 RULE_REAL(Character, PacketTime, 1000.0, "") //Milliseconds to allow input before rewind
 RULE_INT(Character, PVPStatSecs, 120000, "") //In-PVP milliseconds before clearing character damage stats
 RULE_INT(Character, FFAMessageFrequency, 30, "")
-RULE_INT(Character, SwimmingSkillUpMod, -30, "")
 RULE_REAL(Character, GroupExpBonusPerMember, 0.10, "")
 RULE_INT(Character, PVPAppearanceResends, 3, "")
 RULE_CATEGORY_END()
