@@ -2972,8 +2972,20 @@ bool Client::CheckIncreaseSkill(EQ::skills::SkillType skillid, Mob *against_who,
 
 		Chance = mod_increase_skill_chance(Chance, against_who);
 
-		if(Chance < 1)
-			Chance = 1; // Make it always possible
+        if(Chance < 1)
+        {
+            switch (skillid)
+            {
+                case EQ::skills::SkillBrassInstruments:
+                case EQ::skills::SkillWindInstruments:
+                case EQ::skills::SkillStringedInstruments:
+                case EQ::skills::SkillPercussionInstruments:
+                    Chance = RuleI(Spells, SongSkillUpMinimumChance);
+                    break;
+                default:
+                    Chance = 1; // Make it always possible
+            }
+        }
 
 		if(zone->random.Real(0, 99) < Chance)
 		{
