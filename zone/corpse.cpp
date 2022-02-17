@@ -940,25 +940,25 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 		return;
 
 	// Added 12/08. Started compressing loot struct on live.
-	if(player_corpse_depop) {
+	if (player_corpse_depop) {
 		SendLootReqErrorPacket(client, LootResponse::SomeoneElse);
 		return;
 	}
 
-	if(IsPlayerCorpse() && !corpse_db_id) { // really should try to resave in this case
+	if (IsPlayerCorpse() && !corpse_db_id) { // really should try to resave in this case
 		// SendLootReqErrorPacket(client, 0);
 		client->Message(Chat::Red, "Warning: Corpse's dbid = 0! Corpse will not survive zone shutdown!");
 		std::cout << "Error: PlayerCorpse::MakeLootRequestPackets: dbid = 0!" << std::endl;
 		// return;
 	}
 
-	if(is_locked && client->Admin() < AccountStatus::GMAdmin) {
+	if (is_locked && client->Admin() < AccountStatus::GMAdmin) {
 		SendLootReqErrorPacket(client, LootResponse::SomeoneElse);
 		client->Message(Chat::Red, "Error: Corpse locked by GM.");
 		return;
 	}
 
-	if(!being_looted_by || (being_looted_by != 0xFFFFFFFF && !entity_list.GetID(being_looted_by)))
+	if (!being_looted_by || (being_looted_by != 0xFFFFFFFF && !entity_list.GetID(being_looted_by)))
 		being_looted_by = 0xFFFFFFFF;
 
 	if (DistanceSquaredNoZ(client->GetPosition(), m_Position) > 625) {
@@ -1001,7 +1001,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 
 	}
 
-	LogInventory("MakeLootRequestPackets() LootRequestType [{}] for [{}]", (int) loot_request_type, client->GetName());
+	LogInventory("MakeLootRequestPackets() LootRequestType [{}] for [{}]", (int)loot_request_type, client->GetName());
 
 	if (loot_request_type == LootRequestType::Forbidden) {
 		SendLootReqErrorPacket(client, LootResponse::NotAtThisTime);
@@ -1122,7 +1122,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 				continue;
 		}
 
-		const auto *item = database.GetItem(item_data->item_id);
+		const auto* item = database.GetItem(item_data->item_id);
 		auto inst = database.CreateItem(
 			item,
 			item_data->charges,
@@ -1153,7 +1153,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 
 	// This is required for the 'Loot All' feature to work for SoD clients. I expect it is to tell the client that the
 	// server has now sent all the items on the corpse.
-	if (RuleB(RoZ, EnableLootAll))
+	if (RuleB(RoZ, EnableLootAll) || client->Admin() >= AccountStatus::GMAdmin)
 	{
 		if (client->ClientVersion() >= EQ::versions::ClientVersion::SoD)
 			SendLootReqErrorPacket(client, LootResponse::LootAll);
