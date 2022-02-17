@@ -2984,6 +2984,7 @@ bool Client::CheckIncreaseSkill(EQ::skills::SkillType skillid, Mob *against_who,
                     break;
                 default:
                     Chance = 1; // Make it always possible
+                    break;
             }
         }
 
