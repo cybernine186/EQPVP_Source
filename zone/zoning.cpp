@@ -980,7 +980,7 @@ void Client::LoadZoneFlags() {
 			if (mypet->GetHP() > mypet->GetMaxHP() * RuleI(RoZ, PetZoneHP) / 100)
 			{
 				mypet->SetHP(mypet->GetMaxHP() * RuleI(RoZ, PetZoneHP) / 100);
-				mypet->SendHPUpdate(false, true);
+				mypet->SendHPUpdate(true);
 			}
 			if (RuleB(RoZ, PetClearBuffsOnZone))
 				mypet->BuffFadeAll();
