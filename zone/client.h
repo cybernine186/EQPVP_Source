@@ -943,9 +943,6 @@ public:
 	void SendLootItemInPacket(const EQ::ItemInstance* inst, int16 slot_id);
 	void SendItemPacket(int16 slot_id, const EQ::ItemInstance* inst, ItemPacketType packet_type);
 	EQApplicationPacket* GetItemPacket(int16 slot_id, const EQ::ItemInstance* inst, ItemPacketType packet_type);
-	void SendEdgeStatBulkUpdate();
-	void SendEdgeHPStats();
-	int64_t GetStatValueEdgeType(eStatEntry eLabel);
 	bool IsValidSlot(uint32 slot);
 	bool IsBankSlot(uint32 slot);
 
@@ -1687,7 +1684,6 @@ private:
 	Timer helm_toggle_timer;
 	Timer aggro_meter_timer;
 	Timer mob_close_scan_timer;
-	Timer hp_self_update_throttle_timer; /* This is to prevent excessive packet sending under trains/fast combat */
 	Timer hp_other_update_throttle_timer; /* This is to keep clients from DOSing the server with macros that change client targets constantly */
 	Timer position_update_timer; /* Timer used when client hasn't updated within a 10 second window */
     Timer dynamiczone_removal_timer;
