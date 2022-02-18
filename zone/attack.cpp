@@ -1641,7 +1641,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		Kick();
 
 		auto pack = new ServerPacket(ServerOP_KickPlayer, sizeof(ServerKickPlayer_Struct));
-		ServerKickPlayer_Struct* skp = (ServerKickPlayer_Struct*) pack->pBuffer;
+		ServerKickPlayer_Struct* skp = (ServerKickPlayer_Struct*)pack->pBuffer;
 		strcpy(skp->adminname, GetName());
 		strcpy(skp->name, GetName());
 		skp->adminrank = Admin();
@@ -1660,9 +1660,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		caster_charid = buffs[buffslot].caster_charid;
 	else
 		caster_charid = killerMob ? killerMob->GetID() : 0;
-
-	LogCombat("----------caster_charid [{}], caster_name [{}]", caster_charid, buffs[buffslot].caster_name);
-
 
 	std::string export_string = fmt::format(
 		"{} {} {} {}",
@@ -1700,7 +1697,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 	bool matchdeath = false;
 
-	if(zone->m_matchsystem->IsPlayerInMatch(std::string(GetName())))
+	if (zone->m_matchsystem->IsPlayerInMatch(std::string(GetName())))
 	{
 		matchdeath = true;
 		m_matchdeath = true;
@@ -1775,34 +1772,27 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	}
 
 	// PVP Death out of Zone (Died to DoT)
-	LogCombat("-------------- killer [{}], iBuffTic [{}], buffslot [{}]", killerMob ? true : false, iBuffTic, buffslot);
-	if (killerMob == this && iBuffTic && buffslot >= 0)
+	if (iBuffTic && buffslot >= 0 && buffs[buffslot].client)
 	{
-		LogDebug("==================1");
-		SetMana(RuleI(PVP, RespawnManaPercent));
-
 		// Get current character data from database
 		Character_PVP_Death killer = database.GetCharacterData(caster_charid);
 
-		LogDebug("================== Account [{}], char_id [{}], Name [{}], Class [{}], Race [{}], Zone [{}], guild_id [{}], Level [{}]",
-			killer.Account, killer.char_id, killer.Name, killer.Class, killer.Race, killer.Zone, killer.guild_id, killer.Level);
+		SetMana(RuleI(PVP, RespawnManaPercent));
 
 		// PVP Zone Lockout
 		if (database.GetZoneLockoutTime(killer.Zone))
 			database.SetLockout(CharacterID(), killer.Zone);
-		LogDebug("==================2");
+
 		// Determine if victim can be killed for points/kills
 		if (GetCanPoints() && Admin() <= AccountStatus::Guide)
 		{
-			LogDebug("==================3");
 			// PVP Point System
 			Client* victim = this;
 			int pvp_points = 0;
 			int accountcount = database.SharedAccountCount(killer.Account, victim->AccountID());
-			LogDebug("==================4");
+
 			if (accountcount == 0)
 			{
-				LogDebug("==================5");
 				// Calculate PVP Points
 				pvp_points = CalculatePVPPoints(killerMob->CastToClient()->GetLevel(), killerMob->CastToClient()->m_pp.PVPInfamy, victim->CastToClient()->GetLevel(), victim->CastToClient()->m_pp.PVPInfamy);
 
@@ -1814,7 +1804,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				std::string killerPointMsg = StringFormat("You have earned %d PvP Points.", pvp_points);
 				Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, killerPointMsg);
 				SendCrossZoneHandlePVPKill(killer.Name, GetCleanName(), GetLevel(), GetRace(), GetClass(), GetZoneID(), pvp_points);
-				HandlePVPDeath(killer.Name, killer.Level, killer.Race, killer.Class, killer.Zone, -2);
+				HandlePVPDeath(killer.Name, killer.Level, killer.Race, killer.Class, killer.Zone);
 
 				// PVP World Emote
 				std::string query;

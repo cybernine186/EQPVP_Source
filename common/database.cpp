@@ -2516,7 +2516,8 @@ struct Character_PVP_Death Database::GetCharacterData(uint32 char_id)
 		data.Level = atoi(row[4]);
 		data.Zone = atoi(row[5]);
 		data.Account = atoi(row[6]);
-		data.guild_id = atoi(row[7]);
+		if(data.guild_id)
+			data.guild_id = atoi(row[7]);
 	}
 
 	return data;
