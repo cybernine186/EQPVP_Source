@@ -2938,27 +2938,35 @@ uint64 Client::GetAllMoney() {
 }
 
 bool Client::CheckIncreaseSkill(EQ::skills::SkillType skillid, Mob *against_who, int chancemodi) {
+
 	if (IsDead() || IsUnconscious())
 		return false;
+
 	if (IsAIControlled()) // no skillups while chamred =p
 		return false;
+
 	if (skillid > EQ::skills::HIGHEST_SKILL)
 		return false;
-//	if (chancemodi < 0)
-//		chancemodi = 10;
 
 	int skillval = GetRawSkill(skillid);
 	int maxskill = GetMaxSkillAfterSpecializationRules(skillid, MaxSkill(skillid));
-	char buffer[24] = { 0 };
-	snprintf(buffer, 23, "%d %d", skillid, skillval);
-	parse->EventPlayer(EVENT_USE_SKILL, this, buffer, 0);
-	if(against_who)
-	{
-		if(against_who->GetSpecialAbility(IMMUNE_AGGRO) || against_who->IsClient() ||
-			GetLevelCon(against_who->GetLevel()) == CON_GRAY)
-		{
+	std::string export_string = fmt::format(
+		"{} {}",
+		skillid,
+		skillval
+	);
+
+	parse->EventPlayer(EVENT_USE_SKILL, this, export_string, 0);
+	if (against_who) {
+		if (
+			against_who->GetSpecialAbility(IMMUNE_AGGRO) ||
+			against_who->IsClient() ||
+			GetLevelCon(against_who->GetLevel()) == CON_GRAY
+		) {
 			//false by default
-			if( !mod_can_increase_skill(skillid, against_who) ) { return(false); }
+			if (!mod_can_increase_skill(skillid, against_who)) {
+				return false;
+			}
 		}
 	}
 
@@ -2968,25 +2976,34 @@ bool Client::CheckIncreaseSkill(EQ::skills::SkillType skillid, Mob *against_who,
 		// the higher your current skill level, the harder it is
 		int32 Chance = 10 + chancemodi + ((252 - skillval) / 20);
 
-		Chance = (Chance * RuleI(Character, SkillUpModifier) / 100);
+		Chance = (Chance * RuleI(Skills, SkillUpModifier) / 100);
 
 		Chance = mod_increase_skill_chance(Chance, against_who);
 
-        if(Chance < 1)
-        {
-            switch (skillid)
-            {
-                case EQ::skills::SkillBrassInstruments:
-                case EQ::skills::SkillWindInstruments:
-                case EQ::skills::SkillStringedInstruments:
-                case EQ::skills::SkillPercussionInstruments:
-                    Chance = RuleI(Spells, SongSkillUpMinimumChance);
-                    break;
-                default:
-                    Chance = 1; // Make it always possible
-                    break;
-            }
-        }
+ 
+		if (IsMeleeDmg(skillid) && Chance < RuleI(Skills, MinimumChanceSkillUpMeleeDmg))
+		{
+			Chance = RuleI(Skills, MinimumChanceSkillUpMeleeDmg);
+		}
+		else if (IsCastingSkill(skillid) && Chance < RuleI(Skills, MinimumChanceSkillUpCasting))
+		{
+			Chance = RuleI(Skills, MinimumChanceSkillUpCasting);
+		}
+		else if (IsSpecializedSkill(skillid) && Chance < RuleI(Skills, MinimumChanceSkillUpSpecialized))
+		{
+			Chance = RuleI(Skills, MinimumChanceSkillUpSpecialized);
+		}
+		else if (IsBardInstrumentSkill(skillid) && Chance < RuleI(Skills, MinimumChanceSkillUpBardInstrument))
+		{
+			Chance = RuleI(Skills, MinimumChanceSkillUpBardInstrument);
+		}
+		else if (IsTradeskill(skillid) && Chance < RuleI(Skills, MinimumChanceSkillUpTradeskill))
+		{
+			Chance = RuleI(Skills, MinimumChanceSkillUpTradeskill);
+		}
+		else {
+			Chance = RuleI(Skills, MinimumChanceSkillUp);
+		}
 
 		if(zone->random.Real(0, 99) < Chance)
 		{
@@ -3014,7 +3031,7 @@ void Client::CheckLanguageSkillIncrease(uint8 langid, uint8 TeacherSkill) {
 
 	if (LangSkill < 100) {	// if the language isn't already maxed
 		int32 Chance = 5 + ((TeacherSkill - LangSkill)/10);	// greater chance to learn if teacher's skill is much higher than yours
-		Chance = (Chance * RuleI(Character, SkillUpModifier)/100);
+		Chance = (Chance * RuleI(Skills, SkillUpModifier)/100);
 
 		if(zone->random.Real(0,100) < Chance) {	// if they make the roll
 			IncreaseLanguageSkill(langid);	// increase the language skill by 1
