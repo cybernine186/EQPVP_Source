@@ -94,7 +94,6 @@ RULE_INT(Character, ItemDSMitigationCap, 50, "Limit on damageshield mitigation g
 RULE_INT(Character, ItemEnduranceRegenCap, 15, "Limit on endurance regeneration granted by items")
 RULE_INT(Character, ItemExtraDmgCap, 150, "Cap for bonuses to melee skills like Bash, Frenzy, etc.")
 RULE_INT(Character, HasteCap, 100, "Haste cap for non-v3(over haste) haste")
-RULE_INT(Character, SkillUpModifier, 100, "The probability for a skill-up is multiplied by value/100")
 RULE_BOOL(Character, SharedBankPlat, false, "Shared bank platinum. Off by default to prevent duplication")
 RULE_BOOL(Character, BindAnywhere, false, "Allows players to bind their soul anywhere in the world")
 RULE_BOOL(Character, RestRegenEnabled, true, "Setting to activate out-of-combat regeneration")
@@ -219,6 +218,14 @@ RULE_BOOL(Skills, TrainSenseHeading, false, "Switch whether SenseHeading is trai
 RULE_INT(Skills, SenseHeadingStartValue, 200, "Start value of sense heading skill")
 RULE_BOOL(Skills, SelfLanguageLearning, true, "Enabling self-learning of languages")
 RULE_BOOL(Skills, RequireTomeHandin, false, "Disable click-to-learn and force hand in to Guild Master")
+RULE_INT(Skills, MinimumChanceSkillUpBardInstrument, 1, "Minimum skill up chance for Bard Instruments")
+RULE_INT(Skills, MinimumChanceSkillUpCasting, 1, "Minimum skill up chance for Spell Casting")
+RULE_INT(Skills, MinimumChanceSkillUpSpecialized, 1, "Minimum skill up chance for Spell Casting Specialization")
+RULE_INT(Skills, MinimumChanceSkillUpTradeskill, 1, "Minimum skill up chance for Tradeskills")
+RULE_INT(Skills, MinimumChanceSkillUpMeleeDmg, 1, "Minimum skill up chance for Melee Damage")
+RULE_INT(Skills, MinimumChanceSkillUp, 1, "Minimum skill up chance for all other skills not defined")
+RULE_INT(Skills, SkillUpModifier, 100, "The probability for a skill-up is multiplied by value/100")
+
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(Pets)
