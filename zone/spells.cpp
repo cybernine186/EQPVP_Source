@@ -2691,6 +2691,10 @@ bool Mob::SpellFinished(uint16 spell_id, Mob *spell_target, CastingSlot slot, ui
 			{
 				// If casting Regular HT, invoke cooldown timer for Improved HT and Leech Touch
 				AA::Rank *rank = zone->GetAlternateAdvancementRank(208);
+				
+				if (!rank)
+					return false;
+
 				int cooldown = 4320000;
 				cooldown = rank->recast_time - GetAlternateAdvancementCooldownReduction(rank);
 				CastToClient()->GetPTimers().Start(39 + pTimerAAStart, cooldown);
