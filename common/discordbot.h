@@ -51,7 +51,7 @@ namespace DiscordBot
 
     // Result Post(const char *path, const Headers &headers, const std::string &body, const char *content_type);
     auto res = cli.Post(path.c_str(), headers, ss.str(), "application/json");
-    LogInfo("DiscordBot: Status ({}) for Channel ({}) Message: {}", (uint32)(res->status), (uint32)channel, Message.c_str());
+    //LogInfo("DiscordBot: Status ({}) for Channel ({}) Message: {}", (uint32)(res->status), (uint32)channel, Message.c_str());
   }
 }
 
