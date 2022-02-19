@@ -5684,6 +5684,17 @@ struct Checksum_Struct {
 	//uint8  data[2048];
 };
 
+struct Character_PVP_Death {
+	uint32 char_id;
+	char Name[64];
+	uint8 Class;
+	uint32 Race;
+	uint8 Level;
+	uint16 Zone;
+	uint32 Account;
+	uint32 guild_id;
+};
+
 // Restore structure packing to default
 #pragma pack()
 

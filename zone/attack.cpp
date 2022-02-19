@@ -975,7 +975,7 @@ int Mob::ACSum()
 		LogCombatDetail("ACSum ac [{}] softcap [{}] returns [{}]", ac, softcap, returns);
 	}
 	else {
-		LogCombatDetail("ACSum ac [{}]", ac);
+		//LogCombatDetail("ACSum ac [{}]", ac);
 	}
 
 	return ac;
@@ -1641,7 +1641,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		Kick();
 
 		auto pack = new ServerPacket(ServerOP_KickPlayer, sizeof(ServerKickPlayer_Struct));
-		ServerKickPlayer_Struct* skp = (ServerKickPlayer_Struct*) pack->pBuffer;
+		ServerKickPlayer_Struct* skp = (ServerKickPlayer_Struct*)pack->pBuffer;
 		strcpy(skp->adminname, GetName());
 		strcpy(skp->name, GetName());
 		skp->adminrank = Admin();
@@ -1697,7 +1697,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 	bool matchdeath = false;
 
-	if(zone->m_matchsystem->IsPlayerInMatch(std::string(GetName())))
+	if (zone->m_matchsystem->IsPlayerInMatch(std::string(GetName())))
 	{
 		matchdeath = true;
 		m_matchdeath = true;
@@ -1771,7 +1771,80 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		}
 	}
 
-	if (killerMob != nullptr)
+	// PVP Death out of Zone (Died to DoT)
+	if (iBuffTic && buffslot >= 0 && buffs[buffslot].client)
+	{
+
+		SetMana(RuleI(PVP, RespawnManaPercent));
+
+		// Get current character data from database
+		Character_PVP_Death killer = database.GetCharacterData(caster_charid);
+
+		if (killer.char_id != 0)
+		{
+			// PVP Zone Lockout
+			if (database.GetZoneLockoutTime(killer.Zone))
+				database.SetLockout(CharacterID(), killer.Zone);
+
+			// Determine if victim can be killed for points/kills
+			if (GetCanPoints() && Admin() <= AccountStatus::Guide)
+			{
+				// PVP Point System
+				Client* victim = this;
+				int pvp_points = 0;
+				int accountcount = database.SharedAccountCount(killer.Account, victim->AccountID());
+
+				if (accountcount == 0)
+				{
+					// Calculate PVP Points
+					pvp_points = CalculatePVPPoints(killerMob->CastToClient()->GetLevel(), killerMob->CastToClient()->m_pp.PVPInfamy, victim->CastToClient()->GetLevel(), victim->CastToClient()->m_pp.PVPInfamy);
+
+					if (pvp_points > RuleI(PVP, PointsCap))
+						pvp_points = RuleI(PVP, PointsCap);
+
+					// Record PVP Kills
+					database.RegisterPVPKill(victim, pvp_points, killer.char_id, killer.Name, killer.Level);
+					std::string killerPointMsg = StringFormat("You have earned %d PvP Points.", pvp_points);
+					Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, killerPointMsg);
+					SendCrossZoneHandlePVPKill(killer.Name, GetCleanName(), GetLevel(), GetRace(), GetClass(), GetZoneID(), pvp_points);
+					HandlePVPDeath(killer.Name, killer.Level, killer.Race, killer.Class, killer.Zone);
+
+					// PVP World Emote
+					std::string query;
+					std::string victimMessage;
+					std::string killerMessage;
+
+					// Victim Message
+					if (IsInAGuild())
+					{
+						victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
+					}
+					else
+						victimMessage = StringFormat("%s", GetCleanName());
+
+					// Killer Message
+					if (killer.guild_id > 0)
+					{
+						killerMessage = StringFormat("%s <%s>", killer.Name, guild_mgr.GetGuildName(killer.guild_id));
+					}
+					else
+						killerMessage = StringFormat("%s", killer.Name);
+
+					std::string pvpmsg = StringFormat("[%s] %s has been slain by %s.", database.GetZoneName(killer.Zone), victimMessage.c_str(), killerMessage.c_str());
+					worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
+					QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg);
+				}
+				else {
+					Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share");
+				}
+			}
+			else {
+				Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points or kills for killing characters that has been recently killed");
+			}
+		}
+	}
+	// PVP Death in Zone
+	else if (killerMob != nullptr)
 	{
 		if (killerMob->IsNPC()) {
 			parse->EventNPC(EVENT_SLAY, killerMob->CastToNPC(), this, "", 0);
@@ -1831,12 +1904,10 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 				if (accountcount == 0)
 				{
-					pvp_points = CalculatePVPPoints(killerMob->CastToClient(), victim);
+					pvp_points = CalculatePVPPoints(killerMob->CastToClient()->GetLevel(), killerMob->CastToClient()->m_pp.PVPInfamy, victim->GetLevel(), victim->m_pp.PVPInfamy);
 
 					if (pvp_points > RuleI(PVP, PointsCap))
 						pvp_points = RuleI(PVP, PointsCap);
-
-					LogDebug("Client::Death(): accountcount [{}], pvp_points [{}]", accountcount, pvp_points);
 
 					if (killerMob->CastToClient()->isgrouped)
 					{
@@ -1862,7 +1933,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 							{
 								if (group->members[i] != nullptr)
 								{
-									group->members[i]->CastToClient()->Message(15, "You have earned %d PvP Points.", grp_pvp_points);
+									group->members[i]->CastToClient()->Message(Chat::Yellow, "You have earned %d PvP Points.", grp_pvp_points);
 									group->members[i]->CastToClient()->HandlePVPKill(killerMob->GetCleanName(), killerMob->GetLevel(), killerMob->GetRace(), killerMob->GetClass(), killerMob->GetZoneID(), grp_pvp_points);
 								}
 							}
@@ -1870,7 +1941,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					}
 					else {
 						database.RegisterPVPKill(victim, pvp_points, killerMob->CastToClient());
-						killerMob->CastToClient()->Message(15, "You have earned %d PvP Points.", pvp_points);
+						killerMob->CastToClient()->Message(Chat::Yellow, "You have earned %d PvP Points.", pvp_points);
 						killerMob->CastToClient()->HandlePVPKill(GetCleanName(), GetLevel(), GetRace(), GetClass(), GetZoneID(), pvp_points);
 					}
 
@@ -1902,11 +1973,11 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg); // sent to qserv background process
 				}
 				else {
-					killerMob->CastToClient()->Message(15, "You may not earn PVP points or kills for killing characters on accounts you share");
+					killerMob->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share");
 				}
 			}
 			else {
-				killerMob->CastToClient()->Message(15, "You may not earn PVP points or kills for killing characters that has been recently killed");
+				killerMob->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points or kills for killing characters that has been recently killed");
 			}
 		}
 	}

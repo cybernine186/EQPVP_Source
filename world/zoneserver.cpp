@@ -1376,7 +1376,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		PVPStatData_Struct data = PVPStatData_Struct(*sd);
 		m_pvpstats->AddData(data);
 		break;
-  }
+	}
 	case ServerOP_WorldRepop:
 	{
 		// send out shake packets
@@ -1386,6 +1386,11 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		scss->intensity = 8;
 		zoneserver_list.SendPacket(shakepack);
 
+		// send world repop packet to zones
+		zoneserver_list.SendPacket(pack);
+	}
+	case ServerOP_HandlePVPKill:
+	{
 		// send world repop packet to zones
 		zoneserver_list.SendPacket(pack);
 	}

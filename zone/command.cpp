@@ -2324,7 +2324,7 @@ void command_worldrepop(Client *c, const Seperator *sep)
 		return;
 	}
 
-	c->Message(15, "Initiating World Repop with delay of %d milliseconds", wrs->delay);
+	c->Message(Chat::Yellow, "Initiating World Repop with delay of %d milliseconds", wrs->delay);
 	worldserver.SendPacket(pack);
 }
 
@@ -13636,8 +13636,8 @@ void command_match(Client *c, const Seperator *sep)
 	{
 		if (sep->argnum != 3)
 		{
-			c->Message(15, "Invalid #match init");
-			c->Message(15, "#match init <numplayers> <numteams>");
+			c->Message(Chat::Yellow, "Invalid #match init");
+			c->Message(Chat::Yellow, "#match init <numplayers> <numteams>");
 			return;
 		}
 
@@ -13648,7 +13648,7 @@ void command_match(Client *c, const Seperator *sep)
 	{
 		if (sep->argnum != ms->GetPlayersPerTeam() + 1)
 		{
-			c->Message(15, StringFormat("A team must have %d players to be added", ms->GetPlayersPerTeam()).c_str());
+			c->Message(Chat::Yellow, StringFormat("A team must have %d players to be added", ms->GetPlayersPerTeam()).c_str());
 			return;
 		}
 		
@@ -13666,73 +13666,73 @@ void command_match(Client *c, const Seperator *sep)
 	else if (arg1 == "clearstage")
 	{
 		ms->ClearStage();
-		c->Message(15, "Match Stage Cleared");
+		c->Message(Chat::Yellow, "Match Stage Cleared");
 	}
 	
 	else if (arg1 == "stage")
 	{
 		if (sep->argnum != 2)
 		{
-			c->Message(15, "Invalid #match stage");
-			c->Message(15, "#match stage <team_numer>");
+			c->Message(Chat::Yellow, "Invalid #match stage");
+			c->Message(Chat::Yellow, "#match stage <team_numer>");
 			return;
 		}
 		
 		if (!ms->IsInitialized())
 		{
-			c->Message(15, "Cannot stage while match is in this mode.");
+			c->Message(Chat::Yellow, "Cannot stage while match is in this mode.");
 			return;
 		}
 		
 		int num = atoi(sep->arg[2]);
 		if (num >= ms->GetNumTeams())
 		{
-			c->Message(15, "Invalid Team Number");
-			c->Message(15, "Total Number of Existing Teams: %d", ms->GetNumTeams());
+			c->Message(Chat::Yellow, "Invalid Team Number");
+			c->Message(Chat::Yellow, "Total Number of Existing Teams: %d", ms->GetNumTeams());
 			return;
 		}
 		
 		if (ms->GetNumTeamsStaged() >= ms->GetTeamsPerMatch())
 		{
-			c->Message(15, "The current stage is full.");
+			c->Message(Chat::Yellow, "The current stage is full.");
 			return;
 		}
 		
 		if (ms->IsTeamStaged(num))
 		{
-			c->Message(15, "Team %d is already staged.", num);
+			c->Message(Chat::Yellow, "Team %d is already staged.", num);
 			return;
 		}
 		
 		ms->Stage(num);
-		c->Message(15, "Team %d staged for next match.", num);
+		c->Message(Chat::Yellow, "Team %d staged for next match.", num);
 	}
 	
 	else if (arg1 == "end")
 	{
 		if (ms->GetStatus() == MATCH_NONE)
 		{
-			c->Message(15, "No match to end.");
+			c->Message(Chat::Yellow, "No match to end.");
 			return;
 		}
 		
 		if (ms->GetStatus() >= MATCH_BUFFING)
 		{
-			c->Message(15, "Match is running - can not end.");
+			c->Message(Chat::Yellow, "Match is running - can not end.");
 			return;
 		}
 		
 		ms->End();
-		c->Message(15, "Match Ended");
+		c->Message(Chat::Yellow, "Match Ended");
 	}
 	
 	else if (arg1 == "ready")
 	{
 		bool ready = ms->Ready(c);
 		if (ready)
-			c->Message(15, "Match is Ready");
+			c->Message(Chat::Yellow, "Match is Ready");
 		else
-			c->Message(15, "Match is NOT Ready");
+			c->Message(Chat::Yellow, "Match is NOT Ready");
 	}
 	
 	else if (arg1 == "start")
@@ -13752,12 +13752,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Pell(true);
-			c->Message(15, "Match Pells turned ON");
+			c->Message(Chat::Yellow, "Match Pells turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Pell(false);
-			c->Message(15, "Match Pells turned OFF");
+			c->Message(Chat::Yellow, "Match Pells turned OFF");
 		}
 		else
 		{
@@ -13779,12 +13779,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Heal(true);
-			c->Message(15, "Match Heals turned ON");
+			c->Message(Chat::Yellow, "Match Heals turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Heal(false);
-			c->Message(15, "Match Heals turned OFF");
+			c->Message(Chat::Yellow, "Match Heals turned OFF");
 		}
 		else
 		{
@@ -13806,12 +13806,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Mana(true);
-			c->Message(15, "Match Mana turned ON");
+			c->Message(Chat::Yellow, "Match Mana turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Mana(false);
-			c->Message(15, "MatchMana turned OFF");
+			c->Message(Chat::Yellow, "MatchMana turned OFF");
 		}
 		else
 		{
@@ -13833,7 +13833,7 @@ void command_match(Client *c, const Seperator *sep)
 		
 		ms->BuffPeriod(time);
 		
-		c->Message(15, StringFormat("Match Buff Period set to %d seconds", time).c_str());
+		c->Message(Chat::Yellow, StringFormat("Match Buff Period set to %d seconds", time).c_str());
 	}
 	else if (arg1 == "countdown")
 	{
@@ -13848,7 +13848,7 @@ void command_match(Client *c, const Seperator *sep)
 		
 		ms->Countdown(time);
 		
-		c->Message(15, StringFormat("Match Countdown Period set to %d seconds", time).c_str());
+		c->Message(Chat::Yellow, StringFormat("Match Countdown Period set to %d seconds", time).c_str());
 	}
 	else if (arg1 == "sow")
 	{
@@ -13863,12 +13863,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Sow(true);
-			c->Message(15, "Match SoW turned ON");
+			c->Message(Chat::Yellow, "Match SoW turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Sow(false);
-			c->Message(15, "Match SoW turned OFF");
+			c->Message(Chat::Yellow, "Match SoW turned OFF");
 		}
 		else
 		{
@@ -13890,12 +13890,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Lev(true);
-			c->Message(15, "Match Lev turned ON");
+			c->Message(Chat::Yellow, "Match Lev turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Lev(false);
-			c->Message(15, "Match Lev turned OFF");
+			c->Message(Chat::Yellow, "Match Lev turned OFF");
 		}
 		else
 		{
@@ -13964,9 +13964,9 @@ void command_match(Client *c, const Seperator *sep)
 	else if (arg1 == "ready")
 	{
 		if(ms->IsReady(c))
-			c->Message(15, "Match is ready to start");
+			c->Message(Chat::Yellow, "Match is ready to start");
 		else
-			c->Message(15, "Match is NOT ready to start");
+			c->Message(Chat::Yellow, "Match is NOT ready to start");
 	}
 	else if (arg1 == "pell")
 	{
@@ -13981,12 +13981,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Pell(true);
-			c->Message(15, "Match Pells turned ON");
+			c->Message(Chat::Yellow, "Match Pells turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Pell(false);
-			c->Message(15, "Match Pells turned OFF");
+			c->Message(Chat::Yellow, "Match Pells turned OFF");
 		}
 		else
 		{
@@ -14008,12 +14008,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Heal(true);
-			c->Message(15, "Match Heals turned ON");
+			c->Message(Chat::Yellow, "Match Heals turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Heal(false);
-			c->Message(15, "Match Heals turned OFF");
+			c->Message(Chat::Yellow, "Match Heals turned OFF");
 		}
 		else
 		{
@@ -14035,12 +14035,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Mana(true);
-			c->Message(15, "Match Mana turned ON");
+			c->Message(Chat::Yellow, "Match Mana turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Mana(false);
-			c->Message(15, "MatchMana turned OFF");
+			c->Message(Chat::Yellow, "MatchMana turned OFF");
 		}
 		else
 		{
@@ -14062,7 +14062,7 @@ void command_match(Client *c, const Seperator *sep)
 		
 		ms->BuffPeriod(time);
 		
-		c->Message(15, StringFormat("Match Buff Period set to %d seconds", time).c_str());
+		c->Message(Chat::Yellow, StringFormat("Match Buff Period set to %d seconds", time).c_str());
 	}
 	else if (arg1 == "countdown")
 	{
@@ -14077,7 +14077,7 @@ void command_match(Client *c, const Seperator *sep)
 		
 		ms->Countdown(time);
 		
-		c->Message(15, StringFormat("Match Countdown Period set to %d seconds", time).c_str());
+		c->Message(Chat::Yellow, StringFormat("Match Countdown Period set to %d seconds", time).c_str());
 	}
 	else if (arg1 == "sow")
 	{
@@ -14092,12 +14092,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Sow(true);
-			c->Message(15, "Match SoW turned ON");
+			c->Message(Chat::Yellow, "Match SoW turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Sow(false);
-			c->Message(15, "Match SoW turned OFF");
+			c->Message(Chat::Yellow, "Match SoW turned OFF");
 		}
 		else
 		{
@@ -14119,12 +14119,12 @@ void command_match(Client *c, const Seperator *sep)
 		if (arg2 == "on")
 		{
 			ms->Lev(true);
-			c->Message(15, "Match Lev turned ON");
+			c->Message(Chat::Yellow, "Match Lev turned ON");
 		}
 		else if (arg2 == "off")
 		{
 			ms->Lev(false);
-			c->Message(15, "Match Lev turned OFF");
+			c->Message(Chat::Yellow, "Match Lev turned OFF");
 		}
 		else
 		{

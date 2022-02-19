@@ -2768,13 +2768,13 @@ void MatchSystem::Initialize(int playersperteam, int teamspermatch, Client *c)
 
 	if(playersperteam < 1)
 	{
-		c->Message(15, "A match must have at least one player per team.");
+		c->Message(Chat::Yellow, "A match must have at least one player per team.");
 		return;
 	}
 
 	if(teamspermatch < 2)
 	{
-		c->Message(15, "A match must have at least two teams per match.");
+		c->Message(Chat::Yellow, "A match must have at least two teams per match.");
 		return;
 	}
 
@@ -2785,7 +2785,7 @@ void MatchSystem::Initialize(int playersperteam, int teamspermatch, Client *c)
 
 	SetZonePVP(false);
 
-	c->Message(15, StringFormat("Match Initialized with %d players per team and %d teams per match", playersperteam, teamspermatch).c_str());
+	c->Message(Chat::Yellow, StringFormat("Match Initialized with %d players per team and %d teams per match", playersperteam, teamspermatch).c_str());
 	//MessageAll(15, StringFormat("Match Initialized with %d players per team and %d teams per match", playersperteam, teamspermatch));
 }
 
@@ -2801,21 +2801,21 @@ bool MatchSystem::Ready(Client* c)
 	if (m_matchstate == MATCH_RUNNING)
 	{
 		if (c)
-			c->Message(15, "Match is already running");
+			c->Message(Chat::Yellow, "Match is already running");
 		return false;
 	}
 
 	if (m_matchstate < MATCH_INITIALIZED)
 	{
 		if (c)
-			c->Message(15, "No match initialized");
+			c->Message(Chat::Yellow, "No match initialized");
 		return false;
 	}
 	
 	if (m_stage.size() < m_teamspermatch)
 	{
 		if (c)
-			c->Message(15, "Not enough teams staged.");
+			c->Message(Chat::Yellow, "Not enough teams staged.");
 		return false;
 	}
 
@@ -2826,7 +2826,7 @@ bool MatchSystem::Ready(Client* c)
 	{
 		if(team->GetPlayerCount() != m_playersperteam)
 		{
-			c->Message(15, "Team %d not full", num);
+			c->Message(Chat::Yellow, "Team %d not full", num);
 			ready = false;
 		}
 		
@@ -2834,7 +2834,7 @@ bool MatchSystem::Ready(Client* c)
 		{
 			if (entity_list.GetClientByName((team->GetPlayer(i)->GetName()).c_str()) == nullptr)
 			{
-				c->Message(15, "%s not in zone.", (team->GetPlayer(i)->GetName()).c_str());
+				c->Message(Chat::Yellow, "%s not in zone.", (team->GetPlayer(i)->GetName()).c_str());
 				ready = false;
 			}
 		}
@@ -2848,7 +2848,7 @@ bool MatchSystem::Start(Client *c)
 {
 	if (!Ready(c))
 	{
-		c->Message(15, "Match is not ready");
+		c->Message(Chat::Yellow, "Match is not ready");
 		return false;
 	}
 	
@@ -2878,7 +2878,7 @@ bool MatchSystem::Start(Client *c)
 					cli->BuffFadeAll();
 				else
 				{
-					c->Message(15, "Player %s not present for buff strip, aborting start", (team->GetPlayer(i)->GetName()).c_str());
+					c->Message(Chat::Yellow, "Player %s not present for buff strip, aborting start", (team->GetPlayer(i)->GetName()).c_str());
 					SetStateAllPlayers(PLAYER_INACTIVE);
 					return false;
 				}
@@ -2921,7 +2921,7 @@ bool MatchSystem::Start(Client *c)
 						cli->SetPVP(1);
 					else
 					{
-						c->Message(15, "Player %s not present for enabling PVP, aborting start", (m_teams[teamnum]->GetPlayer(i)->GetName()).c_str());
+						c->Message(Chat::Yellow, "Player %s not present for enabling PVP, aborting start", (m_teams[teamnum]->GetPlayer(i)->GetName()).c_str());
 						SetStateAllPlayers(PLAYER_INACTIVE);
 						SetZonePVP(false);
 						return false;
@@ -2990,7 +2990,7 @@ bool MatchSystem::Finish(Client *c)
 {
 	if (m_matchstate <= MATCH_INITIALIZED)
 	{
-		c->Message(15, "Match is not running.");
+		c->Message(Chat::Yellow, "Match is not running.");
 		return false;
 	}
 	
@@ -3092,7 +3092,7 @@ void MatchSystem::AddTeam(std::vector<std::string> players, Client *c)
 	{
 		if (GetPlayer(playername))
 		{
-			c->Message(15, "Player %s already registered.", playername.c_str());
+			c->Message(Chat::Yellow, "Player %s already registered.", playername.c_str());
 			return;
 		}
 	}
@@ -3111,7 +3111,7 @@ void MatchSystem::AddTeam(std::vector<std::string> players, Client *c)
 		msg += playername + " ";
 	}
 	
-	c->Message(15, msg.c_str());
+	c->Message(Chat::Yellow, msg.c_str());
 }
 
 // Sends match info to client
@@ -3607,8 +3607,8 @@ void MatchSystem::Info(Client *c)
 
 	if (m_matchstate == INITIALIZED)
 	{
-		c->Message(15, "Match initialized with %d players and %d teams", m_numplayers, m_numteams);
-		c->Message(15, "Match countdown %d seconds and buff period %d seconds", m_countdown, m_buffperiod);
+		c->Message(Chat::Yellow, "Match initialized with %d players and %d teams", m_numplayers, m_numteams);
+		c->Message(Chat::Yellow, "Match countdown %d seconds and buff period %d seconds", m_countdown, m_buffperiod);
 	}
 
 	int playersperteam = m_numplayers / m_numteams;
@@ -3638,13 +3638,13 @@ bool MatchSystem::End(Client *c)
 {
 	if (m_matchstate < INITIALIZED)
 	{
-		c->Message(15, "No match to end");
+		c->Message(Chat::Yellow, "No match to end");
 		return false;
 	}
 
 	if (m_matchstate >= BUFFING)
 	{
-		c->Message(15, "Match is running - match can not be ended");
+		c->Message(Chat::Yellow, "Match is running - match can not be ended");
 		return false;
 	}
 
@@ -3671,25 +3671,25 @@ bool MatchSystem::Add(int team, std::string name, Client *c)
 
 	if (m_matchstate >= BUFFING)
 	{
-		c->Message(15, "Can not add players to a running match");
+		c->Message(Chat::Yellow, "Can not add players to a running match");
 		return false;
 	}
 
 	if (m_matchstate < INITIALIZED)
 	{
-		c->Message(15, "No match initialized");
+		c->Message(Chat::Yellow, "No match initialized");
 		return false;
 	}
 
 	if (entity_list.GetClientByName(name.c_str()) == nullptr)
 	{
-		c->Message(15, "Player %s not in zone - unable to add to match", name.c_str());
+		c->Message(Chat::Yellow, "Player %s not in zone - unable to add to match", name.c_str());
 		return false;
 	}
 
 	if (team > m_numteams || team < 1)
 	{
-		c->Message(15, "Invalid team number", m_numteams);
+		c->Message(Chat::Yellow, "Invalid team number", m_numteams);
 		return false;
 	}
 
@@ -3705,7 +3705,7 @@ bool MatchSystem::Add(int team, std::string name, Client *c)
 		}
 	}
 
-	c->Message(15, "Team %d is full", team);
+	c->Message(Chat::Yellow, "Team %d is full", team);
 	return false;
 }
 
@@ -3713,13 +3713,13 @@ bool MatchSystem::Remove(std::string name, Client *c)
 {
 	if (m_matchstate >= BUFFING)
 	{
-		c->Message(15, "Can not remove players from a running match");
+		c->Message(Chat::Yellow, "Can not remove players from a running match");
 		return false;
 	}
 
 	if (m_matchstate < INITIALIZED)
 	{
-		c->Message(15, "No match initialized");
+		c->Message(Chat::Yellow, "No match initialized");
 		return false;
 	}
 
@@ -3733,7 +3733,7 @@ bool MatchSystem::Remove(std::string name, Client *c)
 		}
 	}
 
-	c->Message(15, "Player %s not found in match", name.c_str());
+	c->Message(Chat::Yellow, "Player %s not found in match", name.c_str());
 	return false;
 }
 
@@ -3743,14 +3743,14 @@ bool MatchSystem::IsReady(Client *c)
 	if (m_matchstate > INITIALIZED)
 	{
 		if (c)
-			c->Message(15, "Match is already running");
+			c->Message(Chat::Yellow, "Match is already running");
 		return false;
 	}
 
 	if (m_matchstate < INITIALIZED)
 	{
 		if (c)
-			c->Message(15, "No match initialized");
+			c->Message(Chat::Yellow, "No match initialized");
 		return false;
 	}
 
@@ -3762,7 +3762,7 @@ bool MatchSystem::IsReady(Client *c)
 		else if (entity_list.GetClientByName(m_players[i].c_str()) == nullptr)
 		{
 			if (c)
-				c->Message(15, "Player %s not in zone", m_players[i].c_str());
+				c->Message(Chat::Yellow, "Player %s not in zone", m_players[i].c_str());
 			return false;
 		}
 	}
@@ -3774,7 +3774,7 @@ bool MatchSystem::Start(Client *c)
 {
 	if (!IsReady(c))
 	{
-		c->Message(15, "Match is not ready");
+		c->Message(Chat::Yellow, "Match is not ready");
 		return false;
 	}
 
@@ -3902,7 +3902,7 @@ bool MatchSystem::Finish(Client *c)
 {
 	if (m_matchstate <= INITIALIZED)
 	{
-		c->Message(15, "Match is not running.");
+		c->Message(Chat::Yellow, "Match is not running.");
 		return false;
 	}
 

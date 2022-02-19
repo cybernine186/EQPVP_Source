@@ -844,8 +844,8 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 					Log(Logs::General, Logs::Debug, "Stun partial: %f", partial);
 					if (partial < 100.0)
 					{
-						Message(15, "You resisted the stun component of a spell.");
-						caster->Message(15, "Your target resisted the stun component of your spell.");
+						Message(Chat::Yellow, "You resisted the stun component of a spell.");
+						caster->Message(Chat::Yellow, "Your target resisted the stun component of your spell.");
 						break;
 					}
 				}
