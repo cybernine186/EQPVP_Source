@@ -204,9 +204,11 @@ void Client::SendCharInfo() {
 
 	seen_character_select = true;
 
+    int account_id = (AntiCheatLoginInfoCheckPassed) ? GetAccountID() : RuleI(AntiCheat, MissingPatchAccountID);
+
 	// Send OP_SendCharInfo
 	EQApplicationPacket *outapp = nullptr;
-	database.GetCharSelectInfo(GetAccountID(), &outapp, m_ClientVersionBit);
+    database.GetCharSelectInfo(account_id, &outapp, m_ClientVersionBit);
 
 	if (outapp) {
 		QueuePacket(outapp);
@@ -402,11 +404,28 @@ void Client::SendPostEnterWorld() {
 	safe_delete(outapp);
 }
 
+bool Client::CheckAnticheatLoginInfo(const LoginInfo_Struct *const login_info)
+{
+    auto seed1 = *(uint32*)&login_info->login_info[0];
+    //auto seed2 = *(uint32*)&login_info->unknown064[4];
+    //auto check = *(uint32*)&login_info->unknown064[0];
+    auto seed2 = *(uint32*)&login_info->login_info[40];
+    auto check = *(uint32*)&login_info->login_info[44];
+
+    DumpPacket((const unsigned char*)login_info, sizeof(LoginInfo_Struct));
+
+    uint32 value = ((uint32)AntiCheatChecksum ^ seed1) + seed2;
+
+    LogInfo("Client::CheckAnticheatLoginInfo() - Received [{0}] Expected [{1}]. Seed1 [{2}] Seed2[{3}]. Account: {4}", check, value, seed1, seed2, GetAccountID());
+
+    return value == check;
+}
+
 bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 {
 	if (app->size != sizeof(LoginInfo_Struct)) {
 		return false;
-	}
+    }
 
 	auto *login_info = (LoginInfo_Struct *) app->pBuffer;
 
@@ -482,11 +501,21 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 		SendApproveWorld();
 		SendEnterWorld(cle->name());
 		SendPostEnterWorld();
+
+        AntiCheatLoginInfoCheckPassed = CheckAnticheatLoginInfo(login_info);
+
 		if (!is_player_zoning) {
-			SendExpansionInfo();
+            SendExpansionInfo();
 			SendCharInfo();
 			database.LoginIP(cle->AccountID(), long2ip(GetIP()).c_str());
-		}
+        } else {
+            // zoning w/o sending checksum means anticheat was unloaded somehow
+            if (!AntiCheatLoginInfoCheckPassed)
+            {
+                database.SetHackerFlag(name, "---", "AntiCheat: Player zoned without sending OP_LoginInfo checksum! NOP'd our hooks.");
+                // return false; // can return false to kick them
+            }
+        }
 
 		cle->SetIP(GetIP());
 		return true;
@@ -620,6 +649,12 @@ bool Client::HandleGenerateRandomNamePacket(const EQApplicationPacket *app) {
 }
 
 bool Client::HandleCharacterCreateRequestPacket(const EQApplicationPacket *app) {
+
+    if (!AntiCheatLoginInfoCheckPassed) {
+        LogInfo("Missing Patch Files; unable to create character");
+        return false;
+    }
+
 	// New OpCode in SoF
 	uint32 allocs = character_create_allocations.size();
 	uint32 combos = character_create_race_class_combos.size();
@@ -667,7 +702,13 @@ bool Client::HandleCharacterCreateRequestPacket(const EQApplicationPacket *app) 
 }
 
 bool Client::HandleCharacterCreatePacket(const EQApplicationPacket *app) {
-	if (GetAccountID() == 0) {
+
+    if (!AntiCheatLoginInfoCheckPassed) {
+        LogInfo("Missing Patch Files; unable to create character");
+        return false;
+    }
+
+    if (GetAccountID() == 0) {
 		LogInfo("Account ID not set; unable to create character");
 		return false;
 	}
@@ -706,8 +747,8 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 			eqs->Close();
 			return true;
 		}
-		if (!is_player_zoning && !ChecksumVerificationFinal(GetAccountID(), GetAccountName(), GetIP()))
-		{
+        if (!is_player_zoning && !ChecksumVerificationFinal(GetAccountID(), GetAccountName(), GetIP()))
+        {
 			LogInfo("Failed Checksum Validation");
 			eqs->Close();
 			return true;
@@ -2179,6 +2220,9 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 	LogInfo("ChecksumVerificationFinal(): OP_World_Client_CRC2_Current [{}]", OP_World_Client_CRC2_Current);
 	LogInfo("ChecksumVerificationFinal(): OP_World_Client_CRC3_Current [{}]", OP_World_Client_CRC3_Current);
 	LogInfo("ChecksumVerificationFinal(): AntiCheatFileChecksum [{}]", AntiCheatFileChecksum);
+
+    if (!AntiCheatLoginInfoCheckPassed)
+        return false;
 
 	// Determine if client has sent all checksum packets including anticheat
 	if ((OP_World_Client_CRC1_Count == 0) ||

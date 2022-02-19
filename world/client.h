@@ -77,6 +77,7 @@ public:
 	bool ChecksumVerificationZoning(uint32 account_id, const char* accountname);
 	bool ProcessChecksumPacket(uint32 account_id, const char* accountname, const EQApplicationPacket* app);
 	bool ProcessAntiCheatPacket(uint32 account_id, const char* accountname, const EQApplicationPacket* app);
+    bool CheckAnticheatLoginInfo(const LoginInfo_Struct *const login_info);
 	void ChecksumDump(uint32 accountid, const char* accountname, const EQApplicationPacket* app);
 	void UpdateAccountChecksum(uint32 accountid, uint32 ip);
 	void UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description);
@@ -99,6 +100,7 @@ private:
 	uint64		AntiCheatChecksum = 4209481388032796;		// AntiCheat Checksum
 	uint32		AntiCheatFileChecksum = 0;						// AntiCheat File Checksum
 	bool		anticheat_loaded = false;
+    bool        AntiCheatLoginInfoCheckPassed = false;
 	int8		OP_World_Client_CRC1_Count = 0;
 	int8		OP_World_Client_CRC2_Count = 0;
 	int8		OP_World_Client_CRC3_Count = 0;
