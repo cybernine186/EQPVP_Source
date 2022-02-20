@@ -3001,7 +3001,8 @@ bool Client::CheckIncreaseSkill(EQ::skills::SkillType skillid, Mob *against_who,
 		{
 			Chance = RuleI(Skills, MinimumChanceSkillUpTradeskill);
 		}
-		else {
+		else if (Chance < RuleI(Skills, MinimumChanceSkillUp))
+		{
 			Chance = RuleI(Skills, MinimumChanceSkillUp);
 		}
 
