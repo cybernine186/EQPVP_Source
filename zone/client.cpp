@@ -10961,9 +10961,7 @@ int Client::CalculatePVPPoints(uint8 killer_level, uint32 killer_PVPInfamy, uint
 	if (level_difference == 0 && points < 0)
 		points = 1;
 
-	//if (database.GetKillCountDays(killer, victim, RuleI(PVP, KillCountDays) > RuleI(PVP, KillCountDaysLimit)))
-		//points = 0;
-	if (points < 0)
+	if (points < 0 || level_difference > RuleI(PVP, LevelDifference))
 		points = 0;
 
 	LogDebug("Client::CalculatePVPPoints(): final points [{}]", points);
