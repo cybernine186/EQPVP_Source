@@ -985,6 +985,7 @@ RULE_INT(PVP, KillCountDaysLimit, 1, "PVP Point System Kill Count Days. Prevent 
 RULE_INT(PVP, PointsCap, 32, "PVP Point System Cap Per Player.")
 RULE_INT(PVP, PointsTimer, 600, "PVP Point System Delay Timer.")
 RULE_INT(PVP, RespawnManaPercent, 100, "How much mana to respawn with when died from PVP.")
+RULE_BOOL(PVP, AttackTimerEnabled, true, "Enable the pvp attack timer to prevent clients from escaping death by environmental or PvE deaths.")
 RULE_INT(PVP, AttackTimer, 60000, "How much time to pass before client is attacked that they are considered not in pvp combat.")
 RULE_REAL(PVP, PushMultiplier, 0.5, "")
 RULE_INT(PVP, ShadowrestZoneID, 420, "The zone to go to on PVP death.")

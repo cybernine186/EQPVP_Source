@@ -1761,7 +1761,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		GetMerc()->Suspend();
 	}
 
-	if (killerMob == this && pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
+	if (RuleB(PVP, AttackTimerEnabled) && killerMob && (killerMob->IsNPC() || killerMob == this) && pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
 	{
 		Client* mob = entity_list.GetClientByCharID(last_attack_character_id);
 
