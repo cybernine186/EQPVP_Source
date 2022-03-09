@@ -383,6 +383,11 @@ int Lua_Client::Admin() {
 	return self->Admin();
 }
 
+bool Lua_Client::InPVPCombat() {
+	Lua_Safe_Call_Bool();
+	return self->IsPVPAttackTimerEnabled();
+}
+
 uint32 Lua_Client::CharacterID() {
 	Lua_Safe_Call_Int();
 	return self->CharacterID();
@@ -1895,6 +1900,7 @@ luabind::scope lua_register_client() {
 		.def("GetAccountAge", (int(Lua_Client::*)(void))&Lua_Client::GetAccountAge)
 		.def("Admin", (int(Lua_Client::*)(void))&Lua_Client::Admin)
 		.def("CharacterID", (uint32(Lua_Client::*)(void))&Lua_Client::CharacterID)
+		.def("InPVPCombat", (bool(Lua_Client::*)(void))&Lua_Client::InPVPCombat)
 		.def("GuildRank", (int(Lua_Client::*)(void))&Lua_Client::GuildRank)
 		.def("GuildID", (uint32(Lua_Client::*)(void))&Lua_Client::GuildID)
 		.def("GetFace", (int(Lua_Client::*)(void))&Lua_Client::GetFace)

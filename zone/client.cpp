@@ -211,6 +211,7 @@ first_client_update(true)
 	Trader=false;
 	Buyer = false;
 	Haste = 0;
+	CustomerID = 0;
 	TraderID = 0;
 	TrackingID = 0;
 	WID = 0;
@@ -654,6 +655,7 @@ Client::Client()
 	Trader = false;
 	Buyer = false;
 	Haste = 0;
+	CustomerID = 0;
 	TraderID = 0;
 	TrackingID = 0;
 	WID = 0;
@@ -11110,4 +11112,21 @@ int GetMaxSpellGems()
 	}
 
 	return EQ::spells::SPELL_GEM_COUNT;
+}
+
+bool Client::IsPVPAttackTimerEnabled()
+{
+	bool enabled = pvp_attacked_timer.Enabled();
+	bool check = pvp_attacked_timer.Check(false);
+
+	LogInfo("IsPVPAttackTimerEnabled(): name [{}], enabled [{}], check [{}]", GetCleanName(), enabled, check);
+
+	if (enabled && !check)
+	{
+		LogInfo("IsPVPAttackTimerEnabled(): true");
+		return true;
+	}
+
+	LogInfo("IsPVPAttackTimerEnabled(): false");
+	return false;
 }

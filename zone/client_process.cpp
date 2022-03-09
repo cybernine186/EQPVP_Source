@@ -304,6 +304,12 @@ bool Client::Process() {
 			Message(Chat::Yellow, "You are flagged FFA.");
 		}
 
+		if (pvp_attacked_timer.Check())
+		{
+			Message(Chat::Yellow, "You are no longer flagged for PVP combat.");
+			pvp_attacked_timer.Disable();
+		}
+
 		if (GetMerc()) {
 			UpdateMercTimer();
 		}
@@ -1117,32 +1123,29 @@ void Client::BulkSendMerchantInventory(int merchant_id, int npcid) {
 //		safe_delete_array(cpi);
 }
 
-uint8 Client::WithCustomer(uint16 NewCustomer, uint8 clear){
+uint8 Client::WithCustomer(uint16 NewCustomer){
 
-	if (NewCustomer == 0) // just assume we do nothing in this case, bugged client
-	{
+	if(NewCustomer == 0) {
+		CustomerID = 0;
+		return 0;
+	}
+
+	if(CustomerID == 0) {
+		CustomerID = NewCustomer;
 		return 1;
 	}
 
-	if (clear)
-	{
-		auto eraseIt = std::find(CustomerID.begin(), CustomerID.end(), NewCustomer);
-		if (eraseIt != CustomerID.end()) { //already added
-			return 1;
-		}
-		CustomerID.push_front(NewCustomer);
-		return 1;
-		}
-	else
-	{
-		auto eraseIt = std::find(CustomerID.begin(), CustomerID.end(), NewCustomer);
-		if (eraseIt == CustomerID.end()) { //already removed
+	// Check that the player browsing our wares hasn't gone away.
+
+	Client* c = entity_list.GetClientByID(CustomerID);
+
+	if(!c) {
+		LogTrading("Previous customer has gone away");
+		CustomerID = NewCustomer;
 		return 1;
 	}
 
-		CustomerID.erase(eraseIt);
-		return 1;
-	}
+	return 0;
 }
 
 void Client::OPRezzAnswer(uint32 Action, uint32 SpellID, uint16 ZoneID, uint16 InstanceID, float x, float y, float z)
@@ -1198,10 +1201,6 @@ void Client::OPRezzAnswer(uint32 Action, uint32 SpellID, uint16 ZoneID, uint16 I
 		//but that could be abusable, so lets go through proper channels
 		MovePC(ZoneID, InstanceID, x, y, z, GetHeading(), 0, ZoneSolicited);
 		entity_list.RefreshClientXTargets(this);
-	}
-	if(pvp_attacked_timer.GetRemainingTime() == -1) {
-		PendingRezzXP = -1;
-		PendingRezzSpellID = 0;
 	}
 }
 

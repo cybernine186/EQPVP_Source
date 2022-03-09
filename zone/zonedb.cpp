@@ -787,7 +787,7 @@ Trader_Struct* ZoneDatabase::LoadTraderItem(uint32 char_id)
 	auto loadti = new Trader_Struct;
 	memset(loadti,0,sizeof(Trader_Struct));
 
-	std::string query = StringFormat("SELECT * FROM trader WHERE char_id = %i ORDER BY slot_id LIMIT 100", char_id);
+	std::string query = StringFormat("SELECT * FROM trader WHERE char_id = %i ORDER BY slot_id LIMIT 80", char_id);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		LogTrading("Failed to load trader information!\n");
@@ -796,7 +796,7 @@ Trader_Struct* ZoneDatabase::LoadTraderItem(uint32 char_id)
 
 	loadti->Code = BazaarTrader_ShowItems;
 	for (auto row = results.begin(); row != results.end(); ++row) {
-		if (atoi(row[5]) >= 100 || atoi(row[4]) < 0) {
+		if (atoi(row[5]) >= 80 || atoi(row[4]) < 0) {
 			LogTrading("Bad Slot number when trying to load trader information!\n");
 			continue;
 		}
@@ -810,9 +810,9 @@ Trader_Struct* ZoneDatabase::LoadTraderItem(uint32 char_id)
 TraderCharges_Struct* ZoneDatabase::LoadTraderItemWithCharges(uint32 char_id)
 {
 	auto loadti = new TraderCharges_Struct;
-	memset(loadti, 0, sizeof(TraderCharges_Struct));
+	memset(loadti,0,sizeof(TraderCharges_Struct));
 
-	std::string query = StringFormat("SELECT char_id, item_id, serialnumber, charges, item_cost, slot_id, aug1, aug2, aug3, aug4, aug5, aug6 FROM trader WHERE char_id=%i ORDER BY slot_id LIMIT 100", char_id);
+	std::string query = StringFormat("SELECT * FROM trader WHERE char_id=%i ORDER BY slot_id LIMIT 80", char_id);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		LogTrading("Failed to load trader information!\n");
@@ -820,7 +820,7 @@ TraderCharges_Struct* ZoneDatabase::LoadTraderItemWithCharges(uint32 char_id)
 	}
 
 	for (auto row = results.begin(); row != results.end(); ++row) {
-		if (atoi(row[5]) >= 100 || atoi(row[5]) < 0) {
+		if (atoi(row[5]) >= 80 || atoi(row[5]) < 0) {
 			LogTrading("Bad Slot number when trying to load trader information!\n");
 			continue;
 		}
@@ -829,19 +829,13 @@ TraderCharges_Struct* ZoneDatabase::LoadTraderItemWithCharges(uint32 char_id)
 		loadti->SerialNumber[atoi(row[5])] = atoi(row[2]);
 		loadti->Charges[atoi(row[5])] = atoi(row[3]);
 		loadti->ItemCost[atoi(row[5])] = atoi(row[4]);
-		loadti->AugID1[atoi(row[5])] = atoi(row[6]);
-		loadti->AugID2[atoi(row[5])] = atoi(row[7]);
-		loadti->AugID3[atoi(row[5])] = atoi(row[8]);
-		loadti->AugID4[atoi(row[5])] = atoi(row[9]);
-		loadti->AugID5[atoi(row[5])] = atoi(row[10]);
-		loadti->AugID6[atoi(row[5])] = atoi(row[11]);
 	}
 	return loadti;
 }
 
 EQ::ItemInstance* ZoneDatabase::LoadSingleTraderItem(uint32 CharID, int SerialNumber) {
-	std::string query = StringFormat("SELECT char_id, item_id, serialnumber, charges, item_cost, slot_id, aug1, aug2, aug3, aug4, aug5, aug6 FROM trader WHERE char_id = %i AND serialnumber = %i "
-		"ORDER BY slot_id LIMIT 100", CharID, SerialNumber);
+	std::string query = StringFormat("SELECT * FROM trader WHERE char_id = %i AND serialnumber = %i "
+                                    "ORDER BY slot_id LIMIT 80", CharID, SerialNumber);
     auto results = QueryDatabase(query);
     if (!results.Success())
         return nullptr;
@@ -857,18 +851,18 @@ EQ::ItemInstance* ZoneDatabase::LoadSingleTraderItem(uint32 CharID, int SerialNu
 	int Charges = atoi(row[3]);
 	int Cost = atoi(row[4]);
 
-	const EQ::ItemData* item = database.GetItem(ItemID);
+	const EQ::ItemData *item = database.GetItem(ItemID);
 
-	if (!item) {
+	if(!item) {
 		LogTrading("Unable to create item\n");
 		fflush(stdout);
 		return nullptr;
 	}
 
-	if (item->NoDrop == 0)
+    if (item->NoDrop == 0)
         return nullptr;
 
-	EQ::ItemInstance* inst = database.CreateItem(item);
+    EQ::ItemInstance* inst = database.CreateItem(item);
 	if(!inst) {
 		LogTrading("Unable to create item instance\n");
 		fflush(stdout);
@@ -880,41 +874,16 @@ EQ::ItemInstance* ZoneDatabase::LoadSingleTraderItem(uint32 CharID, int SerialNu
 	inst->SetMerchantSlot(SerialNumber);
 	inst->SetPrice(Cost);
 
-	inst->PutAugment(&database, 0, atoi(row[6]) );
-	inst->PutAugment(&database, 1, atoi(row[7]) );
-	inst->PutAugment(&database, 2, atoi(row[8]) );
-	inst->PutAugment(&database, 3, atoi(row[9]) );
-	inst->PutAugment(&database, 4, atoi(row[10]) );
-	inst->PutAugment(&database, 5, atoi(row[11]) );
 	if(inst->IsStackable())
 		inst->SetMerchantCount(Charges);
 
 	return inst;
 }
 
-uint32 ZoneDatabase::GetCharIDByItemSerial(int SerialNumber) {
-	std::string query = StringFormat("SELECT char_id FROM trader WHERE serialnumber = %i "
-                                    "ORDER BY slot_id LIMIT 1", SerialNumber);
-    auto results = QueryDatabase(query);
-    if (!results.Success())
-        return 0;
+void ZoneDatabase::SaveTraderItem(uint32 CharID, uint32 ItemID, uint32 SerialNumber, int32 Charges, uint32 ItemCost, uint8 Slot){
 
-	if (results.RowCount() == 0) {
-        LogTrading("Bad result from query\n");
-		fflush(stdout);
-        return 0;
-    }
-
-    auto row = results.begin();
-
-    int CharID = atoi(row[0]) > 0 ? atoi(row[0]) : 0;
-	return CharID;
-}
-
-void ZoneDatabase::SaveTraderItem(uint32 CharID, uint32 ItemID, uint32 SerialNumber, int32 Charges, uint32 ItemCost, uint8 Slot, uint32 aug1, uint32 aug2, uint32 aug3, uint32 aug4, uint32 aug5, uint32 aug6){
-
-	std::string query = StringFormat("REPLACE INTO trader VALUES(%i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i)",
-                                    CharID, ItemID, SerialNumber, Charges, ItemCost, Slot, aug1, aug2, aug3, aug4, aug5, aug6);
+	std::string query = StringFormat("REPLACE INTO trader VALUES(%i, %i, %i, %i, %i, %i)",
+                                    CharID, ItemID, SerialNumber, Charges, ItemCost, Slot);
     auto results = QueryDatabase(query);
     if (!results.Success())
         LogDebug("[CLIENT] Failed to save trader item: [{}] for char_id: [{}], the error was: [{}]\n", ItemID, CharID, results.ErrorMessage().c_str());
@@ -932,7 +901,7 @@ void ZoneDatabase::UpdateTraderItemCharges(int CharID, uint32 SerialNumber, int3
 
 }
 
-void ZoneDatabase::UpdateTraderItemPrice(int CharID, uint32 ItemID, uint32 SerialNumber, uint32 Charges, uint32 NewPrice) {
+void ZoneDatabase::UpdateTraderItemPrice(int CharID, uint32 ItemID, uint32 Charges, uint32 NewPrice) {
 
 	LogTrading("ZoneDatabase::UpdateTraderPrice([{}], [{}], [{}], [{}])", CharID, ItemID, Charges, NewPrice);
 
@@ -944,7 +913,7 @@ void ZoneDatabase::UpdateTraderItemPrice(int CharID, uint32 ItemID, uint32 Seria
 	if(NewPrice == 0) {
 		LogTrading("Removing Trader items from the DB for CharID [{}], ItemID [{}]", CharID, ItemID);
 
-        std::string query = StringFormat("DELETE FROM trader WHERE char_id = %i AND serialnumber = %i",CharID, ItemID);
+        std::string query = StringFormat("DELETE FROM trader WHERE char_id = %i AND item_id = %i",CharID, ItemID);
         auto results = QueryDatabase(query);
         if (!results.Success())
 			LogDebug("[CLIENT] Failed to remove trader item(s): [{}] for char_id: [{}], the error was: [{}]\n", ItemID, CharID, results.ErrorMessage().c_str());

@@ -110,6 +110,7 @@ public:
 	const char *AccountName();
 	int Admin();
 	uint32 CharacterID();
+	bool InPVPCombat();
 	int GuildRank();
 	uint32 GuildID();
 	int GetFace();
