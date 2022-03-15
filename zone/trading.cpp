@@ -1027,21 +1027,22 @@ bool Client::CheckTradeNonDroppable()
 	return false;
 }
 
-void Client::Trader_ShowItems(){
-	//auto outapp = new EQApplicationPacket(OP_Trader, sizeof(Trader_Struct));
+void Client::Trader_ShowItems()
+{
+	auto outapp = new EQApplicationPacket(OP_Trader, sizeof(Trader_Struct));
 
-	//Trader_Struct* outints = (Trader_Struct*)outapp->pBuffer;
-	//Trader_Struct* TraderItems = database.LoadTraderItem(this->CharacterID());
+	Trader_Struct* outints = (Trader_Struct*)outapp->pBuffer;
+	Trader_Struct* TraderItems = database.LoadTraderItem(this->CharacterID());
 
-	//for(int i = 0; i < 100; i++){
-	//	outints->ItemCost[i] = TraderItems->ItemCost[i];
-	//	outints->Items[i] = TraderItems->Items[i];
-	//}
-	//outints->Code = BazaarTrader_ShowItems;
+	for(int i = 0; i < 80; i++){
+		outints->ItemCost[i] = TraderItems->ItemCost[i];
+		outints->Items[i] = TraderItems->Items[i];
+	}
+	outints->Code = BazaarTrader_ShowItems;
 
-	//QueuePacket(outapp);
-	//safe_delete(outapp);
-	//safe_delete(TraderItems);
+	QueuePacket(outapp);
+	safe_delete(outapp);
+	safe_delete(TraderItems);
 }
 
 void Client::SendTraderPacket(Client* Trader, uint32 Unknown72)

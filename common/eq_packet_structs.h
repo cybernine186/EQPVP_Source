@@ -2885,6 +2885,7 @@ struct BazaarSearch_Struct {
 	uint32	MinLevel;
 	uint32	MaxLevel;
 };
+
 struct BazaarInspect_Struct{
 	uint32 ItemID;
 	uint32 Unknown004;

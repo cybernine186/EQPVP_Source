@@ -800,7 +800,7 @@ Trader_Struct* ZoneDatabase::LoadTraderItem(uint32 char_id)
 			LogTrading("Bad Slot number when trying to load trader information!\n");
 			continue;
 		}
-
+		LogTrading("LoadTraderItem: Item [{}], Cost [{}]", atoi(row[1]), atoi(row[4]));
 		loadti->Items[atoi(row[5])] = atoi(row[1]);
 		loadti->ItemCost[atoi(row[5])] = atoi(row[4]);
 	}

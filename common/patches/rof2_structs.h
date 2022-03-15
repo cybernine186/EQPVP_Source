@@ -3095,50 +3095,55 @@ enum {
 	BazaarPriceChange_AddItem = 3
 };
 
-struct BazaarWindowStart_Struct {
-	uint32  Action;
-	uint8   LocalTraders;
-	uint8   Unknown001;
-	uint16  Unknown002;
+struct BazaarWindowStart_Struct
+{
+/*000*/	uint32  Action;
+/*004*/	uint8   LocalTraders;
+/*005*/	uint8   Unknown001;
+/*006*/	uint16  Unknown002;
 };
 
 
-struct BazaarWelcome_Struct {
-	uint32 Code;
-	uint32 EntityID;
-	uint32 Traders;
-	uint32 Items;
-	uint32 Traders2;
-	uint32 Items2;
+struct BazaarWelcome_Struct
+{
+/*000*/	uint32 Code;
+/*004*/	uint32 EntityID;
+/*008*/	uint32 Traders;
+/*012*/	uint32 Items;
+/*016*/	uint32 Traders2;
+/*020*/	uint32 Items2;
 };
 
-struct BazaarSearch_Struct {
-	BazaarWindowStart_Struct Beginning;
-	uint32	Unknown008;
-	uint32	Unknown0012;
-	uint32	TraderID;
-	uint32	Class_;
-	uint32	Race;
-	uint32	ItemStat;
-	uint32	Slot;
-	uint32	Type;
-	char	Name[64];
-	uint32	MinPrice;
-	uint32	MaxPrice;
-	uint32	Minlevel;
-	uint32	MinLevel;
-	uint32	MaxLevel;
-	uint32  MaxResults;
-	uint32  PrestigeFlag;
-	uint32  AugmentSlots;
-};
-struct BazaarInspect_Struct{
-	uint32 ItemID;
-	uint32 Unknown004;
-	char Name[64];
+struct BazaarSearch_Struct
+{
+		BazaarWindowStart_Struct Beginning;
+/*008*/	uint32	Unknown008;
+/*012*/	uint32	Unknown0012;
+/*016*/	uint32	TraderID;
+/*020*/	uint32	Class_;
+/*024*/	uint32	Race;
+/*028*/	uint32	ItemStat;
+/*032*/	uint32	Slot;
+/*036*/	uint32	Type;
+/*040*/	char	Name[64];
+/*104*/	uint32	MinPrice;
+/*108*/	uint32	MaxPrice;
+/*112*/	uint32	MinLevel;
+/*116*/	uint32	MaxLevel;
+/*120*/	uint32  MaxResults;
+/*124*/	uint32  PrestigeFlag;
+/*128*/	uint32  AugmentSlots;
 };
 
-struct NewBazaarInspect_Struct {
+struct BazaarInspect_Struct
+{
+/*000*/	uint32 ItemID;
+/*004*/	uint32 Unknown004;
+/*008*/	char Name[64];
+};
+
+struct NewBazaarInspect_Struct
+{
 /*000*/	BazaarWindowStart_Struct Beginning;
 /*004*/	char Name[64];
 /*068*/	uint32 Unknown068;
@@ -3148,27 +3153,29 @@ struct NewBazaarInspect_Struct {
 /*084*/	uint32 Unknown084;
 };
 
-struct BazaarReturnDone_Struct{
-	uint32 Type;
-	uint32 TraderID;
-	uint32 Unknown008;
-	uint32 Unknown012;
-	uint32 Unknown016;
+struct BazaarReturnDone_Struct
+{
+/*000*/	uint32 Type;
+/*004*/	uint32 TraderID;
+/*008*/	uint32 Unknown008;
+/*012*/	uint32 Unknown012;
+/*016*/	uint32 Unknown016;
 };
 
-struct BazaarSearchResults_Struct {
-	uint32	Count;
-	uint32	SellerID;
-	uint32	Cost;
-	uint32	ItemStat;
-	uint32	Unknown000;
+struct BazaarSearchResults_Struct
+{
+/*000*/	uint32	Count;
+/*004*/	uint32	SellerID;
+/*008*/	uint32	Cost;
+/*016*/	uint32	ItemStat;
+/*032*/	uint32	Unknown000;
 };
 
 struct ServerSideFilters_Struct {
-uint8	clientattackfilters; // 0) No, 1) All (players) but self, 2) All (players) but group
-uint8	npcattackfilters;	 // 0) No, 1) Ignore NPC misses (all), 2) Ignore NPC Misses + Attacks (all but self), 3) Ignores NPC Misses + Attacks (all but group)
-uint8	clientcastfilters;	 // 0) No, 1) Ignore PC Casts (all), 2) Ignore PC Casts (not directed towards self)
-uint8	npccastfilters;		 // 0) No, 1) Ignore NPC Casts (all), 2) Ignore NPC Casts (not directed towards self)
+/*000*/	uint8	clientattackfilters; // 0) No, 1) All (players) but self, 2) All (players) but group
+/*001*/	uint8	npcattackfilters;	 // 0) No, 1) Ignore NPC misses (all), 2) Ignore NPC Misses + Attacks (all but self), 3) Ignores NPC Misses + Attacks (all but group)
+/*002*/	uint8	clientcastfilters;	 // 0) No, 1) Ignore PC Casts (all), 2) Ignore PC Casts (not directed towards self)
+/*003*/	uint8	npccastfilters;		 // 0) No, 1) Ignore NPC Casts (all), 2) Ignore NPC Casts (not directed towards self)
 };
 
 /*
@@ -3427,11 +3434,11 @@ struct TraderStatus_Struct {
 };
 
 struct TraderUpdate_Struct {
-	/*000*/    uint32 Code;
-	/*004*/    char SerialNumber[16];
-	/*004*/    uint32 TraderID;
-	/*008*/    uint32 StackSize;
-	/*008*/    uint32 Price;
+	/*000*/	uint32 Code;
+	/*004*/	char SerialNumber[16];
+	/*004*/	uint32 TraderID;
+	/*008*/	uint32 StackSize;
+	/*008*/	uint32 Price;
 	/*012*/
 };
 
