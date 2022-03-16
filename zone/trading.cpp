@@ -1821,291 +1821,304 @@ void Client::SendBazaarTraders()
 	safe_delete(outapp);
 }
 
-void Client::SendBazaarResults(
-	uint32 trader_id,
-	uint32 in_class,
-	uint32 in_race,
-	uint32 item_stat,
-	uint32 item_slot,
-	uint32 item_type,
-	char item_name[64],
-	uint32 min_price,
-	uint32 max_price
-)
-{
-	std::string search_values   = " COUNT(item_id), trader.*, items.name ";
-	std::string search_criteria = " WHERE trader.item_id = items.id ";
+std::list<BazaarSearchResultsNew_Struct> Client::QueryBazaar(uint32 TraderID, uint32 Class_, uint32 Race, uint32 ItemStat, uint32 Slot, uint32 Type, char Name[64], uint32 MinLevel, uint32 MaxLevel, uint32 MinPrice, uint32 MaxPrice) {
 
-	if (trader_id > 0) {
-		Client *trader = entity_list.GetClientByID(trader_id);
+	std::list<BazaarSearchResultsNew_Struct> newlist;
 
-		if (trader) {
-			search_criteria.append(StringFormat(" AND trader.char_id = %i", trader->CharacterID()));
-		}
-	}
+	std::string searchValues = " 0, trader.item_id, trader.char_id, trader.serialnumber, trader.charges, trader.item_cost ";
+	std::string searchCriteria = "";
 
-	if (min_price != 0) {
-		search_criteria.append(StringFormat(" AND trader.item_cost >= %i", min_price));
-	}
-
-	if (max_price != 0) {
-		search_criteria.append(StringFormat(" AND trader.item_cost <= %i", max_price));
-	}
-
-	if (strlen(item_name) > 0) {
-		char *safeName = RemoveApostrophes(item_name);
-		search_criteria.append(StringFormat(" AND items.name LIKE '%%%s%%'", safeName));
-		safe_delete_array(safeName);
-	}
-
-	if (in_class != 0xFFFFFFFF) {
-		search_criteria.append(StringFormat(" AND MID(REVERSE(BIN(items.classes)), %i, 1) = 1", in_class));
-	}
-
-	if (in_race != 0xFFFFFFFF) {
-		search_criteria.append(StringFormat(" AND MID(REVERSE(BIN(items.races)), %i, 1) = 1", in_race));
-	}
-
-	if (item_slot != 0xFFFFFFFF) {
-		search_criteria.append(StringFormat(" AND MID(REVERSE(BIN(items.slots)), %i, 1) = 1", item_slot + 1));
-	}
-
-	switch (item_type) {
-		case 0xFFFFFFFF:
-			break;
-		case 0:
-			// 1H Slashing
-			search_criteria.append(" AND items.itemtype = 0 AND damage > 0");
-			break;
-		case 31:
-			search_criteria.append(" AND items.itemclass = 2");
-			break;
-		case 46:
-			search_criteria.append(" AND items.spellid > 0 AND items.spellid < 65000");
-			break;
-		case 47:
-			search_criteria.append(" AND items.spellid = 998");
-			break;
-		case 48:
-			search_criteria.append(" AND items.spellid >= 1298 AND items.spellid <= 1307");
-			break;
-		case 49:
-			search_criteria.append(" AND items.focuseffect > 0");
-			break;
-
-		default:
-			search_criteria.append(StringFormat(" AND items.itemtype = %i", item_type));
-	}
-
-	switch (item_stat) {
-
-		case STAT_AC:
-			search_criteria.append(" AND items.ac > 0");
-			search_values.append(", items.ac");
-			break;
-
-		case STAT_AGI:
-			search_criteria.append(" AND items.aagi > 0");
-			search_values.append(", items.aagi");
-			break;
-
-		case STAT_CHA:
-			search_criteria.append(" AND items.acha > 0");
-			search_values.append(", items.acha");
-			break;
-
-		case STAT_DEX:
-			search_criteria.append(" AND items.adex > 0");
-			search_values.append(", items.adex");
-			break;
-
-		case STAT_INT:
-			search_criteria.append(" AND items.aint > 0");
-			search_values.append(", items.aint");
-			break;
-
-		case STAT_STA:
-			search_criteria.append(" AND items.asta > 0");
-			search_values.append(", items.asta");
-			break;
-
-		case STAT_STR:
-			search_criteria.append(" AND items.astr > 0");
-			search_values.append(", items.astr");
-			break;
-
-		case STAT_WIS:
-			search_criteria.append(" AND items.awis > 0");
-			search_values.append(", items.awis");
-			break;
-
-		case STAT_COLD:
-			search_criteria.append(" AND items.cr > 0");
-			search_values.append(", items.cr");
-			break;
-
-		case STAT_DISEASE:
-			search_criteria.append(" AND items.dr > 0");
-			search_values.append(", items.dr");
-			break;
-
-		case STAT_FIRE:
-			search_criteria.append(" AND items.fr > 0");
-			search_values.append(", items.fr");
-			break;
-
-		case STAT_MAGIC:
-			search_criteria.append(" AND items.mr > 0");
-			search_values.append(", items.mr");
-			break;
-
-		case STAT_POISON:
-			search_criteria.append(" AND items.pr > 0");
-			search_values.append(", items.pr");
-			break;
-
-		case STAT_HP:
-			search_criteria.append(" AND items.hp > 0");
-			search_values.append(", items.hp");
-			break;
-
-		case STAT_MANA:
-			search_criteria.append(" AND items.mana > 0");
-			search_values.append(", items.mana");
-			break;
-
-		case STAT_ENDURANCE:
-			search_criteria.append(" AND items.endur > 0");
-			search_values.append(", items.endur");
-			break;
-
-		case STAT_ATTACK:
-			search_criteria.append(" AND items.attack > 0");
-			search_values.append(", items.attack");
-			break;
-
-		case STAT_HP_REGEN:
-			search_criteria.append(" AND items.regen > 0");
-			search_values.append(", items.regen");
-			break;
-
-		case STAT_MANA_REGEN:
-			search_criteria.append(" AND items.manaregen > 0");
-			search_values.append(", items.manaregen");
-			break;
-
-		case STAT_HASTE:
-			search_criteria.append(" AND items.haste > 0");
-			search_values.append(", items.haste");
-			break;
-
-		case STAT_DAMAGE_SHIELD:
-			search_criteria.append(" AND items.damageshield > 0");
-			search_values.append(", items.damageshield");
-			break;
-
-		default:
-			search_values.append(", 0");
-			break;
-	}
-
-	std::string query = StringFormat(
-		"SELECT %s, SUM(charges), items.stackable "
-		"FROM trader, items %s GROUP BY items.id, charges, char_id LIMIT %i",
-		search_values.c_str(),
-		search_criteria.c_str(),
-		RuleI(Bazaar, MaxSearchResults)
-	);
-
+	std::string query = StringFormat("SELECT %s "
+									 "FROM trader",
+									 searchValues.c_str());
 	auto results = database.QueryDatabase(query);
-
 	if (!results.Success()) {
-		return;
+		return newlist;
 	}
 
-	LogTrading("SRCH: [{}]", query.c_str());
+	for (auto row = results.begin(); row != results.end(); ++row) {
 
+		bool bMatch = true;
+
+		uint32 itemStat = 0;
+		if (atoi(row[1]) == 0) {
+			bMatch = false;
+		}
+
+		const EQ::ItemData* item = database.GetItem(atoi(row[1]));
+
+		if (!item->ID) {
+			bMatch = false;
+		}
+
+		if (strlen(Name) > 0 && strlen(item->Name) > 0) {
+			std::string itemName = item->Name;
+			std::transform(itemName.begin(), itemName.end(), itemName.begin(), ::tolower);
+			std::string dataName = Name;
+			std::transform(dataName.begin(), dataName.end(), dataName.begin(), ::tolower);
+
+			if (itemName.find(dataName) == std::string::npos) {
+				bMatch = false;
+			}
+		}
+
+		if (Class_ != 0xFFFFFFFF && !(item->Classes & Class_))
+			bMatch = false;
+
+		if (Race != 0xFFFFFFFF && !(item->Races & Race))
+			bMatch = false;
+
+		uint32 slots = Slot;
+
+		if (Slot != 0xFFFFFFFF && !(item->Slots & (1 << slots)))
+			bMatch = false;
+
+		if (TraderID > 0) {
+			Client *trader = entity_list.GetClientByCharID(TraderID);
+			if (atoi(row[2]) != TraderID) {
+				bMatch = false;
+			}
+		}
+
+		if (atoi(row[5]) <= MinPrice)
+			bMatch = false;
+
+		if (atoi(row[5]) >= MaxPrice)
+			bMatch = false;
+
+		switch (ItemStat) {
+
+			case STAT_AC:
+				if (!item->AC)
+					bMatch = false;
+				itemStat = item->AC;
+
+				break;
+
+			case STAT_AGI:
+				itemStat = item->AAgi + item->HeroicAgi;
+				if (!itemStat)
+					bMatch = false;
+				break;
+
+			case STAT_CHA:
+				itemStat = item->ACha + item->HeroicCha;
+				if (!itemStat)
+					bMatch = false;
+				break;
+
+			case STAT_DEX:
+				itemStat = item->ADex + item->HeroicDex;
+				if (!itemStat)
+					bMatch = false;
+				break;
+
+			case STAT_INT:
+				itemStat = item->AInt + item->HeroicInt;
+				if (!itemStat)
+					bMatch = false;
+				break;
+
+			case STAT_STA:
+				itemStat = item->ASta + item->HeroicSta;
+				if (!itemStat)
+					bMatch = false;
+				break;
+
+			case STAT_STR:
+				itemStat = item->AStr + item->HeroicStr;
+				if (!itemStat)
+					bMatch = false;
+				break;
+
+			case STAT_WIS:
+				itemStat = item->AWis + item->HeroicWis;
+				if (!itemStat)
+					bMatch = false;
+				break;
+
+			case STAT_COLD:
+				if (!item->CR)
+					bMatch = false;
+				itemStat = item->CR;
+				break;
+
+			case STAT_DISEASE:
+				if (!item->DR)
+					bMatch = false;
+				itemStat = item->DR;
+				break;
+
+			case STAT_FIRE:
+				if (!item->FR)
+					bMatch = false;
+				itemStat = item->FR;
+				break;
+
+			case STAT_MAGIC:
+				if (!item->MR)
+					bMatch = false;
+				itemStat = item->MR;
+				break;
+
+			case STAT_POISON:
+				if (!item->PR)
+					bMatch = false;
+				itemStat = item->PR;
+				break;
+
+			case STAT_HP:
+				if (!item->HP)
+					bMatch = false;
+				itemStat = item->HP;
+				break;
+
+			case STAT_MANA:
+				if (!item->Mana)
+					bMatch = false;
+				itemStat = item->Mana;
+				break;
+
+			case STAT_ENDURANCE:
+				if (!item->Endur)
+					bMatch = false;
+				itemStat = item->Endur;
+				break;
+
+			case STAT_ATTACK:
+				if (!item->Attack)
+					bMatch = false;
+				itemStat = item->Attack;
+				break;
+
+			case STAT_HP_REGEN:
+				if (!item->Regen)
+					bMatch = false;
+				itemStat = item->Regen;
+				break;
+
+			case STAT_MANA_REGEN:
+				if (!item->ManaRegen)
+					bMatch = false;
+				itemStat = item->ManaRegen;
+				break;
+
+			case STAT_HASTE:
+				if (!item->Haste)
+					bMatch = false;
+				itemStat = item->Haste;
+				break;
+
+			case STAT_DAMAGE_SHIELD:
+				if (!item->DamageShield)
+					bMatch = false;
+				itemStat = item->DamageShield;
+				break;
+
+			default:
+				break;
+		}
+
+		switch (Type) {
+			case 0xFFFFFFFF:
+				break;
+			case 0:
+				if (item->ItemType != 0 || item->Damage == 0)
+					bMatch = false;
+				break;
+			case 31:
+				if (item->ItemClass != 2)
+					bMatch = false;
+				break;
+			case 46:
+				if (item->Scroll.Effect == 0)
+					bMatch = false;
+				break;
+			case 47:
+				if (item->Worn.Effect != 998)
+					bMatch = false;
+				break;
+			case 48:
+				if (item->Worn.Effect < 1298 || item->Worn.Effect > 1307)
+					bMatch = false;
+				break;
+			case 49:
+				if (item->Focus.Effect == 0)
+					bMatch = false;
+				break;
+
+			default:
+				if (Type != item->ItemType)
+					bMatch = false;
+				break;
+		}
+
+		if (bMatch) {
+			//std::string searchValues = " COUNT(item_id), trader.item_id, trader.char_id, trader.serialnumber, trader.charges, trader.item_cost
+			BazaarSearchResultsNew_Struct newstruct;
+			newstruct.Cost = atoi(row[5]);
+			newstruct.ItemIcon = item->Icon;
+			newstruct.ItemStat = itemStat;
+			strncpy(newstruct.ItemName, item->Name, 64);
+			newstruct.SellerID = atoi(row[2]);
+			newstruct.SerialNumber = atoi(row[3]);
+			newstruct.StackSize = atoi(row[4]);
+			newstruct.Count = item->ID;
+			newlist.push_back(newstruct);
+		}
+		// LogTrading("SRCH: [{}]", query.c_str());
+
+
+	}
+	return newlist;
+}
+
+void Client::SendBazaarResults(uint32 TraderID, uint32 Class_, uint32 Race, uint32 ItemStat, uint32 Slot, uint32 Type, char Name[64], uint32 MinLevel, uint32 MaxLevel, uint32 MinPrice, uint32 MaxPrice) {
 	int    Size = 0;
 	uint32 ID   = 0;
 
-	if (results.RowCount() == static_cast<unsigned long>(RuleI(Bazaar, MaxSearchResults))) {
-		Message(
-			Chat::Yellow,
-			"Your search reached the limit of %i results. Please narrow your search down by selecting more options.",
+	auto list = QueryBazaar(TraderID, Class_, Race, ItemStat, Slot, Type, Name, MinLevel, MaxLevel, MinPrice, MaxPrice);
+
+	if (list.size() > static_cast<unsigned long>(RuleI(Bazaar, MaxSearchResults))) {
+		Message(Chat::Yellow, "Your search reached the limit of %i results. Please narrow your search down by selecting more options.",
 			RuleI(Bazaar, MaxSearchResults));
 	}
 
-	if (results.RowCount() == 0) {
-		auto                    outapp2 = new EQApplicationPacket(OP_BazaarSearch, sizeof(BazaarReturnDone_Struct));
-		BazaarReturnDone_Struct *brds   = (BazaarReturnDone_Struct *) outapp2->pBuffer;
-		brds->TraderID   = ID;
-		brds->Type       = BazaarSearchDone;
-		brds->Unknown008 = 0xFFFFFFFF;
-		brds->Unknown012 = 0xFFFFFFFF;
-		brds->Unknown016 = 0xFFFFFFFF;
-		this->QueuePacket(outapp2);
-		safe_delete(outapp2);
+	if(list.size() == 0) {
+		SendBazaarTraders();
 		return;
 	}
 
-	Size = results.RowCount() * sizeof(BazaarSearchResults_Struct);
-	auto  buffer  = new uchar[Size];
-	uchar *bufptr = buffer;
+	Size = list.size() * sizeof(BazaarSearchResultsNew_Struct) + 4;
+	auto buffer = new char[Size];
+	char *bufptr = buffer;
 	memset(buffer, 0, Size);
 
 	int    Action          = BazaarSearchResults;
 	uint32 Cost            = 0;
-	int32  SerialNumber    = 0;
+	uint32 SerialNumber    = 0;
 	char   temp_buffer[64] = {0};
 	int    Count           = 0;
-	uint32 StatValue       = 0;
+	Count = list.size();
+	VARSTRUCT_ENCODE_TYPE(uint32, bufptr, this->GetID());
+	//std::string searchValues = " COUNT(item_id), trader.item_id, trader.char_id, trader.serialnumber, items.name, trader.charges, trader.item_cost ";
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
-		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, Action);
-		Count = atoi(row[0]);
+	for (auto row : list) {
 		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, Count);
-		SerialNumber = atoi(row[3]);
-		VARSTRUCT_ENCODE_TYPE(int32, bufptr, SerialNumber);
-		Client *Trader2 = entity_list.GetClientByCharID(atoi(row[1]));
-		if (Trader2) {
-			ID = Trader2->GetID();
-			VARSTRUCT_ENCODE_TYPE(uint32, bufptr, ID);
-		}
-		else {
-			LogTrading("Unable to find trader: [{}]\n", atoi(row[1]));
-			VARSTRUCT_ENCODE_TYPE(uint32, bufptr, 0);
-		}
-		Cost = atoi(row[5]);
-		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, Cost);
-		StatValue = atoi(row[8]);
-		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, StatValue);
-		bool Stackable = atoi(row[10]);
-		if (Stackable) {
-			int Charges = atoi(row[9]);
-			sprintf(temp_buffer, "%s(%i)", row[7], Charges);
-		}
-		else {
-			sprintf(temp_buffer, "%s(%i)", row[7], Count);
-		}
-
-		memcpy(bufptr, &temp_buffer, strlen(temp_buffer));
+		Count = 0;
+		VARSTRUCT_ENCODE_TYPE(int32, bufptr, row.SerialNumber);
+		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, row.SellerID);
+		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, row.Cost);
+		auto StackSize = row.StackSize == -1 ? 1 : row.StackSize;
+		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, StackSize);
+		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, row.ItemIcon);
+		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, 0);
+		strncpy(bufptr, row.ItemName, strlen(row.ItemName) + 1);
 
 		bufptr += 64;
 
-		// Extra fields for SoD+
-		//
-		if (Trader2) {
-			sprintf(temp_buffer, "%s", Trader2->GetName());
-		}
-		else {
-			sprintf(temp_buffer, "Unknown");
-		}
-
-		memcpy(bufptr, &temp_buffer, strlen(temp_buffer));
-
-		bufptr += 64;
-
-		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, atoi(row[1])); // ItemID
+		//Stat!
+		VARSTRUCT_ENCODE_TYPE(uint32, bufptr, row.ItemStat);
 	}
 
 	auto outapp = new EQApplicationPacket(OP_BazaarSearch, Size);
@@ -2117,19 +2130,7 @@ void Client::SendBazaarResults(
 	safe_delete(outapp);
 	safe_delete_array(buffer);
 
-	auto                    outapp2 = new EQApplicationPacket(OP_BazaarSearch, sizeof(BazaarReturnDone_Struct));
-	BazaarReturnDone_Struct *brds   = (BazaarReturnDone_Struct *) outapp2->pBuffer;
-
-	brds->TraderID = ID;
-	brds->Type     = BazaarSearchDone;
-
-	brds->Unknown008 = 0xFFFFFFFF;
-	brds->Unknown012 = 0xFFFFFFFF;
-	brds->Unknown016 = 0xFFFFFFFF;
-
-	this->QueuePacket(outapp2);
-
-	safe_delete(outapp2);
+	SendBazaarTraders();
 }
 
 static void UpdateTraderCustomerItemsAdded(uint32 CustomerID, TraderCharges_Struct* gis, uint32 ItemID) {

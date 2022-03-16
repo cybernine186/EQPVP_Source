@@ -3751,7 +3751,7 @@ void Client::Handle_OP_BazaarSearch(const EQApplicationPacket *app)
 	if (app->size == sizeof(BazaarSearch_Struct)) {
 
 		BazaarSearch_Struct* bss = (BazaarSearch_Struct*)app->pBuffer;
-		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinPrice * 1000, bss->MaxPrice * 1000);
+		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinLevel, bss->MaxLevel, bss->MinPrice * 1000, bss->MaxPrice * 1000);
 	}
 	else if (app->size == sizeof(BazaarWelcome_Struct)) {
 
@@ -14902,8 +14902,7 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 		// RoF+
 		// Customer has requested a search
 		BazaarSearch_Struct *bss = (BazaarSearch_Struct *) app->pBuffer;
-		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinPrice * 1000, bss->MaxPrice * 1000);
-		//this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinLevel, bss->MaxLevel, bss->MinPrice * 1000, bss->MaxPrice * 1000);
+		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinLevel, bss->MaxLevel, bss->MinPrice * 1000, bss->MaxPrice * 1000);
 	} 
 	else if (app->size == 4)
 	{

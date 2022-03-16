@@ -404,49 +404,56 @@ namespace RoF2
 
 		char *Buffer = (char *)in->pBuffer;
 
-		uint8 SubAction = VARSTRUCT_DECODE_TYPE(uint8, Buffer);
+		uint8 EntityID = VARSTRUCT_DECODE_TYPE(uint32, Buffer);
 
-		if (SubAction != BazaarSearchResults)
-		{
-			dest->FastQueuePacket(&in, ack_req);
-			return;
-		}
+		char *__emu_buffer = Buffer;
 
-		unsigned char *__emu_buffer = in->pBuffer;
+		BazaarSearchResultsNew_Struct *emu = (BazaarSearchResultsNew_Struct *)(__emu_buffer);
 
-		BazaarSearchResults_Struct *emu = (BazaarSearchResults_Struct *)__emu_buffer;
+		int EntryCount = (in->size - 4) / sizeof(BazaarSearchResultsNew_Struct);
 
-		int EntryCount = in->size / sizeof(BazaarSearchResults_Struct);
-
-		if (EntryCount == 0 || (in->size % sizeof(BazaarSearchResults_Struct)) != 0)
-		{
-			LogNetcode("[STRUCTS] Wrong size on outbound [{}]: Got [{}], expected multiple of [{}]", opcodes->EmuToName(in->GetOpcode()), in->size, sizeof(BazaarSearchResults_Struct));
+		if (EntryCount == 0 || ((in->size - 4) % sizeof(BazaarSearchResultsNew_Struct)) != 0) {
+			//LogNetcode("[STRUCTS] Wrong size on outbound [{}]: Got [{}], expected multiple of [{}]", opcodes->EmuToName(in->GetOpcode()), in->size, sizeof(BazaarSearchResults_Struct));
 			delete in;
 			return;
 		}
 
-		in->size = EntryCount * sizeof(structs::BazaarSearchResults_Struct);
-		in->pBuffer = new unsigned char[in->size];
+		int PacketSize = 14 + (EntryCount * (4 + 4 + 4 + 4 + 4 + 4));
 
-		memset(in->pBuffer, 0, in->size);
-
-		structs::BazaarSearchResults_Struct *eq = (structs::BazaarSearchResults_Struct *)in->pBuffer;
-
-		for (int i = 0; i < EntryCount; ++i, ++emu, ++eq)
+		for (int i = 0; i < EntryCount; ++i, ++emu)
 		{
-			OUT(Beginning.Action);
-			OUT(SellerID);
-			memcpy(eq->SellerName, emu->SellerName, sizeof(eq->SellerName));
-			OUT(NumItems);
-			OUT(ItemID);
-			OUT(SerialNumber);
-			memcpy(eq->ItemName, emu->ItemName, sizeof(eq->ItemName));
-			OUT(Cost);
-			OUT(ItemStat);
+			char SerialNumber[17];
+			snprintf(SerialNumber, sizeof(SerialNumber), "%016d", emu->SerialNumber);
+			PacketSize += strlen(emu->ItemName) + 1;
+			PacketSize += strlen(SerialNumber) + 1;
 		}
 
-		delete[] __emu_buffer;
-		dest->FastQueuePacket(&in, ack_req);
+		auto emu2 = (BazaarSearchResultsNew_Struct *)(Buffer);
+
+		auto outapp = new EQApplicationPacket(OP_BazaarSearch, PacketSize);
+		char* OutBuffer = (char *)outapp->pBuffer;
+		memset(outapp->pBuffer, 0, outapp->size);
+		VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, (uint32)EntityID);
+		VARSTRUCT_ENCODE_TYPE(uint16, OutBuffer, 1);
+		VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, 0); //unknown, just setting it.
+		int count = EntryCount;
+		VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, count); //unknown, just setting it.
+		for (int i = 0; i < EntryCount; ++i, ++emu2)
+		{
+			VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, emu2->SellerID);
+			char SerialNumber[17];
+			snprintf(SerialNumber, sizeof(SerialNumber), "%016d", emu2->SerialNumber);
+			VARSTRUCT_ENCODE_STRING(OutBuffer, SerialNumber);
+			VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, emu2->Cost);
+			VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, emu2->StackSize);
+			VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, 0);
+			VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, emu2->ItemIcon);
+			VARSTRUCT_ENCODE_STRING(OutBuffer, emu2->ItemName);
+			VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, (uint32)emu2->ItemStat);
+		}
+
+		dest->FastQueuePacket(&outapp, ack_req);
+		delete in;
 	}
 
 	ENCODE(OP_BeginCast)
@@ -3717,8 +3724,7 @@ namespace RoF2
 			eq->Traders2 = emu->Traders;
 			eq->Items2 = emu->Items;
 
-			LogTrading("ENCODE(OP_TraderShop): BazaarWelcome_Struct Code [{}], Traders [{}], Items [{}]",
-				eq->Code, eq->Traders, eq->Items);
+			LogTrading("ENCODE(OP_TraderShop): BazaarWelcome_Struct Code [{}], Traders [{}], Items [{}]", eq->Code, eq->Traders, eq->Items);
 
 			FINISH_ENCODE();
 		}
@@ -3740,8 +3746,7 @@ namespace RoF2
 			OUT(Quantity);
 			snprintf(eq->SerialNumber, sizeof(eq->SerialNumber), "%016d", emu->ItemID);
 
-			LogTrading("ENCODE(OP_TraderShop): Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]",
-				eq->Action, eq->Price, eq->TraderID, eq->ItemID, eq->Quantity, emu->ItemName);
+			LogTrading("ENCODE(OP_TraderShop): Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", eq->Action, eq->Price, eq->TraderID, eq->ItemID, eq->Quantity, emu->ItemName);
 
 			FINISH_ENCODE();
 		}
@@ -5372,8 +5377,7 @@ namespace RoF2
 			emu->Beginning.Action = eq->Code;
 			IN(Traders);
 			IN(Items);
-			LogTrading("DECODE(OP_TraderShop): BazaarWelcome_Struct Code [{}], Traders [{}], Items [{}]",
-				eq->Code, eq->Traders, eq->Items);
+			LogTrading("DECODE(OP_TraderShop): BazaarWelcome_Struct Code [{}], Traders [{}], Items [{}]", eq->Code, eq->Traders, eq->Items);
 
 			FINISH_DIRECT_DECODE();
 		}
@@ -5389,10 +5393,8 @@ namespace RoF2
 			memcpy(emu->ItemName, eq->ItemName, sizeof(emu->ItemName));
 			IN(ItemID);
 			IN(Quantity);
-			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct (Unknowns) Unknown004 [{}], Unknown008 [{}], Unknown012 [{}], Unknown076 [{}], Unknown276 [{}]",
-				eq->Unknown004, eq->Unknown008, eq->Unknown012, eq->Unknown076, eq->Unknown276);
-			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]",
-				eq->Action, eq->Price, eq->TraderID, eq->ItemID, eq->Quantity, eq->ItemName);
+			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct (Unknowns) Unknown004 [{}], Unknown008 [{}], Unknown012 [{}], Unknown076 [{}], Unknown276 [{}]", eq->Unknown004, eq->Unknown008, eq->Unknown012, eq->Unknown076, eq->Unknown276);
+			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", eq->Action, eq->Price, eq->TraderID, eq->ItemID, eq->Quantity, eq->ItemName);
 
 			FINISH_DIRECT_DECODE();
 		}
