@@ -3633,6 +3633,52 @@ namespace RoF2
 		FINISH_ENCODE();
 	}
 
+	ENCODE(OP_Bazaar)
+	{
+		EQApplicationPacket *in = *p;
+		*p = nullptr;
+
+		char *Buffer = (char *)in->pBuffer;
+
+		unsigned char *__emu_buffer = in->pBuffer;
+
+		TraderSubList_Struct *emu = (TraderSubList_Struct *)(__emu_buffer + 4);
+
+		int EntryCount = (in->size - 4) / sizeof(TraderSubList_Struct);
+
+		if (EntryCount == 0 || ((in->size - 4) % sizeof(TraderSubList_Struct)) != 0)
+		{
+			Log(Logs::General, Logs::Netcode, "[STRUCTS] Wrong size on outbound %s: Got %d, expected multiple of %d", opcodes->EmuToName(in->GetOpcode()), in->size, sizeof(BazaarSearchResults_Struct));
+			delete in;
+			return;
+		}
+
+		int PacketSize = sizeof(structs::TraderList_Struct) + (EntryCount * sizeof(structs::TraderSubList_Struct));
+
+		for (int i = 0; i < EntryCount; ++i, ++emu)
+		{
+			PacketSize += strlen(emu->VendorName) + 1;
+		}
+
+		auto outapp = new EQApplicationPacket(OP_Bazaar, PacketSize);
+		char* OutBuffer = (char *)outapp->pBuffer;
+
+		auto emu2 = (TraderSubList_Struct *)(__emu_buffer + 4);
+
+		VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, EntryCount);
+
+		for (int i = 0; i < EntryCount; ++i, ++emu2)
+		{
+			VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, emu2->ZoneID);
+			VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, emu2->TraderID);
+			VARSTRUCT_ENCODE_TYPE(uint32, OutBuffer, emu2->EntityID);
+			VARSTRUCT_ENCODE_STRING(OutBuffer, emu2->VendorName);
+		}
+
+		dest->FastQueuePacket(&outapp, ack_req);
+		delete in;
+	}
+
 	ENCODE(OP_TraderDelItem)
 	{
 		ENCODE_LENGTH_EXACT(TraderDelItem_Struct);
@@ -5350,7 +5396,31 @@ namespace RoF2
 
 			FINISH_DIRECT_DECODE();
 		}
-		else if (psize == 4)
+		else if (psize == sizeof(structs::BazaarSearch_Struct))
+		{
+			DECODE_LENGTH_EXACT(structs::BazaarSearch_Struct);
+			SETUP_DIRECT_DECODE(BazaarSearch_Struct, structs::BazaarSearch_Struct);
+
+			IN(Beginning.Action);
+			IN(Beginning.Unknown001);
+			IN(Beginning.Unknown002);
+			IN(TraderID);
+			IN(Class_);
+			IN(Race);
+			IN(ItemStat);
+			IN(Slot);
+			IN(Type);
+			memcpy(emu->Name, eq->Name, sizeof(emu->Name));
+			IN(MinPrice)
+			IN(MaxPrice)
+			IN(MinLevel);
+			IN(MaxLevel);
+			//IN(MaxResults);
+			//IN(Unknown001);
+			//IN(Unknown002);
+			FINISH_DIRECT_DECODE();
+		}
+		else if (psize == 4 || psize == 40)
 		{
 			LogTrading("DECODE(OP_TraderShop): Forwarding packet as-is with size 4");
 		}

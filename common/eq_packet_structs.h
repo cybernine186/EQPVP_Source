@@ -2846,7 +2846,8 @@ enum {
 	BazaarTrader_CustomerBrowsing = 13,
 	BazaarInspectItem = 18,
 	BazaarSearchDone2 = 19,
-	BazaarTrader_StartTraderMode2 = 22
+	BazaarTrader_StartTraderMode2 = 22,
+	BazaarSendTraders = 26
 };
 
 enum {
@@ -2882,13 +2883,24 @@ struct BazaarSearch_Struct {
 	char	Name[64];
 	uint32	MinPrice;
 	uint32	MaxPrice;
-	uint32	Minlevel;
-	uint32	MaxLlevel;
+	uint32	MinLevel;
+	uint32	MaxLevel;
 };
+
 struct BazaarInspect_Struct{
 	uint32 ItemID;
 	uint32 Unknown004;
 	char Name[64];
+};
+
+struct BazaarTraderInspect_Struct {
+	uint32	Code;
+	uint32	SubCode;
+	uint32	ItemID;
+	char	SerialNumber[16];
+	uint32  Icon;
+	uint32	Unknown;
+	uint32	Unknown2;
 };
 
 struct NewBazaarInspect_Struct {
@@ -2920,6 +2932,19 @@ struct BazaarSearchResults_Struct {
 	// New fields for SoD+, stripped off when encoding for older clients.
 	char	SellerName[64];
 	uint32	ItemID;
+};
+
+struct BazaarSearchResultsNew_Struct {
+/*004*/    uint32    Count;
+/*008*/    uint32    SerialNumber;
+/*012*/    uint32    SellerID;
+/*016*/    uint32    Cost;
+/*020*/    uint32    StackSize;
+/*020*/    uint32    ItemIcon;
+/*020*/    uint32    UnknownInt32;
+/*024*/    char		 ItemName[64];
+/*020*/    uint32    ItemStat;
+/*088*/
 };
 
 // Barter/Buyer
@@ -3301,6 +3326,18 @@ struct TraderDelItem_Struct{
 	uint32 TraderID;
 	uint32 ItemID;
 	uint32 Unknown012;
+};
+
+struct TraderSubList_Struct {
+	uint32 ZoneID;
+	uint32 TraderID;
+	uint32 EntityID;
+	char   VendorName[64];
+};
+
+struct TraderList_Struct {
+	uint32 Count;
+	TraderSubList_Struct vendors[0];
 };
 
 struct TraderClick_Struct{

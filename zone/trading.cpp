@@ -1111,8 +1111,13 @@ void Client::Trader_StartTrader() {
 	strn0cpy(bts->Name, GetName(), sizeof(bts->Name));
 
 	entity_list.QueueClients(this, outapp, false);
+	std::list<Client*> client_list;
+	entity_list.GetClientList(client_list);
 
-
+	for (auto c : client_list)
+	{
+		c->SendBazaarTraders();
+	}
 	safe_delete(outapp);
 }
 
@@ -1774,6 +1779,46 @@ void Client::SendBazaarWelcome()
 	auto row = results.begin();
 	Message(Chat::NPCQuestSay, "There are %i Buyers waiting to purchase your loot. Type /barter to search for them, "
 				"or use /buyer to set up your own Buy Lines.", atoi(row[0]));
+}
+
+void Client::SendBazaarTraders()
+{
+	const std::string query = "SELECT distinct character_data.`name`, character_data.`id` FROM trader, character_data where trader.char_id = character_data.id";
+	auto results = database.QueryDatabase(query);
+
+	if (!results.Success()) {
+		return;
+	}
+
+	std::list<TraderSubList_Struct> traderlist;
+
+	for (auto row = results.begin(); row != results.end(); ++row)
+	{
+		TraderSubList_Struct trader;
+		strncpy(trader.VendorName, row[0], strlen(row[0]) + 1);
+		trader.TraderID = atoi(row[1]);
+		trader.EntityID = atoi(row[1]);
+		trader.ZoneID = zone->GetZoneID();
+		//trader.ZoneID = zone ? zone->GetZoneID() : RuleI(World, LoadZoneID);
+		traderlist.push_back(trader);
+	}
+
+	int PacketSize = sizeof(TraderList_Struct) + (traderlist.size() * sizeof(TraderSubList_Struct));
+	auto outapp = new EQApplicationPacket(OP_Bazaar, PacketSize);
+	char* Buffer = (char *)outapp->pBuffer;
+	VARSTRUCT_ENCODE_TYPE(uint32, Buffer, traderlist.size());
+
+	for (auto traders : traderlist)
+	{
+		VARSTRUCT_ENCODE_TYPE(uint32, Buffer, traders.ZoneID);
+		VARSTRUCT_ENCODE_TYPE(uint32, Buffer, traders.TraderID);
+		VARSTRUCT_ENCODE_TYPE(uint32, Buffer, traders.EntityID);
+		strncpy(Buffer, traders.VendorName, strlen(traders.VendorName) + 1);
+		Buffer += 64;
+	}
+
+	QueuePacket(outapp);
+	safe_delete(outapp);
 }
 
 void Client::SendBazaarResults(

@@ -3095,43 +3095,55 @@ enum {
 	BazaarPriceChange_AddItem = 3
 };
 
-struct BazaarWindowStart_Struct {
-	uint8   Action;
-	uint8   Unknown001;
-	uint16  Unknown002;
+struct BazaarWindowStart_Struct
+{
+/*000*/	uint32  Action;
+/*004*/	uint8   LocalTraders;
+/*005*/	uint8   Unknown001;
+/*006*/	uint16  Unknown002;
 };
 
 
-struct BazaarWelcome_Struct {
-	uint32 Code;
-	uint32 EntityID;
-	uint32 Traders;
-	uint32 Items;
-	uint32 Traders2;
-	uint32 Items2;
+struct BazaarWelcome_Struct
+{
+/*000*/	uint32 Code;
+/*004*/	uint32 EntityID;
+/*008*/	uint32 Traders;
+/*012*/	uint32 Items;
+/*016*/	uint32 Traders2;
+/*020*/	uint32 Items2;
 };
 
-struct BazaarSearch_Struct {
-	BazaarWindowStart_Struct Beginning;
-	uint32	TraderID;
-	uint32	Class_;
-	uint32	Race;
-	uint32	ItemStat;
-	uint32	Slot;
-	uint32	Type;
-	char	Name[64];
-	uint32	MinPrice;
-	uint32	MaxPrice;
-	uint32	Minlevel;
-	uint32	MaxLlevel;
-};
-struct BazaarInspect_Struct{
-	uint32 ItemID;
-	uint32 Unknown004;
-	char Name[64];
+struct BazaarSearch_Struct
+{
+		BazaarWindowStart_Struct Beginning;
+/*008*/	uint32	Unknown008;
+/*012*/	uint32	Unknown0012;
+/*016*/	uint32	TraderID;
+/*020*/	uint32	Class_;
+/*024*/	uint32	Race;
+/*028*/	uint32	ItemStat;
+/*032*/	uint32	Slot;
+/*036*/	uint32	Type;
+/*040*/	char	Name[64];
+/*104*/	uint32	MinPrice;
+/*108*/	uint32	MaxPrice;
+/*112*/	uint32	MinLevel;
+/*116*/	uint32	MaxLevel;
+/*120*/	uint32  MaxResults;
+/*124*/	uint32  PrestigeFlag;
+/*128*/	uint32  AugmentSlots;
 };
 
-struct NewBazaarInspect_Struct {
+struct BazaarInspect_Struct
+{
+/*000*/	uint32 ItemID;
+/*004*/	uint32 Unknown004;
+/*008*/	char Name[64];
+};
+
+struct NewBazaarInspect_Struct
+{
 /*000*/	BazaarWindowStart_Struct Beginning;
 /*004*/	char Name[64];
 /*068*/	uint32 Unknown068;
@@ -3141,12 +3153,13 @@ struct NewBazaarInspect_Struct {
 /*084*/	uint32 Unknown084;
 };
 
-struct BazaarReturnDone_Struct{
-	uint32 Type;
-	uint32 TraderID;
-	uint32 Unknown008;
-	uint32 Unknown012;
-	uint32 Unknown016;
+struct BazaarReturnDone_Struct
+{
+/*000*/	uint32 Type;
+/*004*/	uint32 TraderID;
+/*008*/	uint32 Unknown008;
+/*012*/	uint32 Unknown012;
+/*016*/	uint32 Unknown016;
 };
 
 struct BazaarSearchResults_Struct {
@@ -3405,6 +3418,17 @@ struct Trader_ShowItems_Struct_WIP {
 /*026*/	uint32 Stacksize;
 /*030*/	uint32 Price;
 /*032*/
+};
+
+struct TraderSubList_Struct {
+	uint32 ZoneID;
+	uint32 TraderID;
+	uint32 Unknown012;
+};
+
+struct TraderList_Struct {
+	uint32 Count;
+	TraderSubList_Struct vendors[0];
 };
 
 struct TraderStatus_Struct {

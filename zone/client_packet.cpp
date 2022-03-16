@@ -3751,14 +3751,11 @@ void Client::Handle_OP_BazaarSearch(const EQApplicationPacket *app)
 	if (app->size == sizeof(BazaarSearch_Struct)) {
 
 		BazaarSearch_Struct* bss = (BazaarSearch_Struct*)app->pBuffer;
-
-		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type,
-			bss->Name, bss->MinPrice * 1000, bss->MaxPrice * 1000);
+		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinPrice * 1000, bss->MaxPrice * 1000);
 	}
 	else if (app->size == sizeof(BazaarWelcome_Struct)) {
 
 		BazaarWelcome_Struct* bws = (BazaarWelcome_Struct*)app->pBuffer;
-
 		if (bws->Beginning.Action == BazaarWelcome)
 			SendBazaarWelcome();
 	}
@@ -14825,16 +14822,18 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 
 		TraderClick_Struct* tcs = (TraderClick_Struct*)app->pBuffer;
 
-		LogTrading("Handle_OP_TraderShop: TraderClick_Struct TraderID [{}], Code [{}], Unknown008 [{}], Approval [{}]",
-			tcs->TraderID, tcs->Code, tcs->Unknown008, tcs->Approval);
+		LogTrading("Handle_OP_TraderShop: TraderClick_Struct TraderID [{}], Code [{}], Unknown008 [{}], Approval [{}]", tcs->TraderID, tcs->Code, tcs->Unknown008, tcs->Approval);
 
 		if (tcs->Code == BazaarWelcome)
 		{
 			LogTrading("Client::Handle_OP_TraderShop: Sent Bazaar Welcome Info");
 			SendBazaarWelcome();
 		}
-		else
+		else if (tcs->Code == BazaarSendTraders)
 		{
+			SendBazaarTraders();
+		}
+		else {
 			// This is when a potential purchaser right clicks on this client who is in Trader mode to
 			// browse their goods.
 			auto outapp = new EQApplicationPacket(OP_TraderShop, sizeof(TraderClick_Struct));
@@ -14849,16 +14848,13 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 				LogTrading("Client::Handle_OP_TraderShop: Shop Request ([{}]) to ([{}]) with Approval: [{}]", GetCleanName(), Trader->GetCleanName(), outtcs->Approval);
 			}
 			else {
-				LogTrading("Client::Handle_OP_TraderShop: entity_list.GetClientByID(tcs->traderid)"
-					" returned a nullptr pointer");
+				LogTrading("Client::Handle_OP_TraderShop: entity_list.GetClientByID({}) returned a nullptr pointer", tcs->TraderID);
 				safe_delete(outapp);
 				return;
 			}
 
 			outtcs->TraderID = tcs->TraderID;
-
 			outtcs->Unknown008 = 0x3f800000;
-
 			QueuePacket(outapp);
 
 
@@ -14868,8 +14864,7 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 				TraderID = tcs->TraderID;
 				LogTrading("Client::Handle_OP_TraderShop: Trader Inventory Sent");
 			}
-			else
-			{
+			else {
 				MessageString(Chat::Yellow, TRADER_BUSY);
 				LogTrading("Client::Handle_OP_TraderShop: Trader Busy");
 			}
@@ -14896,14 +14891,20 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 		if (Client* Trader = entity_list.GetClientByID(tbs->TraderID))
 		{
 			BuyTraderItem(tbs, Trader, app);
-			LogTrading("Handle_OP_TraderShop: Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]",
-				tbs->Action, tbs->Price, tbs->TraderID, tbs->ItemID, tbs->Quantity, tbs->ItemName);
+			LogTrading("Handle_OP_TraderShop: Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", tbs->Action, tbs->Price, tbs->TraderID, tbs->ItemID, tbs->Quantity, tbs->ItemName);
 		}
-		else
-		{
+		else {
 			LogTrading("OP_TraderShop: Null Client Pointer");
 		}
 	}
+	else if (app->size == sizeof(BazaarSearch_Struct))
+	{
+		// RoF+
+		// Customer has requested a search
+		BazaarSearch_Struct *bss = (BazaarSearch_Struct *) app->pBuffer;
+		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinPrice * 1000, bss->MaxPrice * 1000);
+		//this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinLevel, bss->MaxLevel, bss->MinPrice * 1000, bss->MaxPrice * 1000);
+	} 
 	else if (app->size == 4)
 	{
 		// RoF+
