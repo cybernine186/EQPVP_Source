@@ -14693,23 +14693,21 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 
 		switch (tss->Code)
 		{
-		case BazaarTrader_EndTraderMode: {
-			Trader_EndTrader();
-			LogTrading("Client::Handle_OP_Trader: End Trader Session");
-			break;
+			case BazaarTrader_EndTraderMode: {
+				Trader_EndTrader();
+				LogTrading("Client::Handle_OP_Trader: End Trader Session");
+				break;
+			}
+			case BazaarTrader_ShowItems: {
+				Trader_ShowItems();
+				LogTrading("Client::Handle_OP_Trader: Show Trader Items");
+				break;
+			}
+			default: {
+				LogTrading("Unhandled action code in OP_Trader ShowItems_Struct");
+				break;
+			}
 		}
-		case BazaarTrader_ShowItems: {
-			Trader_ShowItems();
-			LogTrading("Client::Handle_OP_Trader: Show Trader Items");
-			break;
-		}
-		default: {
-			LogTrading("Unhandled action code in OP_Trader ShowItems_Struct");
-			break;
-		}
-		}
-
-
 	}
 	else if (app->size == sizeof(TraderPriceUpdate_Struct))
 	{
@@ -14872,7 +14870,22 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 			safe_delete(outapp);
 			return;
 		}
-
+	}
+	else if (app->size == sizeof(BazaarTraderInspect_Struct))
+	{
+		BazaarTraderInspect_Struct* tis = (BazaarTraderInspect_Struct*)app->pBuffer;
+		auto serial = std::stoi(tis->SerialNumber);
+		auto charIdForSerial = database.GetCharIDByItemSerial(serial);
+		if (charIdForSerial > 0)
+		{
+			EQ::ItemInstance* inst = database.LoadSingleTraderItem(charIdForSerial, serial);
+			if (inst)
+			{
+				SendItemPacket(0, inst, ItemPacketViewLink);
+				safe_delete(inst);
+			}
+		}
+		return;
 	}
 	else if (app->size == sizeof(BazaarWelcome_Struct))
 	{

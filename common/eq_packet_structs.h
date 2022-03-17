@@ -3276,7 +3276,7 @@ struct BecomeTrader_Struct
 
 struct TraderStatus_Struct{
 	uint32 Code;
-	uint32 Uknown04;
+	uint32 TraderID;
 	uint32 Uknown08;
 };
 
@@ -3294,7 +3294,10 @@ struct TraderBuy_Struct{
 /*012*/	uint32 AlreadySold;
 /*016*/	uint32 Price;
 /*020*/	uint32 Quantity;
+/*024*/	char SellerName[64];
+/*024*/	char BuyerName[64];
 /*024*/	char ItemName[64];
+/*088*/	uint32 SerialNumber;
 };
 
 struct TraderItemUpdate_Struct{

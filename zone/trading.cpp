@@ -1023,11 +1023,11 @@ bool Client::CheckTradeNonDroppable()
 		if (!inst->IsDroppable())
 			return true;
 	}
-
 	return false;
 }
 
-void Client::Trader_ShowItems(){
+void Client::Trader_ShowItems()
+{
 	auto outapp = new EQApplicationPacket(OP_Trader, sizeof(Trader_Struct));
 
 	Trader_Struct* outints = (Trader_Struct*)outapp->pBuffer;
@@ -1067,7 +1067,8 @@ void Client::SendTraderPacket(Client* Trader, uint32 Unknown72)
 	safe_delete(outapp);
 }
 
-void Client::Trader_CustomerBrowsing(Client *Customer) {
+void Client::Trader_CustomerBrowsing(Client *Customer)
+{
 
 	auto outapp = new EQApplicationPacket(OP_Trader, sizeof(Trader_ShowItems_Struct));
 
@@ -1081,35 +1082,24 @@ void Client::Trader_CustomerBrowsing(Client *Customer) {
 }
 
 
-void Client::Trader_StartTrader() {
+void Client::Trader_StartTrader()
+{
 
 	Trader=true;
 
 	auto outapp = new EQApplicationPacket(OP_Trader, sizeof(Trader_ShowItems_Struct));
-
 	Trader_ShowItems_Struct* sis = (Trader_ShowItems_Struct*)outapp->pBuffer;
-
 	sis->Code = BazaarTrader_StartTraderMode;
-
 	sis->TraderID = this->GetID();
-
 	QueuePacket(outapp);
-
-
 	safe_delete(outapp);
 
 	// Notify other clients we are now in trader mode
-
 	outapp= new EQApplicationPacket(OP_BecomeTrader, sizeof(BecomeTrader_Struct));
-
 	BecomeTrader_Struct* bts = (BecomeTrader_Struct*)outapp->pBuffer;
-
 	bts->Code = 1;
-
 	bts->ID = this->GetID();
-
 	strn0cpy(bts->Name, GetName(), sizeof(bts->Name));
-
 	entity_list.QueueClients(this, outapp, false);
 	std::list<Client*> client_list;
 	entity_list.GetClientList(client_list);
@@ -1121,15 +1111,18 @@ void Client::Trader_StartTrader() {
 	safe_delete(outapp);
 }
 
-void Client::Trader_EndTrader() {
+void Client::Trader_EndTrader()
+{
 
 	// If someone is looking at our wares, remove all the items from the window.
 	//
-	if(CustomerID) {
+	if(CustomerID)
+	{
 		Client* Customer = entity_list.GetClientByID(CustomerID);
 		GetItems_Struct* gis=GetTraderItems();
 
-		if(Customer && gis) {
+		if(Customer && gis)
+		{
 			auto outapp = new EQApplicationPacket(OP_TraderDelItem, sizeof(TraderDelItem_Struct));
 			TraderDelItem_Struct* tdis = (TraderDelItem_Struct*)outapp->pBuffer;
 
@@ -1138,23 +1131,21 @@ void Client::Trader_EndTrader() {
 			tdis->Unknown012 = 0;
 			Customer->Message(Chat::Red, "The Trader is no longer open for business");
 
-			for(int i = 0; i < 80; i++) {
-				if(gis->Items[i] != 0) {
-
+			for(int i = 0; i < 80; i++)
+			{
+				if(gis->Items[i] != 0)
+				{
 					if (Customer->ClientVersion() >= EQ::versions::ClientVersion::RoF)
 					{
 						// RoF+ use Item IDs for now
 						tdis->ItemID = gis->Items[i];
 					}
-					else
-					{
+					else {
 						tdis->ItemID = gis->SerialNumber[i];
 					}
-
 					Customer->QueuePacket(outapp);
 				}
 			}
-
 			safe_delete(outapp);
 			safe_delete(gis);
 		}
@@ -1165,34 +1156,21 @@ void Client::Trader_EndTrader() {
 	// Notify other clients we are no longer in trader mode.
 	//
 	auto outapp = new EQApplicationPacket(OP_BecomeTrader, sizeof(BecomeTrader_Struct));
-
 	BecomeTrader_Struct* bts = (BecomeTrader_Struct*)outapp->pBuffer;
-
 	bts->Code = 0;
-
 	bts->ID = this->GetID();
-
 	strn0cpy(bts->Name, GetName(), sizeof(bts->Name));
-
 	entity_list.QueueClients(this, outapp, false);
-
-
 	safe_delete(outapp);
 
 	outapp= new EQApplicationPacket(OP_Trader, sizeof(Trader_ShowItems_Struct));
-
 	Trader_ShowItems_Struct* sis = (Trader_ShowItems_Struct*)outapp->pBuffer;
-
 	sis->Code = BazaarTrader_EndTraderMode;
-
 	sis->TraderID = BazaarTrader_EndTraderMode;
-
 	QueuePacket(outapp);
-
 	safe_delete(outapp);
 
 	WithCustomer(0);
-
 	this->Trader = false;
 }
 
@@ -1566,28 +1544,21 @@ void Client::ReturnTraderReq(const EQApplicationPacket* app, int16 TraderItemCha
 	safe_delete(outapp);
 }
 
-void Client::TradeRequestFailed(const EQApplicationPacket* app) {
-
+void Client::TradeRequestFailed(const EQApplicationPacket* app)
+{
 	TraderBuy_Struct* tbs = (TraderBuy_Struct*)app->pBuffer;
-
 	auto outapp = new EQApplicationPacket(OP_TraderBuy, sizeof(TraderBuy_Struct));
-
 	TraderBuy_Struct* outtbs = (TraderBuy_Struct*)outapp->pBuffer;
-
 	memcpy(outtbs, tbs, app->size);
-
 	outtbs->AlreadySold = 0xFFFFFFFF;
-
 	outtbs->TraderID = 0xFFFFFFFF;;
-
 	QueuePacket(outapp);
-
 	safe_delete(outapp);
 }
 
 
-static void BazaarAuditTrail(const char *seller, const char *buyer, const char *itemName, int quantity, int totalCost, int tranType) {
-
+static void BazaarAuditTrail(const char *seller, const char *buyer, const char *itemName, int quantity, int totalCost, int tranType)
+{
 	std::string query = StringFormat("INSERT INTO `trader_audit` "
                                     "(`time`, `seller`, `buyer`, `itemname`, `quantity`, `totalcost`, `trantype`) "
                                     "VALUES (NOW(), '%s', '%s', '%s', %i, %i, %i)",
@@ -1597,19 +1568,22 @@ static void BazaarAuditTrail(const char *seller, const char *buyer, const char *
 
 void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplicationPacket* app){
 
-	if(!Trader) return;
+	//if (!Trader) {
+	//	TradeRequestFailed(app);
+	//	return;
+	//}
 
 	if(!Trader->IsTrader()) {
 		TradeRequestFailed(app);
 		return;
 	}
 
+	strn0cpy(tbs->BuyerName, this->GetCleanName(), 64);
+	strn0cpy(tbs->SellerName, Trader->GetCleanName(), 64);
+
 	auto outapp = new EQApplicationPacket(OP_Trader, sizeof(TraderBuy_Struct));
-
 	TraderBuy_Struct* outtbs = (TraderBuy_Struct*)outapp->pBuffer;
-
 	outtbs->ItemID = tbs->ItemID;
-
 	const EQ::ItemInstance* BuyItem = nullptr;
 	uint32 ItemID = 0;
 
@@ -1622,7 +1596,8 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 
 	BuyItem = Trader->FindTraderItemBySerialNumber(tbs->ItemID);
 
-	if(!BuyItem) {
+	if(!BuyItem)
+	{
 		LogTrading("Unable to find item on trader");
 		TradeRequestFailed(app);
 		safe_delete(outapp);
@@ -1631,8 +1606,8 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 
 	tbs->Price = BuyItem->GetPrice();
 
-	LogTrading("Buyitem: Name: [{}], IsStackable: [{}], Requested Quantity: [{}], Charges on Item [{}]",
-					BuyItem->GetItem()->Name, BuyItem->IsStackable(), tbs->Quantity, BuyItem->GetCharges());
+	LogTrading("Buyitem: Name: [{}], IsStackable: [{}], Requested Quantity: [{}], Charges on Item [{}]", BuyItem->GetItem()->Name, BuyItem->IsStackable(), tbs->Quantity, BuyItem->GetCharges());
+	
 	// If the item is not stackable, then we can only be buying one of them.
 	if(!BuyItem->IsStackable())
 		outtbs->Quantity = 1; // normally you can't send more than 1 here
@@ -1651,12 +1626,11 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 
 	LogTrading("Actual quantity that will be traded is [{}]", outtbs->Quantity);
 
-	if((tbs->Price * outtbs->Quantity) <= 0) {
+	if((tbs->Price * outtbs->Quantity) <= 0)
+	{
 		Message(Chat::Red, "Internal error. Aborting trade. Please report this to the ServerOP. Error code is 1");
 		Trader->Message(Chat::Red, "Internal error. Aborting trade. Please report this to the ServerOP. Error code is 1");
-		LogError("Bazaar: Zero price transaction between [{}] and [{}] aborted. Item: [{}], Charges: [{}], TBS: Qty [{}], Price: [{}]",
-						GetName(), Trader->GetName(),
-						BuyItem->GetItem()->Name, BuyItem->GetCharges(), tbs->Quantity, tbs->Price);
+		LogError("Bazaar: Zero price transaction between [{}] and [{}] aborted. Item: [{}], Charges: [{}], TBS: Qty [{}], Price: [{}]", GetName(), Trader->GetName(), BuyItem->GetItem()->Name, BuyItem->GetCharges(), tbs->Quantity, tbs->Price);
 		TradeRequestFailed(app);
 		safe_delete(outapp);
 		return;
@@ -1664,7 +1638,8 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 
 	uint64 TotalTransactionValue = static_cast<uint64>(tbs->Price) * static_cast<uint64>(outtbs->Quantity);
 
-	if(TotalTransactionValue > MAX_TRANSACTION_VALUE) {
+	if(TotalTransactionValue > MAX_TRANSACTION_VALUE)
+	{
 		Message(Chat::Red, "That would exceed the single transaction limit of %u platinum.", MAX_TRANSACTION_VALUE / 1000);
 		TradeRequestFailed(app);
 		safe_delete(outapp);
@@ -1679,12 +1654,12 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 		// RoF+ uses individual item price where older clients use total price
 		outtbs->Price = tbs->Price;
 	}
-	else
-	{
+	else {
 		outtbs->Price = TotalCost;
 	}
 
-	if(!TakeMoneyFromPP(TotalCost)) {
+	if(!TakeMoneyFromPP(TotalCost))
+	{
 		database.SetHackerFlag(account_name, name, "Attempted to buy something in bazaar but did not have enough money.");
 		TradeRequestFailed(app);
 		safe_delete(outapp);
@@ -1739,35 +1714,26 @@ void Client::SendBazaarWelcome()
 {
 	const std::string query = "SELECT COUNT(DISTINCT char_id), count(char_id) FROM trader";
 	auto results = database.QueryDatabase(query);
-	if (results.Success() && results.RowCount() == 1){
+	if (results.Success() && results.RowCount() == 1)
+	{
 		auto row = results.begin();
 
 		EQApplicationPacket* outapp = nullptr;
 		if (ClientVersion() >= EQ::versions::ClientVersion::RoF)
-		{
 			outapp = new EQApplicationPacket(OP_TraderShop, sizeof(BazaarWelcome_Struct));
-		}
 		else
-		{
 			outapp = new EQApplicationPacket(OP_BazaarSearch, sizeof(BazaarWelcome_Struct));
-		}
 
 		memset(outapp->pBuffer,0,outapp->size);
-
 		BazaarWelcome_Struct* bws = (BazaarWelcome_Struct*)outapp->pBuffer;
-
 		bws->Beginning.Action = BazaarWelcome;
-
 		bws->Traders = atoi(row[0]);
 		bws->Items = atoi(row[1]);
 
 		if (ClientVersion() >= EQ::versions::ClientVersion::RoF)
-		{
 			bws->Unknown012 = GetID();
-		}
 
 		QueuePacket(outapp);
-
 		safe_delete(outapp);
 	}
 
@@ -1777,8 +1743,7 @@ void Client::SendBazaarWelcome()
 		return;
 
 	auto row = results.begin();
-	Message(Chat::NPCQuestSay, "There are %i Buyers waiting to purchase your loot. Type /barter to search for them, "
-				"or use /buyer to set up your own Buy Lines.", atoi(row[0]));
+	Message(Chat::NPCQuestSay, "There are %i Buyers waiting to purchase your loot. Type /barter to search for them, or use /buyer to set up your own Buy Lines.", atoi(row[0]));
 }
 
 void Client::SendBazaarTraders()
@@ -1786,9 +1751,8 @@ void Client::SendBazaarTraders()
 	const std::string query = "SELECT distinct character_data.`name`, character_data.`id` FROM trader, character_data where trader.char_id = character_data.id";
 	auto results = database.QueryDatabase(query);
 
-	if (!results.Success()) {
+	if (!results.Success())
 		return;
-	}
 
 	std::list<TraderSubList_Struct> traderlist;
 
@@ -1827,39 +1791,34 @@ std::list<BazaarSearchResultsNew_Struct> Client::QueryBazaar(uint32 TraderID, ui
 
 	std::string searchValues = " 0, trader.item_id, trader.char_id, trader.serialnumber, trader.charges, trader.item_cost ";
 	std::string searchCriteria = "";
-
-	std::string query = StringFormat("SELECT %s "
-									 "FROM trader",
-									 searchValues.c_str());
+	std::string query = StringFormat("SELECT %s FROM trader", searchValues.c_str());
 	auto results = database.QueryDatabase(query);
-	if (!results.Success()) {
+	
+	if (!results.Success())
 		return newlist;
-	}
 
 	for (auto row = results.begin(); row != results.end(); ++row) {
 
 		bool bMatch = true;
 
 		uint32 itemStat = 0;
-		if (atoi(row[1]) == 0) {
+		if (atoi(row[1]) == 0)
 			bMatch = false;
-		}
 
 		const EQ::ItemData* item = database.GetItem(atoi(row[1]));
 
-		if (!item->ID) {
+		if (!item->ID)
 			bMatch = false;
-		}
 
-		if (strlen(Name) > 0 && strlen(item->Name) > 0) {
+		if (strlen(Name) > 0 && strlen(item->Name) > 0)
+		{
 			std::string itemName = item->Name;
 			std::transform(itemName.begin(), itemName.end(), itemName.begin(), ::tolower);
 			std::string dataName = Name;
 			std::transform(dataName.begin(), dataName.end(), dataName.begin(), ::tolower);
 
-			if (itemName.find(dataName) == std::string::npos) {
+			if (itemName.find(dataName) == std::string::npos)
 				bMatch = false;
-			}
 		}
 
 		if (Class_ != 0xFFFFFFFF && !(item->Classes & Class_))
@@ -1875,9 +1834,8 @@ std::list<BazaarSearchResultsNew_Struct> Client::QueryBazaar(uint32 TraderID, ui
 
 		if (TraderID > 0) {
 			Client *trader = entity_list.GetClientByCharID(TraderID);
-			if (atoi(row[2]) != TraderID) {
+			if (atoi(row[2]) != TraderID)
 				bMatch = false;
-			}
 		}
 
 		if (atoi(row[5]) <= MinPrice)
@@ -2067,8 +2025,6 @@ std::list<BazaarSearchResultsNew_Struct> Client::QueryBazaar(uint32 TraderID, ui
 			newlist.push_back(newstruct);
 		}
 		// LogTrading("SRCH: [{}]", query.c_str());
-
-
 	}
 	return newlist;
 }
@@ -2079,12 +2035,14 @@ void Client::SendBazaarResults(uint32 TraderID, uint32 Class_, uint32 Race, uint
 
 	auto list = QueryBazaar(TraderID, Class_, Race, ItemStat, Slot, Type, Name, MinLevel, MaxLevel, MinPrice, MaxPrice);
 
-	if (list.size() > static_cast<unsigned long>(RuleI(Bazaar, MaxSearchResults))) {
+	if (list.size() > static_cast<unsigned long>(RuleI(Bazaar, MaxSearchResults)))
+	{
 		Message(Chat::Yellow, "Your search reached the limit of %i results. Please narrow your search down by selecting more options.",
 			RuleI(Bazaar, MaxSearchResults));
 	}
 
-	if(list.size() == 0) {
+	if(list.size() == 0)
+	{
 		SendBazaarTraders();
 		return;
 	}
@@ -2122,11 +2080,8 @@ void Client::SendBazaarResults(uint32 TraderID, uint32 Class_, uint32 Race, uint
 	}
 
 	auto outapp = new EQApplicationPacket(OP_BazaarSearch, Size);
-
 	memcpy(outapp->pBuffer, buffer, Size);
-
 	this->QueuePacket(outapp);
-
 	safe_delete(outapp);
 	safe_delete_array(buffer);
 
@@ -2141,34 +2096,30 @@ static void UpdateTraderCustomerItemsAdded(uint32 CustomerID, TraderCharges_Stru
 	Client* Customer = entity_list.GetClientByID(CustomerID);
 
 	if(!Customer) return;
-
 	const EQ::ItemData *item = database.GetItem(ItemID);
 
-	if(!item) return;
+	if(!item)
+		return;
 
 	EQ::ItemInstance* inst = database.CreateItem(item);
 
-	if(!inst) return;
+	if(!inst)
+		return;
 
 	Customer->Message(Chat::Red, "The Trader has put up %s for sale.", item->Name);
 
-	for(int i = 0; i < 80; i++) {
-
-		if(gis->ItemID[i] == ItemID) {
-
+	for(int i = 0; i < 80; i++)
+	{
+		if(gis->ItemID[i] == ItemID)
+		{
 			inst->SetCharges(gis->Charges[i]);
-
 			inst->SetPrice(gis->ItemCost[i]);
-
 			inst->SetSerialNumber(gis->SerialNumber[i]);
-
 			inst->SetMerchantSlot(gis->SerialNumber[i]);
-
 			if(inst->IsStackable())
 				inst->SetMerchantCount(gis->Charges[i]);
 
-			LogTrading("Sending price update for [{}], Serial No. [{}] with [{}] charges",
-							item->Name, gis->SerialNumber[i], gis->Charges[i]);
+			LogTrading("Sending price update for [{}], Serial No. [{}] with [{}] charges", item->Name, gis->SerialNumber[i], gis->Charges[i]);
 
 			Customer->SendItemPacket(EQ::invslot::slotCursor, inst, ItemPacketMerchant); // MainCursor?
 		}
@@ -2200,27 +2151,24 @@ static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_St
 		tdis->Unknown012 = 0;
 		Customer->Message(Chat::Red, "The Trader has withdrawn the %s from sale.", item->Name);
 
-		for(int i = 0; i < 80; i++) {
-
-			if(gis->ItemID[i] == ItemID) {
+		for(int i = 0; i < 80; i++)
+		{
+			if(gis->ItemID[i] == ItemID)
+			{
 				if (Customer->ClientVersion() >= EQ::versions::ClientVersion::RoF)
 				{
 					// RoF+ use Item IDs for now
 					tdis->ItemID = gis->ItemID[i];
 				}
-				else
-				{
+				else {
 					tdis->ItemID = gis->SerialNumber[i];
 				}
 				tdis->ItemID = gis->SerialNumber[i];
-				LogTrading("Telling customer to remove item [{}] with [{}] charges and S/N [{}]",
-								ItemID, Charges, gis->SerialNumber[i]);
-
+				LogTrading("Telling customer to remove item [{}] with [{}] charges and S/N [{}]", ItemID, Charges, gis->SerialNumber[i]);
 
 				Customer->QueuePacket(outapp);
 			}
 		}
-
 		safe_delete(outapp);
 		return;
 	}
@@ -2242,17 +2190,15 @@ static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_St
 	// Let the customer know the price in the window has suddenly just changed on them.
 	Customer->Message(Chat::Red, "The Trader has changed the price of %s.", item->Name);
 
-	for(int i = 0; i < 80; i++) {
-		if((gis->ItemID[i] != ItemID) ||
-			((!item->Stackable) && (gis->Charges[i] != Charges)))
+	for(int i = 0; i < 80; i++)
+	{
+		if((gis->ItemID[i] != ItemID) || ((!item->Stackable) && (gis->Charges[i] != Charges)))
 			continue;
 
 		inst->SetSerialNumber(gis->SerialNumber[i]);
-
 		inst->SetMerchantSlot(gis->SerialNumber[i]);
 
-		LogTrading("Sending price update for [{}], Serial No. [{}] with [{}] charges",
-						item->Name, gis->SerialNumber[i], gis->Charges[i]);
+		LogTrading("Sending price update for [{}], Serial No. [{}] with [{}] charges", item->Name, gis->SerialNumber[i], gis->Charges[i]);
 
 		Customer->SendItemPacket(EQ::invslot::slotCursor, inst, ItemPacketMerchant); // MainCursor??
 	}

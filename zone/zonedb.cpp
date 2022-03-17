@@ -880,6 +880,25 @@ EQ::ItemInstance* ZoneDatabase::LoadSingleTraderItem(uint32 CharID, int SerialNu
 	return inst;
 }
 
+uint32 ZoneDatabase::GetCharIDByItemSerial(int SerialNumber) {
+	std::string query = StringFormat("SELECT char_id FROM trader WHERE serialnumber = %i "
+                                    "ORDER BY slot_id LIMIT 1", SerialNumber);
+    auto results = QueryDatabase(query);
+    if (!results.Success())
+        return 0;
+
+	if (results.RowCount() == 0) {
+        LogTrading("Bad result from query\n"); 
+		fflush(stdout);
+        return 0;
+    }
+
+    auto row = results.begin();
+
+    int CharID = atoi(row[0]) > 0 ? atoi(row[0]) : 0;
+	return CharID;
+}
+
 void ZoneDatabase::SaveTraderItem(uint32 CharID, uint32 ItemID, uint32 SerialNumber, int32 Charges, uint32 ItemCost, uint8 Slot){
 
 	std::string query = StringFormat("REPLACE INTO trader VALUES(%i, %i, %i, %i, %i, %i)",

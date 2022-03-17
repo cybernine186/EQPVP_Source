@@ -3736,8 +3736,8 @@ namespace RoF2
 			OUT(Action);
 			OUT(TraderID);
 
-			//memcpy(eq->BuyerName, emu->BuyerName, sizeof(eq->BuyerName));
-			//memcpy(eq->SellerName, emu->SellerName, sizeof(eq->SellerName));
+			strn0cpy(eq->BuyerName, emu->BuyerName, sizeof(eq->BuyerName));
+			strn0cpy(eq->SellerName, emu->SellerName, sizeof(eq->SellerName));
 
 			memcpy(eq->ItemName, emu->ItemName, sizeof(eq->ItemName));
 			OUT(ItemID);
@@ -5333,6 +5333,15 @@ namespace RoF2
 
 			emu->Code = eq->Code;	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
 
+			FINISH_DIRECT_DECODE();
+		}
+		else if (psize == sizeof(structs::TraderUpdate_Struct))
+		{
+			DECODE_LENGTH_EXACT(structs::TraderUpdate_Struct);
+			SETUP_DIRECT_DECODE(TraderPriceUpdate_Struct, structs::TraderUpdate_Struct);
+			emu->Action = eq->Code;
+			emu->SerialNumber = std::stoi(eq->SerialNumber);	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
+			emu->NewPrice = eq->Price;
 			FINISH_DIRECT_DECODE();
 		}
 	}

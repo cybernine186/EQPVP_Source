@@ -3438,6 +3438,15 @@ struct TraderStatus_Struct {
 /*012*/
 };
 
+struct TraderUpdate_Struct {
+	/*000*/    uint32 Code;
+	/*004*/    char SerialNumber[16];
+	/*004*/    uint32 TraderID;
+	/*008*/    uint32 StackSize;
+	/*008*/    uint32 Price;
+	/*012*/
+};
+
 struct TraderBuy_Struct {
 	/*000*/ uint32	Action;
 	/*004*/	uint32	Unknown004;
