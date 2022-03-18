@@ -3426,7 +3426,7 @@ bool Client::CalcItemScale(uint32 slot_x, uint32 slot_y) {
 		if (Trader)
 			if (i >= EQ::invbag::GENERAL_BAGS_BEGIN && i <= EQ::invbag::GENERAL_BAGS_END) {
 				EQ::ItemInstance* parent_item = m_inv.GetItem(EQ::InventoryProfile::CalcSlotId(i));
-				if (parent_item && parent_item->GetItem()->ID == 17899) // trader satchel
+				if (parent_item && parent_item->GetItem()->ID == EQ::item::BagTypeTradersSatchel) // trader satchel
 					continue;
 			}
 
@@ -3512,7 +3512,7 @@ bool Client::DoItemEnterZone(uint32 slot_x, uint32 slot_y) {
 		if (Trader)
 			if (i >= EQ::invbag::GENERAL_BAGS_BEGIN && i <= EQ::invbag::GENERAL_BAGS_END) {
 				EQ::ItemInstance* parent_item = m_inv.GetItem(EQ::InventoryProfile::CalcSlotId(i));
-				if (parent_item && parent_item->GetItem()->ID == 17899) // trader satchel
+				if (parent_item && parent_item->GetItem()->ID == EQ::item::BagTypeTradersSatchel) // trader satchel
 					continue;
 			}
 
