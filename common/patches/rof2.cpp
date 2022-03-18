@@ -5403,7 +5403,7 @@ namespace RoF2
 			IN(ItemID);
 			IN(Quantity);
 			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct (Unknowns) Unknown004 [{}], Unknown008 [{}], Unknown012 [{}], Unknown076 [{}], Unknown276 [{}]", eq->Unknown004, eq->Unknown008, eq->Unknown012, eq->Unknown076, eq->Unknown276);
-			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", eq->Action, eq->Price, eq->TraderID, eq->ItemID, eq->Quantity, eq->ItemName);
+			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct Buy Action [{}], Sellername [{}], Price [{}], Trader [{}], SerialNumber [{}],ItemID [{}], Quantity [{}], ItemName, [{}]", eq->Action, eq->SellerName, eq->Price, eq->TraderID, eq->SerialNumber, eq->ItemID, eq->Quantity, eq->ItemName);
 
 			FINISH_DIRECT_DECODE();
 		}

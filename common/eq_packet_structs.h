@@ -2914,11 +2914,11 @@ struct NewBazaarInspect_Struct {
 };
 
 struct BazaarReturnDone_Struct{
-	uint32 Type;
-	uint32 TraderID;
-	uint32 Unknown008;
-	uint32 Unknown012;
-	uint32 Unknown016;
+/*000*/	uint32 Type;
+/*004*/	uint32 TraderID;
+/*008*/	uint32 Unknown008;
+/*012*/	uint32 Unknown012;
+/*016*/	uint32 Unknown016;
 };
 struct BazaarSearchResults_Struct {
 /*000*/	BazaarWindowStart_Struct Beginning;

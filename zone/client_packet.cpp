@@ -14904,7 +14904,7 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 		if (Client* Trader = entity_list.GetClientByID(tbs->TraderID))
 		{
 			BuyTraderItem(tbs, Trader, app);
-			LogTrading("Handle_OP_TraderShop: Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", tbs->Action, tbs->Price, tbs->TraderID, tbs->ItemID, tbs->Quantity, tbs->ItemName);
+			LogTrading("Handle_OP_TraderShop: Buy Action [{}], SellerName [{}], Price [{}], Trader [{}], SerialNumber [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", tbs->Action, tbs->SellerName, tbs->Price, tbs->TraderID, tbs->SerialNumber, tbs->ItemID, tbs->Quantity, tbs->ItemName);
 		}
 		else {
 			LogTrading("OP_TraderShop: Null Client Pointer");
