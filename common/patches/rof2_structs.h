@@ -3377,7 +3377,7 @@ struct	WhoAllPlayerPart4 {
 
 struct TraderItemSerial_Struct {
 	char	SerialNumber[17];
-	uint8	Unknown18;
+	uint8	StackSize;
 };
 
 struct Trader_Struct {
