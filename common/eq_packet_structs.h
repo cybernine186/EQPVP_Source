@@ -3254,9 +3254,8 @@ struct Trader_Struct {
 
 struct ClickTrader_Struct {
 /*000*/	uint32	Code;
-/*004*/	uint32	TraderID;
+/*004*/	uint32	Unknown004;
 /*008*/	int64	SerialNumber[80];
-/*648*/	uint32	StackSize[80];
 /*648*/	uint32	ItemCost[80];
 };
 

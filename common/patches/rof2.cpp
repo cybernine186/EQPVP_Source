@@ -3582,9 +3582,9 @@ namespace RoF2
 			// Live actually has 200 items now, but 80 is the most our internal struct supports
 			for (uint32 i = 0; i < 200; i++)
 			{
+				eq->items[i].Unknown18 = 0;
 				if (i < 80) {
 					snprintf(eq->items[i].SerialNumber, sizeof(eq->items[i].SerialNumber), "%016" PRId64, emu->SerialNumber[i]);
-					eq->items[i].StackSize = emu->StackSize[i];
 					eq->ItemCost[i] = emu->ItemCost[i];
 				}
 				else {
@@ -5310,8 +5310,7 @@ namespace RoF2
 			// Live actually has 200 items now, but 80 is the most our internal struct supports
 			for (uint32 i = 0; i < 80; i++)
 			{
-				emu->SerialNumber[i] = std::stoi(eq->items[i].SerialNumber);	// eq->SerialNumber[i];
-				emu->StackSize[i] = eq->items[i].StackSize;
+				emu->SerialNumber[i] = 0;	// eq->SerialNumber[i];
 				emu->ItemCost[i] = eq->ItemCost[i];
 			}
 
