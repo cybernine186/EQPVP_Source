@@ -3582,7 +3582,8 @@ namespace RoF2
 			// Live actually has 200 items now, but 80 is the most our internal struct supports
 			for (uint32 i = 0; i < 200; i++)
 			{
-				if (i < 100) {
+				eq->items[i].Unknown18 = 0;
+				if (i < 80) {
 					snprintf(eq->items[i].SerialNumber, sizeof(eq->items[i].SerialNumber), "%016" PRId64, emu->SerialNumber[i]);
 					eq->ItemCost[i] = emu->ItemCost[i];
 				}
@@ -3601,7 +3602,7 @@ namespace RoF2
 
 			eq->Code = emu->Code;
 			//strncpy(eq->SerialNumber, "0000000000000000", sizeof(eq->SerialNumber));
-			//snprintf(eq->SerialNumber, 16, "%016d", 0);
+			//snprintf(eq->SerialNumber, sizeof(eq->SerialNumber), "%016d", 0);
 			eq->TraderID = emu->TraderID;
 			//eq->Stacksize = 0;
 			//eq->Price = 0;
@@ -3748,19 +3749,6 @@ namespace RoF2
 			LogTrading("ENCODE(OP_TraderShop): Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", eq->Action, eq->Price, eq->TraderID, eq->ItemID, eq->Quantity, emu->ItemName);
 
 			FINISH_ENCODE();
-		}
-		else if (psize == sizeof(ClickTrader_Struct))
-		{
-			ENCODE_LENGTH_EXACT(ClickTrader_Struct);
-			SETUP_DIRECT_ENCODE(ClickTrader_Struct, structs::ClickTrader_Struct);
-			emu->Code = eq->Code;
-			// Live actually has 200 items now, but 80 is the most our internal struct supports
-			for (uint32 i = 0; i < 100; i++)
-			{
-				emu->SerialNumber[i] = std::stoi(eq->items[i].SerialNumber);	// eq->SerialNumber[i];
-				emu->StackSize[i] = eq->items[i].StackSize;
-				emu->ItemCost[i] = eq->ItemCost[i];
-			}
 		}
 		else
 		{
@@ -5319,11 +5307,10 @@ namespace RoF2
 			SETUP_DIRECT_DECODE(ClickTrader_Struct, structs::ClickTrader_Struct);
 
 			emu->Code = eq->Code;
-			// Live actually has 200 items now, but 100 is the most our internal struct supports
-			for (uint32 i = 0; i < 100; i++)
+			// Live actually has 200 items now, but 80 is the most our internal struct supports
+			for (uint32 i = 0; i < 80; i++)
 			{
-				emu->SerialNumber[i] = std::stoi(eq->items[i].SerialNumber);	// eq->SerialNumber[i];
-				emu->StackSize[i] = eq->items[i].StackSize;
+				emu->SerialNumber[i] = 0;	// eq->SerialNumber[i];
 				emu->ItemCost[i] = eq->ItemCost[i];
 			}
 
@@ -5412,7 +5399,6 @@ namespace RoF2
 			IN(Action);
 			IN(Price);
 			IN(TraderID);
-			emu->SerialNumber = std::stoi(eq->SerialNumber);	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
 			memcpy(emu->ItemName, eq->ItemName, sizeof(emu->ItemName));
 			IN(ItemID);
 			IN(Quantity);
@@ -5555,7 +5541,7 @@ namespace RoF2
 
 		//sprintf(hdr.unknown000, "06e0002Y1W00");
 
-		snprintf(hdr.unknown000, sizeof(hdr.unknown000), "%016d", inst->GetSerialNumber());
+		snprintf(hdr.unknown000, sizeof(hdr.unknown000), "%016d", item->ID);
 
 		hdr.stacksize = (inst->IsStackable() ? ((inst->GetCharges() > 1000) ? 0xFFFFFFFF : inst->GetCharges()) : 1);
 		hdr.unknown004 = 0;
@@ -5579,7 +5565,6 @@ namespace RoF2
 		hdr.scaled_value = (inst->IsScaling() ? (inst->GetExp() / 100) : 0);
 		hdr.instance_id = (inst->GetMerchantSlot() ? inst->GetMerchantSlot() : inst->GetSerialNumber());
 		hdr.unknown028 = 0;
-		hdr.unknown004 = 0;
 		hdr.last_cast_time = inst->GetRecastTimestamp();
 		hdr.charges = (inst->IsStackable() ? (item->MaxCharges ? 1 : 0) : ((inst->GetCharges() > 254) ? 0xFFFFFFFF : inst->GetCharges()));
 		hdr.inst_nodrop = (inst->IsAttuned() ? 1 : 0);

@@ -2909,7 +2909,7 @@ struct NewBazaarInspect_Struct {
 /*068*/	uint32 Unknown068;
 /*072*/	uint32 Unknown072;
 /*076*/	uint32 Unknown076;
-/*080*/	uint32 SerialNumber;
+/*080*/	int32 SerialNumber;
 /*084*/	uint32 Unknown084;
 };
 
@@ -3248,37 +3248,21 @@ struct WhoAllReturnStruct {
 struct Trader_Struct {
 /*000*/	uint32	Code;
 /*004*/	uint32	Unknown004;
-/*008*/	uint64	Items[100];
-/*648*/	uint32	ItemCost[100];
+/*008*/	uint64	Items[80];
+/*648*/	uint32	ItemCost[80];
 };
 
 struct ClickTrader_Struct {
 /*000*/	uint32	Code;
-/*004*/	uint32	TraderID;
-/*008*/	uint32	SerialNumber[100];
-/*648*/	uint32	StackSize[100];
-/*648*/	uint32	ItemCost[100];
-};
-
-struct TraderUpdate_Struct {
-/*000*/	uint32 Code;
-/*004*/	uint32 ItemID;
-/*004*/	uint32 Uknown04;
-/*008*/	uint32 Uknown08;
-/*008*/	uint32 Price;
-/*012*/
+/*004*/	uint32	Unknown004;
+/*008*/	int64	SerialNumber[80];
+/*648*/	uint32	ItemCost[80];
 };
 
 struct GetItems_Struct{
-	uint32 Items[100];
-	uint32 SerialNumber[100];
-	int32  Charges[100];
-	uint32 AugID1[100];
-	uint32 AugID2[100];
-	uint32 AugID3[100];
-	uint32 AugID4[100];
-	uint32 AugID5[100];
-	uint32 AugID6[100];
+	uint32	Items[80];
+	int32	SerialNumber[80];
+	int32	Charges[80];
 };
 
 struct BecomeTrader_Struct
@@ -3327,7 +3311,7 @@ struct TraderItemUpdate_Struct{
 struct TraderPriceUpdate_Struct {
 /*000*/	uint32	Action;
 /*004*/	uint32	SubAction;
-/*008*/	uint32	SerialNumber;
+/*008*/	int32	SerialNumber;
 /*012*/	uint32	Unknown012;
 /*016*/	uint32	NewPrice;
 /*020*/	uint32	Unknown016;

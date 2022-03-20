@@ -211,7 +211,7 @@ first_client_update(true)
 	Trader=false;
 	Buyer = false;
 	Haste = 0;
-	CustomerID.clear();
+	CustomerID = 0;
 	TraderID = 0;
 	TrackingID = 0;
 	WID = 0;
@@ -655,7 +655,7 @@ Client::Client()
 	Trader = false;
 	Buyer = false;
 	Haste = 0;
-	CustomerID.clear();
+	CustomerID = 0;
 	TraderID = 0;
 	TrackingID = 0;
 	WID = 0;
