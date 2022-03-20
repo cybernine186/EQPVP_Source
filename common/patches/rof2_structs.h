@@ -3147,7 +3147,7 @@ struct NewBazaarInspect_Struct
 /*000*/	BazaarWindowStart_Struct Beginning;
 /*004*/	char Name[64];
 /*068*/	uint32 Unknown068;
-/*072*/	int32 SerialNumber;
+/*072*/	uint32 SerialNumber;
 /*076*/	uint32 Unknown076;
 /*080*/	uint32 SellerID;
 /*084*/	uint32 Unknown084;
@@ -3376,8 +3376,8 @@ struct	WhoAllPlayerPart4 {
 };
 
 struct TraderItemSerial_Struct {
-	char	SerialNumber[17];
-	uint8	Unknown18;
+	char	SerialNumber[16];
+	uint16	StackSize;
 };
 
 struct Trader_Struct {
@@ -3500,8 +3500,9 @@ struct MoneyUpdate_Struct{
 struct TraderDelItem_Struct{
 	/*000*/ uint32 Unknown000;
 	/*004*/ uint32 TraderID;
-	/*008*/ char   SerialNumber[16];
-	/*024*/ uint32 Unknown012;
+	/*008*/ char   SerialNumber[17];
+	/*025*/ uint8  unknown025[1];
+	/*026*/ uint16 Unknown026;
 	/*028*/
 };
 
