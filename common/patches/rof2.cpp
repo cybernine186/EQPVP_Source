@@ -3746,9 +3746,23 @@ namespace RoF2
 			OUT(Quantity);
 			snprintf(eq->SerialNumber, sizeof(eq->SerialNumber), "%016d", emu->ItemID);
 
-			LogTrading("ENCODE(OP_TraderShop): Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", eq->Action, eq->Price, eq->TraderID, eq->ItemID, eq->Quantity, emu->ItemName);
+			//LogTrading("ENCODE(OP_TraderShop): Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", emu->Action, emu->Price, emu->TraderID, emu->ItemID, emu->Quantity, emu->ItemName);
+			LogTrading("ENCODE(OP_TraderShop): Buy Action [{}], Price [{}], Trader [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", eq->Action, eq->Price, eq->TraderID, eq->ItemID, eq->Quantity, eq->ItemName);
 
 			FINISH_ENCODE();
+		}
+		else if (psize == sizeof(ClickTrader_Struct))
+		{
+			ENCODE_LENGTH_EXACT(ClickTrader_Struct);
+			SETUP_DIRECT_ENCODE(ClickTrader_Struct, structs::ClickTrader_Struct);
+			emu->Code = eq->Code;
+			// Live actually has 200 items now, but 80 is the most our internal struct supports
+			for (uint32 i = 0; i < 100; i++)
+			{
+				emu->SerialNumber[i] = std::stoi(eq->items[i].SerialNumber);	// eq->SerialNumber[i];
+				//emu->StackSize[i] = eq->items[i].StackSize;
+				emu->ItemCost[i] = eq->ItemCost[i];
+			}
 		}
 		else
 		{
@@ -5399,11 +5413,16 @@ namespace RoF2
 			IN(Action);
 			IN(Price);
 			IN(TraderID);
+			emu->SerialNumber = std::stoi(eq->SerialNumber);	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
 			memcpy(emu->ItemName, eq->ItemName, sizeof(emu->ItemName));
+			memcpy(emu->BuyerName, eq->BuyerName, sizeof(emu->BuyerName));
+			memcpy(emu->SellerName, eq->SellerName, sizeof(emu->SellerName));
 			IN(ItemID);
 			IN(Quantity);
+
 			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct (Unknowns) Unknown004 [{}], Unknown008 [{}], Unknown012 [{}], Unknown076 [{}], Unknown276 [{}]", eq->Unknown004, eq->Unknown008, eq->Unknown012, eq->Unknown076, eq->Unknown276);
-			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct Buy Action [{}], Sellername [{}], Price [{}], Trader [{}], SerialNumber [{}],ItemID [{}], Quantity [{}], ItemName, [{}]", eq->Action, eq->SellerName, eq->Price, eq->TraderID, eq->SerialNumber, eq->ItemID, eq->Quantity, eq->ItemName);
+			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct Buy Action [{}], Sellername [{}], Buyername [{}], Price [{}], Trader [{}]", eq->Action, eq->SellerName, eq->BuyerName, eq->Price, eq->TraderID);
+			LogTrading("DECODE(OP_TraderShop): TraderBuy_Struct SerialNumber [{}], ItemID [{}], Quantity [{}], ItemName, [{}]", eq->SerialNumber, eq->ItemID, eq->Quantity, eq->ItemName);
 
 			FINISH_DIRECT_DECODE();
 		}
@@ -5541,7 +5560,7 @@ namespace RoF2
 
 		//sprintf(hdr.unknown000, "06e0002Y1W00");
 
-		snprintf(hdr.unknown000, sizeof(hdr.unknown000), "%016d", item->ID);
+		snprintf(hdr.unknown000, sizeof(hdr.unknown000), "%016d", inst->GetSerialNumber());
 
 		hdr.stacksize = (inst->IsStackable() ? ((inst->GetCharges() > 1000) ? 0xFFFFFFFF : inst->GetCharges()) : 1);
 		hdr.unknown004 = 0;

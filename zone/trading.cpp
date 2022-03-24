@@ -1568,10 +1568,10 @@ static void BazaarAuditTrail(const char *seller, const char *buyer, const char *
 
 void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplicationPacket* app){
 
-	//if (!Trader) {
-	//	TradeRequestFailed(app);
-	//	return;
-	//}
+	if (!Trader) {
+		TradeRequestFailed(app);
+		return;
+	}
 
 	if(!Trader->IsTrader()) {
 		TradeRequestFailed(app);
@@ -1583,18 +1583,11 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 
 	auto outapp = new EQApplicationPacket(OP_Trader, sizeof(TraderBuy_Struct));
 	TraderBuy_Struct* outtbs = (TraderBuy_Struct*)outapp->pBuffer;
-	outtbs->ItemID = tbs->ItemID;
+
 	const EQ::ItemInstance* BuyItem = nullptr;
 	uint32 ItemID = 0;
 
-	if (ClientVersion() >= EQ::versions::ClientVersion::RoF)
-	{
-		// Convert Item ID to Serial Number for RoF+
-		ItemID = tbs->ItemID;
-		tbs->ItemID = Trader->FindTraderItemSerialNumber(tbs->ItemID);
-	}
-
-	BuyItem = Trader->FindTraderItemBySerialNumber(tbs->ItemID);
+	BuyItem = Trader->FindTraderItemBySerialNumber(tbs->SerialNumber);
 
 	if(!BuyItem)
 	{
@@ -1680,11 +1673,14 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 
 	LogTrading("Trader Received: [{}] Platinum, [{}] Gold, [{}] Silver, [{}] Copper", platinum, gold, silver, copper);
 
+	strn0cpy(outtbs->BuyerName, this->GetCleanName(), 64);
+	strn0cpy(outtbs->SellerName, Trader->GetCleanName(), 64);
+	outtbs->SerialNumber = BuyItem->GetSerialNumber();
+	strn0cpy(outtbs->ItemName, BuyItem->GetItem()->Name, 64);
 	ReturnTraderReq(app, outtbs->Quantity, ItemID);
 
 	outtbs->TraderID = this->GetID();
 	outtbs->Action = BazaarBuyItem;
-	strn0cpy(outtbs->ItemName, BuyItem->GetItem()->Name, 64);
 
 	int TraderSlot = 0;
 
@@ -1693,19 +1689,12 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 	else
 		SendTraderItem(BuyItem->GetItem()->ID, BuyItem->GetCharges());
 
-	TraderSlot = Trader->FindTraderItem(tbs->ItemID, outtbs->Quantity);
+	TraderSlot = Trader->FindTraderItem(tbs->SerialNumber, outtbs->Quantity);
 
 	if(RuleB(Bazaar, AuditTrail))
 		BazaarAuditTrail(Trader->GetName(), GetName(), BuyItem->GetItem()->Name, outtbs->Quantity, outtbs->Price, 0);
 
-	Trader->FindAndNukeTraderItem(tbs->ItemID, outtbs->Quantity, this, 0);
-
-	if (ItemID > 0 && Trader->ClientVersion() >= EQ::versions::ClientVersion::RoF)
-	{
-		// Convert Serial Number back to ItemID for RoF+
-		outtbs->ItemID = ItemID;
-	}
-
+	Trader->FindAndNukeTraderItem(tbs->SerialNumber, outtbs->Quantity, this, 0);
 	Trader->QueuePacket(outapp);
 	safe_delete(outapp);
 }
