@@ -14714,6 +14714,12 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 		LogTrading("Client::Handle_OP_Trader: Trader Price Update");
 		HandleTraderPriceUpdate(app);
 	}
+	else if (app->size == sizeof(TraderUpdate_Struct))
+	{
+		LogTrading("Client::Handle_OP_Trader: Received TraderUpdate_Struct");
+		DumpPacket(app);
+		return;
+	}
 	else {
 		LogTrading("Unknown size for OP_Trader: [{}]\n", app->size);
 		LogError("Unknown size for OP_Trader: [{}]\n", app->size);
@@ -14814,6 +14820,10 @@ void Client::Handle_OP_TradeRequestAck(const EQApplicationPacket *app)
 void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 {
 	// Bazaar Trader:
+
+	LogTrading("======================");
+	LogTrading("Handle_OP_TraderShop()");
+	LogTrading("======================");
 
 	if (app->size == sizeof(TraderClick_Struct))
 	{

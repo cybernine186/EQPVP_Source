@@ -787,7 +787,7 @@ Trader_Struct* ZoneDatabase::LoadTraderItem(uint32 char_id)
 	auto loadti = new Trader_Struct;
 	memset(loadti,0,sizeof(Trader_Struct));
 
-	std::string query = StringFormat("SELECT * FROM trader WHERE char_id = %i ORDER BY slot_id LIMIT 80", char_id);
+	std::string query = StringFormat("SELECT * FROM trader WHERE char_id = %i ORDER BY slot_id LIMIT 100", char_id);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		LogTrading("Failed to load trader information!\n");
@@ -796,12 +796,12 @@ Trader_Struct* ZoneDatabase::LoadTraderItem(uint32 char_id)
 
 	loadti->Code = BazaarTrader_ShowItems;
 	for (auto row = results.begin(); row != results.end(); ++row) {
-		if (atoi(row[5]) >= 80 || atoi(row[4]) < 0) {
+		if (atoi(row[5]) >= 100 || atoi(row[4]) < 0) {
 			LogTrading("Bad Slot number when trying to load trader information!\n");
 			continue;
 		}
 
-		loadti->Items[atoi(row[5])] = atoi(row[1]);
+		loadti->Items[atoi(row[5])] = atoi(row[2]);
 		loadti->ItemCost[atoi(row[5])] = atoi(row[4]);
 	}
 	return loadti;
@@ -820,7 +820,7 @@ TraderCharges_Struct* ZoneDatabase::LoadTraderItemWithCharges(uint32 char_id)
 	}
 
 	for (auto row = results.begin(); row != results.end(); ++row) {
-		if (atoi(row[5]) >= 80 || atoi(row[5]) < 0) {
+		if (atoi(row[5]) >= 100 || atoi(row[5]) < 0) {
 			LogTrading("Bad Slot number when trying to load trader information!\n");
 			continue;
 		}

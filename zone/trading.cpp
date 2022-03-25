@@ -1033,7 +1033,8 @@ void Client::Trader_ShowItems()
 	Trader_Struct* outints = (Trader_Struct*)outapp->pBuffer;
 	Trader_Struct* TraderItems = database.LoadTraderItem(this->CharacterID());
 
-	for(int i = 0; i < 80; i++){
+	for(int i = 0; i < 100; i++)
+	{
 		outints->ItemCost[i] = TraderItems->ItemCost[i];
 		outints->Items[i] = TraderItems->Items[i];
 	}
@@ -1050,20 +1051,12 @@ void Client::SendTraderPacket(Client* Trader, uint32 Unknown72)
 		return;
 
 	auto outapp = new EQApplicationPacket(OP_BecomeTrader, sizeof(BecomeTrader_Struct));
-
 	BecomeTrader_Struct* bts = (BecomeTrader_Struct*)outapp->pBuffer;
-
 	bts->Code = BazaarTrader_StartTraderMode;
-
 	bts->ID = Trader->GetID();
-
 	strn0cpy(bts->Name, Trader->GetName(), sizeof(bts->Name));
-
 	bts->Unknown072 = Unknown72;
-
 	QueuePacket(outapp);
-
-
 	safe_delete(outapp);
 }
 

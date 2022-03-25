@@ -3582,14 +3582,15 @@ namespace RoF2
 			// Live actually has 200 items now, but 80 is the most our internal struct supports
 			for (uint32 i = 0; i < 200; i++)
 			{
-				eq->items[i].Unknown18 = 0;
-				if (i < 80) {
+				if (i < 100) {
 					snprintf(eq->items[i].SerialNumber, sizeof(eq->items[i].SerialNumber), "%016" PRId64, emu->SerialNumber[i]);
 					eq->ItemCost[i] = emu->ItemCost[i];
+					eq->items[i].StackSize = emu->StackSize[i];
 				}
 				else {
 					snprintf(eq->items[i].SerialNumber, sizeof(eq->items[i].SerialNumber), "%016d", 0);
 					eq->ItemCost[i] = 0;
+					eq->items[i].StackSize = 0;
 				}
 			}
 
@@ -3760,7 +3761,7 @@ namespace RoF2
 			for (uint32 i = 0; i < 100; i++)
 			{
 				emu->SerialNumber[i] = std::stoi(eq->items[i].SerialNumber);	// eq->SerialNumber[i];
-				//emu->StackSize[i] = eq->items[i].StackSize;
+				emu->StackSize[i] = eq->items[i].StackSize;
 				emu->ItemCost[i] = eq->ItemCost[i];
 			}
 		}
@@ -5321,10 +5322,11 @@ namespace RoF2
 			SETUP_DIRECT_DECODE(ClickTrader_Struct, structs::ClickTrader_Struct);
 
 			emu->Code = eq->Code;
-			// Live actually has 200 items now, but 80 is the most our internal struct supports
-			for (uint32 i = 0; i < 80; i++)
+			// Live actually has 200 items now, but 100 is the most our internal struct supports
+			for (uint32 i = 0; i < 100; i++)
 			{
-				emu->SerialNumber[i] = 0;	// eq->SerialNumber[i];
+				emu->SerialNumber[i] = std::stoi(eq->items[i].SerialNumber);	// eq->SerialNumber[i];
+				emu->StackSize[i] = eq->items[i].StackSize;
 				emu->ItemCost[i] = eq->ItemCost[i];
 			}
 

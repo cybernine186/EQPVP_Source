@@ -3248,21 +3248,32 @@ struct WhoAllReturnStruct {
 struct Trader_Struct {
 /*000*/	uint32	Code;
 /*004*/	uint32	Unknown004;
-/*008*/	uint64	Items[80];
-/*648*/	uint32	ItemCost[80];
+/*008*/	uint64	Items[100];
+/*648*/	uint32	ItemCost[100];
 };
 
 struct ClickTrader_Struct {
 /*000*/	uint32	Code;
-/*004*/	uint32	Unknown004;
-/*008*/	int64	SerialNumber[80];
-/*648*/	uint32	ItemCost[80];
+/*004*/	uint32	TraderID;
+/*008*/	uint32	SerialNumber[100];
+/*648*/	uint32	StackSize[100];
+/*648*/	uint32	ItemCost[100];
 };
 
+struct TraderUpdate_Struct {
+	/*000*/	uint32 Code;
+	/*004*/	uint32 ItemID;
+	/*004*/	uint32 Uknown04;
+	/*008*/	uint32 Uknown08;
+	/*008*/	uint32 Price;
+	/*012*/
+};
+
+
 struct GetItems_Struct{
-	uint32	Items[80];
-	int32	SerialNumber[80];
-	int32	Charges[80];
+	uint32	Items[100];
+	uint32	SerialNumber[100];
+	int32	Charges[100];
 };
 
 struct BecomeTrader_Struct
