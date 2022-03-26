@@ -1077,7 +1077,7 @@ void Client::Trader_CustomerBrowsing(Client *Customer)
 
 void Client::Trader_StartTrader()
 {
-
+	LogTrading("Trader_StartTrader: TraderID [{}], Trader Name [{}]", this->GetID(), GetName());
 	Trader=true;
 
 	auto outapp = new EQApplicationPacket(OP_Trader, sizeof(Trader_ShowItems_Struct));
@@ -1108,7 +1108,6 @@ void Client::Trader_EndTrader()
 {
 
 	// If someone is looking at our wares, remove all the items from the window.
-	//
 	if(CustomerID)
 	{
 		Client* Customer = entity_list.GetClientByID(CustomerID);
@@ -1121,33 +1120,32 @@ void Client::Trader_EndTrader()
 
 			tdis->Unknown000 = 0;
 			tdis->TraderID = Customer->GetID();
-			tdis->Unknown012 = 0;
 			Customer->Message(Chat::Red, "The Trader is no longer open for business");
 
-			for(int i = 0; i < 80; i++)
+			// Voidd Bazaar: Doesn't seem to remove items from RoF2 clients???
+			for(int i = 0; i < 100; i++)
 			{
 				if(gis->Items[i] != 0)
 				{
-					if (Customer->ClientVersion() >= EQ::versions::ClientVersion::RoF)
-					{
-						// RoF+ use Item IDs for now
-						tdis->ItemID = gis->Items[i];
-					}
-					else {
-						tdis->ItemID = gis->SerialNumber[i];
-					}
+					LogTradingDetail("Trader_EndTrader: Items [{}], SerialNumber [{}], Charges [{}]", gis->Items[i], gis->SerialNumber[i], gis->Charges[i]);
+					tdis->ItemID = gis->Items[i];
 					Customer->QueuePacket(outapp);
 				}
 			}
 			safe_delete(outapp);
 			safe_delete(gis);
+
+			// Closes customers merchant window on RoF2 confirmed
+			EQApplicationPacket empty(OP_ShopEndConfirm);
+			Customer->QueuePacket(&empty);
 		}
 	}
 
-	database.DeleteTraderItem(this->CharacterID());
+	if (this && this->IsClient() && this->CastToClient()->IsTrader() && this->CastToClient()->CharacterID() != 0) {
+		database.DeleteTraderItem(this->CastToClient()->CharacterID());
+	}
 
 	// Notify other clients we are no longer in trader mode.
-	//
 	auto outapp = new EQApplicationPacket(OP_BecomeTrader, sizeof(BecomeTrader_Struct));
 	BecomeTrader_Struct* bts = (BecomeTrader_Struct*)outapp->pBuffer;
 	bts->Code = 0;
