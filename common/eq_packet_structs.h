@@ -3261,14 +3261,13 @@ struct ClickTrader_Struct {
 };
 
 struct TraderUpdate_Struct {
-	/*000*/	uint32 Code;
-	/*004*/	uint32 ItemID;
-	/*004*/	uint32 Uknown04;
-	/*008*/	uint32 Uknown08;
-	/*008*/	uint32 Price;
-	/*012*/
+/*000*/	uint32 Code;
+/*004*/	uint32 ItemID;
+/*004*/	uint32 Uknown04;
+/*008*/	uint32 Uknown08;
+/*008*/	uint32 Price;
+/*012*/
 };
-
 
 struct GetItems_Struct{
 	uint32	Items[100];

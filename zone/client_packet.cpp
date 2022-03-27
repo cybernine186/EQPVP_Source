@@ -14559,7 +14559,7 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 	// I don't know what they are for (yet), but it doesn't seem to matter that we ignore them.
 
 
-	uint32 max_items = 80;
+	uint32 max_items = 100;
 
 	/*
 	if (GetClientVersion() >= EQClientRoF)
@@ -14679,9 +14679,7 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 			}
 		}
 		else {
-			LogTrading("Client::Handle_OP_Trader: Unknown TraderStruct code of: [{}]\n",
-				ints->Code);
-
+			LogTrading("Client::Handle_OP_Trader: Unknown TraderStruct code of: [{}]\n", ints->Code);
 			LogError("Unknown TraderStruct code of: [{}]\n", ints->Code);
 		}
 	}

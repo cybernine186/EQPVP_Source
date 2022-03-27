@@ -166,10 +166,10 @@ struct ZoneSpellsBlocked {
 };
 
 struct TraderCharges_Struct {
-	uint32 ItemID[80];
-	int32 SerialNumber[80];
-	uint32 ItemCost[80];
-	int32 Charges[80];
+	uint32 ItemID[100];
+	int32 SerialNumber[100];
+	uint32 ItemCost[100];
+	int32 Charges[100];
 };
 
 const int MaxMercStanceID = 9;

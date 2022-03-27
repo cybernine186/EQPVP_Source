@@ -3500,8 +3500,9 @@ struct MoneyUpdate_Struct{
 struct TraderDelItem_Struct{
 	/*000*/ uint32 Unknown000;
 	/*004*/ uint32 TraderID;
-	/*008*/ char   SerialNumber[16];
-	/*024*/ uint32 Unknown012;
+	/*008*/ char   SerialNumber[17];
+	/*025*/ uint8  unknown025[1];
+	/*026*/ uint16 Unknown026;
 	/*028*/
 };
 
