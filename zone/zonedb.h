@@ -270,6 +270,7 @@ public:
 	uint32 GetCharIDByItemSerial(int uniqueid);
 	Trader_Struct* LoadTraderItem(uint32 char_id);
 	TraderCharges_Struct* LoadTraderItemWithCharges(uint32 char_id);
+	void	BazaarAuditTrail(uint32 seller_id, uint32 buyer_id, uint32 item_id, int quantity, uint32 platinum, uint32 gold, uint32 silver, uint32 copper, int tranType);
 
 	/* Buyer/Barter  */
 	void AddBuyLine(uint32 CharID, uint32 BuySlot, uint32 ItemID, const char *ItemName, uint32 Quantity, uint32 Price);

@@ -976,6 +976,7 @@ void ZoneDatabase::DeleteTraderItem(uint32 char_id){
         LogDebug("[CLIENT] Failed to delete trader item data for char_id: [{}], the error was: [{}]\n", char_id, results.ErrorMessage().c_str());
 
 }
+
 void ZoneDatabase::DeleteTraderItem(uint32 CharID,uint16 SlotID) {
 
 	std::string query = StringFormat("DELETE FROM trader WHERE char_id = %i And slot_id = %i", CharID, SlotID);
@@ -984,9 +985,20 @@ void ZoneDatabase::DeleteTraderItem(uint32 CharID,uint16 SlotID) {
 		LogDebug("[CLIENT] Failed to delete trader item data for char_id: [{}], the error was: [{}]\n",CharID, results.ErrorMessage().c_str());
 }
 
-void ZoneDatabase::DeleteBuyLines(uint32 CharID) {
+void ZoneDatabase::BazaarAuditTrail(uint32 seller_id, uint32 buyer_id, uint32 item_id, int quantity, uint32 platinum, uint32 gold, uint32 silver, uint32 copper, int tranType)
+{
+	std::string query = StringFormat("INSERT INTO `trader_audit` "
+		"(`time`, `seller_id`, `buyer_id`, `item_id`, `quantity`, `cost_pp`, `cost_gp`, `cost_sp`, `cost_cp`, `trantype`) "
+		"VALUES (NOW(), '%i', '%i', '%i', %i, %i, %i, %i, %i, %i)",
+		seller_id, buyer_id, item_id, quantity, platinum, gold, silver, copper, tranType);
+	database.QueryDatabase(query);
+}
 
-	if(CharID==0) {
+
+void ZoneDatabase::DeleteBuyLines(uint32 CharID)
+{
+	if(CharID==0)
+	{
         const std::string query = "DELETE FROM buyer";
 		auto results = QueryDatabase(query);
         if (!results.Success())

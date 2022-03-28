@@ -1025,9 +1025,8 @@ void Client::Handle_Connect_OP_ReqClientSpawn(const EQApplicationPacket *app)
 
 	// Send Zone Doors
 	if (entity_list.MakeDoorSpawnPacket(outapp, this))
-	{
 		QueuePacket(outapp);
-	}
+
 	safe_delete(outapp);
 
 	// Send Zone Objects
@@ -1053,9 +1052,6 @@ void Client::Handle_Connect_OP_ReqClientSpawn(const EQApplicationPacket *app)
 	outapp = new EQApplicationPacket(OP_WorldObjectsSent, 0);
 	QueuePacket(outapp);
 	safe_delete(outapp);
-
-	if (strncasecmp(zone->GetShortName(), "bazaar", 6) == 0)
-		SendBazaarWelcome();
 
 	conn_state = ZoneContentsSent;
 
@@ -3647,7 +3643,7 @@ void Client::Handle_OP_Barter(const EQApplicationPacket *app)
 		BuyerInspectRequest_Struct* bir = (BuyerInspectRequest_Struct*)app->pBuffer;
 		Client *Buyer = entity_list.GetClientByID(bir->BuyerID);
 		if (Buyer)
-			Buyer->WithCustomer(0);
+			Buyer->WithCustomer(this->GetID(), 0);
 
 		break;
 	}
@@ -3747,24 +3743,27 @@ void Client::Handle_OP_BazaarInspect(const EQApplicationPacket *app)
 
 void Client::Handle_OP_BazaarSearch(const EQApplicationPacket *app)
 {
-
-	if (app->size == sizeof(BazaarSearch_Struct)) {
+	if (app->size == sizeof(BazaarSearch_Struct))
+	{
 
 		BazaarSearch_Struct* bss = (BazaarSearch_Struct*)app->pBuffer;
 		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinLevel, bss->MaxLevel, bss->MinPrice * 1000, bss->MaxPrice * 1000);
 	}
-	else if (app->size == sizeof(BazaarWelcome_Struct)) {
+	else if (app->size == sizeof(BazaarWelcome_Struct))
+	{
 
 		BazaarWelcome_Struct* bws = (BazaarWelcome_Struct*)app->pBuffer;
 		if (bws->Beginning.Action == BazaarWelcome)
 			SendBazaarWelcome();
 	}
-	else if (app->size == sizeof(NewBazaarInspect_Struct)) {
+	else if (app->size == sizeof(NewBazaarInspect_Struct))
+	{
 
 		NewBazaarInspect_Struct *nbis = (NewBazaarInspect_Struct*)app->pBuffer;
 
 		Client *c = entity_list.GetClientByName(nbis->Name);
-		if (c) {
+		if (c)
+		{
 			EQ::ItemInstance* inst = c->FindTraderItemBySerialNumber(nbis->SerialNumber);
 			if (inst)
 				SendItemPacket(0, inst, ItemPacketViewLink);
@@ -14583,7 +14582,7 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 			Client* c = entity_list.GetClientByID(sis->TraderID);
 			if (c)
 			{
-				c->WithCustomer(0);
+				c->WithCustomer(this->GetID(), 0);
 				LogTrading("Client::Handle_OP_Trader: End Transaction");
 			}
 			else
@@ -14817,15 +14816,8 @@ void Client::Handle_OP_TradeRequestAck(const EQApplicationPacket *app)
 
 void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 {
-	// Bazaar Trader:
-
-	LogTrading("======================");
-	LogTrading("Handle_OP_TraderShop()");
-	LogTrading("======================");
-
 	if (app->size == sizeof(TraderClick_Struct))
 	{
-
 		TraderClick_Struct* tcs = (TraderClick_Struct*)app->pBuffer;
 
 		LogTrading("Handle_OP_TraderShop: TraderClick_Struct TraderID [{}], Code [{}], Unknown008 [{}], Approval [{}]", tcs->TraderID, tcs->Code, tcs->Unknown008, tcs->Approval);
@@ -14840,17 +14832,14 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 			SendBazaarTraders();
 		}
 		else {
-			// This is when a potential purchaser right clicks on this client who is in Trader mode to
-			// browse their goods.
+			// This is when a potential purchaser right clicks on this client who is in Trader mode to browse their goods.
 			auto outapp = new EQApplicationPacket(OP_TraderShop, sizeof(TraderClick_Struct));
-
 			TraderClick_Struct* outtcs = (TraderClick_Struct*)outapp->pBuffer;
-
 			Client* Trader = entity_list.GetClientByID(tcs->TraderID);
 
 			if (Trader)
 			{
-				outtcs->Approval = Trader->WithCustomer(GetID());
+				outtcs->Approval = Trader->WithCustomer(GetID(), 1);
 				LogTrading("Client::Handle_OP_TraderShop: Shop Request ([{}]) to ([{}]) with Approval: [{}]", GetCleanName(), Trader->GetCleanName(), outtcs->Approval);
 			}
 			else {
@@ -14863,8 +14852,8 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 			outtcs->Unknown008 = 0x3f800000;
 			QueuePacket(outapp);
 
-
-			if (outtcs->Approval) {
+			if (outtcs->Approval)
+			{
 				this->BulkSendTraderInventory(Trader->CharacterID());
 				Trader->Trader_CustomerBrowsing(this);
 				TraderID = tcs->TraderID;
@@ -14937,7 +14926,7 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 			TraderID = 0;
 			if (c)
 			{
-				c->WithCustomer(0);
+				c->WithCustomer(this->GetID(), 0);
 				LogTrading("Client::Handle_OP_Trader: End Transaction - Code [{}]", Command);
 			}
 			else

@@ -289,7 +289,7 @@ public:
 	void Trader_CustomerBrowsing(Client *Customer);
 	void Trader_EndTrader();
 	void Trader_StartTrader();
-	uint8 WithCustomer(uint16 NewCustomer);
+	uint8 WithCustomer(uint16 NewCustomer, uint8 clear);
 	void KeyRingLoad();
 	void KeyRingAdd(uint32 item_id);
 	bool KeyRingCheck(uint32 item_id);
@@ -328,7 +328,6 @@ public:
 	void ReturnTraderReq(const EQApplicationPacket* app,int16 traderitemcharges, uint32 itemid = 0);
 	void TradeRequestFailed(const EQApplicationPacket* app);
 	void BuyTraderItem(TraderBuy_Struct* tbs,Client* trader,const EQApplicationPacket* app);
-	void TraderUpdate(uint16 slot_id,uint32 trader_id);
 	void FinishTrade(Mob* with, bool finalizer = false, void* event_entry = nullptr, std::list<void*>* event_details = nullptr);
 	void SendZonePoints();
 
@@ -1560,7 +1559,7 @@ private:
 	uint16 controlling_boat_id;
 	uint16 controlled_mob_id;
 	uint16 TrackingID;
-	uint16 CustomerID;
+	std::list<uint16> CustomerID;
 	uint16 TraderID;
 	uint32 account_creation;
 	uint8 firstlogon;
