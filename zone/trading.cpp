@@ -1110,31 +1110,9 @@ void Client::Trader_EndTrader()
 	if(CustomerID)
 	{
 		Client* Customer = entity_list.GetClientByID(CustomerID);
-		GetItems_Struct* gis=GetTraderItems();
 
-		if(Customer && gis)
+		if(Customer)
 		{
-			auto outapp = new EQApplicationPacket(OP_TraderDelItem, sizeof(TraderDelItem_Struct));
-			TraderDelItem_Struct* tdis = (TraderDelItem_Struct*)outapp->pBuffer;
-
-			tdis->Unknown000 = 0;
-			tdis->TraderID = Customer->GetID();
-			tdis->Unknown012 = 0;
-			Customer->Message(Chat::Red, "The Trader is no longer open for business");
-
-			// Voidd Bazaar: Doesn't seem to remove items from RoF2 clients???
-			for(int i = 0; i < 100; i++)
-			{
-				if(gis->Items[i] != 0)
-				{
-					LogTradingDetail("Trader_EndTrader: Items [{}], SerialNumber [{}], Charges [{}]", gis->Items[i], gis->SerialNumber[i], gis->Charges[i]);
-					tdis->ItemID = gis->SerialNumber[i];
-					Customer->QueuePacket(outapp);
-				}
-			}
-			safe_delete(outapp);
-			safe_delete(gis);
-
 			// Closes customers merchant window on RoF2 confirmed
 			EQApplicationPacket empty(OP_ShopEndConfirm);
 			Customer->QueuePacket(&empty);
@@ -1373,25 +1351,14 @@ void Client::NukeTraderItem(uint16 Slot, int16 Charges, int16 Quantity, Client* 
 
 		tdis->Unknown000 = 0;
 		tdis->TraderID = Customer->GetID();
-		if (Customer->ClientVersion() >= EQ::versions::ClientVersion::RoF)
-		{
-			// RoF+ use Item IDs for now
-			tdis->ItemID = itemid;
-		}
-		else
-		{
-			tdis->ItemID = SerialNumber;
-		}
+		tdis->ItemID = SerialNumber;
 		tdis->Unknown012 = 0;
-
-
 		Customer->QueuePacket(outapp);
 		safe_delete(outapp);
 
 		m_inv.DeleteItem(Slot);
 	}
 	// This updates the trader. Removes it from his trading bags.
-	//
 	const EQ::ItemInstance* Inst = m_inv[Slot];
 
 	database.SaveInventory(CharacterID(), Inst, Slot);
@@ -1524,11 +1491,6 @@ void Client::ReturnTraderReq(const EQApplicationPacket* app, int16 TraderItemCha
 
 	if (ClientVersion() >= EQ::versions::ClientVersion::RoF)
 	{
-		// Convert Serial Number back to Item ID for RoF+
-		outtbs->ItemID = itemid;
-	}
-	else
-	{
 		// RoF+ requires individual price, but older clients require total price
 		outtbs->Price = (tbs->Price * static_cast<uint32>(TraderItemCharges));
 	}
@@ -1613,7 +1575,7 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 	tbs->Price = BuyItem->GetPrice();
 
 	LogTrading("Buyitem: Name: [{}], IsStackable: [{}], Requested Quantity: [{}], Charges on Item [{}]", BuyItem->GetItem()->Name, BuyItem->IsStackable(), tbs->Quantity, BuyItem->GetCharges());
-	
+
 	// If the item is not stackable, then we can only be buying one of them.
 	if(!BuyItem->IsStackable())
 		outtbs->Quantity = 1; // normally you can't send more than 1 here
@@ -2144,7 +2106,8 @@ static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_St
 	if(!item)
 		return;
 
-	if(NewPrice == 0) {
+	if(NewPrice == 0)
+	{
 		// If the new price is 0, remove the item(s) from the window.
 		auto outapp = new EQApplicationPacket(OP_TraderDelItem, sizeof(TraderDelItem_Struct));
 		TraderDelItem_Struct* tdis = (TraderDelItem_Struct*)outapp->pBuffer;
@@ -2158,17 +2121,8 @@ static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_St
 		{
 			if(gis->ItemID[i] == ItemID)
 			{
-				if (Customer->ClientVersion() >= EQ::versions::ClientVersion::RoF)
-				{
-					// RoF+ use Item IDs for now
-					tdis->ItemID = gis->ItemID[i];
-				}
-				else {
-					tdis->ItemID = gis->SerialNumber[i];
-				}
 				tdis->ItemID = gis->SerialNumber[i];
 				LogTrading("Telling customer to remove item [{}] with [{}] charges and S/N [{}]", ItemID, Charges, gis->SerialNumber[i]);
-
 				Customer->QueuePacket(outapp);
 			}
 		}
