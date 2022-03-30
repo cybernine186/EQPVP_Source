@@ -14603,7 +14603,8 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 	}
 	else if (app->size == sizeof(ClickTrader_Struct))
 	{
-		if (Buyer) {
+		if (Buyer)
+		{
 			Trader_EndTrader();
 			Message(Chat::Red, "You cannot be a Trader and Buyer at the same time.");
 			return;
@@ -14619,39 +14620,46 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 			// Verify there are no NODROP or items with a zero price
 			bool TradeItemsValid = true;
 
-			for (uint32 i = 0; i < max_items; i++) {
+			for (uint32 i = 0; i < max_items; i++)
+			{
+				if (gis->Items[i] == 0)
+					break;
 
-				if (gis->Items[i] == 0) break;
-
-				if (ints->ItemCost[i] == 0) {
+				if (ints->ItemCost[i] == 0)
+				{
 					Message(Chat::Red, "Item in Trader Satchel with no price. Unable to start trader mode");
 					TradeItemsValid = false;
 					break;
 				}
+
 				const EQ::ItemData *Item = database.GetItem(gis->Items[i]);
 
-				if (!Item) {
+				if (!Item)
+				{
 					Message(Chat::Red, "Unexpected error. Unable to start trader mode");
 					TradeItemsValid = false;
 					break;
 				}
 
-				if (Item->NoDrop == 0) {
+				if (Item->NoDrop == 0)
+				{
 					Message(Chat::Red, "NODROP Item in Trader Satchel. Unable to start trader mode");
 					TradeItemsValid = false;
 					break;
 				}
 			}
 
-			if (!TradeItemsValid) {
+			if (!TradeItemsValid)
+			{
 				Trader_EndTrader();
 				return;
 			}
 
-			for (uint32 i = 0; i < max_items; i++) {
-				if (database.GetItem(gis->Items[i])) {
-					database.SaveTraderItem(this->CharacterID(), gis->Items[i], gis->SerialNumber[i],
-						gis->Charges[i], ints->ItemCost[i], i);
+			for (uint32 i = 0; i < max_items; i++)
+			{
+				if (database.GetItem(gis->Items[i]))
+				{
+					database.SaveTraderItem(this->CharacterID(), gis->Items[i], gis->SerialNumber[i], gis->Charges[i], ints->ItemCost[i], i);
 
 					auto inst = FindTraderItemBySerialNumber(gis->SerialNumber[i]);
 					if (inst)

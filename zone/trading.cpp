@@ -1201,7 +1201,7 @@ void Client::BulkSendTraderInventory(uint32 char_id) {
 
 				if(inst->IsStackable()) {
 					inst->SetMerchantCount(TraderItems->Charges[i]);
-					inst->SetMerchantSlot(TraderItems->SerialNumber[i]);
+					inst->SetMerchantSlot(i);
 				}
 
 				inst->SetPrice(TraderItems->ItemCost[i]);
@@ -1242,22 +1242,27 @@ EQ::ItemInstance* Client::FindTraderItemBySerialNumber(int32 SerialNumber){
 
 	EQ::ItemInstance* item = nullptr;
 	uint16 SlotID = 0;
-	for (int i = EQ::invslot::GENERAL_BEGIN; i <= EQ::invslot::GENERAL_END; i++){
+
+	for (int i = EQ::invslot::GENERAL_BEGIN; i <= EQ::invslot::GENERAL_END; i++)
+	{
 		item = this->GetInv().GetItem(i);
-		if (item && item->GetItem()->BagType == EQ::item::BagTypeTradersSatchel){
-			for (int x = EQ::invbag::SLOT_BEGIN; x <= EQ::invbag::SLOT_END; x++) {
+		if (item && item->GetItem()->BagType == EQ::item::BagTypeTradersSatchel)
+		{
+			for (int x = EQ::invbag::SLOT_BEGIN; x <= EQ::invbag::SLOT_END; x++)
+			{
 				// we already have the parent bag and a contents iterator..why not just iterate the bag!??
 				SlotID = EQ::InventoryProfile::CalcSlotId(i, x);
 				item = this->GetInv().GetItem(SlotID);
-				if(item) {
+				if(item)
+				{
 					if(item->GetSerialNumber() == SerialNumber)
 						return item;
 				}
 			}
 		}
 	}
-	LogTrading("Client::FindTraderItemBySerialNumber Couldn't find item! Serial No. was [{}]", SerialNumber);
 
+	LogTrading("Client::FindTraderItemBySerialNumber Couldn't find item! Serial No. was [{}]", SerialNumber);
 	return nullptr;
 }
 
@@ -1277,6 +1282,7 @@ GetItems_Struct* Client::GetTraderItems(){
 	{
 		if (ndx >= 100)
 			break;
+
 		item = this->GetInv().GetItem(i);
 		if (item && item->GetItem()->BagType == EQ::item::BagTypeTradersSatchel)
 		{
@@ -1506,6 +1512,7 @@ void Client::TradeRequestFailed(const EQApplicationPacket* app)
 
 void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplicationPacket* app)
 {
+	LogTradingDetail("BuyTraderItem: Action [{}], BuyerName [{}], SellerName [{}], TraderID [{}], ItemID [{}], ItemName [{}], SerialNumber [{}], Quantity [{}], Price [{}]", tbs->Action, tbs->BuyerName, tbs->SellerName, tbs->TraderID, tbs->ItemID, tbs->ItemName, tbs->SerialNumber, tbs->Quantity, tbs->Price);
 
 	if (!Trader)
 	{
@@ -1540,7 +1547,7 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 
 	tbs->Price = BuyItem->GetPrice();
 
-	LogTrading("Buyitem: Name: [{}], IsStackable: [{}], Requested Quantity: [{}], Charges on Item [{}]", BuyItem->GetItem()->Name, BuyItem->IsStackable(), tbs->Quantity, BuyItem->GetCharges());
+	LogTrading("Buyitem: Name: [{}], IsStackable: [{}], Requested Quantity: [{}], Charges on Item [{}], Price [{}]", BuyItem->GetItem()->Name, BuyItem->IsStackable(), tbs->Quantity, BuyItem->GetCharges(), tbs->Price);
 
 	// If the item is not stackable, then we can only be buying one of them.
 	if(!BuyItem->IsStackable())
@@ -2018,14 +2025,16 @@ void Client::SendBazaarResults(uint32 TraderID, uint32 Class_, uint32 Race, uint
 	SendBazaarTraders();
 }
 
-static void UpdateTraderCustomerItemsAdded(uint32 CustomerID, TraderCharges_Struct* gis, uint32 ItemID)
+static void UpdateTraderCustomerItemsAdded(uint32 CustomerID, TraderCharges_Struct* gis, uint32 ItemID, uint32 SerialNumber)
 {
 	// Send Item packets to the customer to update the Merchant window with the
 	// new items for sale, and give them a message in their chat window.
 
 	Client* Customer = entity_list.GetClientByID(CustomerID);
 
-	if(!Customer) return;
+	if(!Customer)
+		return;
+
 	const EQ::ItemData *item = database.GetItem(ItemID);
 
 	if(!item)
@@ -2040,12 +2049,13 @@ static void UpdateTraderCustomerItemsAdded(uint32 CustomerID, TraderCharges_Stru
 
 	for (int i = 0; i < 100; i++)
 	{
-		if(gis->ItemID[i] == ItemID)
+		if(gis->SerialNumber[i] == SerialNumber)
 		{
 			inst->SetCharges(gis->Charges[i]);
 			inst->SetPrice(gis->ItemCost[i]);
 			inst->SetSerialNumber(gis->SerialNumber[i]);
-			inst->SetMerchantSlot(gis->SerialNumber[i]);
+			inst->SetMerchantSlot(i);
+
 			if(inst->IsStackable())
 				inst->SetMerchantCount(gis->Charges[i]);
 
@@ -2058,9 +2068,8 @@ static void UpdateTraderCustomerItemsAdded(uint32 CustomerID, TraderCharges_Stru
 	safe_delete(inst);
 }
 
-static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_Struct* gis, uint32 ItemID, int32 Charges, uint32 NewPrice)
+static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_Struct* gis, uint32 ItemID, uint32 SerialNumber, int32 Charges, uint32 NewPrice)
 {
-
 	// Send ItemPackets to update the customer's Merchant window with the new price (or remove the item if
 	// the new price is 0) and inform them with a chat message.
 	Client* Customer = entity_list.GetClientByID(CustomerID);
@@ -2086,7 +2095,7 @@ static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_St
 
 		for(int i = 0; i < 100; i++)
 		{
-			if(gis->ItemID[i] == ItemID)
+			if(gis->SerialNumber[i] == SerialNumber)
 			{
 				tdis->ItemID = gis->SerialNumber[i];
 				LogTrading("Telling customer to remove item [{}] with [{}] charges and S/N [{}]", ItemID, Charges, gis->SerialNumber[i]);
@@ -2101,7 +2110,8 @@ static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_St
 
 	EQ::ItemInstance* inst = database.CreateItem(item);
 
-	if(!inst) return;
+	if(!inst)
+		return;
 
 	if(Charges > 0)
 		inst->SetCharges(Charges);
@@ -2120,7 +2130,7 @@ static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_St
 			continue;
 
 		inst->SetSerialNumber(gis->SerialNumber[i]);
-		inst->SetMerchantSlot(gis->SerialNumber[i]);
+		inst->SetMerchantSlot(i);
 
 		LogTrading("Sending price update for [{}], Serial No. [{}] with [{}] charges", item->Name, gis->SerialNumber[i], gis->Charges[i]);
 
@@ -2153,30 +2163,38 @@ void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 	// if it is a stackable item like arrows, update the price for all stacks. If it is not stackable, then
 	// update the prices for all items that have the same number of charges.
 	uint32 IDOfItemToUpdate = 0;
+	uint32 SerialOfItem = 0;
 	int32 ChargesOnItemToUpdate = 0;
 	uint32 OldPrice = 0;
+	uint32 SlotOfItem = 0;
 
 	for (int i = 0; i < 100; i++)
 	{
 		if ((gis->SerialNumber[i] == tpus->SerialNumber))
 		{
 			// We found the item that the Trader wants to change the price of (or add back up for sale)
-			LogTrading("ItemID is [{}], Charges is [{}]", gis->ItemID[i], gis->Charges[i]);
+			LogTrading("ItemID [{}], SerialNumber [{}], Charges [{}], Slot [{}]", gis->ItemID[i], gis->SerialNumber[i], gis->Charges[i], i);
 
 			IDOfItemToUpdate = gis->ItemID[i];
 			ChargesOnItemToUpdate = gis->Charges[i];
+			SerialOfItem = gis->SerialNumber[i];
+			SlotOfItem = i;
 			OldPrice = gis->ItemCost[i];
 			break;
 		}
 	}
 
+	// If the item is not currently in the trader table for this Trader, then they must have removed it from sale while
+	// still in Trader mode. Check if the item is in their Trader Satchels, and if so, put it back up.
 	if(IDOfItemToUpdate == 0)
 	{
-		// If the item is not currently in the trader table for this Trader, then they must have removed it from sale while
-		// still in Trader mode. Check if the item is in their Trader Satchels, and if so, put it back up.
+		// Until the issue with adding items with slots can be resolved lets not allow adding items while trader is active.
+		Trader_EndTrader();
+		Message(Chat::Red, "You cannot add new items for sale while in Trader mode currently.");
+		return;
 
-		// Quick Sanity check. If the item is not currently up for sale, and the new price is zero, just ack the packet
-		// and do nothing.
+
+		// Quick Sanity check. If the item is not currently up for sale, and the new price is zero, just ack the packet and do nothing.
 		if(tpus->NewPrice == 0)
 		{
 			tpus->SubAction = BazaarPriceChange_RemoveItem;
@@ -2188,22 +2206,27 @@ void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 		LogTrading("Unable to find item to update price for. Rechecking trader satchels");
 
 		// Find what is in their Trader Satchels
-		GetItems_Struct* newgis=GetTraderItems();
+		GetItems_Struct* newgis = GetTraderItems();
 		uint32 IDOfItemToAdd = 0;
+		uint32 SerialOfItemToAdd = 0;
 		int32 ChargesOnItemToAdd = 0;
+		uint32 SlotOfItemtoAdd = 0;
 
 		for(int i = 0; i < 100; i++)
 		{
 			if((newgis->Items[i] > 0) && (newgis->SerialNumber[i] == tpus->SerialNumber))
 			{
-				LogTrading("Found new Item to Add, ItemID is [{}], Charges is [{}]", newgis->Items[i], newgis->Charges[i]);
-
+				LogTrading("Found new Item to Add, ItemID [{}], SerialNumber [{}], Charges [{}]", newgis->Items[i], newgis->SerialNumber[i], newgis->Charges[i]);
 				IDOfItemToAdd = newgis->Items[i];
+				SerialOfItemToAdd = newgis->SerialNumber[i];
 				ChargesOnItemToAdd = newgis->Charges[i];
+			}
+			else if (newgis->Items[i] == 0)
+			{
+				SlotOfItemtoAdd = i;
 				break;
 			}
 		}
-
 
 		const EQ::ItemData *item = 0;
 
@@ -2227,7 +2250,6 @@ void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 		// and give the Trader a warning message.
 		if(!item->Stackable)
 		{
-
 			bool SameItemWithDifferingCharges = false;
 
 			for(int i = 0; i < 100; i++)
@@ -2246,22 +2268,22 @@ void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 		// Now put all Items with a matching ItemID up for trade.
 		for(int i = 0; i < 100; i++)
 		{
-			if(newgis->Items[i] == IDOfItemToAdd)
+			if(newgis->SerialNumber[i] == SerialOfItemToAdd)
 			{
-				database.SaveTraderItem(CharacterID(), newgis->Items[i], newgis->SerialNumber[i], newgis->Charges[i], tpus->NewPrice, i);
+				database.SaveTraderItem(CharacterID(), newgis->Items[i], newgis->SerialNumber[i], newgis->Charges[i], tpus->NewPrice, SlotOfItemtoAdd);
 
 				gis->ItemID[i] = newgis->Items[i];
 				gis->Charges[i] = newgis->Charges[i];
 				gis->SerialNumber[i] = newgis->SerialNumber[i];
 				gis->ItemCost[i] = tpus->NewPrice;
 
-				LogTrading("Adding new item for [{}]. ItemID [{}], SerialNumber [{}], Charges [{}], Price: [{}], Slot [{}]", GetName(), newgis->Items[i], newgis->SerialNumber[i], newgis->Charges[i], tpus->NewPrice, i);
+				LogTrading("Adding new item for [{}]. ItemID [{}], SerialNumber [{}], Charges [{}], Price: [{}], Slot [{}]", GetName(), newgis->Items[i], newgis->SerialNumber[i], newgis->Charges[i], tpus->NewPrice, SlotOfItemtoAdd);
 			}
 		}
 
 		// If we have a customer currently browsing, update them with the new items.
 		for (auto cust : CustomerID)
-			UpdateTraderCustomerItemsAdded(cust, gis, IDOfItemToAdd);
+			UpdateTraderCustomerItemsAdded(cust, gis, IDOfItemToAdd, SerialOfItemToAdd);
 
 		safe_delete(gis);
 		safe_delete(newgis);
@@ -2304,13 +2326,14 @@ void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 		safe_delete(gis);
 		return;
 	}
+
 	// Update the price for all items we have for sale that have this ItemID and number of charges, or remove
 	// them from the trader table if the new price is zero.
 	database.UpdateTraderItemPrice(CharacterID(), IDOfItemToUpdate, ChargesOnItemToUpdate, tpus->NewPrice);
 
 	// If a customer is browsing our goods, send them the updated prices / remove the items from the Merchant window
 	for (auto cust : CustomerID)
-		UpdateTraderCustomerPriceChanged(cust, gis, IDOfItemToUpdate, ChargesOnItemToUpdate, tpus->NewPrice);
+		UpdateTraderCustomerPriceChanged(cust, gis, IDOfItemToUpdate, SerialOfItem, ChargesOnItemToUpdate, tpus->NewPrice);
 
 	safe_delete(gis);
 }
