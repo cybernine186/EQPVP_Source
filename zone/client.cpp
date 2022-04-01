@@ -11054,7 +11054,6 @@ bool Client::IsCharacterNaked()
 		item = GetInv().GetItem(slot_index);
 		if (item)
 		{
-			safe_delete(item);
 			return false;
 		}
 	}
