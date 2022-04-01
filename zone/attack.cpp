@@ -1787,7 +1787,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				database.SetLockout(CharacterID(), killer.Zone);
 
 			// Determine if victim can be killed for points/kills
-			if (GetCanPoints() && Admin() <= AccountStatus::Guide)
+			if (GetCanPoints() && !IsCharacterNaked() && Admin() <= AccountStatus::Guide)
 			{
 				// PVP Point System
 				Client* victim = this;
@@ -1835,11 +1835,11 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg);
 				}
 				else {
-					Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share");
+					Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share.");
 				}
 			}
 			else {
-				Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points or kills for killing characters that has been recently killed");
+				Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points for killing naked or recently killed players.");
 			}
 		}
 	}
@@ -1895,7 +1895,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				database.SetLockout(CharacterID(), zone->GetZoneID());
 
 			// Determine if victim can be killed for points/kills
-			if (GetCanPoints() && Admin() <= AccountStatus::Guide)
+			if (GetCanPoints() && !IsCharacterNaked() && Admin() <= AccountStatus::Guide)
 			{
 				// PVP Point System
 				Client* victim = this;
@@ -1973,11 +1973,11 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg); // sent to qserv background process
 				}
 				else {
-					killerMob->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share");
+					killerMob->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share.");
 				}
 			}
 			else {
-				killerMob->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points or kills for killing characters that has been recently killed");
+				killerMob->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points for killing naked or recently killed players.");
 			}
 		}
 	}

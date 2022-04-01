@@ -11045,6 +11045,27 @@ void Client::SetPointTime()
 		LogCombat("Client::SetPointTime(): Epoch in s: [{}]", m_pp.pvp2);
 }
 
+bool Client::IsCharacterNaked()
+{
+	// Check Inventory for items and gear
+	EQ::ItemInstance* item = nullptr;
+	for (int slot_index = EQ::invslot::POSSESSIONS_BEGIN; slot_index < EQ::invslot::POSSESSIONS_END; ++slot_index)
+	{
+		item = GetInv().GetItem(slot_index);
+		if (item)
+		{
+			safe_delete(item);
+			return false;
+		}
+	}
+
+	// Check for money
+	if (GetPlatinum() > 0 || GetGold() > 0 || GetSilver() > 0 || GetCopper() > 0)
+		return false;
+
+	return true;
+}
+
 void Client::RemoveItem(uint32 item_id, uint32 quantity)
 {
 	EQ::ItemInstance *item = nullptr;
