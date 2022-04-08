@@ -11317,7 +11317,7 @@ void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 	else if (victim->GetOwnerID()) {
 		Message(0, "You cannot steal from pets!");
 	}
-	else if (Distance(GetPosition(), victim->GetPosition()) > 50) {
+	else if (Distance(GetPosition(), victim->GetPosition()) > 200) {
 		Message(Chat::Red, "Attempt to pickpocket out of range detected.");
 		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "OP_PickPocket was sent from outside combat range.", zone->GetShortName());
 	}
@@ -14316,7 +14316,7 @@ void Client::Handle_OP_Taunt(const EQApplicationPacket* app)
 		return;
 	}
 
-	if (Distance(GetPosition(), GetTarget()->CastToNPC()->GetPosition()) > 50) {
+	if (Distance(GetPosition(), GetTarget()->CastToNPC()->GetPosition()) > 200) {
 		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "Handle_OP_Taunt was sent from outside combat range.", zone->GetShortName());
 	}
 
