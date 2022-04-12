@@ -8386,20 +8386,20 @@ void Client::Handle_OP_Heartbeat(const EQApplicationPacket *app)
 void Client::Handle_OP_Hide(const EQApplicationPacket *app)
 {
 	// newer client respond to OP_CancelSneakHide with OP_Hide with a size of 4 and 0 data
-	if (app->size == 4) {
+	if (app->size == 4)
+	{
 		auto data = app->ReadUInt32(0);
 		if (data)
 			LogDebug("Got OP_Hide with unexpected data [{}]", data);
 		return;
 	}
 
+	//Can not be able to train hide but still have it from racial though
 	if (!HasSkill(EQ::skills::SkillHide) && GetSkill(EQ::skills::SkillHide) == 0 || IsCasting())
-	{
-		//Can not be able to train hide but still have it from racial though
 		return; //You cannot hide if you do not have hide
-	}
 
-	if (!p_timers.Expired(&database, pTimerHide, false)) {
+	if (!p_timers.Expired(&database, pTimerHide, false))
+	{
 		Message(Chat::Red, "Ability recovery time not yet met.");
 		return;
 	}
@@ -8409,11 +8409,12 @@ void Client::Handle_OP_Hide(const EQApplicationPacket *app)
 		reuse = 1;
 
 	p_timers.Start(pTimerHide, reuse - 1);
-
 	float hidechance = ((GetSkill(EQ::skills::SkillHide) / 250.0f) + .25) * 100;
 	float random = zone->random.Real(0, 100);
 	CheckIncreaseSkill(EQ::skills::SkillHide, nullptr, 5);
-    if (random < hidechance) {
+
+    if (random < hidechance)
+	{
         auto outapp = new EQApplicationPacket(OP_SpawnAppearance, sizeof(SpawnAppearance_Struct));
         SpawnAppearance_Struct *sa_out = (SpawnAppearance_Struct *) outapp->pBuffer;
         sa_out->spawn_id = GetID();
@@ -8421,35 +8422,34 @@ void Client::Handle_OP_Hide(const EQApplicationPacket *app)
         sa_out->parameter = 1;
         entity_list.QueueClients(this, outapp, true);
         safe_delete(outapp);
-        if (spellbonuses.ShroudofStealth || aabonuses.ShroudofStealth || itembonuses.ShroudofStealth) {
+        if (spellbonuses.ShroudofStealth || aabonuses.ShroudofStealth || itembonuses.ShroudofStealth)
             SetInvisible(1, 4);
-        } else {
+        else
             SetInvisible(1, 3);
-        }
         tmHidden = Timer::GetCurrentTime();
     }
-    if (GetClass() == ROGUE) {
+    if (GetClass() == ROGUE)
+	{
         auto outapp = new EQApplicationPacket(OP_SimpleMessage, sizeof(SimpleMessage_Struct));
         SimpleMessage_Struct *msg = (SimpleMessage_Struct *)outapp->pBuffer;
         msg->color = 0x010E;
         Mob *evadetar = GetTarget();
-        if (!auto_attack && (evadetar && evadetar->CheckAggro(this)
-                             && evadetar->IsNPC())) {
-            if (zone->random.Int(0, 260) < (int)GetSkill(EQ::skills::SkillHide)) {
+
+        if (!auto_attack && (evadetar && evadetar->CheckAggro(this) && evadetar->IsNPC()))
+		{
+            if (zone->random.Int(0, 260) < (int)GetSkill(EQ::skills::SkillHide))
+			{
                 msg->string_id = EVADE_SUCCESS;
                 RogueEvade(evadetar);
             }
-            else {
+            else
                 msg->string_id = EVADE_FAIL;
-            }
         }
         else {
-            if (hidden) {
+            if (hidden)
                 msg->string_id = HIDE_SUCCESS;
-            }
-            else {
+            else
                 msg->string_id = HIDE_FAIL;
-            }
         }
         FastQueuePacket(&outapp);
     }

@@ -1434,8 +1434,13 @@ bool Mob::PassCharismaCheck(Mob* caster, uint16 spell_id) {
 
 void Mob::RogueEvade(Mob *other)
 {
-	int amount = other->GetHateAmount(this) * zone->random.Int(40, 70) / 100;
-	other->SetHateAmountOnEnt(this, std::max(100, amount));
+	LogCombatDetail("Mob::RogueEvade: Target [{}], HateAmount [{}]", other->GetCleanName(), other->GetHateAmount(this));
 
+	int amount = other->GetHateAmount(this) * zone->random.Int(40, 70) / 100;
+
+	if (amount < 1)
+		amount = 1;
+
+	other->SetHateAmountOnEnt(this, std::max(100, amount));
 	return;
 }
