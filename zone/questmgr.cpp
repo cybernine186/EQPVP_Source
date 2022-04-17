@@ -23,6 +23,7 @@
 #include "../common/spdat.h"
 #include "../common/string_util.h"
 #include "../common/say_link.h"
+#include "../common/content/world_content_service.h"
 
 #include "entity.h"
 #include "event_codes.h"
@@ -1112,7 +1113,7 @@ uint16 QuestManager::traindiscs(uint8 max_level, uint8 min_level) {
 			}
 
 			//											Fearless				Unholy Aura			Leechcurse
-			if (!RuleB(Character, VeliousDiscs) && ((spell_id == 8609) || (spell_id == 8616) || (spell_id == 8604) ||
+			if (content_service.IsTheScarsOfVeliousEnabled() && ((spell_id == 8609) || (spell_id == 8616) || (spell_id == 8604) ||
 				//		Resistant		Holyforge			Sanctification
 				/*(spell_id == 4585) || */ (spell_id == 8602) || (spell_id == 8607) ||
 				//	Trueshot			Weapon Shield

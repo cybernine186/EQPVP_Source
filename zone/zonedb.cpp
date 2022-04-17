@@ -5638,18 +5638,7 @@ int ZoneDatabase::CheckLockout(uint32 char_id, uint32 zone_id)
 	auto row = results.begin();
 	if (row != results.end())
 	{
-		/*
-		if(zone_id == 124 && atoi(row[0]) - atoi(row[1]) > 1800)
-		{
-			// delete row
-			query = StringFormat("DELETE FROM character_lockout WHERE char_id = %d AND zone_id = %d", char_id, zone_id);
-			QueryDatabase(query);
-			return 0;
-		}
-		else*/
-		//if(atoi(row[0]) - atoi(row[1]) > RuleI(Zone, LockoutTime))
 		int difference = atoi(row[0]) - atoi(row[1]);
-
 		int lockout_duration = 0;
 
 		if (zone_id == -1)
