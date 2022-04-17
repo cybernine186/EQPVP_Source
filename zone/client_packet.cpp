@@ -212,7 +212,7 @@ void MapOpcodes()
 	ConnectedOpcodes[OP_FeignDeath] = &Client::Handle_OP_FeignDeath;
 	ConnectedOpcodes[OP_FindPersonRequest] = &Client::Handle_OP_FindPersonRequest;
 	ConnectedOpcodes[OP_Fishing] = &Client::Handle_OP_Fishing;
-	ConnectedOpcodes[OP_FloatListThing] = &Client::Handle_OP_Ignore;
+	ConnectedOpcodes[OP_FloatListThing] = &Client::Anticheat_Reporting;
 	ConnectedOpcodes[OP_Forage] = &Client::Handle_OP_Forage;
 	ConnectedOpcodes[OP_FriendsWho] = &Client::Handle_OP_FriendsWho;
 	ConnectedOpcodes[OP_GetGuildMOTD] = &Client::Handle_OP_GetGuildMOTD;
@@ -955,6 +955,9 @@ void Client::CompleteConnect()
 	worldserver.RequestTellQueue(GetName());
 
 	entity_list.ScanCloseMobs(close_mobs, this);
+
+	// Send Anti-cheat Checksum Request to Client
+	SendChecksumRequest();
 }
 
 // connecting opcode handlers
@@ -4533,7 +4536,12 @@ void Client::Handle_OP_StopSendingUpdates(const EQApplicationPacket *app)
 	safe_delete(outapp);
 }
 
-void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app) {
+void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
+{
+	// Packet Hook for Anticheat
+	if (Anticheat_Reporting(app))
+		return;
+
 	if (IsAIControlled())
 		return;
 
@@ -10306,23 +10314,6 @@ void Client::Handle_OP_MoveMultipleItems(const EQApplicationPacket *app)
 {
 	//Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
 	
-	LogDebug("ReportHack(): Name [{}], Account [{}], Zone [{}], Size [{}]", AccountName(), GetName(), zone->GetShortName(), app->size);
-
-	if (app->size != sizeof(cheat_packet))
-	{
-		return;
-	}
-
-	cheat_packet* hax = (cheat_packet*)app->pBuffer;
-	simple_decrypt((unsigned char*)hax->info, sizeof(hax->info));
-
-	if (hax->bIsCheating)
-	{
-		database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(hax->info).c_str(), zone->GetShortName());
-		LogInfo("ReportHack(): Name [{}], Account [{}], Zone [{}], Hack [{}] ", AccountName(), GetName(), zone->GetShortName(), hax->info);
-		//if (!worldserver.SendChannelMessage(this, nullptr, ChatChannel_GMSAY, 0, 0, 100, EscapeString(hax->info).c_str()))
-		//	Message(0, "Error: World server disconnected");
-	}
 }
 
 void Client::Handle_OP_OpenContainer(const EQApplicationPacket *app)
@@ -15489,4 +15480,53 @@ void Client::Handle_OP_ResetAA(const EQApplicationPacket *app)
 		ResetAA();
 	}
 	return;
+}
+
+bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
+{
+	// Anticheat reporting the user is cheating
+	if (app->size == sizeof(cheat_packet))
+	{
+		cheat_packet* hax = (cheat_packet*)app->pBuffer;
+		LogCheatDetail("Anticheat_Reporting: Name [{}], Account [{}], Zone [{}], Size [{}], IsCheating [{}], cheat_detection [{}]", AccountName(), GetName(), zone->GetShortName(), app->size, hax->bIsCheating, hax->cheat_detection);
+
+		if (hax->bIsCheating)
+		{
+			if (hax->cheat_detection < CHEAT_DETECTION_CHALLENGE_RESPONSE || hax->cheat_detection > CHEAT_DETECTION_DOCRACK_LockSelfInZone)
+			{
+				LogCheat("Anticheat_Reporting: Name [{}], Account [{}], User sent cheat_detection with out of bounds cheat_detection type of [{}]", AccountName(), GetName(), hax->cheat_detection);
+				return;
+			}
+
+			int type = static_cast<cheat_detection>(hax->cheat_detection);
+			simple_decrypt((unsigned char*)hax->info, sizeof(hax->info));
+			std::string info = StringFormat("Cheat Type: [%d] Info: [%s]", hax->cheat_detection, hax->info);
+			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
+		}
+		return true;
+	}
+	// Anticheat sending zone checksum
+	else if (app->size == sizeof(checksum_zone_packet))
+	{
+		checksum_zone_packet* checksum = (checksum_zone_packet*)app->pBuffer;
+		//simple_decrypt((unsigned char*)checksum->file, sizeof(checksum->file));
+
+		LogCheatDetail("Anticheat_Reporting File Checksum: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
+
+		if (database.GetFileChecksum(checksum->file) != checksum->checksum)
+		{
+			if (Admin() >= AccountStatus::Max)
+			{
+				database.SetFileChecksum(checksum->file, checksum->checksum);
+				LogCheatDetail("Anticheat_Reporting File Checksum Updated: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
+			}
+			else {
+				std::string info = StringFormat("File Checksum Mismatch: Zone [%s], checksum: [%d]", checksum->file, checksum->checksum);
+				database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
+				LogCheat("Anticheat_Reporting File Checksum: {}", info);
+			}
+		}
+		return true;
+	}
+	return false;
 }

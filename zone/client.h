@@ -1416,6 +1416,9 @@ public:
 
 	Raid *p_raid_instance;
 
+	// Anti-Cheat
+	void SendChecksumRequest();
+
 protected:
 	friend class Mob;
 	void CalcItemBonuses(StatBonuses* newbon);

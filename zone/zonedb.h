@@ -590,7 +590,11 @@ public:
 	void HandlePVPKill(Client* victim, uint32 points, uint32 char_id, const char* name, uint8 level);
 	
 	/* Anti-Cheat */
+	std::map<std::string, uint32>	checksum_file_array;
 	void UpdateAuthorizedChecksums(uint32 accountid);
+	bool LoadFileChecksums();
+	uint32 GetFileChecksum(const char* fileName);
+	void SetFileChecksum(const char* fileName, uint32 checksum);
 
 	/*
 		* Misc stuff.
