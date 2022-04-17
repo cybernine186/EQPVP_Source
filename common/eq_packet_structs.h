@@ -5652,24 +5652,40 @@ struct SayLinkBodyFrame_Struct {
 /*056*/
 };
 
-struct cheat_packet {
+struct cheat_packet
+{
 	short bIsCheating;
+	short cheat_detection;
 	char info[1024];
 };
 
-struct mac_address {
+struct checksum_zone
+{
+	char file[20];
+};
+
+struct checksum_zone_packet
+{
+	char file[20];
+	uint32 checksum;
+};
+
+struct mac_address
+{
 	uint32 Type;
 	uint64 Address;
 	char Description[132];
 };
 
-struct anticheat_checksum_packet {
+struct anticheat_checksum_packet
+{
 	uint64 checksum;
 	uint32 dwFilesChecksum;
 	struct mac_address mac_address[16];
 };
 
-struct Checksum_Struct {
+struct Checksum_Struct
+{
 	uint64 checksum;
 	uint32 test1;
 	uint32 test2;

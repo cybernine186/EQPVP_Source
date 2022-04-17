@@ -43,6 +43,7 @@
 #include "../common/skills.h"
 #include "../common/spdat.h"
 #include "../common/string_util.h"
+#include "../common/anticheat.h"
 #include "event_codes.h"
 #include "expedition.h"
 #include "guild_mgr.h"
@@ -2542,4 +2543,18 @@ void Client::SendGuildLFGuildStatus()
 
 	worldserver.SendPacket(pack);
 	safe_delete(pack);
+}
+
+void Client::SendChecksumRequest()
+{
+	auto outapp = new EQApplicationPacket(OP_ClientUpdate, sizeof(checksum_zone));
+	checksum_zone* file = (checksum_zone*)outapp->pBuffer;
+	for (std::map<std::string, uint32>::iterator it = database.checksum_file_array.begin(); it != database.checksum_file_array.end(); ++it)
+	{
+		LogCheatDetail("SendChecksumRequest: File [{}], Checksum [{}]", it->first, it->second);
+		//simple_encrypt((unsigned char*)file->file, sizeof(file->file));
+		strcpy(file->file, it->first.c_str());
+		QueuePacket(outapp);
+	}
+	safe_delete(outapp);
 }

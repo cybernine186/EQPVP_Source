@@ -97,7 +97,7 @@ private:
 	bool	enter_world_triggered;
 
 	// Anti-Cheat
-	uint64		AntiCheatChecksum = 4209481388032796;		// AntiCheat Checksum
+	uint64		AntiCheatChecksum = 2058553997821587;		// AntiCheat Checksum
 	uint32		AntiCheatFileChecksum = 0;						// AntiCheat File Checksum
 	bool		anticheat_loaded = false;
     bool        AntiCheatLoginInfoCheckPassed = false;
