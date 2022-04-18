@@ -15502,7 +15502,7 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 			if (hax->cheat_detection < CHEAT_DETECTION_CHALLENGE_RESPONSE || hax->cheat_detection > CHEAT_DETECTION_DOCRACK_LockSelfInZone)
 			{
 				LogCheat("Anticheat_Reporting: Name [{}], Account [{}], User sent cheat_detection with out of bounds cheat_detection type of [{}]", AccountName(), GetName(), hax->cheat_detection);
-				return;
+				return true;
 			}
 
 			int type = static_cast<cheat_detection>(hax->cheat_detection);
