@@ -212,7 +212,7 @@ void MapOpcodes()
 	ConnectedOpcodes[OP_FeignDeath] = &Client::Handle_OP_FeignDeath;
 	ConnectedOpcodes[OP_FindPersonRequest] = &Client::Handle_OP_FindPersonRequest;
 	ConnectedOpcodes[OP_Fishing] = &Client::Handle_OP_Fishing;
-	ConnectedOpcodes[OP_FloatListThing] = &Client::Anticheat_Reporting;
+	ConnectedOpcodes[OP_FloatListThing] = &Client::Handle_OP_FloatListThing;
 	ConnectedOpcodes[OP_Forage] = &Client::Handle_OP_Forage;
 	ConnectedOpcodes[OP_FriendsWho] = &Client::Handle_OP_FriendsWho;
 	ConnectedOpcodes[OP_GetGuildMOTD] = &Client::Handle_OP_GetGuildMOTD;
@@ -15480,6 +15480,13 @@ void Client::Handle_OP_ResetAA(const EQApplicationPacket *app)
 		ResetAA();
 	}
 	return;
+}
+
+void Client::Handle_OP_FloatListThing(const EQApplicationPacket *app)
+{
+	// Packet Hook for Anticheat
+	if (Anticheat_Reporting(app))
+		return;
 }
 
 bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
