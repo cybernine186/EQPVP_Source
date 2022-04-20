@@ -3716,74 +3716,58 @@ void Client::MessageString(uint32 type, uint32 string_id, const char* message1,
 	if (GetFilter(FilterDamageShields) == FilterHide && type == Chat::DamageShield)
 		return;
 
-	int i = 0, argcount = 0, length = 0;
-	char *bufptr = nullptr;
-	const char *message_arg[9] = {0};
+	if (type == Chat::Emote)
+		type = 4;
 
-	if(type==Chat::Emote)
-		type=4;
-
-	if(!message1)
-	{
+	if (!message1) {
 		MessageString(type, string_id);	// use the simple message instead
 		return;
 	}
 
-	message_arg[i++] = message1;
-	message_arg[i++] = message2;
-	message_arg[i++] = message3;
-	message_arg[i++] = message4;
-	message_arg[i++] = message5;
-	message_arg[i++] = message6;
-	message_arg[i++] = message7;
-	message_arg[i++] = message8;
-	message_arg[i++] = message9;
+	const char *message_arg[] = {
+		message1, message2, message3, message4, message5,
+		message6, message7, message8, message9
+	};
 
-	for(; message_arg[argcount]; ++argcount)
-		length += strlen(message_arg[argcount]) + 1;
-
-	length += 1;
-
-	auto outapp = new EQApplicationPacket(OP_FormattedMessage, sizeof(FormattedMessage_Struct) + length);
-	FormattedMessage_Struct *fm = (FormattedMessage_Struct *)outapp->pBuffer;
-	fm->string_id = string_id;
-	fm->type = type;
-	bufptr = fm->message;
-	for(i = 0; i < argcount; i++)
-	{
-		strcpy(bufptr, message_arg[i]);
-		bufptr += strlen(message_arg[i]) + 1;
+	SerializeBuffer buf(20);
+	buf.WriteInt32(0); // unknown
+	buf.WriteInt32(string_id);
+	buf.WriteInt32(type);
+	for (auto &m : message_arg) {
+		if (m == nullptr)
+			break;
+		buf.WriteString(m);
 	}
 
-	// since we're moving the pointer the 0 offset is correct
-	bufptr[0] = '\0';
+	buf.WriteInt8(0); // prevent oob in packet translation, maybe clean that up sometime
 
-	if(distance>0)
-		entity_list.QueueCloseClients(this,outapp,false,distance);
+	auto outapp = std::make_unique<EQApplicationPacket>(OP_FormattedMessage, buf);
+
+	if (distance > 0)
+		entity_list.QueueCloseClients(this, outapp.get(), false, distance);
 	else
-		QueuePacket(outapp);
-	safe_delete(outapp);
+		QueuePacket(outapp.get());
 }
 
-void Client::MessageString(const ServerCZClientMessageString_Struct* msg)
+void Client::MessageString(const CZClientMessageString_Struct* msg)
 {
-    if (msg)
-    {
-        if (msg->string_params_size == 0)
-        {
-            MessageString(msg->chat_type, msg->string_id);
-        }
-        else
-        {
-            uint32_t outsize = sizeof(FormattedMessage_Struct) + msg->string_params_size;
-            auto outapp = std::unique_ptr<EQApplicationPacket>(new EQApplicationPacket(OP_FormattedMessage, outsize));
-            auto outbuf = reinterpret_cast<FormattedMessage_Struct*>(outapp->pBuffer);
-            outbuf->string_id = msg->string_id;
-            outbuf->type = msg->chat_type;
-            memcpy(outbuf->message, msg->string_params, msg->string_params_size);
-            QueuePacket(outapp.get());
-        }
-    }
+	if (msg)
+	{
+		if (msg->args_size == 0)
+		{
+			MessageString(msg->chat_type, msg->string_id);
+		}
+		else
+		{
+			uint32_t outsize = sizeof(FormattedMessage_Struct) + msg->args_size;
+			auto outapp = std::make_unique<EQApplicationPacket>(OP_FormattedMessage, outsize);
+			auto outbuf = reinterpret_cast<FormattedMessage_Struct*>(outapp->pBuffer);
+			outbuf->string_id = msg->string_id;
+			outbuf->type = msg->chat_type;
+			memcpy(outbuf->message, msg->args, msg->args_size);
+			QueuePacket(outapp.get());
+		}
+	}
 }
 
 // helper function, returns true if we should see the message
@@ -3852,10 +3836,6 @@ void Client::FilteredMessageString(Mob *sender, uint32 type, eqFilterType filter
 	if (!FilteredMessageCheck(sender, filter))
 		return;
 
-	int i = 0, argcount = 0, length = 0;
-	char *bufptr = nullptr;
-	const char *message_arg[9] = {0};
-
 	if (type == Chat::Emote)
 		type = 4;
 
@@ -3864,36 +3844,26 @@ void Client::FilteredMessageString(Mob *sender, uint32 type, eqFilterType filter
 		return;
 	}
 
-	message_arg[i++] = message1;
-	message_arg[i++] = message2;
-	message_arg[i++] = message3;
-	message_arg[i++] = message4;
-	message_arg[i++] = message5;
-	message_arg[i++] = message6;
-	message_arg[i++] = message7;
-	message_arg[i++] = message8;
-	message_arg[i++] = message9;
+	const char *message_arg[] = {
+		message1, message2, message3, message4, message5,
+		message6, message7, message8, message9
+	};
 
-	for (; message_arg[argcount]; ++argcount)
-		length += strlen(message_arg[argcount]) + 1;
-
-	length += 1;
-
-	auto outapp = new EQApplicationPacket(OP_FormattedMessage, sizeof(FormattedMessage_Struct) + length);
-	FormattedMessage_Struct *fm = (FormattedMessage_Struct *)outapp->pBuffer;
-	fm->string_id = string_id;
-	fm->type = type;
-	bufptr = fm->message;
-	for (i = 0; i < argcount; i++) {
-		strcpy(bufptr, message_arg[i]);
-		bufptr += strlen(message_arg[i]) + 1;
+	SerializeBuffer buf(20);
+	buf.WriteInt32(0); // unknown
+	buf.WriteInt32(string_id);
+	buf.WriteInt32(type);
+	for (auto &m : message_arg) {
+		if (m == nullptr)
+			break;
+		buf.WriteString(m);
 	}
 
-	// since we're moving the pointer the 0 offset is correct
-	bufptr[0] = '\0';
+	buf.WriteInt8(0); // prevent oob in packet translation, maybe clean that up sometime
 
-	QueuePacket(outapp);
-	safe_delete(outapp);
+	auto outapp = std::make_unique<EQApplicationPacket>(OP_FormattedMessage, buf);
+
+	QueuePacket(outapp.get());
 }
 
 void Client::Tell_StringID(uint32 string_id, const char *who, const char *message)
@@ -10026,72 +9996,6 @@ void Client::SetDevToolsWindowEnabled(bool in_dev_tools_window_enabled)
 	Client::dev_tools_window_enabled = in_dev_tools_window_enabled;
 }
 
-void Client::SendCrossZoneMessage(
-        Client* client, const std::string& character_name, uint16_t chat_type, const std::string& message)
-{
-    // if client is null, falls back to sending a cross zone message by name
-    if (!client)
-    {
-        client = entity_list.GetClientByName(character_name.c_str());
-    }
-
-    if (client)
-    {
-        client->Message(chat_type, message.c_str());
-    }
-    else if (message.size() > 0)
-    {
-        uint32_t msg_size = static_cast<uint32_t>(message.size()) + 1;
-        uint32_t pack_size = sizeof(ServerCZClientMessage_Struct) + msg_size;
-        auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_CZClientMessage, pack_size));
-        auto buf = reinterpret_cast<ServerCZClientMessage_Struct*>(pack->pBuffer);
-        buf->chat_type = chat_type;
-        strn0cpy(buf->character_name, character_name.c_str(), sizeof(buf->character_name));
-        buf->message_size = msg_size;
-        strn0cpy(buf->message, message.c_str(), buf->message_size);
-
-        worldserver.SendPacket(pack.get());
-    }
-}
-
-void Client::SendCrossZoneMessageString(
-        Client* client, const std::string& character_name, uint16_t chat_type,
-        uint32_t string_id, const std::initializer_list<std::string>& parameters)
-{
-    // if client is null, falls back to sending a cross zone message by name
-    SerializeBuffer parameter_buffer;
-    for (const auto& parameter : parameters)
-    {
-        parameter_buffer.WriteString(parameter);
-    }
-
-    uint32_t pack_size = sizeof(ServerCZClientMessageString_Struct) + static_cast<uint32_t>(parameter_buffer.size());
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_CZClientMessageString, pack_size));
-    auto buf = reinterpret_cast<ServerCZClientMessageString_Struct*>(pack->pBuffer);
-    buf->string_id = string_id;
-    buf->chat_type = chat_type;
-    strn0cpy(buf->character_name, character_name.c_str(), sizeof(buf->character_name));
-    buf->string_params_size = static_cast<uint32_t>(parameter_buffer.size());
-    buf->string_params[0] = '\0';
-    if (parameter_buffer.size()) {
-        memcpy(buf->string_params, parameter_buffer.buffer(), parameter_buffer.size());
-    }
-
-    if (!client) // double check client isn't in this zone
-    {
-        client = entity_list.GetClientByName(character_name.c_str());
-    }
-
-    if (client)
-    {
-        client->MessageString(buf);
-    }
-    else
-    {
-        worldserver.SendPacket(pack.get());
-    }
-}
-
 void Client::UpdateExpeditionInfoAndLockouts()
 {
     // this is processed by client after entering a zone
@@ -10571,6 +10475,79 @@ void Client::SendToGuildHall()
 	AssignToInstance(instance_id);
 	MovePC(345, instance_id, -1.00, -1.00, 3.34, 0, 1);
 }
+
+
+void Client::SendCrossZoneMessage(
+	Client* client, const std::string& character_name, uint16_t chat_type, const std::string& message)
+{
+	// if client is null, falls back to sending a cross zone message by name
+	if (!client && !character_name.empty())
+	{
+		client = entity_list.GetClientByName(character_name.c_str());
+	}
+
+	if (client)
+	{
+		client->Message(chat_type, message.c_str());
+	}
+	else if (!character_name.empty() && !message.empty())
+	{
+		uint32_t pack_size = sizeof(CZMessage_Struct);
+		auto pack = std::make_unique<ServerPacket>(ServerOP_CZMessage, pack_size);
+		auto buf = reinterpret_cast<CZMessage_Struct*>(pack->pBuffer);
+		uint8 update_type = CZUpdateType_Character;
+		int update_identifier = 0;
+		buf->update_type = update_type;
+		buf->update_identifier = update_identifier;
+		buf->type = chat_type;
+		strn0cpy(buf->message, message.c_str(), sizeof(buf->message));
+		strn0cpy(buf->client_name, character_name.c_str(), sizeof(buf->client_name));
+
+		worldserver.SendPacket(pack.get());
+	}
+}
+
+void Client::SendCrossZoneMessageString(
+	Client* client, const std::string& character_name, uint16_t chat_type,
+	uint32_t string_id, const std::initializer_list<std::string>& arguments)
+{
+	// if client is null, falls back to sending a cross zone message by name
+	if (!client && !character_name.empty()) // double check client isn't in this zone
+	{
+		client = entity_list.GetClientByName(character_name.c_str());
+	}
+
+	if (!client && character_name.empty())
+	{
+		return;
+	}
+
+	SerializeBuffer argument_buffer;
+	for (const auto& argument : arguments)
+	{
+		argument_buffer.WriteString(argument);
+	}
+
+	uint32_t args_size = static_cast<uint32_t>(argument_buffer.size());
+	uint32_t pack_size = sizeof(CZClientMessageString_Struct) + args_size;
+	auto pack = std::make_unique<ServerPacket>(ServerOP_CZClientMessageString, pack_size);
+	auto buf = reinterpret_cast<CZClientMessageString_Struct*>(pack->pBuffer);
+	buf->string_id = string_id;
+	buf->chat_type = chat_type;
+	strn0cpy(buf->client_name, character_name.c_str(), sizeof(buf->client_name));
+	buf->args_size = args_size;
+	memcpy(buf->args, argument_buffer.buffer(), argument_buffer.size());
+
+	if (client)
+	{
+		client->MessageString(buf);
+	}
+	else
+	{
+		worldserver.SendPacket(pack.get());
+	}
+}
+
 
 void Client::ClearHorse()
 {

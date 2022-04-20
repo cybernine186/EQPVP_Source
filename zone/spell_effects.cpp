@@ -7314,3 +7314,23 @@ void Client::BreakFeignDeathWhenCastOn(bool IsResisted)
 		MessageString(Chat::SpellFailure,FD_CAST_ON);
 	}
 }
+
+void Mob::ApplySpellBuff(int32 spell_id, int32 duration)
+{
+	/*
+		Used for quest command to apply a new buff with custom duration.
+		Duration set to 0 will apply with normal duration.
+	*/
+	if (!IsValidSpell(spell_id)) {
+		return;
+	}
+	if (!spells[spell_id].buff_duration) {
+		return;
+	}
+	
+	if (duration < -1) {
+		duration = PERMANENT_BUFF_DURATION;
+	}
+
+	SpellOnTarget(spell_id, this, 0, false, 0, false, -1, duration);
+}

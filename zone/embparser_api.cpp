@@ -3716,165 +3716,6 @@ XS(XS__GetTimeSeconds) {
 	XSRETURN_UV(seconds);
 }
 
-XS(XS__crosszonesignalclientbycharid);
-XS(XS__crosszonesignalclientbycharid) {
-	dXSARGS;
-
-	if (items != 2)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbycharid(int character_id, int value)");
-
-	if (items == 2) {
-		int    char_id   = (int) SvIV(ST(0));
-		uint32 int_value = (uint32) SvIV(ST(1));
-		quest_manager.CrossZoneSignalPlayerByCharID(char_id, int_value);
-	} else {
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbycharid(int character_id, int value)");
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonesignalclientbygroupid);
-XS(XS__crosszonesignalclientbygroupid) {
-	dXSARGS;
-
-	if (items != 2)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbygroupid(int group_id, int value)");
-
-	if (items == 2) {
-		int group_id = (int) SvIV(ST(0));
-		uint32 int_value = (uint32) SvIV(ST(1));
-		quest_manager.CrossZoneSignalPlayerByGroupID(group_id, int_value);
-	} else {
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbygroupid(int group_id, int value)");
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonesignalclientbyraidid);
-XS(XS__crosszonesignalclientbyraidid) {
-	dXSARGS;
-
-	if (items != 2)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbyraidid(int raid_id, int value)");
-
-	if (items == 2) {
-		int raid_id = (int) SvIV(ST(0));
-		uint32 int_value = (uint32) SvIV(ST(1));
-		quest_manager.CrossZoneSignalPlayerByRaidID(raid_id, int_value);
-	} else {
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbyraidid(int raid_id, int value)");
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonesignalclientbyguildid);
-XS(XS__crosszonesignalclientbyguildid) {
-	dXSARGS;
-
-	if (items != 2)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbyguildid(int guild_id, int value)");
-
-	if (items == 2) {
-		int guild_id = (int) SvIV(ST(0));
-		uint32 int_value = (uint32) SvIV(ST(1));
-		quest_manager.CrossZoneSignalPlayerByGuildID(guild_id, int_value);
-	} else {
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbyguildid(int guild_id, int value)");
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonesignalclientbyname);
-XS(XS__crosszonesignalclientbyname) {
-	dXSARGS;
-
-	if (items != 2)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbyname(string name, int value)");
-
-	if (items == 2) {
-		char   *name     = (char *) SvPV_nolen(ST(0));
-		uint32 int_value = (uint32) SvIV(ST(1));
-		quest_manager.CrossZoneSignalPlayerByName(name, int_value);
-	} else {
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbyname(string name, int value)");
-	}
-
-	XSRETURN_EMPTY;
-}
-
-
-XS(XS__crosszonemessageplayerbyname);
-XS(XS__crosszonemessageplayerbyname) {
-	dXSARGS;
-
-	if (items != 3)
-		Perl_croak(aTHX_ "Usage: quest::crosszonemessageplayerbyname(int channel_id, string name, string message)");
-
-	if (items == 3) {
-		uint32 channel_id = (uint32) SvIV(ST(0));
-		char   *name      = (char *) SvPV_nolen(ST(1));
-		char   *message   = (char *) SvPV_nolen(ST(2));
-		quest_manager.CrossZoneMessagePlayerByName(channel_id, name, message);
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonemessageplayerbygroupid);
-XS(XS__crosszonemessageplayerbygroupid) {
-	dXSARGS;
-
-	if (items != 3)
-		Perl_croak(aTHX_ "Usage: quest::crosszonemessageplayerbygroupid(int type, int group_id, string message)");
-
-	if (items == 3) {
-		uint32 type = (uint32) SvIV(ST(0));
-		int group_id = (int) SvIV(ST(1));
-		char *message = (char *) SvPV_nolen(ST(2));
-		quest_manager.CrossZoneMessagePlayerByGroupID(type, group_id, message);
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonemessageplayerbyraidid);
-XS(XS__crosszonemessageplayerbyraidid) {
-	dXSARGS;
-
-	if (items != 3)
-		Perl_croak(aTHX_ "Usage: quest::crosszonemessageplayerbyraidid(int type, int raid_id, string message)");
-
-	if (items == 3) {
-		uint32 type = (uint32) SvIV(ST(0));
-		int raid_id = (int) SvIV(ST(1));
-		char *message = (char *) SvPV_nolen(ST(2));
-		quest_manager.CrossZoneMessagePlayerByRaidID(type, raid_id, message);
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonemessageplayerbyguildid);
-XS(XS__crosszonemessageplayerbyguildid) {
-	dXSARGS;
-
-	if (items != 3)
-		Perl_croak(aTHX_ "Usage: quest::crosszonemessageplayerbyguildid(int type, int guild_id, string message)");
-
-	if (items == 3) {
-		uint32 type = (uint32) SvIV(ST(0));
-		int guild_id = (int) SvIV(ST(1));
-		char *message = (char *) SvPV_nolen(ST(2));
-		quest_manager.CrossZoneMessagePlayerByGuildID(type, guild_id, message);
-	}
-
-	XSRETURN_EMPTY;
-}
-
 XS(XS__enablerecipe);
 XS(XS__enablerecipe) {
 	dXSARGS;
@@ -3969,126 +3810,6 @@ XS(XS__qs_player_event) {
 	XSRETURN_EMPTY;
 }
 
-XS(XS__crosszonesetentityvariablebynpctypeid);
-XS(XS__crosszonesetentityvariablebynpctypeid) {
-	dXSARGS;
-
-	if (items != 3)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebynpctypeid(int npc_type_id, string key, string value)");
-
-	if (items == 3) {
-		uint32     npc_type_id = (uint32) SvIV(ST(0));
-		const char *key        = (const char *) SvPV_nolen(ST(1));
-		const char *str_value  = (const char *) SvPV_nolen(ST(2));
-		quest_manager.CrossZoneSetEntityVariableByNPCTypeID(npc_type_id, key, str_value);
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonesetentityvariablebyclientname);
-XS(XS__crosszonesetentityvariablebyclientname) {
-	dXSARGS;
-
-	if (items != 3)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebyclientname(string client_name, string key, string value)");
-
-	if (items == 3) {
-		const char *client_name = (const char *) SvPV_nolen(ST(0));
-		const char *key         = (const char *) SvPV_nolen(ST(1));
-		const char *str_value   = (const char *) SvPV_nolen(ST(2));
-		quest_manager.CrossZoneSetEntityVariableByClientName(client_name, key, str_value);
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonesetentityvariablebygroupid);
-XS(XS__crosszonesetentityvariablebygroupid) {
-	dXSARGS;
-
-	if (items != 3)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebygroupid(int group_id, string key, string value)");
-
-	if (items == 3) {
-		int group_id = SvIV(ST(0));
-		const char *key = (const char *) SvPV_nolen(ST(1));
-		const char *str_value = (const char *) SvPV_nolen(ST(2));
-		quest_manager.CrossZoneSetEntityVariableByGroupID(group_id, key, str_value);
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonesetentityvariablebyraidid);
-XS(XS__crosszonesetentityvariablebyraidid) {
-	dXSARGS;
-
-	if (items != 3)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebyraidid(int raid_id, string key, string value)");
-
-	if (items == 3) {
-		int raid_id = SvIV(ST(0));
-		const char *key = (const char *) SvPV_nolen(ST(1));
-		const char *str_value = (const char *) SvPV_nolen(ST(2));
-		quest_manager.CrossZoneSetEntityVariableByRaidID(raid_id, key, str_value);
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonesetentityvariablebyguildid);
-XS(XS__crosszonesetentityvariablebyguildid) {
-	dXSARGS;
-
-	if (items != 3)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebyguildid(int guild_id, string key, string value)");
-
-	if (items == 3) {
-		int guild_id = SvIV(ST(0));
-		const char *key = (const char *) SvPV_nolen(ST(1));
-		const char *str_value = (const char *) SvPV_nolen(ST(2));
-		quest_manager.CrossZoneSetEntityVariableByGuildID(guild_id, key, str_value);
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__crosszonesignalnpcbynpctypeid);
-XS(XS__crosszonesignalnpcbynpctypeid) {
-	dXSARGS;
-
-	if (items != 2)
-		Perl_croak(aTHX_ "Usage: quest::crosszonesignalnpcbynpctypeid(uint32 npc_type_id, uint32 value)");
-
-	if (items == 2) {
-		uint32 npc_type_id = (uint32) SvIV(ST(0));
-		uint32 int_value   = (uint32) SvIV(ST(1));
-		quest_manager.CrossZoneSignalNPCByNPCTypeID(npc_type_id, int_value);
-	}
-
-	XSRETURN_EMPTY;
-}
-
-XS(XS__worldwidemarquee);
-XS(XS__worldwidemarquee) {
-	dXSARGS;
-	if (items != 6)
-		Perl_croak(aTHX_ "Usage: quest::worldwidemarquee(uint32 color_id, uint32 priority, uint32 fade_in, uint32 fade_out, uint32 duration, string message)");
-
-	if (items == 6) {
-		uint32 color_id = (uint32) SvIV(ST(0));
-		uint32 priority = (uint32) SvIV(ST(1));
-		uint32 fade_in  = (uint32) SvIV(ST(2));
-		uint32 fade_out = (uint32) SvIV(ST(3));
-		uint32 duration = (uint32) SvIV(ST(4));
-		char   *message = (char *) SvPV_nolen(ST(5));
-		quest_manager.WorldWideMarquee(color_id, priority, fade_in, fade_out, duration, message);
-	}
-
-	XSRETURN_EMPTY;
-}
-
 XS(XS__log);
 XS(XS__log) {
 	dXSARGS;
@@ -4098,7 +3819,7 @@ XS(XS__log) {
 	else {
 		uint8       log_category = (uint8)SvIV(ST(0));
 		std::string log_message = (std::string) SvPV_nolen(ST(1));
-		
+
 		if (log_category >= Logs::MaxCategoryID) {
 			return;
 		}
@@ -4254,7 +3975,6 @@ XS(XS__delete_data) {
 
 	XSRETURN(1);
 }
-
 
 XS(XS__IsClassicEnabled);
 XS(XS__IsClassicEnabled) {
@@ -4947,6 +4667,722 @@ XS(XS__get_data_remaining) {
 	XSRETURN(1);
 }
 
+
+XS(XS__crosszonemarqueebycharid);
+XS(XS__crosszonemarqueebycharid) {
+	dXSARGS;
+	if (items != 7)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemarqueebycharid(int character_id, uint32 type, uint32 priority, uint32 fade_in, uint32 fade_out, uint32 duration, const char *message)");
+	{
+		uint8 update_type = CZUpdateType_Character;
+		int character_id = (int) SvIV(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		int priority = (int) SvIV(ST(2));
+		int fade_in = (int) SvIV(ST(3));
+		int fade_out = (int) SvIV(ST(4));
+		int duration = (int) SvIV(ST(5));
+		char *message = (char *) SvPV_nolen(ST(6));
+		quest_manager.CrossZoneMarquee(update_type, character_id, type, priority, fade_in, fade_out, duration, message);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemarqueebygroupid);
+XS(XS__crosszonemarqueebygroupid) {
+	dXSARGS;
+	if (items != 7)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemarqueebygroupid(int group_id, uint32 type, uint32 priority, uint32 fade_in, uint32 fade_out, uint32 duration, const char *message)");
+	{
+		uint8 update_type = CZUpdateType_Group;
+		int group_id = (int) SvIV(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		int priority = (int) SvIV(ST(2));
+		int fade_in = (int) SvIV(ST(3));
+		int fade_out = (int) SvIV(ST(4));
+		int duration = (int) SvIV(ST(5));
+		char *message = (char *) SvPV_nolen(ST(6));
+		quest_manager.CrossZoneMarquee(update_type, group_id, type, priority, fade_in, fade_out, duration, message);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemarqueebyraidid);
+XS(XS__crosszonemarqueebyraidid) {
+	dXSARGS;
+	if (items != 7)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemarqueebyraidid(int raid_id, uint32 type, uint32 priority, uint32 fade_in, uint32 fade_out, uint32 duration, const char *message)");
+	{
+		uint8 update_type = CZUpdateType_Raid;
+		int raid_id = (int) SvIV(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		int priority = (int) SvIV(ST(2));
+		int fade_in = (int) SvIV(ST(3));
+		int fade_out = (int) SvIV(ST(4));
+		int duration = (int) SvIV(ST(5));
+		char *message = (char *) SvPV_nolen(ST(6));
+		quest_manager.CrossZoneMarquee(update_type, raid_id, type, priority, fade_in, fade_out, duration, message);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemarqueebyguildid);
+XS(XS__crosszonemarqueebyguildid) {
+	dXSARGS;
+	if (items != 7)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemarqueebyguildid(int guild_id, uint32 type, uint32 priority, uint32 fade_in, uint32 fade_out, uint32 duration, const char *message)");
+	{
+		uint8 update_type = CZUpdateType_Guild;
+		int guild_id = (int) SvIV(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		int priority = (int) SvIV(ST(2));
+		int fade_in = (int) SvIV(ST(3));
+		int fade_out = (int) SvIV(ST(4));
+		int duration = (int) SvIV(ST(5));
+		char *message = (char *) SvPV_nolen(ST(6));
+		quest_manager.CrossZoneMarquee(update_type, guild_id, type, priority, fade_in, fade_out, duration, message);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__crosszonemarqueebyclientname);
+XS(XS__crosszonemarqueebyclientname) {
+	dXSARGS;
+	if (items != 7)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemarqueebyclientname(const char* client_name, uint32 type, uint32 priority, uint32 fade_in, uint32 fade_out, uint32 duration, const char *message)");
+	{
+		uint8 update_type = CZUpdateType_ClientName;
+		int update_identifier = 0;
+		const char* client_name = (const char*) SvPV_nolen(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		int priority = (int) SvIV(ST(2));
+		int fade_in = (int) SvIV(ST(3));
+		int fade_out = (int) SvIV(ST(4));
+		int duration = (int) SvIV(ST(5));
+		char *message = (char *) SvPV_nolen(ST(6));
+		quest_manager.CrossZoneMarquee(update_type, update_identifier, type, priority, fade_in, fade_out, duration, message, client_name);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemessageplayerbycharid);
+XS(XS__crosszonemessageplayerbycharid) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemessageplayerbycharid(int character_id, uint32 type, const char* message)");
+	{
+		uint8 update_type = CZUpdateType_Character;
+		int character_id = (int) SvIV(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		const char* message = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneMessage(update_type, character_id, type, message);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemessageplayerbygroupid);
+XS(XS__crosszonemessageplayerbygroupid) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemessageplayerbygroupid(int group_id, uint32 type, const char* message)");
+	{
+		uint8 update_type = CZUpdateType_Group;
+		int group_id = (int) SvIV(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		const char* message = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneMessage(update_type, group_id, type, message);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemessageplayerbyraidid);
+XS(XS__crosszonemessageplayerbyraidid) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemessageplayerbyraidid(int raid_id, uint32 type, const char* message)");
+	{
+		uint8 update_type = CZUpdateType_Raid;
+		int raid_id = (int) SvIV(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		const char* message = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneMessage(update_type, raid_id, type, message);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemessageplayerbyguildid);
+XS(XS__crosszonemessageplayerbyguildid) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemessageplayerbyguildid(int guild_id, uint32 type, const char* message)");
+	{
+		uint8 update_type = CZUpdateType_Guild;
+		int guild_id = (int) SvIV(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		const char* message = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneMessage(update_type, guild_id, type, message);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemessageplayerbyname);
+XS(XS__crosszonemessageplayerbyname) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemessageplayerbyname(const char* client_name, uint32 type, const char* message)");
+	{
+		uint8 update_type = CZUpdateType_ClientName;
+		int update_identifier = 0;
+		const char* client_name = (const char*) SvPV_nolen(ST(0));
+		uint32 type = (uint32) SvUV(ST(1));
+		const char* message = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneMessage(update_type, update_identifier, type, message, client_name);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemoveplayerbycharid);
+XS(XS__crosszonemoveplayerbycharid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemoveplayerbycharid(int character_id, string zone_short_name)");
+	{
+		uint8 update_type = CZUpdateType_Character;
+		uint8 update_subtype = CZMoveUpdateSubtype_MoveZone;
+		int character_id = (int) SvIV(ST(0));
+		const char* zone_short_name = (const char*) SvPV_nolen(ST(1));
+		uint16 instance_id = 0;
+		quest_manager.CrossZoneMove(update_type, update_subtype, character_id, zone_short_name, instance_id);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemoveplayerbygroupid);
+XS(XS__crosszonemoveplayerbygroupid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemoveplayerbygroupid(int group_id, string zone_short_name)");
+	{
+		uint8 update_type = CZUpdateType_Group;
+		uint8 update_subtype = CZMoveUpdateSubtype_MoveZone;
+		int group_id = (int) SvIV(ST(0));
+		const char* zone_short_name = (const char*) SvPV_nolen(ST(1));
+		uint16 instance_id = 0;
+		quest_manager.CrossZoneMove(update_type, update_subtype, group_id, zone_short_name, instance_id);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemoveplayerbyraidid);
+XS(XS__crosszonemoveplayerbyraidid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemoveplayerbyraidid(int raid_id, string zone_short_name)");
+	{
+		uint8 update_type = CZUpdateType_Raid;
+		uint8 update_subtype = CZMoveUpdateSubtype_MoveZone;
+		int raid_id = (int) SvIV(ST(0));
+		const char* zone_short_name = (const char*) SvPV_nolen(ST(1));
+		uint16 instance_id = 0;
+		quest_manager.CrossZoneMove(update_type, update_subtype, raid_id, zone_short_name, instance_id);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonemoveplayerbyguildid);
+XS(XS__crosszonemoveplayerbyguildid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemoveplayerbyguildid(int guild_id, string zone_short_name)");
+	{
+		uint8 update_type = CZUpdateType_Guild;
+		uint8 update_subtype = CZMoveUpdateSubtype_MoveZone;
+		int guild_id = (int) SvIV(ST(0));
+		const char* zone_short_name = (const char*) SvPV_nolen(ST(1));
+		uint16 instance_id = 0;
+		quest_manager.CrossZoneMove(update_type, update_subtype, guild_id, zone_short_name, instance_id);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__crosszonemoveplayerbyname);
+XS(XS__crosszonemoveplayerbyname) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonemoveplayerbyname(const char* client_name, string zone_short_name)");
+	{
+		uint8 update_type = CZUpdateType_ClientName;
+		uint8 update_subtype = CZMoveUpdateSubtype_MoveZone;
+		int update_identifier = 0;
+		const char* client_name = (const char*) SvPV_nolen(ST(0));
+		const char* zone_short_name = (const char*) SvPV_nolen(ST(1));
+		uint16 instance_id = 0;
+		quest_manager.CrossZoneMove(update_type, update_subtype, update_identifier, zone_short_name, instance_id, client_name);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__crosszoneremovespellbycharid);
+XS(XS__crosszoneremovespellbycharid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszoneremovespellbycharid(int character_id, uint32 spell_id)");
+	{
+		uint8 update_type = CZUpdateType_Character;
+		uint8 update_subtype = CZSpellUpdateSubtype_Remove;
+		int character_id = (int) SvIV(ST(0));
+		uint32 spell_id = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSpell(update_type, update_subtype, character_id, spell_id);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszoneremovespellbygroupid);
+XS(XS__crosszoneremovespellbygroupid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszoneremovespellbygroupid(int group_id, uint32 spell_id)");
+	{
+		uint8 update_type = CZUpdateType_Group;
+		uint8 update_subtype = CZSpellUpdateSubtype_Remove;
+		int group_id = (int) SvIV(ST(0));
+		uint32 spell_id = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSpell(update_type, update_subtype, group_id, spell_id);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszoneremovespellbyraidid);
+XS(XS__crosszoneremovespellbyraidid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszoneremovespellbyraidid(int raid_id, uint32 spell_id)");
+	{
+		uint8 update_type = CZUpdateType_Raid;
+		uint8 update_subtype = CZSpellUpdateSubtype_Remove;
+		int raid_id = (int) SvIV(ST(0));
+		uint32 spell_id = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSpell(update_type, update_subtype, raid_id, spell_id);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszoneremovespellbyguildid);
+XS(XS__crosszoneremovespellbyguildid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszoneremovespellbyguildid(int guild_id, uint32 spell_id)");
+	{
+		uint8 update_type = CZUpdateType_Guild;
+		uint8 update_subtype = CZSpellUpdateSubtype_Remove;
+		int guild_id = (int) SvIV(ST(0));
+		uint32 spell_id = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSpell(update_type, update_subtype, guild_id, spell_id);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__crosszoneremovespellbyclientname);
+XS(XS__crosszoneremovespellbyclientname) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszoneremovespellbyclientname(const char* client_name, uint32 spell_id)");
+	{
+		uint8 update_type = CZUpdateType_ClientName;
+		uint8 update_subtype = CZSpellUpdateSubtype_Remove;
+		int update_identifier = 0;
+		const char* client_name = (const char*) SvPV_nolen(ST(0));
+		uint32 spell_id = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSpell(update_type, update_subtype, update_identifier, spell_id, client_name);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__crosszonesetentityvariablebycharid);
+XS(XS__crosszonesetentityvariablebycharid) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebycharid(int character_id, const char* variable_name, const char* variable_value)");
+	{
+		uint8 update_type = CZUpdateType_Character;
+		int character_id = (int) SvIV(ST(0));
+		const char* variable_name = (const char*) SvPV_nolen(ST(1));
+		const char* variable_value = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneSetEntityVariable(update_type, character_id, variable_name, variable_value);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesetentityvariablebygroupid);
+XS(XS__crosszonesetentityvariablebygroupid) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebygroupid(int group_id, const char* variable_name, const char* variable_value)");
+	{
+		uint8 update_type = CZUpdateType_Group;
+		int group_id = (int) SvIV(ST(0));
+		const char* variable_name = (const char*) SvPV_nolen(ST(1));
+		const char* variable_value = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneSetEntityVariable(update_type, group_id, variable_name, variable_value);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesetentityvariablebyraidid);
+XS(XS__crosszonesetentityvariablebyraidid) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebyraidid(int raid_id, const char* variable_name, const char* variable_value)");
+	{
+		uint8 update_type = CZUpdateType_Raid;
+		int raid_id = (int) SvIV(ST(0));
+		const char* variable_name = (const char*) SvPV_nolen(ST(1));
+		const char* variable_value = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneSetEntityVariable(update_type, raid_id, variable_name, variable_value);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesetentityvariablebyguildid);
+XS(XS__crosszonesetentityvariablebyguildid) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebyguildid(int guild_id, const char* variable_name, const char* variable_value)");
+	{
+		uint8 update_type = CZUpdateType_Guild;
+		int guild_id = (int) SvIV(ST(0));
+		const char* variable_name = (const char*) SvPV_nolen(ST(1));
+		const char* variable_value = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneSetEntityVariable(update_type, guild_id, variable_name, variable_value);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__crosszonesetentityvariablebyclientname);
+XS(XS__crosszonesetentityvariablebyclientname) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebyclientname(const char* client_name, const char* variable_name, const char* variable_value)");
+	{
+		uint8 update_type = CZUpdateType_ClientName;
+		int update_identifier = 0;
+		const char* client_name = (const char*) SvPV_nolen(ST(0));
+		const char* variable_name = (const char*) SvPV_nolen(ST(1));
+		const char* variable_value = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneSetEntityVariable(update_type, update_identifier, variable_name, variable_value, client_name);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesetentityvariablebynpctypeid);
+XS(XS__crosszonesetentityvariablebynpctypeid) {
+	dXSARGS;
+	if (items != 3)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesetentityvariablebynpctypeid(int npc_id, const char* variable_name, const char* variable_value)");
+	{
+		uint8 update_type = CZUpdateType_NPC;
+		int npc_id = (int) SvIV(ST(0));
+		const char* variable_name = (const char*) SvPV_nolen(ST(1));
+		const char* variable_value = (const char*) SvPV_nolen(ST(2));
+		quest_manager.CrossZoneSetEntityVariable(update_type, npc_id, variable_name, variable_value);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesignalclientbycharid);
+XS(XS__crosszonesignalclientbycharid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbycharid(int character_id, uint32 signal)");
+	{
+		uint8 update_type = CZUpdateType_Character;
+		int character_id = (int) SvIV(ST(0));
+		uint32 signal = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSignal(update_type, character_id, signal);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesignalclientbygroupid);
+XS(XS__crosszonesignalclientbygroupid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbygroupid(int group_id, uint32 signal)");
+	{
+		uint8 update_type = CZUpdateType_Group;
+		int group_id = (int) SvIV(ST(0));
+		uint32 signal = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSignal(update_type, group_id, signal);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesignalclientbyraidid);
+XS(XS__crosszonesignalclientbyraidid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbyraidid(int raid_id, uint32 signal)");
+	{
+		uint8 update_type = CZUpdateType_Raid;
+		int raid_id = (int) SvIV(ST(0));
+		uint32 signal = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSignal(update_type, raid_id, signal);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesignalclientbyguildid);
+XS(XS__crosszonesignalclientbyguildid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbyguildid(int guild_id, uint32 signal)");
+	{
+		uint8 update_type = CZUpdateType_Guild;
+		int guild_id = (int) SvIV(ST(0));
+		uint32 signal = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSignal(update_type, guild_id, signal);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesignalclientbyname);
+XS(XS__crosszonesignalclientbyname) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesignalclientbyname(const char* client_name, uint32 signal)");
+	{
+		uint8 update_type = CZUpdateType_Expedition;
+		int update_identifier = 0;
+		const char* client_name = (const char*) SvPV_nolen(ST(0));
+		uint32 signal = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSignal(update_type, update_identifier, signal, client_name);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__crosszonesignalnpcbynpctypeid);
+XS(XS__crosszonesignalnpcbynpctypeid) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::crosszonesignalnpcbynpctypeid(uint32 npc_id, uint32 signal)");
+	{
+		uint8 update_type = CZUpdateType_NPC;
+		uint32 npc_id = (uint32) SvUV(ST(0));
+		uint32 signal = (uint32) SvUV(ST(1));
+		quest_manager.CrossZoneSignal(update_type, npc_id, signal);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__worldwidecastspell);
+XS(XS__worldwidecastspell) {
+	dXSARGS;
+	if (items < 1 || items > 3)
+		Perl_croak(aTHX_ "Usage: quest::worldwidecastspell(uint32 spell_id, [uint8 min_status = 0, uint8 max_status = 0])");
+	{
+		uint8 update_type = WWSpellUpdateType_Cast;
+		uint32 spell_id = (uint32) SvUV(ST(0));
+		uint8 min_status = AccountStatus::Player;
+		uint8 max_status = AccountStatus::Player;
+		if (items == 2)
+			min_status = (uint8) SvUV(ST(1));
+
+		if (items == 3)
+			max_status = (uint8) SvUV(ST(2));
+
+		quest_manager.WorldWideSpell(update_type, spell_id, min_status, max_status);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__worldwidedialoguewindow);
+XS(XS__worldwidedialoguewindow) {
+	dXSARGS;
+	if (items < 1 || items > 3)
+		Perl_croak(aTHX_ "Usage: quest::worldwidedialoguewindow(string message, [uint8 min_status = 0, uint8 max_status = 0])");
+	{
+		const char* message = (const char*) SvPV_nolen(ST(0));
+		uint8 min_status = AccountStatus::Player;
+		uint8 max_status = AccountStatus::Player;
+		if (items == 2)
+			min_status = (uint8)SvUV(ST(1));
+
+		if (items == 3)
+			max_status = (uint8)SvUV(ST(2));
+
+		quest_manager.WorldWideDialogueWindow(message, min_status, max_status);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__worldwidemarquee);
+XS(XS__worldwidemarquee) {
+	dXSARGS;
+	if (items < 6 || items > 8)
+		Perl_croak(aTHX_ "Usage: quest::worldwidemarquee(uint32 type, uint32 priority, uint32 fade_in, uint32 fade_out, uint32 duration, const char* message, [uint8 min_status = 0, uint8 max_status = 0])");
+	{
+		uint32 type = (uint32) SvUV(ST(0));
+		uint32 priority = (uint32) SvUV(ST(1));
+		uint32 fade_in  = (uint32) SvUV(ST(2));
+		uint32 fade_out = (uint32) SvUV(ST(3));
+		uint32 duration = (uint32) SvUV(ST(4));
+		const char* message = (const char*) SvPV_nolen(ST(5));
+		uint8 min_status = AccountStatus::Player;
+		uint8 max_status = AccountStatus::Player;
+		if (items == 7)
+			min_status = (uint8) SvUV(ST(6));
+
+		if (items == 8)
+			max_status = (uint8) SvUV(ST(7));
+
+		quest_manager.WorldWideMarquee(type, priority, fade_in, fade_out, duration, message, min_status, max_status);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__worldwidemessage);
+XS(XS__worldwidemessage) {
+	dXSARGS;
+	if (items < 2 || items > 4)
+		Perl_croak(aTHX_ "Usage: quest::worldwidemessage(uint32 type, const char* message, [uint8 min_status = 0, uint8 max_status = 0])");
+	{
+		uint32 type = (uint32) SvUV(ST(0));
+		const char* message = (const char*) SvPV_nolen(ST(1));
+		uint8 min_status = AccountStatus::Player;
+		uint8 max_status = AccountStatus::Player;
+		if (items == 3)
+			min_status = (uint8) SvUV(ST(2));
+
+		if (items == 4)
+			max_status = (uint8) SvUV(ST(3));
+
+		quest_manager.WorldWideMessage(type, message, min_status, max_status);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__worldwidemove);
+XS(XS__worldwidemove) {
+	dXSARGS;
+	if (items < 1 || items > 3)
+		Perl_croak(aTHX_ "Usage: quest::worldwidemove(const char* zone_short_name, [uint8 min_status = 0, uint8 max_status = 0])");
+	{
+		uint8 update_type = WWMoveUpdateType_MoveZone;
+		const char* zone_short_name = (const char*) SvPV_nolen(ST(0));
+		uint16 instance_id = 0;
+		uint8 min_status = AccountStatus::Player;
+		uint8 max_status = AccountStatus::Player;
+		if (items == 2)
+			min_status = (uint8) SvUV(ST(1));
+
+		if (items == 3)
+			max_status = (uint8) SvUV(ST(2));
+
+		quest_manager.WorldWideMove(update_type, zone_short_name, instance_id, min_status, max_status);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__worldwideremovespell);
+XS(XS__worldwideremovespell) {
+	dXSARGS;
+	if (items < 1 || items > 3)
+		Perl_croak(aTHX_ "Usage: quest::worldwideremovespell(uint32 spell_id, [uint8 min_status = 0, uint max_status = 0])");
+	{
+		uint8 update_type = WWSpellUpdateType_Remove;
+		uint32 spell_id = (uint32) SvUV(ST(0));
+		uint8 min_status = AccountStatus::Player;
+		uint8 max_status = AccountStatus::Player;
+		if (items == 2)
+			min_status = (uint8) SvUV(ST(1));
+
+		if (items == 3)
+			max_status = (uint8) SvUV(ST(2));
+
+		quest_manager.WorldWideSpell(update_type, spell_id, min_status, max_status);
+	}
+	XSRETURN_EMPTY;
+}
+
+
+XS(XS__worldwidesetentityvariableclient);
+XS(XS__worldwidesetentityvariableclient) {
+	dXSARGS;
+	if (items < 2 || items > 4)
+		Perl_croak(aTHX_ "Usage: quest::worldwidesetentityvariableclient(const char* variable_name, const char* variable_value, [uint8 min_status = 0, uint max_status = 0])");
+	{
+		uint8 update_type = WWSetEntityVariableUpdateType_Character;
+		const char* variable_name = (const char*) SvPV_nolen(ST(0));
+		const char* variable_value = (const char*) SvPV_nolen(ST(1));
+		uint8 min_status = AccountStatus::Player;
+		uint8 max_status = AccountStatus::Player;
+		if (items == 3)
+			min_status = (uint8) SvUV(ST(2));
+
+		if (items == 4)
+			max_status = (uint8) SvUV(ST(3));
+
+		quest_manager.WorldWideSetEntityVariable(update_type, variable_name, variable_value, min_status, max_status);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__worldwidesetentityvariablenpc);
+XS(XS__worldwidesetentityvariablenpc) {
+	dXSARGS;
+	if (items != 2)
+		Perl_croak(aTHX_ "Usage: quest::worldwidesetentityvariablenpc(const char* variable_name, const char* variable_value)");
+	{
+		uint8 update_type = WWSetEntityVariableUpdateType_NPC;
+		const char* variable_name = (const char*) SvPV_nolen(ST(0));
+		const char* variable_value = (const char*) SvPV_nolen(ST(1));
+		quest_manager.WorldWideSetEntityVariable(update_type, variable_name, variable_value);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__worldwidesignalnpc);
+XS(XS__worldwidesignalnpc) {
+	dXSARGS;
+	if (items != 1)
+		Perl_croak(aTHX_ "Usage: quest::worldwidesignalnpc(uint32 signal)");
+	{
+		uint8 update_type = WWSignalUpdateType_NPC;
+		uint32 signal = (uint32) SvUV(ST(0));
+		quest_manager.WorldWideSignal(update_type, signal);
+	}
+	XSRETURN_EMPTY;
+}
+
+XS(XS__worldwidesignalclient);
+XS(XS__worldwidesignalclient) {
+	dXSARGS;
+	if (items < 1 || items > 3)
+		Perl_croak(aTHX_ "Usage: quest::worldwidesignalclient(uint32 signal, [uint8 min_status = 0, uint max_status = 0])");
+	{
+		uint8 update_type = WWSignalUpdateType_Character;
+		uint32 signal = (uint32) SvUV(ST(0));
+		uint8 min_status = AccountStatus::Player;
+		uint8 max_status = AccountStatus::Player;
+		if (items == 2)
+			min_status = (uint8) SvUV(ST(1));
+
+		if (items == 3)
+			max_status = (uint8) SvUV(ST(2));
+
+		quest_manager.WorldWideSignal(update_type, signal, min_status, max_status);
+	}
+	XSRETURN_EMPTY;
+}
+
 /*
 This is the callback perl will look for to setup the
 quest package's XSUBs
@@ -4999,9 +5435,9 @@ EXTERN_C XS(boot_quest) {
 	newXS(strcpy(buf, "get_rule"), XS__get_rule, file);
 	newXS(strcpy(buf, "get_data"), XS__get_data, file);
 	newXS(strcpy(buf, "get_data_expires"), XS__get_data_expires, file);
+	newXS(strcpy(buf, "get_data_remaining"), XS__get_data_remaining, file);
 	newXS(strcpy(buf, "set_data"), XS__set_data, file);
 	newXS(strcpy(buf, "delete_data"), XS__delete_data, file);
-	newXS(strcpy(buf, "get_data_remaining"), XS__get_data_remaining, file);
 	newXS(strcpy(buf, "IsBeneficialSpell"), XS__IsBeneficialSpell, file);
 	newXS(strcpy(buf, "IsEffectInSpell"), XS__IsEffectInSpell, file);
 	newXS(strcpy(buf, "IsRunning"), XS__IsRunning, file);
@@ -5042,15 +5478,34 @@ EXTERN_C XS(boot_quest) {
 	newXS(strcpy(buf, "creategroundobject"), XS__CreateGroundObject, file);
 	newXS(strcpy(buf, "creategroundobjectfrommodel"), XS__CreateGroundObjectFromModel, file);
 	newXS(strcpy(buf, "createguild"), XS__createguild, file);
-	newXS(strcpy(buf, "crosszonemessageplayerbyname"), XS__crosszonemessageplayerbyname, file);
+	newXS(strcpy(buf, "crosszonesetentityvariablebynpctypeid"), XS__crosszonesetentityvariablebynpctypeid, file);
+	newXS(strcpy(buf, "crosszonesetentityvariablebyclientname"), XS__crosszonesetentityvariablebyclientname, file);
+	newXS(strcpy(buf, "crosszonemarqueebycharid"), XS__crosszonemarqueebycharid, file);
+	newXS(strcpy(buf, "crosszonemarqueebygroupid"), XS__crosszonemarqueebygroupid, file);
+	newXS(strcpy(buf, "crosszonemarqueebyraidid"), XS__crosszonemarqueebyraidid, file);
+	newXS(strcpy(buf, "crosszonemarqueebyguildid"), XS__crosszonemarqueebyguildid, file);
+	newXS(strcpy(buf, "crosszonemarqueebyclientname"), XS__crosszonemarqueebyclientname, file);
+	newXS(strcpy(buf, "crosszonemessageplayerbycharid"), XS__crosszonemessageplayerbycharid, file);
 	newXS(strcpy(buf, "crosszonemessageplayerbygroupid"), XS__crosszonemessageplayerbygroupid, file);
 	newXS(strcpy(buf, "crosszonemessageplayerbyraidid"), XS__crosszonemessageplayerbyraidid, file);
 	newXS(strcpy(buf, "crosszonemessageplayerbyguildid"), XS__crosszonemessageplayerbyguildid, file);
-	newXS(strcpy(buf, "crosszonesetentityvariablebynpctypeid"), XS__crosszonesetentityvariablebynpctypeid, file);
-	newXS(strcpy(buf, "crosszonesetentityvariablebyclientname"), XS__crosszonesetentityvariablebyclientname, file);
+	newXS(strcpy(buf, "crosszonemessageplayerbyname"), XS__crosszonemessageplayerbyname, file);
+	newXS(strcpy(buf, "crosszonemoveplayerbycharid"), XS__crosszonemoveplayerbycharid, file);
+	newXS(strcpy(buf, "crosszonemoveplayerbygroupid"), XS__crosszonemoveplayerbygroupid, file);
+	newXS(strcpy(buf, "crosszonemoveplayerbyraidid"), XS__crosszonemoveplayerbyraidid, file);
+	newXS(strcpy(buf, "crosszonemoveplayerbyguildid"), XS__crosszonemoveplayerbyguildid, file);
+	newXS(strcpy(buf, "crosszonemoveplayerbyname"), XS__crosszonemoveplayerbyname, file);
+	newXS(strcpy(buf, "crosszoneremovespellbycharid"), XS__crosszoneremovespellbycharid, file);
+	newXS(strcpy(buf, "crosszoneremovespellbygroupid"), XS__crosszoneremovespellbygroupid, file);
+	newXS(strcpy(buf, "crosszoneremovespellbyraidid"), XS__crosszoneremovespellbyraidid, file);
+	newXS(strcpy(buf, "crosszoneremovespellbyguildid"), XS__crosszoneremovespellbyguildid, file);
+	newXS(strcpy(buf, "crosszoneremovespellbyclientname"), XS__crosszoneremovespellbyclientname, file);
+	newXS(strcpy(buf, "crosszonesetentityvariablebycharid"), XS__crosszonesetentityvariablebycharid, file);
 	newXS(strcpy(buf, "crosszonesetentityvariablebygroupid"), XS__crosszonesetentityvariablebygroupid, file);
 	newXS(strcpy(buf, "crosszonesetentityvariablebyraidid"), XS__crosszonesetentityvariablebyraidid, file);
 	newXS(strcpy(buf, "crosszonesetentityvariablebyguildid"), XS__crosszonesetentityvariablebyguildid, file);
+	newXS(strcpy(buf, "crosszonesetentityvariablebyclientname"), XS__crosszonesetentityvariablebyclientname, file);
+	newXS(strcpy(buf, "crosszonesetentityvariablebynpctypeid"), XS__crosszonesetentityvariablebynpctypeid, file);
 	newXS(strcpy(buf, "crosszonesignalclientbycharid"), XS__crosszonesignalclientbycharid, file);
 	newXS(strcpy(buf, "crosszonesignalclientbygroupid"), XS__crosszonesignalclientbygroupid, file);
 	newXS(strcpy(buf, "crosszonesignalclientbyraidid"), XS__crosszonesignalclientbyraidid, file);

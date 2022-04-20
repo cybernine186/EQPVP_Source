@@ -306,7 +306,7 @@ public:
 	uint8 SlotConvert(uint8 slot,bool bracer=false);
 	void MessageString(uint32 type, uint32 string_id, uint32 distance = 0);
 	void MessageString(uint32 type, uint32 string_id, const char* message,const char* message2=0,const char* message3=0,const char* message4=0,const char* message5=0,const char* message6=0,const char* message7=0,const char* message8=0,const char* message9=0, uint32 distance = 0);
-    void MessageString(const ServerCZClientMessageString_Struct* msg);
+	void MessageString(const CZClientMessageString_Struct* msg);
 	bool FilteredMessageCheck(Mob *sender, eqFilterType filter);
 	void FilteredMessageString(Mob *sender, uint32 type, eqFilterType filter, uint32 string_id);
 	void FilteredMessageString(Mob *sender, uint32 type, eqFilterType filter,
@@ -1154,12 +1154,12 @@ public:
 
 	void MarkSingleCompassLoc(float in_x, float in_y, float in_z, uint8 count=1);
 
-    // cross zone client messaging helpers (null client argument will fallback to messaging by name)
-    static void SendCrossZoneMessage(
-            Client* client, const std::string& client_name, uint16_t chat_type, const std::string& message);
-    static void SendCrossZoneMessageString(
-            Client* client, const std::string& client_name, uint16_t chat_type,
-            uint32_t string_id, const std::initializer_list<std::string>& parameters = {});
+	// cross zone client messaging helpers (null client argument will fallback to messaging by name)
+	static void SendCrossZoneMessage(
+		Client* client, const std::string& client_name, uint16_t chat_type, const std::string& message);
+	static void SendCrossZoneMessageString(
+		Client* client, const std::string& client_name, uint16_t chat_type,
+		uint32_t string_id, const std::initializer_list<std::string>& arguments = {});
 
     void AddExpeditionLockout(const ExpeditionLockoutTimer& lockout, bool update_db = false, bool update_client = true);
     void AddNewExpeditionLockout(const std::string& expedition_name, const std::string& event_name, uint32_t duration);

@@ -8569,6 +8569,27 @@ XS(XS_Mob_TryMoveAlong) {
 	XSRETURN_EMPTY;
 }
 
+
+XS(XS_Mob_ApplySpellBuff); /* prototype to pass -Wmissing-prototypes */
+XS(XS_Mob_ApplySpellBuff) {
+	dXSARGS;
+	if (items < 2 || items > 3)
+		Perl_croak(aTHX_ "Usage: Mob::ApplySpellBuff(THIS, spell_id, [int duration = 0])"); // @categories Script Utility, Spells and Disciplines
+	{
+		Mob *THIS;
+		int spell_id = (int)SvIV(ST(1));
+		int duration = 0;
+		VALIDATE_THIS_IS_MOB;
+
+		if (items == 3) {
+			duration = (int)SvIV(ST(2));
+		}
+
+		THIS->ApplySpellBuff(spell_id, duration);
+	}
+	XSRETURN_EMPTY;
+}
+
 #ifdef __cplusplus
 extern "C"
 #endif
@@ -8586,7 +8607,7 @@ XS(boot_Mob) {
 	//add the strcpy stuff to get rid of const warnings....
 
 	XS_VERSION_BOOTCHECK;
-
+	newXSproto(strcpy(buf, "ApplySpellBuff"), XS_Mob_ApplySpellBuff, file, "$$;$");
 	newXSproto(strcpy(buf, "IsClient"), XS_Mob_IsClient, file, "$");
 	newXSproto(strcpy(buf, "IsNPC"), XS_Mob_IsNPC, file, "$");
 	newXSproto(strcpy(buf, "IsBot"), XS_Mob_IsBot, file, "$");

@@ -1910,171 +1910,592 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		}
 		break;
 	}
-	case ServerOP_CZSetEntityVariableByNPCTypeID:
+	case ServerOP_CZDialogueWindow:
 	{
-		CZSetEntVarByNPCTypeID_Struct* CZM = (CZSetEntVarByNPCTypeID_Struct*)pack->pBuffer;
-		NPC* n = entity_list.GetNPCByNPCTypeID(CZM->npctype_id);
-		if (n != 0) {
-			n->SetEntityVariable(CZM->id, CZM->m_var);
-		}
-		break;
-	}
-	case ServerOP_CZSignalNPC:
-	{
-		CZNPCSignal_Struct* CZCN = (CZNPCSignal_Struct*)pack->pBuffer;
-		NPC* n = entity_list.GetNPCByNPCTypeID(CZCN->npctype_id);
-		if (n != 0) {
-			n->SignalNPC(CZCN->data);
-		}
-		break;
-	}
-	case ServerOP_CZSignalClient:
-	{
-		CZClientSignal_Struct* CZCS = (CZClientSignal_Struct*)pack->pBuffer;
-		Client* client = entity_list.GetClientByCharID(CZCS->charid);
-		if (client != 0) {
-			client->Signal(CZCS->data);
-		}
-		break;
-	}
-	case ServerOP_CZSignalGroup:
-	{
-		CZGroupSignal_Struct* CZGS = (CZGroupSignal_Struct*)pack->pBuffer;
-		auto client_list = entity_list.GetClientList();
-		for (auto client : client_list) {
-			if (client.second->GetGroup() && client.second->GetGroup()->GetID() == CZGS->group_id) {
-				client.second->Signal(CZGS->data);
+		CZDialogueWindow_Struct* CZDW = (CZDialogueWindow_Struct*) pack->pBuffer;
+		uint8 update_type = CZDW->update_type;
+		int update_identifier = CZDW->update_identifier;
+		std::string message = CZDW->message;
+		const char* client_name = CZDW->client_name;
+		if (update_type == CZUpdateType_Character) {
+			auto client = entity_list.GetClientByCharID(update_identifier);
+			if (client) {
+				DialogueWindow::Render(client, message);
+			}
+		} else if (update_type == CZUpdateType_Group) {
+			auto client_group = entity_list.GetGroupByID(update_identifier);
+			if (client_group) {
+				for (int member_index = 0; member_index < MAX_GROUP_MEMBERS; member_index++) {
+					if (client_group->members[member_index] && client_group->members[member_index]->IsClient()) {
+						auto group_member = client_group->members[member_index]->CastToClient();
+						DialogueWindow::Render(group_member, message);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Raid) {
+			auto client_raid = entity_list.GetRaidByID(update_identifier);
+			if (client_raid) {
+				for (int member_index = 0; member_index < MAX_RAID_MEMBERS; member_index++) {
+					if (client_raid->members[member_index].member && client_raid->members[member_index].member->IsClient()) {
+						auto raid_member = client_raid->members[member_index].member->CastToClient();
+						DialogueWindow::Render(raid_member, message);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Guild) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GuildID() > 0 && client.second->GuildID() == update_identifier) {
+					DialogueWindow::Render(client.second, message);
+				}
+			}
+		} else if (update_type == CZUpdateType_Expedition) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GetExpedition() && client.second->GetExpedition()->GetID() == update_identifier) {
+					DialogueWindow::Render(client.second, message);
+				}
+			}
+		} else if (update_type == CZUpdateType_ClientName) {
+			auto client = entity_list.GetClientByName(client_name);
+			if (client) {
+				DialogueWindow::Render(client, message);
 			}
 		}
 		break;
 	}
-	case ServerOP_CZSignalRaid:
+	case ServerOP_CZMarquee:
 	{
-		CZRaidSignal_Struct* CZRS = (CZRaidSignal_Struct*)pack->pBuffer;
-		auto client_list = entity_list.GetClientList();
-		for (auto client : client_list) {
-			if (client.second->GetRaid() && client.second->GetRaid()->GetID() == CZRS->raid_id) {
-				client.second->Signal(CZRS->data);
+		CZMarquee_Struct* CZM = (CZMarquee_Struct*) pack->pBuffer;
+		uint8 update_type = CZM->update_type;
+		int update_identifier = CZM->update_identifier;
+		uint32 type = CZM->type;
+		uint32 priority = CZM->priority;
+		uint32 fade_in = CZM->fade_in;
+		uint32 fade_out = CZM->fade_out;
+		uint32 duration = CZM->duration;
+		const char* message = CZM->message;
+		const char* client_name = CZM->client_name;
+		if (update_type == CZUpdateType_Character) {
+			auto client = entity_list.GetClientByCharID(update_identifier);
+			if (client) {
+				client->SendMarqueeMessage(type, priority, fade_in, fade_out, duration, message);
+			}
+		} else if (update_type == CZUpdateType_Group) {
+			auto client_group = entity_list.GetGroupByID(update_identifier);
+			if (client_group) {
+				for (int member_index = 0; member_index < MAX_GROUP_MEMBERS; member_index++) {
+					if (client_group->members[member_index] && client_group->members[member_index]->IsClient()) {
+						auto group_member = client_group->members[member_index]->CastToClient();
+						group_member->SendMarqueeMessage(type, priority, fade_in, fade_out, duration, message);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Raid) {
+			auto client_raid = entity_list.GetRaidByID(update_identifier);
+			if (client_raid) {
+				for (int member_index = 0; member_index < MAX_RAID_MEMBERS; member_index++) {
+					if (client_raid->members[member_index].member && client_raid->members[member_index].member->IsClient()) {
+						auto raid_member = client_raid->members[member_index].member->CastToClient();
+						raid_member->SendMarqueeMessage(type, priority, fade_in, fade_out, duration, message);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Guild) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GuildID() > 0 && client.second->GuildID() == update_identifier) {
+					client.second->SendMarqueeMessage(type, priority, fade_in, fade_out, duration, message);
+				}
+			}
+		} else if (update_type == CZUpdateType_Expedition) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GetExpedition() && client.second->GetExpedition()->GetID() == update_identifier) {
+					client.second->SendMarqueeMessage(type, priority, fade_in, fade_out, duration, message);
+				}
+			}
+		} else if (update_type == CZUpdateType_ClientName) {
+			auto client = entity_list.GetClientByName(client_name);
+			if (client) {
+				client->SendMarqueeMessage(type, priority, fade_in, fade_out, duration, message);
 			}
 		}
 		break;
 	}
-	case ServerOP_CZSignalGuild:
+	case ServerOP_CZMessage:
 	{
-		CZGuildSignal_Struct* CZGS = (CZGuildSignal_Struct*)pack->pBuffer;
-		auto client_list = entity_list.GetClientList();
-		for (auto client : client_list) {
-			if (client.second->GuildID() > 0 && client.second->GuildID() == CZGS->guild_id) {
-				client.second->Signal(CZGS->data);
+		CZMessage_Struct* CZM = (CZMessage_Struct*) pack->pBuffer;
+		uint8 update_type = CZM->update_type;
+		int update_identifier = CZM->update_identifier;
+		uint32 type = CZM->type;
+		const char* message = CZM->message;
+		const char* client_name = CZM->client_name;
+		if (update_type == CZUpdateType_Character) {
+			auto client = entity_list.GetClientByCharID(update_identifier);
+			if (client) {
+				client->Message(type, message);
+			}
+		} else if (update_type == CZUpdateType_Group) {
+			auto client_group = entity_list.GetGroupByID(update_identifier);
+			if (client_group) {
+				for (int member_index = 0; member_index < MAX_GROUP_MEMBERS; member_index++) {
+					if (client_group->members[member_index] && client_group->members[member_index]->IsClient()) {
+						auto group_member = client_group->members[member_index]->CastToClient();
+						group_member->Message(type, message);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Raid) {
+			auto client_raid = entity_list.GetRaidByID(update_identifier);
+			if (client_raid) {
+				for (int member_index = 0; member_index < MAX_RAID_MEMBERS; member_index++) {
+					if (client_raid->members[member_index].member && client_raid->members[member_index].member->IsClient()) {
+						auto raid_member = client_raid->members[member_index].member->CastToClient();
+						raid_member->Message(type, message);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Guild) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GuildID() > 0 && client.second->GuildID() == update_identifier) {
+					client.second->Message(type, message);
+				}
+			}
+		} else if (update_type == CZUpdateType_Expedition) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GetExpedition() && client.second->GetExpedition()->GetID() == update_identifier) {
+					client.second->Message(type, message);
+				}
+			}
+		} else if (update_type == CZUpdateType_ClientName) {
+			auto client = entity_list.GetClientByName(client_name);
+			if (client) {
+				client->Message(type, message);
 			}
 		}
 		break;
 	}
-	case ServerOP_CZSignalClientByName:
+	case ServerOP_CZMove:
 	{
-		CZClientSignalByName_Struct* CZCS = (CZClientSignalByName_Struct*)pack->pBuffer;
-		Client* client = entity_list.GetClientByName(CZCS->Name);
-		if (client != 0) {
-			client->Signal(CZCS->data);
-		}
-		break;
-	}
-	case ServerOP_CZMessagePlayer:
-	{
-		CZMessagePlayer_Struct* CZCS = (CZMessagePlayer_Struct*)pack->pBuffer;
-		Client* client = entity_list.GetClientByName(CZCS->CharName);
-		if (client != 0) {
-			client->Message(CZCS->Type, CZCS->Message);
-		}
-		break;
-	}
-	case ServerOP_CZMessageGroup:
-	{
-		CZMessageGroup_Struct* CZGM = (CZMessageGroup_Struct*)pack->pBuffer;
-		auto client_list = entity_list.GetClientList();
-		for (auto client : client_list) {
-			if (client.second->GetGroup() && client.second->GetGroup()->GetID() == CZGM->GroupID) {
-				client.second->Message(CZGM->Type, CZGM->Message);
+		CZMove_Struct* CZM = (CZMove_Struct*) pack->pBuffer;
+		uint8 update_type = CZM->update_type;
+		uint8 update_subtype = CZM->update_subtype;
+		int update_identifier = CZM->update_identifier;
+		const char* zone_short_name = CZM->zone_short_name;
+		uint16 instance_id = CZM->instance_id;
+		const char* client_name = CZM->client_name;
+		if (update_type == CZUpdateType_Character) {
+			auto client = entity_list.GetClientByCharID(update_identifier);
+			if (client) {
+				switch (update_subtype) {
+					case CZMoveUpdateSubtype_MoveZone:
+						client->MoveZone(zone_short_name);
+						break;
+					case CZMoveUpdateSubtype_MoveZoneInstance:
+						//client->MoveZoneInstance(instance_id);
+						break;
+				}
+			}
+		} else if (update_type == CZUpdateType_Group) {
+			auto client_group = entity_list.GetGroupByID(update_identifier);
+			if (client_group) {
+				for (int member_index = 0; member_index < MAX_GROUP_MEMBERS; member_index++) {
+					if (client_group->members[member_index] && client_group->members[member_index]->IsClient()) {
+						auto group_member = client_group->members[member_index]->CastToClient();
+						switch (update_subtype) {
+							case CZMoveUpdateSubtype_MoveZone:
+								group_member->MoveZone(zone_short_name);
+								break;
+							case CZMoveUpdateSubtype_MoveZoneInstance:
+								//group_member->MoveZoneInstance(instance_id);
+								break;
+						}
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Raid) {
+			auto client_raid = entity_list.GetRaidByID(update_identifier);
+			if (client_raid) {
+				for (int member_index = 0; member_index < MAX_RAID_MEMBERS; member_index++) {
+					if (client_raid->members[member_index].member && client_raid->members[member_index].member->IsClient()) {
+						auto raid_member = client_raid->members[member_index].member->CastToClient();
+						switch (update_subtype) {
+							case CZMoveUpdateSubtype_MoveZone:
+								raid_member->MoveZone(zone_short_name);
+								break;
+							case CZMoveUpdateSubtype_MoveZoneInstance:
+								//raid_member->MoveZoneInstance(instance_id);
+								break;
+						}
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Guild) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GuildID() > 0 && client.second->GuildID() == update_identifier) {
+					switch (update_subtype) {
+						case CZMoveUpdateSubtype_MoveZone:
+							client.second->MoveZone(zone_short_name);
+							break;
+						case CZMoveUpdateSubtype_MoveZoneInstance:
+							//client.second->MoveZoneInstance(instance_id);
+							break;
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Expedition) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GetExpedition() && client.second->GetExpedition()->GetID() == update_identifier) {
+					switch (update_subtype) {
+						case CZMoveUpdateSubtype_MoveZone:
+							client.second->MoveZone(zone_short_name);
+							break;
+						case CZMoveUpdateSubtype_MoveZoneInstance:
+							//client.second->MoveZoneInstance(instance_id);
+							break;
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_ClientName) {
+			auto client = entity_list.GetClientByName(client_name);
+			if (client) {
+				switch (update_subtype) {
+					case CZMoveUpdateSubtype_MoveZone:
+						client->MoveZone(zone_short_name);
+						break;
+					case CZMoveUpdateSubtype_MoveZoneInstance:
+						//client->MoveZoneInstance(instance_id);
+						break;
+				}
 			}
 		}
 		break;
 	}
-	case ServerOP_CZMessageRaid:
+	case ServerOP_CZSetEntityVariable:
 	{
-		CZMessageRaid_Struct* CZRM = (CZMessageRaid_Struct*)pack->pBuffer;
-		auto client_list = entity_list.GetClientList();
-		for (auto client : client_list) {
-			if (client.second->GetRaid() && client.second->GetRaid()->GetID() == CZRM->RaidID) {
-				client.second->Message(CZRM->Type, CZRM->Message);
+		CZSetEntityVariable_Struct* CZSEV = (CZSetEntityVariable_Struct*) pack->pBuffer;
+		uint8 update_type = CZSEV->update_type;
+		int update_identifier = CZSEV->update_identifier;
+		const char* variable_name = CZSEV->variable_name;
+		const char* variable_value = CZSEV->variable_value;
+		const char* client_name = CZSEV->client_name;
+		if (update_type == CZUpdateType_Character) {
+			auto client = entity_list.GetClientByCharID(update_identifier);
+			if (client) {
+				client->SetEntityVariable(variable_name, variable_value);
+			}
+		} else if (update_type == CZUpdateType_Group) {
+			auto client_group = entity_list.GetGroupByID(update_identifier);
+			if (client_group) {
+				for (int member_index = 0; member_index < MAX_GROUP_MEMBERS; member_index++) {
+					if (client_group->members[member_index] && client_group->members[member_index]->IsClient()) {
+						auto group_member = client_group->members[member_index]->CastToClient();
+						group_member->SetEntityVariable(variable_name, variable_value);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Raid) {
+			auto client_raid = entity_list.GetRaidByID(update_identifier);
+			if (client_raid) {
+				for (int member_index = 0; member_index < MAX_RAID_MEMBERS; member_index++) {
+					if (client_raid->members[member_index].member && client_raid->members[member_index].member->IsClient()) {
+						auto raid_member = client_raid->members[member_index].member->CastToClient();
+						raid_member->SetEntityVariable(variable_name, variable_value);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Guild) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GuildID() > 0 && client.second->GuildID() == update_identifier) {
+					client.second->SetEntityVariable(variable_name, variable_value);
+				}
+			}
+		} else if (update_type == CZUpdateType_Expedition) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GetExpedition() && client.second->GetExpedition()->GetID() == update_identifier) {
+					client.second->SetEntityVariable(variable_name, variable_value);
+				}
+			}
+		} else if (update_type == CZUpdateType_ClientName) {
+			auto client = entity_list.GetClientByName(client_name);
+			if (client) {
+				client->SetEntityVariable(variable_name, variable_value);
+			}
+		} else if (update_type == CZUpdateType_NPC) {
+			auto npc = entity_list.GetNPCByNPCTypeID(update_identifier);
+			if (npc) {
+				npc->SetEntityVariable(variable_name, variable_value);
 			}
 		}
 		break;
 	}
-	case ServerOP_CZMessageGuild:
+	case ServerOP_CZSignal:
 	{
-		CZMessageGuild_Struct* CZGM = (CZMessageGuild_Struct*)pack->pBuffer;
-		auto client_list = entity_list.GetClientList();
-		for (auto client : client_list) {
-			if (client.second->GuildID() > 0 && client.second->GuildID() == CZGM->GuildID) {
-				client.second->Message(CZGM->Type, CZGM->Message);
+		CZSignal_Struct* CZS = (CZSignal_Struct*) pack->pBuffer;
+		uint8 update_type = CZS->update_type;
+		int update_identifier = CZS->update_identifier;
+		uint32 signal = CZS->signal;
+		const char* client_name = CZS->client_name;
+		if (update_type == CZUpdateType_Character) {
+			auto client = entity_list.GetClientByCharID(update_identifier);
+			if (client) {
+				client->Signal(signal);
+			}
+		} else if (update_type == CZUpdateType_Group) {
+			auto client_group = entity_list.GetGroupByID(update_identifier);
+			if (client_group) {
+				for (int member_index = 0; member_index < MAX_GROUP_MEMBERS; member_index++) {
+					if (client_group->members[member_index] && client_group->members[member_index]->IsClient()) {
+						auto group_member = client_group->members[member_index]->CastToClient();
+						group_member->Signal(signal);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Raid) {
+			auto client_raid = entity_list.GetRaidByID(update_identifier);
+			if (client_raid) {
+				for (int member_index = 0; member_index < MAX_RAID_MEMBERS; member_index++) {
+					if (client_raid->members[member_index].member && client_raid->members[member_index].member->IsClient()) {
+						auto raid_member = client_raid->members[member_index].member->CastToClient();
+						raid_member->Signal(signal);
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Guild) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GuildID() > 0 && client.second->GuildID() == update_identifier) {
+					client.second->Signal(signal);
+				}
+			}
+		} else if (update_type == CZUpdateType_Expedition) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GetExpedition() && client.second->GetExpedition()->GetID() == update_identifier) {
+					client.second->Signal(signal);
+				}
+			}
+		} else if (update_type == CZUpdateType_ClientName) {
+			auto client = entity_list.GetClientByName(client_name);
+			if (client) {
+				client->Signal(signal);
+			}
+		} else if (update_type = CZUpdateType_NPC) {
+			auto npc = entity_list.GetNPCByNPCTypeID(update_identifier);
+			if (npc) {
+				npc->SignalNPC(signal);
 			}
 		}
 		break;
 	}
-	case ServerOP_CZSetEntityVariableByClientName:
+	case ServerOP_CZSpell:
 	{
-		CZSetEntVarByClientName_Struct* CZCS = (CZSetEntVarByClientName_Struct*)pack->pBuffer;
-		Client* client = entity_list.GetClientByName(CZCS->CharName);
-		if (client != 0) {
-			client->SetEntityVariable(CZCS->id, CZCS->m_var);
-		}
-		break;
-	}
-	case ServerOP_CZSetEntityVariableByGroupID:
-	{
-		CZSetEntVarByGroupID_Struct* CZCS = (CZSetEntVarByGroupID_Struct*)pack->pBuffer;
-		auto client_list = entity_list.GetClientList();
-		for (auto client : client_list) {
-			if (client.second->GetGroup() && client.second->GetGroup()->GetID() == CZCS->group_id) {
-				client.second->SetEntityVariable(CZCS->id, CZCS->m_var);
+		CZSpell_Struct* CZS = (CZSpell_Struct*) pack->pBuffer;
+		uint8 update_type = CZS->update_type;
+		uint8 update_subtype = CZS->update_subtype;
+		int update_identifier = CZS->update_identifier;
+		uint32 spell_id = CZS->spell_id;
+		const char* client_name = CZS->client_name;
+		if (update_type == CZUpdateType_Character) {
+			auto client = entity_list.GetClientByCharID(update_identifier);
+			if (client) {
+				switch (update_subtype) {
+					case CZSpellUpdateSubtype_Cast:
+						client->ApplySpellBuff(spell_id);
+						break;
+					case CZSpellUpdateSubtype_Remove:
+						client->BuffFadeBySpellID(spell_id);
+						break;
+				}
 			}
-		}
-		break;
-	}
-	case ServerOP_CZSetEntityVariableByRaidID:
-	{
-		CZSetEntVarByRaidID_Struct* CZCS = (CZSetEntVarByRaidID_Struct*)pack->pBuffer;
-		auto client_list = entity_list.GetClientList();
-		for (auto client : client_list) {
-			if (client.second->GetRaid() && client.second->GetRaid()->GetID() == CZCS->raid_id) {
-				client.second->SetEntityVariable(CZCS->id, CZCS->m_var);
+		} else if (update_type == CZUpdateType_Group) {
+			auto client_group = entity_list.GetGroupByID(update_identifier);
+			if (client_group) {
+				for (int member_index = 0; member_index < MAX_GROUP_MEMBERS; member_index++) {
+					if (client_group->members[member_index] && client_group->members[member_index]->IsClient()) {
+						auto group_member = client_group->members[member_index]->CastToClient();
+						switch (update_subtype) {
+							case CZSpellUpdateSubtype_Cast:
+								group_member->ApplySpellBuff(spell_id);
+								break;
+							case CZSpellUpdateSubtype_Remove:
+								group_member->BuffFadeBySpellID(spell_id);
+								break;
+						}
+					}
+				}
 			}
-		}
-		break;
-	}
-	case ServerOP_CZSetEntityVariableByGuildID:
-	{
-		CZSetEntVarByGuildID_Struct* CZCS = (CZSetEntVarByGuildID_Struct*)pack->pBuffer;
-		auto client_list = entity_list.GetClientList();
-		for (auto client : client_list) {
-			if (client.second->GuildID() > 0 && client.second->GuildID() == CZCS->guild_id) {
-				client.second->SetEntityVariable(CZCS->id, CZCS->m_var);
+		} else if (update_type == CZUpdateType_Raid) {
+			auto client_raid = entity_list.GetRaidByID(update_identifier);
+			if (client_raid) {
+				for (int member_index = 0; member_index < MAX_RAID_MEMBERS; member_index++) {
+					if (client_raid->members[member_index].member && client_raid->members[member_index].member->IsClient()) {
+						auto raid_member = client_raid->members[member_index].member->CastToClient();
+						switch (update_subtype) {
+							case CZSpellUpdateSubtype_Cast:
+								raid_member->ApplySpellBuff(spell_id);
+								break;
+							case CZSpellUpdateSubtype_Remove:
+								raid_member->BuffFadeBySpellID(spell_id);
+								break;
+						}
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Guild) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GuildID() > 0 && client.second->GuildID() == update_identifier) {
+					switch (update_subtype) {
+						case CZSpellUpdateSubtype_Cast:
+							client.second->ApplySpellBuff(spell_id);
+							break;
+						case CZSpellUpdateSubtype_Remove:
+							client.second->BuffFadeBySpellID(spell_id);
+							break;
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_Expedition) {
+			for (auto &client: entity_list.GetClientList()) {
+				if (client.second->GetExpedition() && client.second->GetExpedition()->GetID() == update_identifier) {
+					switch (update_subtype) {
+						case CZSpellUpdateSubtype_Cast:
+							client.second->ApplySpellBuff(spell_id);
+							break;
+						case CZSpellUpdateSubtype_Remove:
+							client.second->BuffFadeBySpellID(spell_id);
+							break;
+					}
+				}
+			}
+		} else if (update_type == CZUpdateType_ClientName) {
+			auto client = entity_list.GetClientByName(client_name);
+			if (client) {
+				switch (update_subtype) {
+					case CZSpellUpdateSubtype_Cast:
+						client->ApplySpellBuff(spell_id);
+						break;
+					case CZSpellUpdateSubtype_Remove:
+						client->BuffFadeBySpellID(spell_id);
+						break;
+				}
 			}
 		}
 		break;
 	}
 	case ServerOP_WWMarquee:
 	{
-		WWMarquee_Struct* WWMS = (WWMarquee_Struct*)pack->pBuffer;
-		std::list<Client*> client_list;
-		entity_list.GetClientList(client_list);
-		auto iter = client_list.begin();
-		std::string Message = WWMS->Message;
-		while (iter != client_list.end()) {
-			Client* client = (*iter);
-			client->SendMarqueeMessage(WWMS->Type, WWMS->Priority, WWMS->FadeIn, WWMS->FadeOut, WWMS->Duration, Message);
-			iter++;
+		WWMarquee_Struct* WWM = (WWMarquee_Struct*) pack->pBuffer;
+		uint32 type = WWM->type;
+		uint32 priority = WWM->priority;
+		uint32 fade_in = WWM->fade_in;
+		uint32 fade_out = WWM->fade_out;
+		uint32 duration = WWM->duration;
+		const char* message = WWM->message;
+		uint8 min_status = WWM->min_status;
+		uint8 max_status = WWM->max_status;
+		for (auto &client : entity_list.GetClientList()) {
+			if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
+				client.second->SendMarqueeMessage(type, priority, fade_in, fade_out, duration, message);
+			}
 		}
+		break;
+	}
+	case ServerOP_WWMessage:
+	{
+		WWMessage_Struct* WWM = (WWMessage_Struct*) pack->pBuffer;
+		uint32 type = WWM->type;
+		const char* message = WWM->message;
+		uint8 min_status = WWM->min_status;
+		uint8 max_status = WWM->max_status;
+		for (auto &client : entity_list.GetClientList()) {
+			if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
+				client.second->Message(type, message);
+			}
+		}
+		break;
+	}
+	case ServerOP_WWMove:
+	{
+		WWMove_Struct* WWM = (WWMove_Struct*) pack->pBuffer;
+		uint8 update_type = WWM->update_type;
+		uint16 instance_id = WWM->instance_id;
+		const char* zone_short_name = WWM->zone_short_name;
+		uint8 min_status = WWM->min_status;
+		uint8 max_status = WWM->max_status;
+		for (auto &client : entity_list.GetClientList()) {
+			switch (update_type) {
+				case WWMoveUpdateType_MoveZone:
+					if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
+						client.second->MoveZone(zone_short_name);
+					}
+					break;
+				case WWMoveUpdateType_MoveZoneInstance:
+					if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
+						client.second->MoveZoneInstance(instance_id);
+					}
+					break;
+			}
+		}
+		break;
+	}
+	case ServerOP_WWSetEntityVariable:
+	{
+		WWSetEntityVariable_Struct* WWSEV = (WWSetEntityVariable_Struct*) pack->pBuffer;
+		uint8 update_type = WWSEV->update_type;
+		const char* variable_name = WWSEV->variable_name;
+		const char* variable_value = WWSEV->variable_value;
+		uint8 min_status = WWSEV->min_status;
+		uint8 max_status = WWSEV->max_status;
+		if (update_type == WWSetEntityVariableUpdateType_Character) {
+			for (auto &client : entity_list.GetClientList()) {
+				if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
+					client.second->SetEntityVariable(variable_name, variable_value);
+				}
+			}
+		} else if (update_type == WWSetEntityVariableUpdateType_NPC) {
+			for (auto &npc : entity_list.GetNPCList()) {
+				npc.second->SetEntityVariable(variable_name, variable_value);
+			}
+		}
+		break;
+	}
+	case ServerOP_WWSignal:
+	{
+		WWSignal_Struct* WWS = (WWSignal_Struct*) pack->pBuffer;
+		uint8 update_type = WWS->update_type;
+		uint32 signal = WWS->signal;
+		uint8 min_status = WWS->min_status;
+		uint8 max_status = WWS->max_status;
+		if (update_type == WWSignalUpdateType_Character) {
+			for (auto &client : entity_list.GetClientList()) {
+				if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
+					client.second->Signal(signal);
+				}
+			}
+		} else if (update_type == WWSignalUpdateType_NPC) {
+			for (auto &npc : entity_list.GetNPCList()) {
+				npc.second->SignalNPC(signal);
+			}
+		}
+		break;
+	}
+	case ServerOP_WWSpell:
+	{
+		WWSpell_Struct* WWS = (WWSpell_Struct*) pack->pBuffer;
+		uint8 update_type = WWS->update_type;
+		uint32 spell_id = WWS->spell_id;
+		uint8 min_status = WWS->min_status;
+		uint8 max_status = WWS->max_status;
+		if (update_type == WWSpellUpdateType_Cast) {
+			for (auto &client : entity_list.GetClientList()) {
+				if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
+					client.second->ApplySpellBuff(spell_id);
+				}
+			}
+		} else if (update_type == WWSpellUpdateType_Remove) {
+			for (auto &client : entity_list.GetClientList()) {
+				if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
+					client.second->BuffFadeBySpellID(spell_id);
+				}
+			}
+		}
+		break;
 	}
 
 	case ServerOP_ReloadWorld:
@@ -2144,48 +2565,15 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		}
 		break;
 	}
-    case ServerOP_CZClientMessage: {
-        auto buf = reinterpret_cast<ServerCZClientMessage_Struct *>(pack->pBuffer);
-        Client *client = entity_list.GetClientByName(buf->character_name);
-        if (client) {
-            client->Message(buf->chat_type, buf->message);
-        }
-        break;
-    }
-    case ServerOP_CZClientMessageString: {
-        auto buf = reinterpret_cast<ServerCZClientMessageString_Struct *>(pack->pBuffer);
-        Client *client = entity_list.GetClientByName(buf->character_name);
-        if (client) {
-            client->MessageString(buf);
-        }
-        break;
-    }
-        case ServerOP_ExpeditionCreate:
-        case ServerOP_ExpeditionDeleted:
-        case ServerOP_ExpeditionLeaderChanged:
-        case ServerOP_ExpeditionLockout:
-        case ServerOP_ExpeditionLockState:
-        case ServerOP_ExpeditionMemberChange:
-        case ServerOP_ExpeditionMemberSwap:
-        case ServerOP_ExpeditionMemberStatus:
-        case ServerOP_ExpeditionReplayOnJoin:
-        case ServerOP_ExpeditionGetOnlineMembers:
-        case ServerOP_ExpeditionDzAddPlayer:
-        case ServerOP_ExpeditionDzMakeLeader:
-        case ServerOP_ExpeditionDzCompass:
-        case ServerOP_ExpeditionDzSafeReturn:
-        case ServerOP_ExpeditionDzZoneIn:
-        case ServerOP_ExpeditionRemoveCharLockouts:
-        {
-            Expedition::HandleWorldMessage(pack);
-            break;
-        }
-        case ServerOP_DzCharacterChange:
-        case ServerOP_DzRemoveAllCharacters:
-        {
-            DynamicZone::HandleWorldMessage(pack);
-            break;
-        }
+	case ServerOP_CZClientMessageString:
+	{
+		auto buf = reinterpret_cast<CZClientMessageString_Struct*>(pack->pBuffer);
+		Client* client = entity_list.GetClientByName(buf->client_name);
+		if (client) {
+			client->MessageString(buf);
+		}
+		break;
+	}
 	case ServerOP_AntiplugZoneNotification:
 	{
 		AntiplugZoneNotification_Struct* ap = (AntiplugZoneNotification_Struct*)pack->pBuffer;
