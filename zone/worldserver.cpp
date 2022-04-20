@@ -2375,7 +2375,7 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 					break;
 				case WWMoveUpdateType_MoveZoneInstance:
 					if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
-						client.second->MoveZoneInstance(instance_id);
+						//client.second->MoveZoneInstance(instance_id);
 					}
 					break;
 			}
