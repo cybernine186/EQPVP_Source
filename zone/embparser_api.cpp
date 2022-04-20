@@ -5201,27 +5201,6 @@ XS(XS__worldwidecastspell) {
 	XSRETURN_EMPTY;
 }
 
-XS(XS__worldwidedialoguewindow);
-XS(XS__worldwidedialoguewindow) {
-	dXSARGS;
-	if (items < 1 || items > 3)
-		Perl_croak(aTHX_ "Usage: quest::worldwidedialoguewindow(string message, [uint8 min_status = 0, uint8 max_status = 0])");
-	{
-		const char* message = (const char*) SvPV_nolen(ST(0));
-		uint8 min_status = AccountStatus::Player;
-		uint8 max_status = AccountStatus::Player;
-		if (items == 2)
-			min_status = (uint8)SvUV(ST(1));
-
-		if (items == 3)
-			max_status = (uint8)SvUV(ST(2));
-
-		quest_manager.WorldWideDialogueWindow(message, min_status, max_status);
-	}
-	XSRETURN_EMPTY;
-}
-
-
 XS(XS__worldwidemarquee);
 XS(XS__worldwidemarquee) {
 	dXSARGS;
