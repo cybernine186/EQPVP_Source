@@ -7324,7 +7324,7 @@ void Mob::ApplySpellBuff(int32 spell_id, int32 duration)
 	if (!IsValidSpell(spell_id)) {
 		return;
 	}
-	if (!spells[spell_id].buff_duration) {
+	if (!spells[spell_id].buffduration) {
 		return;
 	}
 	
