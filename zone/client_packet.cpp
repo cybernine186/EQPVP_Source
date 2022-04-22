@@ -3984,10 +3984,14 @@ void Client::Handle_OP_BoardBoat(const EQApplicationPacket *app)
 	boatname[63] = '\0';
 
 	Mob* boat = entity_list.GetMob(boatname);
-	if (!boat || !boat->IsControllableBoat()) {
+	if (!boat || !boat->IsBoat())
 		return;
-	}
-	controlling_boat_id = boat->GetID();	// set the client's BoatID to show that it's on this boat
+	
+	if (boat->IsControllableBoat())
+		controlling_boat = true;
+
+	boat_entity_id = boat->GetID();
+	boat_type_id = boat->GetNPCTypeID();
 
 	Message(0, "Board boat: %s", boatname);
 
@@ -4572,12 +4576,17 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 	PlayerPositionUpdateClient_Struct *ppu = (PlayerPositionUpdateClient_Struct *) app->pBuffer;
 
 	/* Boat handling */
-	if (ppu->spawn_id != GetID()) {
+	if (ppu->spawn_id != GetID())
+	{
 		/* If player is controlling boat */
-		if (ppu->spawn_id && ppu->spawn_id == controlling_boat_id) {
-			Mob *boat = entity_list.GetMob(controlling_boat_id);
-			if (boat == 0) {
-				controlling_boat_id = 0;
+		if (ppu->spawn_id && ppu->spawn_id == boat_entity_id && IsControllingBoat())
+		{
+			Mob *boat = entity_list.GetMob(boat_entity_id);
+			if (boat == 0)
+			{
+				controlling_boat = false;
+				boat_entity_id = 0;
+				boat_type_id = 0;
 				return;
 			}
 
@@ -9376,14 +9385,20 @@ void Client::Handle_OP_LeaveAdventure(const EQApplicationPacket *app)
 
 void Client::Handle_OP_LeaveBoat(const EQApplicationPacket *app)
 {
-	Mob* boat = entity_list.GetMob(this->controlling_boat_id);	// find the mob corresponding to the boat id
-	if (boat) {
+	if (!boat_entity_id)
+		return;
+
+	Mob* boat = entity_list.GetMob(this->boat_entity_id);	// find the mob corresponding to the boat id
+	if (boat)
+	{
 		if ((boat->GetTarget() == this) && boat->GetHateAmount(this) == 0) { // if the client somehow left while still controlling the boat (and the boat isn't attacking them)
 			boat->SetTarget(nullptr); // fix it to stop later problems
 		}
 	}
 
-	this->controlling_boat_id = 0;
+	controlling_boat = false;
+	boat_entity_id = 0;
+	boat_type_id = 0;
 
 	return;
 }

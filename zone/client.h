@@ -1209,7 +1209,9 @@ public:
 	void Signal(uint32 data);
 	Mob *GetBindSightTarget() { return bind_sight_target; }
 	void SetBindSightTarget(Mob *n) { bind_sight_target = n; }
-	const uint16 GetBoatID() const { return controlling_boat_id; }
+	bool IsControllingBoat() { return controlling_boat; };
+	const uint16 GetBoatID() const { return boat_entity_id; }
+	const uint16 GetBoatNPCTypeID() const { return boat_type_id; }
 	void SendRewards();
 	bool TryReward(uint32 claim_id);
 	QGlobalCache *GetQGlobals() { return qGlobals; }
@@ -1560,7 +1562,9 @@ private:
 	uint32 weight;
 	bool berserk;
 	bool dead;
-	uint16 controlling_boat_id;
+	bool controlling_boat;
+	uint16 boat_type_id;
+	uint16 boat_entity_id;
 	uint16 controlled_mob_id;
 	uint16 TrackingID;
 	std::list<uint16> CustomerID;

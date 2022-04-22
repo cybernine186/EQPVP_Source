@@ -296,7 +296,9 @@ first_client_update(true)
 	memset(&m_epp, 0, sizeof(m_epp));
 	PendingTranslocate = false;
 	PendingSacrifice = false;
-	controlling_boat_id = 0;
+	controlling_boat = false;
+	boat_entity_id = 0;
+	boat_type_id = 0;
 	controlled_mob_id = 0;
 
 	if (!RuleB(Character, PerCharacterQglobalMaxLevel) && !RuleB(Character, PerCharacterBucketMaxLevel)) {
@@ -740,7 +742,9 @@ Client::Client()
 	memset(&m_epp, 0, sizeof(m_epp));
 	PendingTranslocate = false;
 	PendingSacrifice = false;
-	controlling_boat_id = 0;
+	controlling_boat = false;
+	boat_entity_id = 0;
+	boat_type_id = 0;
 	controlled_mob_id = 0;
 
 	if (!RuleB(Character, PerCharacterQglobalMaxLevel) && !RuleB(Character, PerCharacterBucketMaxLevel)) {
@@ -9867,8 +9871,12 @@ bool Client::CanPvP(Client *c) {
 	if(GetPVP() == false || c->GetPVP() == false)
 		return false;
 
+	// Can't PVP while ridding on a passenger boat but not a controllable boat
+	if ((GetBoatID() >= 1 || c->GetBoatID() >= 1) && (!IsControllingBoat() || !c->IsControllingBoat()))
+		return false;
+
 	// Shadowrest and Bazaar and Misfits no PvP period
-	if (zone->GetZoneID() == 187 || zone->GetZoneID() == 151 || zone->GetZoneID() == 420)
+	if (zone->GetZoneID() == Zones::SHADOWREST || zone->GetZoneID() == Zones::BAZAAR || zone->GetZoneID() == Zones::MISFITS)
 		return false;
 
 	Log(Logs::General, Logs::Debug, "CanPVP ZoneID: %d", zone->GetZoneID());
