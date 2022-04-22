@@ -424,6 +424,8 @@ public:
 	int GetBodyType();
 	int GetOrigBodyType();
 	void CheckNumHitsRemaining(int type, int32 buff_slot, uint16 spell_id);
+	void ApplySpellBuff(int spell_id);
+	void ApplySpellBuff(int spell_id, int duration);
 };
 
 #endif

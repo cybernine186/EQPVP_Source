@@ -1182,7 +1182,6 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		adventure_manager.IncrementAssassinationCount(*((uint16*)pack->pBuffer));
 		break;
 	}
-
 	case ServerOP_AdventureZoneData:
 	{
 		adventure_manager.GetZoneData(*((uint16*)pack->pBuffer));
@@ -1241,22 +1240,23 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		QSLink.SendPacket(pack);
 		break;
 	}
-	case ServerOP_CZSignalClientByName:
-	case ServerOP_CZMessagePlayer:
-	case ServerOP_CZMessageGroup:
-	case ServerOP_CZMessageRaid:
-	case ServerOP_CZMessageGuild:
-	case ServerOP_CZSignalNPC:
-	case ServerOP_CZSetEntityVariableByNPCTypeID:
-	case ServerOP_CZSignalClient:
-	case ServerOP_CZSignalGroup:
-	case ServerOP_CZSignalRaid:
-	case ServerOP_CZSignalGuild:
-	case ServerOP_CZSetEntityVariableByClientName:
-	case ServerOP_CZSetEntityVariableByGroupID:
-	case ServerOP_CZSetEntityVariableByRaidID:
-	case ServerOP_CZSetEntityVariableByGuildID:
+	case ServerOP_CZDialogueWindow:
+	case ServerOP_CZLDoNUpdate:
+	case ServerOP_CZMarquee:
+	case ServerOP_CZMessage:
+	case ServerOP_CZMove:
+	case ServerOP_CZSetEntityVariable:
+	case ServerOP_CZSignal:
+	case ServerOP_CZSpell:
+	case ServerOP_CZTaskUpdate:
+	case ServerOP_WWLDoNUpdate:
 	case ServerOP_WWMarquee:
+	case ServerOP_WWMessage:
+	case ServerOP_WWMove:
+	case ServerOP_WWSetEntityVariable:
+	case ServerOP_WWSignal:
+	case ServerOP_WWSpell:
+	case ServerOP_WWTaskUpdate:
 	case ServerOP_DepopAllPlayersCorpses:
 	case ServerOP_DepopPlayerCorpse:
 	case ServerOP_ReloadTitles:
@@ -1295,19 +1295,12 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		cle->ProcessTellQueue();
 		break;
 	}
-
-    case ServerOP_CZClientMessage: {
-        auto buf = reinterpret_cast<ServerCZClientMessage_Struct *>(pack->pBuffer);
-        client_list.SendPacket(buf->character_name, pack);
-        break;
-    }
-
-    case ServerOP_CZClientMessageString: {
-       auto buf = reinterpret_cast<ServerCZClientMessageString_Struct *>(pack->pBuffer);
-       client_list.SendPacket(buf->character_name, pack);
-       break;
-    }
-
+	case ServerOP_CZClientMessageString:
+	{
+		auto buf = reinterpret_cast<CZClientMessageString_Struct*>(pack->pBuffer);
+		client_list.SendPacket(buf->client_name, pack);
+		break;
+	}
         case ServerOP_ExpeditionCreate:
         case ServerOP_ExpeditionDeleted:
         case ServerOP_ExpeditionLeaderChanged:

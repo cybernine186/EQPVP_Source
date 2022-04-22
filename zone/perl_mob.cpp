@@ -8586,7 +8586,6 @@ XS(boot_Mob) {
 	//add the strcpy stuff to get rid of const warnings....
 
 	XS_VERSION_BOOTCHECK;
-
 	newXSproto(strcpy(buf, "IsClient"), XS_Mob_IsClient, file, "$");
 	newXSproto(strcpy(buf, "IsNPC"), XS_Mob_IsNPC, file, "$");
 	newXSproto(strcpy(buf, "IsBot"), XS_Mob_IsBot, file, "$");
