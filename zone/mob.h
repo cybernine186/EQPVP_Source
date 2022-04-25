@@ -174,6 +174,7 @@ public:
 	std::unordered_map<uint16, Mob *> close_mobs;
 	Timer mob_scan_close;
 	Timer mob_check_moving_timer;
+	Timer mob_delay_aggro_timer;
 
 	//Somewhat sorted: needs documenting!
 	

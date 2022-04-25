@@ -64,21 +64,24 @@ void HateList::WipeHateList(bool npc_only)
 	while (iterator != list.end())
 	{
 		Mob* m = (*iterator)->entity_on_hatelist;
-					if (m && (m->IsClient() || (m->IsPet() && m->GetOwner()->IsClient())) && npc_only)
+		if (m && (m->IsClient() || (m->IsPet() && m->GetOwner()->IsClient())) && npc_only)
+		{
 			iterator++;
+		}
 		else {
 			if (m)
 			{
 				parse->EventNPC(EVENT_HATE_LIST, hate_owner->CastToNPC(), m, "0", 0);
-				if (m->IsClient()) {
+				if (m->IsClient())
+				{
 					m->CastToClient()->DecrementAggroCount();
 					if(RuleB(Character, EnableXTargetting))
 						m->CastToClient()->RemoveXTarget(hate_owner, true);
 				}
-			delete (*iterator);
-			iterator = list.erase(iterator);
-	}
-}
+			}
+		delete (*iterator);
+		iterator = list.erase(iterator);
+		}
 	}
 }
 
@@ -269,7 +272,7 @@ void HateList::DoFactionHits(int32 npc_faction_level_id) {
 	}
 }
 
-int HateList::GetSummonedPetCountOnHateList(Mob *hater) {
+int HateList::GetSummonedPetCountOnHateList() {
 
 	//Function to get number of 'Summoned' pets on a targets hate list to allow calculations for certian spell effects.
 	//Unclear from description that pets are required to be 'summoned body type'. Will not require at this time.
@@ -648,52 +651,90 @@ bool HateList::IsHateListEmpty() {
 
 void HateList::PrintHateListToClient(Client *c)
 {
-	auto iterator = list.begin();
-	while (iterator != list.end())
-	{
-		struct_HateList *e = (*iterator);
-		c->Message(Chat::White, "- name: %s, damage: %d, hate: %d",
-			(e->entity_on_hatelist && e->entity_on_hatelist->GetName()) ? e->entity_on_hatelist->GetName() : "(null)",
-			e->hatelist_damage, e->stored_hate_amount);
+	if (list.size()) {
+		c->Message(
+			Chat::White,
+			fmt::format(
+				"Displaying hate list for {} ({}).",
+				hate_owner->GetCleanName(),
+				hate_owner->GetID()
+			).c_str()
+		);
 
-		++iterator;
+		auto entity_number = 1;
+		for (const auto& hate_entity : list) {
+			if (hate_entity->entity_on_hatelist) {
+				c->Message(
+					Chat::White,
+					fmt::format(
+						"Hate Entity {} | Name: {} ({}) Damage: {} Hate: {}",
+						entity_number,
+						hate_entity->entity_on_hatelist->GetName(),
+						hate_entity->entity_on_hatelist->GetID(),
+						hate_entity->hatelist_damage,
+						hate_entity->stored_hate_amount
+					).c_str()
+				);
+			} else {
+				c->Message(
+					Chat::White,
+					fmt::format(
+						"Hate Entity {} | Damage: {} Hate: {}",
+						entity_number,
+						hate_entity->hatelist_damage,
+						hate_entity->stored_hate_amount
+					).c_str()
+				);
+			}
+
+			entity_number++;
+		}
+	} else {
+		c->Message(
+			Chat::White,
+			fmt::format(
+				"{} ({}) has nothing on its hatelist.",
+				hate_owner->GetCleanName(),
+				hate_owner->GetID()
+			).c_str()
+		);
 	}
 }
 
-int HateList::AreaRampage(Mob *caster, Mob *target, int count, ExtraAttackOptions *opts) {
-    if (!target || !caster)
-        return 0;
+int HateList::AreaRampage(Mob *caster, Mob *target, int count, ExtraAttackOptions *opts)
+{
+	if (!target || !caster)
+		return 0;
 
-    // tank will be hit ONLY if they are the only target on the hate list
-    // if there is anyone else on the hate list, the tank will not be hit, even if those others aren't hit either
-    if (list.size() == 1) {
-        caster->ProcessAttackRounds(target, opts);
-        return 1;
-    }
+	// tank will be hit ONLY if they are the only target on the hate list
+	// if there is anyone else on the hate list, the tank will not be hit, even if those others aren't hit either
+	if (list.size() == 1) {
+		caster->ProcessAttackRounds(target, opts);
+		return 1;
+	}
 
-    int hit_count = 0;
-    // This should prevent crashes if something dies (or mainly more than 1 thing goes away)
-    // This is a temp solution until the hate lists can be rewritten to not have that issue
-    std::vector<uint16> id_list;
-    for (auto &h : list) {
-        if (h->entity_on_hatelist && h->entity_on_hatelist != caster && h->entity_on_hatelist != target &&
-            caster->CombatRange(h->entity_on_hatelist, 1.0, true)) {
-            id_list.push_back(h->entity_on_hatelist->GetID());
-        }
-        if (count != -1 && id_list.size() > count) {
-            break;
-        }
-    }
+	int hit_count = 0;
+	// This should prevent crashes if something dies (or mainly more than 1 thing goes away)
+	// This is a temp solution until the hate lists can be rewritten to not have that issue
+	std::vector<uint16> id_list;
+	for (auto &h : list) {
+		if (h->entity_on_hatelist && h->entity_on_hatelist != caster && h->entity_on_hatelist != target &&
+			caster->CombatRange(h->entity_on_hatelist, 1.0, true)) {
+			id_list.push_back(h->entity_on_hatelist->GetID());
+		}
+		if (count != -1 && id_list.size() > count) {
+			break;
+		}
+	}
 
-    for (auto &id : id_list) {
-        auto mob = entity_list.GetMobID(id);
-        if (mob) {
-            ++hit_count;
-            caster->ProcessAttackRounds(mob, opts);
-        }
-    }
-
-    return hit_count;
+	for (auto &id : id_list) {
+		auto mob = entity_list.GetMobID(id);
+		if (mob) {
+			++hit_count;
+			caster->ProcessAttackRounds(mob, opts);
+		}
+	}
+	return hit_count;
 }
 
 void HateList::SpellCast(Mob *caster, uint32 spell_id, float range, Mob* ae_center)

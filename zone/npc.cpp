@@ -803,18 +803,25 @@ bool NPC::Process()
 		return false;
 	}
 	
-	if (IsStunned() && stunned_timer.Check()) {
+	if (IsStunned() && stunned_timer.Check())
+	{
 		Mob::UnStun();
 		this->spun_timer.Disable();
 	}
 
 	SpellProcess();
 
-	if (mob_scan_close.Check()) {
+	if (mob_delay_aggro_timer.Check())
+	{
+		mob_delay_aggro_timer.Disable();
+	}
 
+	if (mob_scan_close.Check())
+	{
 		entity_list.ScanCloseMobs(close_mobs, this);
 
-		if (moving) {
+		if (moving)
+		{
 			mob_scan_close.Disable();
 			mob_scan_close.Start(RandomTimer(3000, 6000));
 		}
@@ -824,15 +831,18 @@ bool NPC::Process()
 		}
 	}
 
-	if (mob_check_moving_timer.Check() && moving) {
+	if (mob_check_moving_timer.Check() && moving)
+	{
 		mob_scan_close.Trigger();
 	}
 
-	if (tic_timer.Check()) {
+	if (tic_timer.Check())
+	{
 		parse->EventNPC(EVENT_TICK, this, nullptr, "", 0);
 		BuffProcess();
 
-		if (currently_fleeing) {
+		if (currently_fleeing)
+		{
 			ProcessFlee();
 		}
 		
@@ -843,7 +853,8 @@ bool NPC::Process()
 		
 		
 
-		if (GetAppearance() == eaSitting) {
+		if (GetAppearance() == eaSitting)
+		{
 			npc_sitting_regen_bonus += 3;
 		}
 

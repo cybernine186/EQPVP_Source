@@ -3716,7 +3716,7 @@ void Mob::TryTriggerOnValueAmount(bool IsHP, bool IsMana, bool IsEndur, bool IsP
 						}
 
 						else if (IsPet){
-							int count = hate_list.GetSummonedPetCountOnHateList(this);
+							int count = hate_list.GetSummonedPetCountOnHateList();
 							if ((base2 >= 220 && base2 <= 250) && count >= (base2 - 220)){
 								use_spell = true;
 							}

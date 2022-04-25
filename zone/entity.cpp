@@ -1478,6 +1478,13 @@ void EntityList::RemoveFromTargets(Mob *mob, bool RemoveFromXTargets)
 		}
 
 		m->RemoveFromHateList(mob);
+
+		// Start timer to delay npc's aggro after client death
+		if (mob->IsClient() && m->IsNPC() && RuleI(NPC, NPCAggroDelay) >= 1)
+		{
+			m->mob_delay_aggro_timer.Enable();
+			m->mob_delay_aggro_timer.Start(RuleI(NPC, NPCAggroDelay));
+		}
 	}
 }
 
@@ -3352,12 +3359,12 @@ void EntityList::Evade(Mob *who)
 	auto it = npc_list.begin();
 	while (it != npc_list.end()) {
 		if (it->second->CastToNPC()->CheckAggro(who)) {
-			amt = it->second->CastToNPC()->GetHateAmount(who);
-			amt -= flatval;
-			if (amt > 0)
-				it->second->CastToNPC()->SetHateAmountOnEnt(who, amt);
-			else
-				it->second->CastToNPC()->SetHateAmountOnEnt(who, 0);
+amt = it->second->CastToNPC()->GetHateAmount(who);
+amt -= flatval;
+if (amt > 0)
+it->second->CastToNPC()->SetHateAmountOnEnt(who, amt);
+else
+it->second->CastToNPC()->SetHateAmountOnEnt(who, 0);
 		}
 		++it;
 	}
@@ -3366,7 +3373,7 @@ void EntityList::Evade(Mob *who)
 //removes "targ" from all hate lists, including feigned, in the zone
 void EntityList::ClearAggro(Mob* targ)
 {
-	Client *c = nullptr;
+	Client* c = nullptr;
 	if (targ->IsClient()) {
 		c = targ->CastToClient();
 	}
@@ -3389,7 +3396,7 @@ void EntityList::ClearAggro(Mob* targ)
 //removes "targ" from all hate lists of mobs that are water only.
 void EntityList::ClearWaterAggro(Mob* targ)
 {
-	Client *c = nullptr;
+	Client* c = nullptr;
 	if (targ->IsClient()) {
 		c = targ->CastToClient();
 	}
@@ -3407,34 +3414,41 @@ void EntityList::ClearWaterAggro(Mob* targ)
 				c->RemoveXTarget(it->second, false);
 			}
 		}
-	++it;
+		++it;
 	}
 }
 
 
-void EntityList::ClearFeignAggro(Mob *targ)
+void EntityList::ClearFeignAggro(Mob* targ)
 {
 	auto it = npc_list.begin();
-	while (it != npc_list.end()) {
+	while (it != npc_list.end())
+	{
 		// add Feign Memory check because sometimes weird stuff happens
-		if (it->second->CheckAggro(targ) || (targ->IsClient() && it->second->IsOnFeignMemory(targ->CastToClient()))) {
-			if (it->second->GetSpecialAbility(IMMUNE_FEIGN_DEATH)) {
+		if (it->second->CheckAggro(targ) || (targ->IsClient() && it->second->IsOnFeignMemory(targ->CastToClient())))
+		{
+			if (it->second->GetSpecialAbility(IMMUNE_FEIGN_DEATH))
+			{
 				++it;
 				continue;
 			}
 
-			if (targ->IsClient()) {
+			if (targ->IsClient())
+			{
 				std::vector<EQ::Any> args;
 				args.push_back(it->second);
 				int i = parse->EventPlayer(EVENT_FEIGN_DEATH, targ->CastToClient(), "", 0, &args);
-				if (i != 0) {
+				if (i != 0)
+				{
 					++it;
 					continue;
 				}
 
-				if (it->second->IsNPC()) {
+				if (it->second->IsNPC())
+				{
 					int i = parse->EventNPC(EVENT_FEIGN_DEATH, it->second->CastToNPC(), targ, "", 0);
-					if (i != 0) {
+					if (i != 0)
+					{
 						++it;
 						continue;
 					}
@@ -3442,10 +3456,20 @@ void EntityList::ClearFeignAggro(Mob *targ)
 			}
 
 			it->second->RemoveFromHateList(targ);
-			if (targ->IsClient()) {
+
+			// Start timer to delay npc's aggro after feign death
+			if (RuleI(NPC, NPCAggroDelay) >= 1)
+			{
+				it->second->mob_delay_aggro_timer.Enable();
+				it->second->mob_delay_aggro_timer.Start(RuleI(NPC, NPCAggroDelay));
+			}
+
+			if (targ->IsClient())
+			{
 				if (it->second->GetLevel() >= 35 && zone->random.Roll(RuleI(Aggro, FeignMemoryChance)))
 					it->second->AddFeignMemory(targ->CastToClient());
-				else if (RuleB(Character, EnableXTargetting))
+				
+				if (RuleB(Character, EnableXTargetting))
 					targ->CastToClient()->RemoveXTarget(it->second, false);
 			}
 		}

@@ -729,7 +729,7 @@ bool Client::Process() {
 
 			npc_scan_count++;
 		}
-		LogAggro("Checking Reverse Aggro (client->npc) scanned_npcs ([{}])", npc_scan_count);
+		LogAggroDetail("Checking Reverse Aggro (client->npc) scanned_npcs [{}]", npc_scan_count);
 	}
 
 	// Check Pet Aggro
@@ -754,7 +754,7 @@ bool Client::Process() {
 			}
 			npc_scan_count++;
 		}
-		Log(Logs::General, Logs::Aggro, "Checking Reverse Aggro (clientpet->npc) scanned_npcs (%i)", npc_scan_count);
+		LogAggroDetail("Checking Reverse Aggro (clientpet->npc) scanned_npcs [{}]", npc_scan_count);
 	}
 	
 

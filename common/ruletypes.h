@@ -645,6 +645,7 @@ RULE_INT(NPC, NPCGateDistanceBind, 75, "Distance from bind before NPC will attem
 RULE_BOOL(NPC, NPCHealOnGate, true, "Will the NPC Heal on Gate")
 RULE_BOOL(NPC, UseMeditateBasedManaRegen, false, "Based NPC ooc regen on Meditate skill")
 RULE_REAL(NPC, NPCHealOnGateAmount, 25, "How much the NPC will heal on gate if enabled")
+RULE_INT(NPC, NPCAggroDelay, 0, "Time before a NPC can aggro someone after a Feign Death or Death (milliseconds), 0 = disabled")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(Aggro)
