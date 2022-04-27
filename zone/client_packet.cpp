@@ -8944,7 +8944,7 @@ void Client::Handle_OP_ItemPreview(const EQApplicationPacket *app)
 		return;
 }
 
-void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket *app)
+void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket* app)
 {
 	using EQ::spells::CastingSlot;
 	if (app->size != sizeof(ItemVerifyRequest_Struct))
@@ -8961,7 +8961,7 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket *app)
 	target_id = request->target;
 
 
-	EQApplicationPacket *outapp = nullptr;
+	EQApplicationPacket* outapp = nullptr;
 	outapp = new EQApplicationPacket(OP_ItemVerifyReply, sizeof(ItemVerifyReply_Struct));
 	ItemVerifyReply_Struct* reply = (ItemVerifyReply_Struct*)outapp->pBuffer;
 	reply->slot = slot_id;
@@ -9019,12 +9019,24 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket *app)
 				(IsAmnesiad() && IsDiscipline(spell_id)) ||
 				(IsDetrimentalSpell(spell_id) && !zone->CanDoCombat()) ||
 				(inst->IsScaling() && inst->GetExp() <= 0) // charms don't have spells when less than 0
+				)
 			)
-		)
 	{
 		SendSpellBarEnable(spell_id);
 		return;
 	}
+
+	// Check Line of Sight for Detremential spells
+	if (IsDetrimentalSpell(spell_id) && zone->CanDoCombat())
+	{
+		Mob* los_target = entity_list.GetMob(target_id);
+		if (!CheckLosFN(los_target))
+		{
+			SendSpellBarEnable(spell_id);
+			return;
+		}
+	}
+
 
 	// Modern clients don't require pet targeted for item clicks that are ST_Pet
 	if (spell_id > 0 && (spells[spell_id].targettype == ST_Pet || spells[spell_id].targettype == ST_SummonedPet))
