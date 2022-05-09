@@ -1048,7 +1048,8 @@ void Client::JoinChannels(std::string ChannelNameList) {
 
 			JoinedChannelsList = JoinedChannelsList + JoinedChannels[i]->GetName();
 
-			sprintf(tmp, "%i=%s(%i)", i + 1, JoinedChannels[i]->GetName().c_str(), JoinedChannels[i]->MemberCount(Status));
+			//sprintf(tmp, "%i=%s(%i)", i + 1, JoinedChannels[i]->GetName().c_str(), JoinedChannels[i]->MemberCount(Status));
+			sprintf(tmp, "%i=%s", i + 1, JoinedChannels[i]->GetName().c_str());
 
 			ChannelMessage += tmp;
 
