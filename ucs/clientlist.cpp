@@ -766,7 +766,7 @@ void Clientlist::ProcessOPMailCommand(Client *c, std::string CommandString)
 		break;
 
 	case CommandList:
-		c->ProcessChannelList(Parameters);
+		//c->ProcessChannelList(Parameters);
 		break;
 
 	case CommandSet:
@@ -783,7 +783,7 @@ void Clientlist::ProcessOPMailCommand(Client *c, std::string CommandString)
 		break;
 
 	case CommandOPList:
-		c->OPList(Parameters);
+		//c->OPList(Parameters);
 		break;
 
 	case CommandInvite:

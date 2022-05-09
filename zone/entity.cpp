@@ -4516,6 +4516,10 @@ void EntityList::SendUntargetable(Client *c)
 
 void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 {
+
+	if (c->Admin() < minStatusToBeGM)
+		return;
+
 	// This is only called for SoF clients, as regular /who is now handled server-side for that client.
 	uint32 PacketLength = 0;
 	uint32 Entries = 0;
