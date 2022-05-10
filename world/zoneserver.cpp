@@ -48,8 +48,8 @@ extern UCSConnection UCSLink;
 extern QueryServConnection QSLink;
 void CatchSignal(int sig_num);
 
-ZoneServer::ZoneServer(std::shared_ptr<EQ::Net::ServertalkServerConnection> connection, EQ::Net::ConsoleServer *console)
-	: tcpc(connection), zone_boot_timer(5000) {
+ZoneServer::ZoneServer(std::shared_ptr<EQ::Net::ServertalkServerConnection> in_connection, EQ::Net::ConsoleServer *in_console)
+	: tcpc(in_connection), zone_boot_timer(5000) {
 
 	/* Set Process tracking variable defaults */
 	memset(zone_name, 0, sizeof(zone_name));
@@ -69,16 +69,16 @@ ZoneServer::ZoneServer(std::shared_ptr<EQ::Net::ServertalkServerConnection> conn
 
 	tcpc->OnMessage(std::bind(&ZoneServer::HandleMessage, this, std::placeholders::_1, std::placeholders::_2));
 
-	boot_timer_obj.reset(new EQ::Timer(100, true, [this](EQ::Timer *obj) {
+	boot_timer_obj = std::make_unique<EQ::Timer>(100, true, [this](EQ::Timer *obj) {
 		if (zone_boot_timer.Check()) {
 			LSBootUpdate(GetZoneID(), true);
 			zone_boot_timer.Disable();
 		}
-	}));
+	});
 
 	m_pvpstats = new PVPStats;
 
-	this->console = console;
+	console = in_console;
 }
 
 ZoneServer::~ZoneServer() {
