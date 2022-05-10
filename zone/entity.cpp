@@ -4516,10 +4516,6 @@ void EntityList::SendUntargetable(Client *c)
 
 void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 {
-
-	if (c->Admin() < minStatusToBeGM)
-		return;
-
 	// This is only called for SoF clients, as regular /who is now handled server-side for that client.
 	uint32 PacketLength = 0;
 	uint32 Entries = 0;
@@ -4527,12 +4523,18 @@ void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 
 	std::list<Client *> client_sub_list;
 	auto it = client_list.begin();
-	while (it != client_list.end()) {
+	while (it != client_list.end())
+	{
 		Client *ClientEntry = it->second;
 		++it;
 
-		if (ClientEntry) {
+		if (ClientEntry)
+		{
+			LogDebug("ZoneWho: Name [{}], Anon [{}]", ClientEntry->GetCleanName(), ClientEntry->GetAnon());
+
 			if (ClientEntry->GMHideMe(c))
+				continue;
+			if ((ClientEntry->GetAnon() != 0) && (Who->wrace != 0xFFFFFFFF || Who->wclass != 0xFFFFFFFF || Who->lvllow != 0xFFFFFFFF || Who->lvlhigh != 0xFFFFFFFF))
 				continue;
 			if ((Who->wrace != 0xFFFFFFFF) && (ClientEntry->GetRace() != Who->wrace))
 				continue;
@@ -4542,7 +4544,11 @@ void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 				continue;
 			if ((Who->lvlhigh != 0xFFFFFFFF) && (ClientEntry->GetLevel() > Who->lvlhigh))
 				continue;
-			if (Who->guildid != 0xFFFFFFFF) {
+
+			if (Who->guildid != 0xFFFFFFFF)
+			{
+				if (ClientEntry->GetAnon() == 1)
+					continue;
 				if ((Who->guildid == 0xFFFFFFFC) && !ClientEntry->IsTrader())
 					continue;
 				if ((Who->guildid == 0xFFFFFFFB) && !ClientEntry->IsBuyer())
@@ -4550,6 +4556,7 @@ void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 				if (Who->guildid != ClientEntry->GuildID())
 					continue;
 			}
+
 			if (WhomLength && strncasecmp(Who->whom, ClientEntry->GetName(), WhomLength) &&
 				strncasecmp(guild_mgr.GetGuildName(ClientEntry->GuildID()), Who->whom, WhomLength))
 				continue;
@@ -4574,7 +4581,8 @@ void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 	WARS->unknown35 = 0x0a;
 	WARS->unknown36 = 0;
 
-	switch(Entries) {
+	switch(Entries)
+	{
 		case 0:
 			WARS->playersinzonestring = 5029;
 			break;
@@ -4593,12 +4601,17 @@ void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 	Buffer += sizeof(WhoAllReturnStruct);
 
 	auto sit = client_sub_list.begin();
-	while (sit != client_sub_list.end()) {
+	while (sit != client_sub_list.end())
+	{
 		Client *ClientEntry = *sit;
 		++sit;
 
-		if (ClientEntry) {
+		if (ClientEntry)
+		{
 			if (ClientEntry->GMHideMe(c))
+				continue;
+
+			if ((ClientEntry->GetAnon() != 0) && (Who->wrace != 0xFFFFFFFF || Who->wclass != 0xFFFFFFFF || Who->lvllow != 0xFFFFFFFF || Who->lvlhigh != 0xFFFFFFFF))
 				continue;
 			if ((Who->wrace != 0xFFFFFFFF) && (ClientEntry->GetRace() != Who->wrace))
 				continue;
@@ -4608,7 +4621,11 @@ void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 				continue;
 			if ((Who->lvlhigh != 0xFFFFFFFF) && (ClientEntry->GetLevel() > Who->lvlhigh))
 				continue;
-			if (Who->guildid != 0xFFFFFFFF) {
+
+			if (Who->guildid != 0xFFFFFFFF)
+			{
+				if (ClientEntry->GetAnon() == 1)
+					continue;
 				if ((Who->guildid == 0xFFFFFFFC) && !ClientEntry->IsTrader())
 					continue;
 				if ((Who->guildid == 0xFFFFFFFB) && !ClientEntry->IsBuyer())
@@ -4616,11 +4633,13 @@ void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 				if (Who->guildid != ClientEntry->GuildID())
 					continue;
 			}
+
 			if (WhomLength && strncasecmp(Who->whom, ClientEntry->GetName(), WhomLength) &&
 				strncasecmp(guild_mgr.GetGuildName(ClientEntry->GuildID()), Who->whom, WhomLength))
 				continue;
 			std::string GuildName;
-			if ((ClientEntry->GuildID() != GUILD_NONE) && (ClientEntry->GuildID() > 0)) {
+			if ((ClientEntry->GuildID() != GUILD_NONE) && (ClientEntry->GuildID() > 0))
+			{
 				GuildName = "<";
 				GuildName += guild_mgr.GetGuildName(ClientEntry->GuildID());
 				GuildName += ">";
@@ -4635,7 +4654,8 @@ void EntityList::ZoneWho(Client *c, Who_All_Struct *Who)
 			uint32 PlayerRace = 0;
 			uint32 ZoneMSGID = 0xFFFFFFFF;
 
-			if (ClientEntry->GetAnon()==0) {
+			if (ClientEntry->GetAnon()==0)
+			{
 				PlayerClass = ClientEntry->GetClass();
 				PlayerLevel = ClientEntry->GetLevel();
 				PlayerRace = ClientEntry->GetRace();

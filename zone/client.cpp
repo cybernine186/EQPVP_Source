@@ -1298,65 +1298,6 @@ void Client::ChannelMessageReceived(uint8 chan_num, uint8 language, uint8 lang_s
 	char message[4096];
 	strn0cpy(message, orig_message, sizeof(message));
 
-	if (RuleB(Chat, PistachioFilter) && !GetGM())
-	{
-		char buffer[4096];
-		char *p;
-		if (p = strstr(message, "PISTACHIOS"))
-		{
-			strncpy(buffer, message, p - message);
-			buffer[p - message] = '\0';
-
-			sprintf(buffer + (p - message), "%s%s", "PENISES", p + strlen("PISTACHIOS"));
-
-			memcpy(message, buffer, sizeof(message));
-		}
-		else if (p = strstr(message, "Pistachios"))
-		{
-			strncpy(buffer, message, p - message);
-			buffer[p - message] = '\0';
-
-			sprintf(buffer + (p - message), "%s%s", "Penises", p + strlen("Pistachios"));
-
-			memcpy(message, buffer, sizeof(message));
-		}
-		else if (p = strstr(message, "Pistachio"))
-		{
-			strncpy(buffer, message, p - message);
-			buffer[p - message] = '\0';
-
-			sprintf(buffer + (p - message), "%s%s", "Penis", p + strlen("Pistachio"));
-
-			memcpy(message, buffer, sizeof(message));
-		}
-		else if (p = strstr(message, "PISTACHIO"))
-		{
-			strncpy(buffer, message, p - message);
-			buffer[p - message] = '\0';
-
-			sprintf(buffer + (p - message), "%s%s", "PENIS", p + strlen("PISTACHIO"));
-
-			memcpy(message, buffer, sizeof(message));
-		}
-		else if (p = strcasestr(message, "pistachios"))
-		{
-			strncpy(buffer, message, p - message);
-			buffer[p - message] = '\0';
-
-			sprintf(buffer + (p - message), "%s%s", "penises", p + strlen("pistachios"));
-
-			memcpy(message, buffer, sizeof(message));
-		}
-		else if (p = strcasestr(message, "pistachio"))
-		{
-			strncpy(buffer, message, p - message);
-			buffer[p - message] = '\0';
-
-			sprintf(buffer + (p - message), "%s%s", "penis", p + strlen("pistachio"));
-
-			memcpy(message, buffer, sizeof(message));
-		}
-	}
 	LogDebug("Client::ChannelMessageReceived() Channel:[{}] message:[{}]", chan_num, message);
 
 	if (targetname == nullptr) {
