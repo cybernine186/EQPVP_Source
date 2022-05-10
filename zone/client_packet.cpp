@@ -13114,24 +13114,17 @@ void Client::Handle_OP_SetTitle(const EQApplicationPacket *app)
 
 	SetTitle_Struct *sts = (SetTitle_Struct *)app->pBuffer;
 
-	if (sts->title_id && !title_manager.HasTitle(this, sts->title_id)) {
-		return;
+	std::string Title;
+
+	if (!sts->is_suffix)
+	{
+		Title = title_manager.GetPrefix(sts->title_id);
+		SetAATitle(Title.c_str());
 	}
-
-	std::string title = (
-		sts->title_id ?
-		(
-			!sts->is_suffix ?
-			title_manager.GetPrefix(sts->title_id) :
-			title_manager.GetSuffix(sts->title_id)
-		) :
-		""
-	);
-
-	if (!sts->is_suffix) {
-		SetAATitle(title.c_str());
-	} else {
-		SetTitleSuffix(title.c_str());
+	else
+	{
+		Title = title_manager.GetSuffix(sts->title_id);
+		SetTitleSuffix(Title.c_str());
 	}
 }
 
