@@ -103,7 +103,7 @@ public:
 	void SendChannelList();
 	void CloseConnection();
 	void ToggleAnnounce(std::string State);
-	bool IsAnnounceOn() { return (Announce == true); }
+	bool IsAnnounceOn() { return Announce; }
 	void AnnounceJoin(ChatChannel *Channel, Client *c);
 	void AnnounceLeave(ChatChannel *Channel, Client *c);
 	void GeneralChannelMessage(std::string Message);
@@ -134,6 +134,7 @@ public:
 	void SetRevoked(bool r) { Revoked = r; }
 	inline bool IsChannelAdmin() { return (Status >= RuleI(Channels, RequiredStatusAdmin)); }
 	inline bool CanListAllChannels() { return (Status >= RuleI(Channels, RequiredStatusListAll)); }
+	inline bool CanListPlayersInChannel() { return (Status >= RuleI(Channels, RequiredStatusListPlayers)); }
 	void SendHelp();
 	inline bool GetForceDisconnect() { return ForceDisconnect; }
 	std::string MailBoxName();

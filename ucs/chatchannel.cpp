@@ -101,11 +101,6 @@ void ChatChannelList::SendAllChannels(Client *c) {
 
 	if(!c) return;
 
-	if(!c->CanListAllChannels()) {
-		c->GeneralChannelMessage("You do not have permission to list all the channels.");
-		return;
-	}
-
 	c->GeneralChannelMessage("All current channels:");
 
 	int ChannelsInLine = 0;
@@ -132,11 +127,13 @@ void ChatChannelList::SendAllChannels(Client *c) {
 		if(ChannelsInLine > 0)
 			Message += ", ";
 
-		sprintf(CountString, "(%i)", CurrentChannel->MemberCount(c->GetAccountStatus()));
-
 		Message += CurrentChannel->GetName();
 
-		Message += CountString;
+		if (c->CanListPlayersInChannel())
+		{
+			sprintf(CountString, "(%i)", CurrentChannel->MemberCount(c->GetAccountStatus()));
+			Message += CountString;
+		}
 
 		ChannelsInLine++;
 

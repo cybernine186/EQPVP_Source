@@ -748,10 +748,6 @@ RULE_INT(Chat, IntervalDurationMS, 60000, "Interval length in milliseconds")
 RULE_INT(Chat, KarmaUpdateIntervalMS, 1200000, "Karma update interval in milliseconds")
 RULE_INT(Chat, KarmaGlobalChatLimit, 72, "Amount of karma you need to be able to talk in ooc/auction/chat below the level limit")
 RULE_INT(Chat, GlobalChatLevelLimit, 8, "Level limit you need to of reached to talk in ooc/auction/chat if your karma is too low")
-RULE_INT(Chat, ExpireClientVersionRequests, 3, "") // time in seconds to keep current cv requests active
-RULE_INT(Chat, ExpireClientVersionReplies, 30, "") // time in seconds to keep current cv replies active
-RULE_INT(Chat, UCSBroadcastServerReadyDelay, 60, "") // time in seconds to delay broadcast `server ready` after start-up
-RULE_BOOL(Chat, PistachioFilter, false, "")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(Merchant)
@@ -783,6 +779,7 @@ RULE_CATEGORY_END()
 RULE_CATEGORY(Channels)
 RULE_INT(Channels, RequiredStatusAdmin, 251, "Required status to administer chat channels")
 RULE_INT(Channels, RequiredStatusListAll, 251, "Required status to list all chat channels")
+RULE_INT(Channels, RequiredStatusListPlayers, 0, "Required status to list how many players is in chat channels")
 RULE_INT(Channels, DeleteTimer, 1440, "Empty password protected channels will be deleted after this many minutes")
 RULE_CATEGORY_END()
 

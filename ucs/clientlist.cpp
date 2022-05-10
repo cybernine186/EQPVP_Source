@@ -762,7 +762,7 @@ void Clientlist::ProcessOPMailCommand(Client *c, std::string CommandString)
 		break;
 
 	case CommandList:
-		//c->ProcessChannelList(Parameters);
+		c->ProcessChannelList(Parameters);
 		break;
 
 	case CommandSet:
@@ -779,7 +779,7 @@ void Clientlist::ProcessOPMailCommand(Client *c, std::string CommandString)
 		break;
 
 	case CommandOPList:
-		//c->OPList(Parameters);
+		c->OPList(Parameters);
 		break;
 
 	case CommandInvite:
@@ -1048,8 +1048,13 @@ void Client::JoinChannels(std::string ChannelNameList) {
 
 			JoinedChannelsList = JoinedChannelsList + JoinedChannels[i]->GetName();
 
-			//sprintf(tmp, "%i=%s(%i)", i + 1, JoinedChannels[i]->GetName().c_str(), JoinedChannels[i]->MemberCount(Status));
-			sprintf(tmp, "%i=%s", i + 1, JoinedChannels[i]->GetName().c_str());
+			if (CanListPlayersInChannel())
+			{
+				sprintf(tmp, "%i=%s(%i)", i + 1, JoinedChannels[i]->GetName().c_str(), JoinedChannels[i]->MemberCount(Status));
+			}
+			else {
+				sprintf(tmp, "%i=%s", i + 1, JoinedChannels[i]->GetName().c_str());
+			}
 
 			ChannelMessage += tmp;
 
@@ -1134,7 +1139,13 @@ void Client::LeaveChannels(std::string ChannelNameList) {
 
 			JoinedChannelsList = JoinedChannelsList + JoinedChannels[i]->GetName();
 
-			sprintf(tmp, "%i=%s(%i)", i + 1, JoinedChannels[i]->GetName().c_str(), JoinedChannels[i]->MemberCount(Status));
+			if (CanListPlayersInChannel())
+			{
+				sprintf(tmp, "%i=%s(%i)", i + 1, JoinedChannels[i]->GetName().c_str(), JoinedChannels[i]->MemberCount(Status));
+			}
+			else {
+				sprintf(tmp, "%i=%s", i + 1, JoinedChannels[i]->GetName().c_str());
+			}
 
 			ChannelMessage += tmp;
 
@@ -1189,10 +1200,15 @@ void Client::LeaveAllChannels(bool SendUpdatedChannelList) {
 
 void Client::ProcessChannelList(std::string Input) {
 
-	if (Input.length() == 0) {
+	if (!CanListPlayersInChannel())
+	{
+		GeneralChannelMessage("Your not authorized to list players.");
+		return;
+	}
 
+	if (Input.length() == 0)
+	{
 		SendChannelList();
-
 		return;
 	}
 
@@ -1228,8 +1244,14 @@ void Client::SendChannelList() {
 			if (ChannelCount)
 				ChannelMessage = ChannelMessage + ",";
 
-			sprintf(tmp, "%i=%s(%i)", i + 1, JoinedChannels[i]->GetName().c_str(), JoinedChannels[i]->MemberCount(Status));
-
+			if (CanListPlayersInChannel())
+			{
+				sprintf(tmp, "%i=%s(%i)", i + 1, JoinedChannels[i]->GetName().c_str(), JoinedChannels[i]->MemberCount(Status));
+			}
+			else {
+				sprintf(tmp, "%i=%s", i + 1, JoinedChannels[i]->GetName().c_str());
+			}
+			
 			ChannelMessage += tmp;
 
 			ChannelCount++;
