@@ -315,4 +315,6 @@
 	void Handle_OP_ZoneChange(const EQApplicationPacket *app);
 	void Handle_OP_ResetAA(const EQApplicationPacket *app);
 	void Handle_OP_FloatListThing(const EQApplicationPacket *app);
+	void Handle_OP_ClientInactivity(const EQApplicationPacket *app);
+	void Handle_OP_ClipPlane(const EQApplicationPacket *app);
 	bool Anticheat_Reporting(const EQApplicationPacket* app);

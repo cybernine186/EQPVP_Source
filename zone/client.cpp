@@ -143,6 +143,7 @@ linkdead_timer(RuleI(Zone,ClientLinkdeadMS)),
 dead_timer(2000),
 global_channel_timer(1000),
 pvp_attacked_timer(RuleI(PVP, AttackTimer)),
+anticheat_report_timer(90000),
 fishing_timer(8000),
 endupkeep_timer(1000),
 forget_timer(0),
@@ -255,6 +256,7 @@ first_client_update(true)
 	position_update_same_count = 0;
 	fishing_timer.Disable();
 	pvp_attacked_timer.Disable();
+	anticheat_report_timer.Disable();
 	shield_timer.Disable();
     shield_duration_timer.Disable();
 	dead_timer.Disable();
@@ -587,6 +589,7 @@ Client::Client()
 	global_channel_timer(1000),
 	shield_timer(500),
 	pvp_attacked_timer(RuleI(PVP, AttackTimer)),
+	anticheat_report_timer(90000),
 	fishing_timer(8000),
 	endupkeep_timer(1000),
 	forget_timer(0),
@@ -700,6 +703,7 @@ Client::Client()
 	pQueuedSaveWorkID = 0;
 	position_update_same_count = 0;
 	pvp_attacked_timer.Disable();
+	anticheat_report_timer.Disable();
 	fishing_timer.Disable();
 	shield_timer.Disable();
 	shield_duration_timer.Disable();

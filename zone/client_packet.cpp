@@ -416,6 +416,7 @@ void MapOpcodes()
 	ConnectedOpcodes[OP_YellForHelp] = &Client::Handle_OP_YellForHelp;
 	ConnectedOpcodes[OP_ZoneChange] = &Client::Handle_OP_ZoneChange;
 	ConnectedOpcodes[OP_ResetAA] = &Client::Handle_OP_ResetAA;
+	ConnectedOpcodes[OP_ClientInactivity] = &Client::Handle_OP_ClientInactivity;
 }
 
 void ClearMappedOpcode(EmuOpcode op)
@@ -1828,6 +1829,8 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	SetAttackTimer();
 	conn_state = ZoneInfoSent;
 	zoneinpacket_timer.Start();
+	anticheat_report_timer.Start();
+
 	return;
 }
 
@@ -4574,6 +4577,19 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 	}
 
 	PlayerPositionUpdateClient_Struct *ppu = (PlayerPositionUpdateClient_Struct *) app->pBuffer;
+
+	if (ppu->padding0041 == 1)
+	{
+		LogCheat("Anticheat_Reporting: Anti-Cheat reporting in OK for [{}]", GetCleanName());
+		anticheat_report_timer.Start();
+	} 
+	else if (anticheat_report_timer.Enabled()) {
+		std::string info = StringFormat("Anticheat_Reporting: Anti-Cheat reporting cheat detected for [%s], last cheat [%d]", GetCleanName(), ppu->padding0041);
+		database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
+		LogCheat("[{}]", info);
+		anticheat_report_timer.Disable();
+	}
+
 
 	/* Boat handling */
 	if (ppu->spawn_id != GetID())
@@ -10335,7 +10351,6 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 void Client::Handle_OP_MoveMultipleItems(const EQApplicationPacket *app)
 {
 	//Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
-	
 }
 
 void Client::Handle_OP_OpenContainer(const EQApplicationPacket *app)
@@ -15511,6 +15526,18 @@ void Client::Handle_OP_FloatListThing(const EQApplicationPacket *app)
 		return;
 }
 
+void Client::Handle_OP_ClientInactivity(const EQApplicationPacket *app)
+{
+	// Packet Hook for Anticheat
+	if (Anticheat_Reporting(app))
+		return;
+}
+
+void Client::Handle_OP_ClipPlane(const EQApplicationPacket *app)
+{
+	return;
+}
+
 bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 {
 	// Anticheat reporting the user is cheating
@@ -15519,6 +15546,7 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 		cheat_packet* hax = (cheat_packet*)app->pBuffer;
 		LogCheatDetail("Anticheat_Reporting: Name [{}], Account [{}], Zone [{}], Size [{}], IsCheating [{}], cheat_detection [{}]", AccountName(), GetName(), zone->GetShortName(), app->size, hax->bIsCheating, hax->cheat_detection);
 
+		// Client is reporting hack found
 		if (hax->bIsCheating)
 		{
 			if (hax->cheat_detection < CHEAT_DETECTION_CHALLENGE_RESPONSE || hax->cheat_detection > CHEAT_DETECTION_DOCRACK_LockSelfInZone)

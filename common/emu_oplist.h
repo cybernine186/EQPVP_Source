@@ -571,4 +571,6 @@ N(OP_ResetAA),
 N(OP_EdgeDamage),
 N(OP_StopSendingUpdates),
 N(OP_EdgeStats),
+N(OP_ClientInactivity),
+N(OP_ClipPlane),
 // mail and chat opcodes located in ../mail_oplist.h

@@ -1679,6 +1679,10 @@ private:
 	Timer tribute_timer;
 	Timer pvp_attacked_timer;		//running while we are being attacked (damaged)
 
+
+	Timer anticheat_report_timer;
+	int anticheat_failed_reports;
+
 	Timer proximity_timer;
 	Timer TaskPeriodic_Timer;
 	Timer charm_update_timer;

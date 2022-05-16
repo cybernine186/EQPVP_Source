@@ -311,6 +311,15 @@ bool Client::Process() {
 			pvp_attacked_timer.Disable();
 		}
 
+		if (anticheat_report_timer.Check())
+		{
+			std::string info = StringFormat("Anti-Cheat System Failed to report in for [%s].", GetCleanName());
+			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
+			LogCheat(info.c_str());
+
+			anticheat_report_timer.Start();
+		}
+
 		if (GetMerc()) {
 			UpdateMercTimer();
 		}
