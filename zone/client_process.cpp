@@ -317,7 +317,7 @@ bool Client::Process() {
 			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
 			LogCheat(info.c_str());
 
-			anticheat_report_timer.Start();
+			anticheat_report_timer.Disable();
 		}
 
 		if (GetMerc()) {
