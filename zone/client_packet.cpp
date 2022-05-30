@@ -15544,20 +15544,20 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 	if (app->size == sizeof(cheat_packet))
 	{
 		cheat_packet* hax = (cheat_packet*)app->pBuffer;
-		LogCheatDetail("Anticheat_Reporting: Name [{}], Account [{}], Zone [{}], Size [{}], IsCheating [{}], cheat_detection [{}]", AccountName(), GetName(), zone->GetShortName(), app->size, hax->bIsCheating, hax->cheat_detection);
+		LogCheatDetail("Anticheat_Reporting: Name [{}], Account [{}], Zone [{}], Size [{}], IsCheating [{}], cheat_detection [{}]", AccountName(), GetName(), zone->GetShortName(), app->size, hax->bIsCheating, cheat_detection_desc(hax->cheat_detection));
 
 		// Client is reporting hack found
 		if (hax->bIsCheating)
 		{
-			if (hax->cheat_detection < CHEAT_DETECTION_CHALLENGE_RESPONSE || hax->cheat_detection > CHEAT_DETECTION_DOCRACK_LockSelfInZone)
+			if (hax->cheat_detection < 0 || hax->cheat_detection > CHEAT_DETECTION_MAX)
 			{
-				LogCheat("Anticheat_Reporting: Name [{}], Account [{}], User sent cheat_detection with out of bounds cheat_detection type of [{}]", AccountName(), GetName(), hax->cheat_detection);
+				LogCheat("Anticheat_Reporting: Name [{}], Account [{}], User sent cheat_detection with out of bounds cheat_detection type of [{}]", AccountName(), GetName(), cheat_detection_desc(hax->cheat_detection));
 				return true;
 			}
 
 			int type = static_cast<cheat_detection>(hax->cheat_detection);
 			simple_decrypt((unsigned char*)hax->info, sizeof(hax->info));
-			std::string info = StringFormat("Cheat Type: [%d] Info: [%s]", hax->cheat_detection, hax->info);
+			std::string info = StringFormat("Cheat Type: [%s] Info: [%s]", cheat_detection_desc(hax->cheat_detection), hax->info);
 			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
 		}
 		return true;
