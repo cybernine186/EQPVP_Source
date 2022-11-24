@@ -66,7 +66,9 @@ public:
 	int GetNPCFactionID();
 	int GetPrimaryFaction();
 	int GetNPCHate(Lua_Mob ent);
-	bool IsOnHatelist(Lua_Mob ent);
+	bool IsOnHatelist(Lua_Mob ent);	
+	bool IsRaidTarget();
+	bool IsRareSpawn();
 	void SetNPCFactionID(int id);
 	uint32 GetMaxDMG();
 	uint32 GetMinDMG();
