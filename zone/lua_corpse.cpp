@@ -152,6 +152,18 @@ void Lua_Corpse::AddLooter(Lua_Mob who) {
 	self->AddLooter(who);
 }
 
+Lua_Corpse_Loot_List Lua_Corpse::GetLootList(lua_State* L) {
+	Lua_Safe_Call_Class(Lua_Corpse_Loot_List);
+	Lua_Corpse_Loot_List ret;
+	auto loot_list = self->GetLootList();
+	
+	for (auto item_id : loot_list) {
+		ret.entries.push_back(item_id);
+	}
+
+	return ret;
+}
+
 luabind::scope lua_register_corpse() {
 	return luabind::class_<Lua_Corpse, Lua_Mob>("Corpse")
 		.def(luabind::constructor<>())

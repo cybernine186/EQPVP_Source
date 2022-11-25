@@ -156,6 +156,7 @@ public:
 	void SetSimpleRoamBox(float box_size, float move_distance);
 	void SetSimpleRoamBox(float box_size, float move_distance, int move_delay);
 	void RecalculateSkills();
+	Lua_NPC_Loot_List GetLootList(lua_State* L);
 };
 
 #endif

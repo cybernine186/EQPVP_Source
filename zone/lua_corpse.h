@@ -54,6 +54,7 @@ public:
 	uint32 GetGold();
 	uint32 GetPlatinum();
 	void AddLooter(Lua_Mob who);
+	Lua_Corpse_Loot_List GetLootList(lua_State* L);
 };
 
 #endif
