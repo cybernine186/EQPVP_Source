@@ -2,6 +2,7 @@
 
 #include "lua.hpp"
 #include <luabind/luabind.hpp>
+#include <luabind/iterator_policy.hpp>
 
 #include "npc.h"
 #include "npc_scale_manager.h"
@@ -801,7 +802,6 @@ luabind::scope lua_register_npc() {
 		.def("AddCash", (void(Lua_NPC::*)(int,int,int,int))&Lua_NPC::AddCash)
 		.def("RemoveCash", (void(Lua_NPC::*)(void))&Lua_NPC::RemoveCash)
 		.def("CountLoot", (int(Lua_NPC::*)(void))&Lua_NPC::CountLoot)
-		.def("GetLootList", (Lua_NPC_Loot_List(Lua_NPC::*)(lua_State* L))&Lua_NPC::GetLootList)
 		.def("GetLoottableID", (int(Lua_NPC::*)(void))&Lua_NPC::GetLoottableID)
 		.def("GetCopper", (uint32(Lua_NPC::*)(void))&Lua_NPC::GetCopper)
 		.def("GetSilver", (uint32(Lua_NPC::*)(void))&Lua_NPC::GetSilver)
@@ -911,7 +911,13 @@ luabind::scope lua_register_npc() {
 		.def("QuestLootCount", (int(Lua_NPC::*)(int))&Lua_NPC::QuestLootCount)
 		.def("CanTalk", (bool(Lua_NPC::*)(void))&Lua_NPC::CanTalk)
 		.def("ForceRepop", (void(Lua_NPC::*)(bool))&Lua_NPC::ForceRepop)
-		.def("RecalculateSkills", (void(Lua_NPC::*)(void))&Lua_NPC::RecalculateSkills);
+		.def("RecalculateSkills", (void(Lua_NPC::*)(void))&Lua_NPC::RecalculateSkills)
+		.def("GetLootList", (Lua_NPC_Loot_List(Lua_NPC::*)(lua_State* L))&Lua_NPC::GetLootList);
+}
+
+luabind::scope lua_register_npc_loot_list() {
+	return luabind::class_<Lua_NPC_Loot_List>("NPCLootList")
+	.def_readwrite("entries", &Lua_NPC_Loot_List::entries, luabind::return_stl_iterator);
 }
 
 #endif
