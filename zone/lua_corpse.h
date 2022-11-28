@@ -6,6 +6,7 @@
 
 class Corpse;
 class Lua_Client;
+struct Lua_Corpse_Loot_List;
 
 namespace luabind {
 	struct scope;

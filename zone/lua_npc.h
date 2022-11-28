@@ -8,6 +8,7 @@ class NPC;
 class Lua_Mob;
 class Lua_NPC;
 class Lua_Client;
+struct Lua_NPC_Loot_List;
 
 namespace luabind {
 	struct scope;
@@ -67,8 +68,6 @@ public:
 	int GetPrimaryFaction();
 	int GetNPCHate(Lua_Mob ent);
 	bool IsOnHatelist(Lua_Mob ent);	
-	bool IsRaidTarget();
-	bool IsRareSpawn();
 	void SetNPCFactionID(int id);
 	uint32 GetMaxDMG();
 	uint32 GetMinDMG();
@@ -156,6 +155,8 @@ public:
 	void SetSimpleRoamBox(float box_size, float move_distance);
 	void SetSimpleRoamBox(float box_size, float move_distance, int move_delay);
 	void RecalculateSkills();
+	bool IsRaidTarget();
+	bool IsRareSpawn();
 	Lua_NPC_Loot_List GetLootList(lua_State* L);
 };
 

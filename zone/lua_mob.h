@@ -9,6 +9,8 @@ struct Lua_HateList;
 class Lua_Item;
 class Lua_ItemInst;
 class Lua_StatBonuses;
+class Lua_NPC;
+class Lua_Client;
 
 namespace luabind {
 	struct scope;

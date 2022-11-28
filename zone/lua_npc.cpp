@@ -8,9 +8,13 @@
 #include "lua_npc.h"
 #include "lua_client.h"
 
-void Lua_NPC::Signal(int id) {
+struct Lua_NPC_Loot_List {
+	std::vector<uint32> entries;
+};
+
+void Lua_NPC::Signal(int signal_id) {
 	Lua_Safe_Call_Void();
-	self->SignalNPC(id);
+	self->SignalNPC(signal_id);
 }
 
 int Lua_NPC::CheckNPCFactionAlly(int faction) {
@@ -545,6 +549,139 @@ int Lua_NPC::GetAvoidanceRating()
 	return self->GetAvoidanceRating();
 }
 
+void Lua_NPC::SetSimpleRoamBox(float box_size)
+{
+	Lua_Safe_Call_Void();
+	self->SetSimpleRoamBox(box_size);
+}
+
+void Lua_NPC::SetSimpleRoamBox(float box_size, float move_distance)
+{
+	Lua_Safe_Call_Void();
+	self->SetSimpleRoamBox(box_size, move_distance);
+}
+
+void Lua_NPC::SetSimpleRoamBox(float box_size, float move_distance, int move_delay)
+{
+	Lua_Safe_Call_Void();
+	self->SetSimpleRoamBox(box_size, move_distance, move_delay);
+}
+
+void Lua_NPC::RecalculateSkills()
+{
+	Lua_Safe_Call_Void();
+	self->RecalculateSkills();
+}
+
+/*void Lua_NPC::ScaleNPC(uint8 npc_level)
+{
+	Lua_Safe_Call_Void();
+	self->ScaleNPC(npc_level);
+}*/
+
+bool Lua_NPC::IsRaidTarget()
+{
+	Lua_Safe_Call_Bool();
+	return self->IsRaidTarget();
+}
+
+/*void Lua_NPC::ChangeLastName(std::string last_name)
+{
+	Lua_Safe_Call_Void();
+	self->ChangeLastName(last_name);
+}
+
+void Lua_NPC::ClearLastName()
+{
+	Lua_Safe_Call_Void();
+	self->ClearLastName();
+}
+
+bool Lua_NPC::HasItem(uint32 item_id)
+{
+	Lua_Safe_Call_Bool();
+	return self->HasItem(item_id);
+}
+
+uint16 Lua_NPC::CountItem(uint32 item_id)
+{
+	Lua_Safe_Call_Int();
+	return self->CountItem(item_id);
+}
+
+uint32 Lua_NPC::GetItemIDBySlot(uint16 loot_slot)
+{
+	Lua_Safe_Call_Int();
+	return self->GetItemIDBySlot(loot_slot);
+}
+
+uint16 Lua_NPC::GetFirstSlotByItemID(uint32 item_id)
+{
+	Lua_Safe_Call_Int();
+	return self->GetFirstSlotByItemID(item_id);
+}
+
+float Lua_NPC::GetHealScale()
+{
+	Lua_Safe_Call_Real();
+	return self->GetHealScale();
+}
+
+float Lua_NPC::GetSpellScale()
+{
+	Lua_Safe_Call_Real();
+	return self->GetSpellScale();
+}*/
+
+Lua_NPC_Loot_List Lua_NPC::GetLootList(lua_State* L) {
+	Lua_Safe_Call_Class(Lua_NPC_Loot_List);
+	Lua_NPC_Loot_List ret;
+	auto loot_list = self->GetLootList();
+
+	for (auto item_id : loot_list) {
+		ret.entries.push_back(item_id);
+	}
+
+	return ret;
+}
+
+/*void Lua_NPC::AddAISpellEffect(int spell_effect_id, int base_value, int limit_value, int max_value)
+{
+	Lua_Safe_Call_Void();
+	self->AddSpellEffectToNPCList(spell_effect_id, base_value, limit_value, max_value, true);
+}
+
+void Lua_NPC::RemoveAISpellEffect(int spell_effect_id)
+{
+	Lua_Safe_Call_Void();
+	self->RemoveSpellEffectFromNPCList(spell_effect_id, true);
+}
+
+bool Lua_NPC::HasAISpellEffect(int spell_effect_id)
+{
+	Lua_Safe_Call_Bool();
+	return self->HasAISpellEffect(spell_effect_id);
+}
+
+float Lua_NPC::GetNPCStat(std::string stat)
+{
+	Lua_Safe_Call_Real();
+	return self->GetNPCStat(stat);
+}*/
+
+bool Lua_NPC::IsRareSpawn()
+{
+	Lua_Safe_Call_Bool();
+	return self->IsRareSpawn();
+}
+
+/*void Lua_NPC::ReloadSpells()
+{
+	Lua_Safe_Call_Void();
+	self->ReloadSpells();
+}*/
+
+
 void Lua_NPC::AddQuestLoot(int itemid)
 {
 	Lua_Safe_Call_Void();
@@ -640,53 +777,6 @@ void Lua_NPC::ForceRepop()
 	Lua_Safe_Call_Void();
 	self->ForceRepop();
 }
-void Lua_NPC::SetSimpleRoamBox(float box_size)
-{
-	Lua_Safe_Call_Void();
-	self->SetSimpleRoamBox(box_size);
-}
-
-void Lua_NPC::SetSimpleRoamBox(float box_size, float move_distance)
-{
-	Lua_Safe_Call_Void();
-	self->SetSimpleRoamBox(box_size, move_distance);
-}
-
-void Lua_NPC::SetSimpleRoamBox(float box_size, float move_distance, int move_delay)
-{
-	Lua_Safe_Call_Void();
-	self->SetSimpleRoamBox(box_size, move_distance, move_delay);
-}
-
-void Lua_NPC::RecalculateSkills()
-{
-	Lua_Safe_Call_Void();
-	self->RecalculateSkills();
-}
-
-bool Lua_NPC::IsRaidTarget()
-{
-	Lua_Safe_Call_Bool();
-	return self->IsRaidTarget();
-}
-
-bool Lua_NPC::IsRareSpawn()
-{
-	Lua_Safe_Call_Bool();
-	return self->IsRareSpawn();
-}
-
-Lua_NPC_Loot_List Lua_NPC::GetLootList(lua_State* L) {
-	Lua_Safe_Call_Class(Lua_NPC_Loot_List);
-	Lua_NPC_Loot_List ret;
-	auto loot_list = self->GetLootList();
-
-	for (auto item_id : loot_list) {
-		ret.entries.push_back(item_id);
-	}
-
-	return ret;
-}
 
 luabind::scope lua_register_npc() {
 	return luabind::class_<Lua_NPC, Lua_Mob>("NPC")
@@ -711,6 +801,7 @@ luabind::scope lua_register_npc() {
 		.def("AddCash", (void(Lua_NPC::*)(int,int,int,int))&Lua_NPC::AddCash)
 		.def("RemoveCash", (void(Lua_NPC::*)(void))&Lua_NPC::RemoveCash)
 		.def("CountLoot", (int(Lua_NPC::*)(void))&Lua_NPC::CountLoot)
+		.def("GetLootList", (Lua_NPC_Loot_List(Lua_NPC::*)(lua_State* L))&Lua_NPC::GetLootList)
 		.def("GetLoottableID", (int(Lua_NPC::*)(void))&Lua_NPC::GetLoottableID)
 		.def("GetCopper", (uint32(Lua_NPC::*)(void))&Lua_NPC::GetCopper)
 		.def("GetSilver", (uint32(Lua_NPC::*)(void))&Lua_NPC::GetSilver)
@@ -821,7 +912,6 @@ luabind::scope lua_register_npc() {
 		.def("CanTalk", (bool(Lua_NPC::*)(void))&Lua_NPC::CanTalk)
 		.def("ForceRepop", (void(Lua_NPC::*)(bool))&Lua_NPC::ForceRepop)
 		.def("RecalculateSkills", (void(Lua_NPC::*)(void))&Lua_NPC::RecalculateSkills);
-		.def("GetLootList", (Lua_NPC_Loot_List(Lua_NPC::*)(lua_State* L))&Lua_NPC::GetLootList)
 }
 
 #endif

@@ -7,6 +7,10 @@
 #include "lua_corpse.h"
 #include "lua_client.h"
 
+struct Lua_Corpse_Loot_List {
+	std::vector<uint32> entries;
+};
+
 uint32 Lua_Corpse::GetCharID() {
 	Lua_Safe_Call_Int();
 	return self->GetCharID();
@@ -184,6 +188,7 @@ luabind::scope lua_register_corpse() {
 		.def("Depop", (void(Lua_Corpse::*)(void))&Lua_Corpse::Depop)
 		.def("CountItems", (uint32(Lua_Corpse::*)(void))&Lua_Corpse::CountItems)
 		.def("AddItem", (void(Lua_Corpse::*)(uint32, uint16, int16, uint32, uint32, uint32, uint32, uint32))&Lua_Corpse::AddItem)
+		.def("GetLootList", (Lua_Corpse_Loot_List(Lua_Corpse::*)(lua_State* L))&Lua_Corpse::GetLootList)
 		.def("GetWornItem", (uint32(Lua_Corpse::*)(int16))&Lua_Corpse::GetWornItem)
 		.def("RemoveItem", (void(Lua_Corpse::*)(uint16))&Lua_Corpse::RemoveItem)
 		.def("SetCash", (void(Lua_Corpse::*)(uint32, uint32, uint32, uint32))&Lua_Corpse::SetCash)
