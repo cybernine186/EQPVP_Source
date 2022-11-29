@@ -517,6 +517,7 @@ void Client::CompleteConnect()
 	UpdateWho();
 	client_state = CLIENT_CONNECTED;
 	SendAllPackets();
+	who_timer.Start();
 	hpupdate_timer.Start();
 	autosave_timer.Start();
 	SetDuelTarget(0);
@@ -15235,9 +15236,18 @@ void Client::Handle_OP_WhoAllRequest(const EQApplicationPacket *app)
 		return;
 	}
 	Who_All_Struct* whoall = (Who_All_Struct*)app->pBuffer;
-
+	if (!who_timer.Check(false)) {
+		Message(
+			Chat::Red, "Slow down! You may not use /who for another %u seconds.",
+			(who_timer.GetRemainingTime() / 1000)
+		);
+		return;
+	}
 	if (whoall->type == 0) // SoF only, for regular /who
+	{
 		entity_list.ZoneWho(this, whoall);
+		who_timer.Start();
+	}
 	else
 		WhoAll(whoall);
 	return;
