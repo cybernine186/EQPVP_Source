@@ -964,6 +964,7 @@ RULE_INT(RoZ, PetZoneHP, 100, "")
 RULE_BOOL(RoZ, PetClearBuffsOnZone, false, "")
 RULE_REAL(RoZ, MaxHarmTouchPVPDmg, 0.40, "Maximum Damage wont exceed rule in percentage. REAL - 1 = 100%")
 RULE_REAL(RoZ, PercentHealAggroMultiplier, 1.0, "X Multiplier for PercentHeal Aggro")
+RULE_INT(RoZ, WhoCommandTimer, 30, "Set /who and /who all timer")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(AntiCheat)

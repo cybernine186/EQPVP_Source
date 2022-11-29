@@ -145,6 +145,7 @@ global_channel_timer(1000),
 pvp_attacked_timer(RuleI(PVP, AttackTimer)),
 anticheat_report_timer(90000),
 fishing_timer(8000),
+who_timer(RuleI(RoZ, WhoCommandTimer) * 1000),
 endupkeep_timer(1000),
 forget_timer(0),
 autosave_timer(RuleI(Character, AutosaveIntervalS) * 1000),
@@ -255,6 +256,7 @@ first_client_update(true)
 	pQueuedSaveWorkID = 0;
 	position_update_same_count = 0;
 	fishing_timer.Disable();
+	who_timer.Disable();
 	pvp_attacked_timer.Disable();
 	anticheat_report_timer.Disable();
 	shield_timer.Disable();
@@ -2111,6 +2113,7 @@ void Client::WhoAll(Who_All_Struct* whom) {
 		whoall->gmlookup = whom->gmlookup;
 		whoall->wclass = whom->wclass;
 		whoall->wrace = whom->wrace;
+		who_timer.Start();
 		worldserver.SendPacket(pack);
 		safe_delete(pack);
 	}
