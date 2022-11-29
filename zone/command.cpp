@@ -5642,9 +5642,11 @@ void command_setpvppoints(Client *c, const Seperator *sep)
 			c->Message(Chat::White, "Error: Value too high.");
 		else
 		{
+			c->Message(Chat::Yellow, "You have given %s %u PVP points.", t->GetCleanName(), atoi(sep->arg[1]));
 			t->SetPVPPoints(atoi(sep->arg[1]));
 			t->Save();
 			t->SendPVPStats();
+			t->Message(Chat::Yellow, "You have received %u pvp points from %s", atoi(sep->arg[1]), c->GetCleanName());
 		}
 	}
 	else
