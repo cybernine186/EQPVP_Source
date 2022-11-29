@@ -2095,7 +2095,7 @@ void Client::Handle_OP_AdventureMerchantPurchase(const EQApplicationPacket *app)
 
 	if (CheckLoreConflict(item))
 	{
-		Message(Chat::Yellow, "You can only have one of a lore item.");
+		MessageString(Chat::Red, DUP_LORE);
 		return;
 	}
 
@@ -2643,7 +2643,7 @@ void Client::Handle_OP_AltCurrencyPurchase(const EQApplicationPacket *app)
 
 		if (CheckLoreConflict(item))
 		{
-			Message(Chat::Yellow, "You can only have one of a lore item.");
+			MessageString(Chat::Red, DUP_LORE);
 			return;
 		}
 
@@ -13240,7 +13240,7 @@ void Client::Handle_OP_ShopPlayerBuy(const EQApplicationPacket *app)
 	}
 	if (CheckLoreConflict(item))
 	{
-		Message(Chat::Yellow, "You can only have one of a lore item.");
+		MessageString(Chat::Red, DUP_LORE);
 		return;
 	}
 	if (tmpmer_used && (mp->quantity > prevcharges || item->MaxCharges > 1))
