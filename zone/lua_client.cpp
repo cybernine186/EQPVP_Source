@@ -1000,6 +1000,7 @@ bool Lua_Client::KeyRingCheck(uint32 item) {
 
 void Lua_Client::AddPVPPoints(uint32 points) {
 	Lua_Safe_Call_Void();
+	self->Message(15,"You have earned %i PvP Points", points);
 	self->AddPVPPoints(points);
 }
 
