@@ -4299,7 +4299,7 @@ bool Mob::SpellOnTarget(uint16 spell_id, Mob *spelltar, bool reflect, bool use_r
 	// not all unresistable, so changing this to only check certain spells
 	if(IsResistableSpell(spell_id))
 	{
-		if (spells[spell_id].spell_category != 98) // but no lull
+		if (!IsHarmonySpell(spell_id)) // but no lull
 			spelltar->BreakInvisibleSpells(); //Any detrimental spell cast on you will drop invisible (can be AOE, non damage ect).
 
 		if (IsCharmSpell(spell_id))
@@ -4337,7 +4337,7 @@ bool Mob::SpellOnTarget(uint16 spell_id, Mob *spelltar, bool reflect, bool use_r
 					}
 				}
 
-				if (spelltar->IsClient()){
+				if (spelltar->IsClient() && !IsHarmonySpell(spell_id)){
 					spelltar->CastToClient()->BreakSneakWhenCastOn(this, true);
 					spelltar->CastToClient()->BreakFeignDeathWhenCastOn(true);
 				}
@@ -4350,7 +4350,7 @@ bool Mob::SpellOnTarget(uint16 spell_id, Mob *spelltar, bool reflect, bool use_r
 			}
 		}
 
-		if (spelltar->IsClient()){
+		if (spelltar->IsClient() && !IsHarmonySpell(spell_id)){
 			spelltar->CastToClient()->BreakSneakWhenCastOn(this, true);
 			spelltar->CastToClient()->BreakFeignDeathWhenCastOn(true);
 		}
