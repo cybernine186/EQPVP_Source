@@ -15236,6 +15236,14 @@ void Client::Handle_OP_WhoAllRequest(const EQApplicationPacket *app)
 		return;
 	}
 	Who_All_Struct* whoall = (Who_All_Struct*)app->pBuffer;
+	if (RuleB(RoZ, NoWho) == true) {
+		Message(Chat::Red, "That is not a valid command. Please use /help.");
+		return;
+	}
+	if (GetLevel() < RuleI(RoZ, MinLevelWho)) {
+		Message(Chat::Red, "You are not high enough level to use /who.");
+		return;
+	}
 	if (!who_timer.Check(false)) {
 		Message(
 			Chat::Red, "Slow down! You may not use /who for another %u seconds.",
