@@ -45,6 +45,7 @@ struct ExtendedProfile_Struct {
 
 	uint32				aa_effects; /* Used */
 	uint32				perAA; /* Used: % of exp going to AAs */
+	uint32				enable_aa;
 	uint32				expended_aa; /* Used: Total of expended AA */
 	uint32				pet_hp;  /* Not Used */
 	uint32				pet_mana; /* Not Used */

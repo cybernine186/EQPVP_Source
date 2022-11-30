@@ -230,6 +230,10 @@ public:
 	bool has_client_saved_while_zoning; // Added to limit the number of Save() that is called while character is zoning, Only save once per zone, not 4 times.
 	bool sitting_for_attack;
 	
+	uint32 GetEnableAA();
+
+	void SetEnableAA(int val);
+
 	void ReconnectUCS();
 
 	void SetDisplayMobInfoWindow(bool display_mob_info_window);
