@@ -1895,14 +1895,14 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				database.SetLockout(CharacterID(), zone->GetZoneID());
 
 			// Determine if victim can be killed for points/kills
-			if (GetCanPoints() && !IsCharacterNaked() && Admin() <= AccountStatus::Guide)
+			if ((GetCanPoints() && !IsCharacterNaked() && Admin() <= AccountStatus::Guide) || killerMob->CastToClient()->Admin() >= AccountStatus::Guide)
 			{
 				// PVP Point System
 				Client* victim = this;
 				int pvp_points = 0;
 				int accountcount = database.SharedAccountCount(killerMob->CastToClient()->AccountID(), victim->AccountID());
 
-				if (accountcount == 0)
+				if (accountcount == 0 || killerMob->CastToClient()->Admin() >= AccountStatus::Guide) // Allows Admins to bypass for testing purposes
 				{
 					pvp_points = CalculatePVPPoints(killerMob->CastToClient()->GetLevel(), killerMob->CastToClient()->m_pp.PVPInfamy, victim->GetLevel(), victim->m_pp.PVPInfamy);
 
