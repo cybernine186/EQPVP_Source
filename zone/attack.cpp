@@ -1572,11 +1572,11 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 	//Don't do PvP mitigation if the caster is damaging himself
 	//should this be applied to all damage? comments sound like some is for spell DMG
 	//patch notes on PVP reductions only mention archery/throwing ... not normal dmg
-	if (other && other->IsClient() && (other != this) && damage > 0) {
+	if (other && (other->IsClient() || other->IsPet()) && (other != this) && damage > 0) {
 		if (attack_skill == EQ::skills::SkillAbjuration ||  //spells
 			attack_skill == EQ::skills::SkillAlteration ||
 			attack_skill == EQ::skills::SkillConjuration ||
-			attack_skill == EQ::skills::SkillDivination ||
+			attack_skill == EQ::skills::SkillDivination || attack_skill == EQ::skills::SkillTigerClaw ||
 			(attack_skill == EQ::skills::SkillEvocation && spell_id != 2751) ||		// exclude manaburn
 			spell_id == 2821 || spell_id == 88)
 			if (iBuffTic)
