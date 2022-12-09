@@ -1,3 +1,6 @@
+#include "cRC4.h"
+
+CRC4 cryptoclient;
 
 static inline void simple_decrypt(unsigned char* s, unsigned int size)
 {

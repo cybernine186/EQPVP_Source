@@ -26,6 +26,7 @@
 #include "../eq_stream_ident.h"
 #include "../crc32.h"
 
+#include "../anticheat.h"
 #include "../eq_packet_structs.h"
 #include "../misc_functions.h"
 #include "../string_util.h"
@@ -4358,6 +4359,9 @@ namespace RoF2
 			}
 			//Log.LogDebugType(Logs::General, Logs::Netcode, "[ERROR] Sending zone spawn for %s packet is %i bytes", emu->name, outapp->size);
 			//Log.Hex(Logs::Netcode, outapp->pBuffer, outapp->size);
+			//simple_encrypt(outapp->pBuffer, PacketSize);
+			cryptoclient.RC4(outapp->pBuffer, PacketSize);
+
 			dest->FastQueuePacket(&outapp, ack_req);
 		}
 

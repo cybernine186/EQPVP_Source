@@ -8,6 +8,7 @@ SET(common_sources
 	condition.cpp
 	content/world_content_service.cpp
 	crash.cpp
+	cRC4.cpp
 	crc16.cpp
 	crc32.cpp
 	database/database_dump_service.cpp
@@ -475,6 +476,7 @@ SET(common_headers
 	condition.h
 	content/world_content_service.h
 	crash.h
+	cRC4.h
 	crc16.h
 	crc32.h
 	cli/argh.h

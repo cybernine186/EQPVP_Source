@@ -41,6 +41,7 @@ extern volatile bool RunLoops;
 #include "../common/string_util.h"
 #include "../common/data_verification.h"
 #include "../common/profanity_manager.h"
+#include "../common/anticheat.h"
 #include "data_bucket.h"
 #include "expedition.h"
 #include "expedition_database.h"
@@ -888,6 +889,12 @@ void Client::SendZoneInPackets()
 	safe_delete(outapp);
 
 	pvp_display = RuleI(Character, PVPAppearanceResends);
+
+	// Initialize Encryption
+	//auto crypt_hash = sprintf("%s%s", this->AccountName(), GetCleanName());
+	char crypt_hash[40];
+	snprintf(crypt_hash, 40, "%s", Config->TelnetIP.c_str());
+	cryptoclient.Initialize((unsigned char*)crypt_hash, sizeof(crypt_hash));
 
 	// Inform the world about the client
 	outapp = new EQApplicationPacket();
