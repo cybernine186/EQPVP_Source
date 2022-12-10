@@ -5703,6 +5703,10 @@ struct Character_PVP_Death {
 	uint32 guild_id;
 };
 
+struct Crypto_Struct {
+	char cipher[20];
+};
+
 // Restore structure packing to default
 #pragma pack()
 

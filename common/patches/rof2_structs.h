@@ -5252,6 +5252,10 @@ struct SayLinkBodyFrame_Struct {
 /*056*/
 };
 
+struct Crypto_Struct {
+	char cipher[20];
+};
+
 	}; /*structs*/
 
 }; /*RoF2*/

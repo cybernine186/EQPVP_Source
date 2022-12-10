@@ -1,6 +1,3 @@
-#include "cRC4.h"
-
-CRC4 cryptoclient;
 
 static inline void simple_decrypt(unsigned char* s, unsigned int size)
 {
@@ -240,5 +237,6 @@ static inline const char* cheat_detection_desc(int cheat)
 	case 88: { return "CHEAT_DETECTION_DOCRACK_WalkUnderWater"; break; }
 	case 89: { return "CHEAT_DETECTION_DOCRACK_LockWeightAt24"; break; }
 	case 90: { return "CHEAT_DETECTION_DOCRACK_LockSelfInZone"; break; }
+	default: { return "UNKNOWN"; break; }
 	};
 }

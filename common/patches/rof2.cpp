@@ -25,8 +25,7 @@
 
 #include "../eq_stream_ident.h"
 #include "../crc32.h"
-
-#include "../anticheat.h"
+#include "../cRC4.h"
 #include "../eq_packet_structs.h"
 #include "../misc_functions.h"
 #include "../string_util.h"
@@ -72,6 +71,8 @@ namespace RoF2
 
 	static inline int ServerToRoF2BuffSlot(int index);
 	static inline int RoF2ToServerBuffSlot(int index);
+
+	CRC4 crypto;
 
 	void Register(EQStreamIdentifier &into)
 	{
@@ -4360,7 +4361,7 @@ namespace RoF2
 			//Log.LogDebugType(Logs::General, Logs::Netcode, "[ERROR] Sending zone spawn for %s packet is %i bytes", emu->name, outapp->size);
 			//Log.Hex(Logs::Netcode, outapp->pBuffer, outapp->size);
 			//simple_encrypt(outapp->pBuffer, PacketSize);
-			cryptoclient.RC4(outapp->pBuffer, PacketSize);
+			crypto.RC4(outapp->pBuffer, PacketSize);
 
 			dest->FastQueuePacket(&outapp, ack_req);
 		}
@@ -4379,6 +4380,13 @@ namespace RoF2
 		OUT(CareerEbonCrystals);
 
 		FINISH_ENCODE();
+	}
+
+	ENCODE(OP_Crypto)
+	{
+		SETUP_DIRECT_ENCODE(Crypto_Struct, structs::Crypto_Struct);
+		LogCheat("OP_Crypto: Cipher [{}]", eq->cipher);
+		crypto.Initialize((unsigned char*)eq->cipher, sizeof(eq->cipher));
 	}
 
 // DECODE methods

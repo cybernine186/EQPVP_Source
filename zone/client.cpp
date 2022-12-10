@@ -890,11 +890,16 @@ void Client::SendZoneInPackets()
 
 	pvp_display = RuleI(Character, PVPAppearanceResends);
 
-	// Initialize Encryption
-	//auto crypt_hash = sprintf("%s%s", this->AccountName(), GetCleanName());
+	// Send Cipher and Initialize Encryption
 	char crypt_hash[40];
 	snprintf(crypt_hash, 40, "%s", Config->TelnetIP.c_str());
-	cryptoclient.Initialize((unsigned char*)crypt_hash, sizeof(crypt_hash));
+	
+	outapp = new EQApplicationPacket(OP_SpawnAppearance, sizeof(Crypto_Struct));
+	Crypto_Struct* crypt = (Crypto_Struct*)outapp->pBuffer;
+	strcpy(crypt->cipher, (const char*)crypt_hash);
+	outapp->priority = 6;
+	QueuePacket(outapp);
+	safe_delete(outapp);
 
 	// Inform the world about the client
 	outapp = new EQApplicationPacket();
