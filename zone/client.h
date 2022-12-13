@@ -1528,6 +1528,7 @@ private:
 
 	uint32 ip;
 	uint16 port;
+	char cipher_key[20];
 	CLIENT_CONN_STATUS client_state;
 	uint32 character_id;
 	uint32 WID;

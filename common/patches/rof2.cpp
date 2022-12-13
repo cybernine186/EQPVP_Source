@@ -22,7 +22,7 @@
 #include "../eqemu_logsys.h"
 #include "rof2.h"
 #include "../opcodemgr.h"
-
+#include "../anticheat.h"
 #include "../eq_stream_ident.h"
 #include "../crc32.h"
 #include "../cRC4.h"
@@ -4384,9 +4384,14 @@ namespace RoF2
 
 	ENCODE(OP_Crypto)
 	{
+		ENCODE_LENGTH_EXACT(Crypto_Struct);
 		SETUP_DIRECT_ENCODE(Crypto_Struct, structs::Crypto_Struct);
-		LogCheat("OP_Crypto: Cipher [{}]", eq->cipher);
-		crypto.Initialize((unsigned char*)eq->cipher, sizeof(eq->cipher));
+		OUT_str(cipher);
+		
+		LogCheat("OP_Crypto: Cipher [{}]", emu->cipher);
+		crypto.Initialize((unsigned char*)emu->cipher, sizeof(emu->cipher));
+
+		FINISH_ENCODE();
 	}
 
 // DECODE methods

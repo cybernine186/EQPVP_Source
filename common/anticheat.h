@@ -1,4 +1,17 @@
 
+static inline void random_string(char str[], int length)
+{
+	//hexadecimal characters
+	char hex_characters[] = { '0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'};
+
+	int i;
+	for (i = 0;i < length;i++)
+	{
+		str[i] = hex_characters[rand() % 36];
+	}
+	str[length] = 0;
+}
+
 static inline void simple_decrypt(unsigned char* s, unsigned int size)
 {
 	for (unsigned int m = 0; m < size; ++m)

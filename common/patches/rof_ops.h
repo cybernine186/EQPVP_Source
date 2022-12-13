@@ -143,7 +143,6 @@ E(OP_ZonePlayerToBind)
 E(OP_ZoneServerInfo)
 E(OP_ZoneSpawns)
 E(OP_CrystalCountUpdate)
-E(OP_Crypto)
 // Begin RoF Decodes
 D(OP_AdventureMerchantSell)
 D(OP_AltCurrencySell)

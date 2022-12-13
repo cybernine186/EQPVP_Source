@@ -41,7 +41,6 @@ extern volatile bool RunLoops;
 #include "../common/string_util.h"
 #include "../common/data_verification.h"
 #include "../common/profanity_manager.h"
-#include "../common/anticheat.h"
 #include "data_bucket.h"
 #include "expedition.h"
 #include "expedition_database.h"
@@ -889,17 +888,6 @@ void Client::SendZoneInPackets()
 	safe_delete(outapp);
 
 	pvp_display = RuleI(Character, PVPAppearanceResends);
-
-	// Send Cipher and Initialize Encryption
-	char crypt_hash[40];
-	snprintf(crypt_hash, 40, "%s", Config->TelnetIP.c_str());
-	
-	outapp = new EQApplicationPacket(OP_SpawnAppearance, sizeof(Crypto_Struct));
-	Crypto_Struct* crypt = (Crypto_Struct*)outapp->pBuffer;
-	strcpy(crypt->cipher, (const char*)crypt_hash);
-	outapp->priority = 6;
-	QueuePacket(outapp);
-	safe_delete(outapp);
 
 	// Inform the world about the client
 	outapp = new EQApplicationPacket();
