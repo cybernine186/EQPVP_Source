@@ -364,6 +364,7 @@ public:
 	inline bool InstantGrids() { return (!initgrids_timer.Enabled()); }
 	inline bool IsStaticZone() { return staticzone; }
 	inline const bool IsInstancePersistent() const { return pers_instance; }
+	inline const char *GetCipherKey() { return cipher_key; }
 	inline const char *GetFileName() { return file_name; }
 	inline const char *GetLongName() { return long_name; }
 	inline const char *GetShortName() { return short_name; }
@@ -588,6 +589,7 @@ private:
 	bool      quest_hot_reload_queued;
 
 private:
+	char      *cipher_key;
 	double    max_movement_update_range;
 	char      *long_name;
 	char      *map_name;

@@ -1,3 +1,22 @@
+#include <string>
+#include <iostream>
+#include <algorithm>
+#include <random>
+
+
+inline std::string random_string(int max_length)
+{
+	std::string possible_characters = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	std::random_device rd;
+	std::mt19937 engine(rd());
+	std::uniform_int_distribution<> dist(0, possible_characters.size() - 1);
+	std::string ret = "";
+	for (int i = 0; i < max_length; i++) {
+		int random_index = dist(engine);
+		ret += possible_characters[random_index];
+	}
+	return ret;
+}
 
 static inline void simple_decrypt(unsigned char* s, unsigned int size)
 {
@@ -237,5 +256,6 @@ static inline const char* cheat_detection_desc(int cheat)
 	case 88: { return "CHEAT_DETECTION_DOCRACK_WalkUnderWater"; break; }
 	case 89: { return "CHEAT_DETECTION_DOCRACK_LockWeightAt24"; break; }
 	case 90: { return "CHEAT_DETECTION_DOCRACK_LockSelfInZone"; break; }
+	default: { return "UNKNOWN"; break; }
 	};
 }

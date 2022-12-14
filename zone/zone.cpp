@@ -36,6 +36,7 @@
 #include "../common/seperator.h"
 #include "../common/string_util.h"
 #include "../common/eqemu_logsys.h"
+#include "../common/anticheat.h"
 
 #include "expedition.h"
 #include "guild_mgr.h"
@@ -971,6 +972,7 @@ Zone::Zone(uint32 in_zoneid, uint32 in_instanceid, const char* in_short_name)
 	short_name = strcpy(new char[strlen(in_short_name)+1], in_short_name);
 	strlwr(short_name);
 	memset(file_name, 0, sizeof(file_name));
+	cipher_key = 0;
 	long_name = 0;
 	aggroedmobs =0;
 	pgraveyard_id = 0;
@@ -1046,7 +1048,7 @@ Zone::Zone(uint32 in_zoneid, uint32 in_instanceid, const char* in_short_name)
 	repop_timer.Disable();
 	mMovementManager = &MobMovementManager::Get();
 	m_pvpstatinterface = new PVPStatInterface;
-	
+
 	if (!RuleB(RoZ, EnableAntiplug))
 		plug_check_timer.Disable();
 
@@ -1064,6 +1066,7 @@ Zone::~Zone() {
 	}
 	safe_delete_array(short_name);
 	safe_delete_array(long_name);
+	safe_delete_array(cipher_key);
 	safe_delete(Weather_Timer);
 	NPCEmoteList.Clear();
 	zone_point_list.Clear();
@@ -1100,6 +1103,11 @@ bool Zone::Init(bool iStaticZone) {
 	zone->zonemap  = Map::LoadMapFile(zone->map_name);
 	zone->watermap = WaterMap::LoadWaterMapfile(zone->map_name);
 	zone->pathing  = IPathfinder::Load(zone->map_name);
+
+	// Generate cipher_key for encryption between server->client
+	cipher_key = strcpy(new char[20], random_string(18).c_str());
+	LogInfo("Generate cipher_key for zone [{}]", cipher_key);
+
 
 	LogInfo("Loading spawn conditions");
 	if(!spawn_conditions.LoadSpawnConditions(short_name, instanceid)) {

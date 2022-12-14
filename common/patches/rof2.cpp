@@ -22,10 +22,9 @@
 #include "../eqemu_logsys.h"
 #include "rof2.h"
 #include "../opcodemgr.h"
-
 #include "../eq_stream_ident.h"
 #include "../crc32.h"
-
+#include "../cRC4.h"
 #include "../eq_packet_structs.h"
 #include "../misc_functions.h"
 #include "../string_util.h"
@@ -71,6 +70,9 @@ namespace RoF2
 
 	static inline int ServerToRoF2BuffSlot(int index);
 	static inline int RoF2ToServerBuffSlot(int index);
+
+	CRC4 crypto;
+	bool crypto_initialized = false;
 
 	void Register(EQStreamIdentifier &into)
 	{
@@ -4358,6 +4360,9 @@ namespace RoF2
 			}
 			//Log.LogDebugType(Logs::General, Logs::Netcode, "[ERROR] Sending zone spawn for %s packet is %i bytes", emu->name, outapp->size);
 			//Log.Hex(Logs::Netcode, outapp->pBuffer, outapp->size);
+			if(crypto_initialized)
+				crypto.RC4(outapp->pBuffer, PacketSize);
+
 			dest->FastQueuePacket(&outapp, ack_req);
 		}
 
@@ -4374,6 +4379,22 @@ namespace RoF2
 		OUT(CurrentEbonCrystals);
 		OUT(CareerEbonCrystals);
 
+		FINISH_ENCODE();
+	}
+
+	ENCODE(OP_Crypto)
+	{
+		ENCODE_LENGTH_EXACT(Crypto_Struct);
+		SETUP_DIRECT_ENCODE(Crypto_Struct, structs::Crypto_Struct);
+		OUT_str(cipher);
+
+		if (!crypto_initialized)
+		{
+			crypto.Initialize((unsigned char*)emu->cipher, sizeof(emu->cipher));
+			crypto_initialized = true;
+			LogCheat("OP_Crypto: Cipher Initialized [{}]", emu->cipher);
+		}
+ 
 		FINISH_ENCODE();
 	}
 
