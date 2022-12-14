@@ -1694,20 +1694,12 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 		/// naez TODONT
 	}
 
-
-
-
-	// Send Cipher and Initialize Encryption
-	random_string(cipher_key, 16);
-	LogCheat("!!!!!!!!!!!!!!!!!!!!!!!!!!!SendZoneInPackets(): cipher: [{}]", cipher_key);
 	outapp = new EQApplicationPacket(OP_Crypto, sizeof(Crypto_Struct));
 	Crypto_Struct* crypt = (Crypto_Struct*)outapp->pBuffer;
-	strcpy(crypt->cipher, (const char*)cipher_key);
+	strcpy(crypt->cipher, zone->GetCipherKey());
 	outapp->priority = 6;
 	QueuePacket(outapp);
 	safe_delete(outapp);
-
-
 
 
 	if (m_pp.RestTimer)

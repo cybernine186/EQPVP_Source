@@ -73,6 +73,7 @@ namespace RoF2
 	static inline int RoF2ToServerBuffSlot(int index);
 
 	CRC4 crypto;
+	bool crypto_initialized = false;
 
 	void Register(EQStreamIdentifier &into)
 	{
@@ -4360,7 +4361,6 @@ namespace RoF2
 			}
 			//Log.LogDebugType(Logs::General, Logs::Netcode, "[ERROR] Sending zone spawn for %s packet is %i bytes", emu->name, outapp->size);
 			//Log.Hex(Logs::Netcode, outapp->pBuffer, outapp->size);
-			//simple_encrypt(outapp->pBuffer, PacketSize);
 			crypto.RC4(outapp->pBuffer, PacketSize);
 
 			dest->FastQueuePacket(&outapp, ack_req);
@@ -4387,10 +4387,14 @@ namespace RoF2
 		ENCODE_LENGTH_EXACT(Crypto_Struct);
 		SETUP_DIRECT_ENCODE(Crypto_Struct, structs::Crypto_Struct);
 		OUT_str(cipher);
-		
-		LogCheat("OP_Crypto: Cipher [{}]", emu->cipher);
-		crypto.Initialize((unsigned char*)emu->cipher, sizeof(emu->cipher));
 
+		if (!crypto_initialized)
+		{
+			crypto.Initialize((unsigned char*)emu->cipher, sizeof(emu->cipher));
+			crypto_initialized = true;
+			LogCheat("OP_Crypto: Cipher Initialized [{}]", emu->cipher);
+		}
+ 
 		FINISH_ENCODE();
 	}
 
