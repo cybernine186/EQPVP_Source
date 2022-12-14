@@ -1,28 +1,21 @@
+#include <string>
+#include <iostream>
+#include <algorithm>
+#include <random>
 
-static inline void random_string(char str[], int length)
+
+inline std::string random_string(int max_length)
 {
-	//hexadecimal characters
-	char hex_characters[] = { '0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'};
-
-	int i;
-	for (i = 0;i < length;i++)
-	{
-		str[i] = hex_characters[rand() % 36];
+	std::string possible_characters = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	std::random_device rd;
+	std::mt19937 engine(rd());
+	std::uniform_int_distribution<> dist(0, possible_characters.size() - 1);
+	std::string ret = "";
+	for (int i = 0; i < max_length; i++) {
+		int random_index = dist(engine);
+		ret += possible_characters[random_index];
 	}
-	str[length] = 0;
-}
-
-inline std::string random_string2(size_t length) {
-	auto randchar = []() -> char {
-		const char charset[] = "0123456789"
-			"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-			"abcdefghijklmnopqrstuvwxyz";
-		const size_t max_index = (sizeof(charset) - 1);
-		return charset[static_cast<size_t>(std::rand()) % max_index];
-	};
-	std::string str(length, 0);
-	std::generate_n(str.begin(), length, randchar);
-	return str;
+	return ret;
 }
 
 static inline void simple_decrypt(unsigned char* s, unsigned int size)

@@ -365,7 +365,6 @@ public:
 	inline bool IsStaticZone() { return staticzone; }
 	inline const bool IsInstancePersistent() const { return pers_instance; }
 	inline const char *GetCipherKey() { return cipher_key; }
-	void SetCipherKey(char* key) { cipher_key = key; };
 	inline const char *GetFileName() { return file_name; }
 	inline const char *GetLongName() { return long_name; }
 	inline const char *GetShortName() { return short_name; }

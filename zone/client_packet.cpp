@@ -1694,13 +1694,13 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 		/// naez TODONT
 	}
 
+	// Send the cipher_key to the client
 	outapp = new EQApplicationPacket(OP_Crypto, sizeof(Crypto_Struct));
 	Crypto_Struct* crypt = (Crypto_Struct*)outapp->pBuffer;
 	strcpy(crypt->cipher, zone->GetCipherKey());
 	outapp->priority = 6;
 	QueuePacket(outapp);
 	safe_delete(outapp);
-
 
 	if (m_pp.RestTimer)
 		rest_timer.Start(m_pp.RestTimer * 1000);

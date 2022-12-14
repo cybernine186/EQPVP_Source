@@ -1049,14 +1049,6 @@ Zone::Zone(uint32 in_zoneid, uint32 in_instanceid, const char* in_short_name)
 	mMovementManager = &MobMovementManager::Get();
 	m_pvpstatinterface = new PVPStatInterface;
 
-	//LogCheat("Zone Initialized: Cipher [{}]", cipher_key);
-	//random_string(cipher_key, 16);
-	cipher_key = strcpy(new char[20], random_string2(16).c_str());
-	//strcpy(cipher_key, (const char*)random_string2(16).c_str());
-	LogCheat("Zone Initialized After: Cipher [{}]", cipher_key);
-	//strcpy(cipher_key, (const char*)'thisisatest');
-	//strcpy(cipher_key, "thisisatest");
-
 	if (!RuleB(RoZ, EnableAntiplug))
 		plug_check_timer.Disable();
 
@@ -1111,6 +1103,11 @@ bool Zone::Init(bool iStaticZone) {
 	zone->zonemap  = Map::LoadMapFile(zone->map_name);
 	zone->watermap = WaterMap::LoadWaterMapfile(zone->map_name);
 	zone->pathing  = IPathfinder::Load(zone->map_name);
+
+	// Generate cipher_key for encryption between server->client
+	cipher_key = strcpy(new char[20], random_string(18).c_str());
+	LogInfo("Generate cipher_key for zone [{}]", cipher_key);
+
 
 	LogInfo("Loading spawn conditions");
 	if(!spawn_conditions.LoadSpawnConditions(short_name, instanceid)) {

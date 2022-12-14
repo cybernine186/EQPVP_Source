@@ -22,7 +22,6 @@
 #include "../eqemu_logsys.h"
 #include "rof2.h"
 #include "../opcodemgr.h"
-#include "../anticheat.h"
 #include "../eq_stream_ident.h"
 #include "../crc32.h"
 #include "../cRC4.h"
@@ -4361,7 +4360,8 @@ namespace RoF2
 			}
 			//Log.LogDebugType(Logs::General, Logs::Netcode, "[ERROR] Sending zone spawn for %s packet is %i bytes", emu->name, outapp->size);
 			//Log.Hex(Logs::Netcode, outapp->pBuffer, outapp->size);
-			crypto.RC4(outapp->pBuffer, PacketSize);
+			if(crypto_initialized)
+				crypto.RC4(outapp->pBuffer, PacketSize);
 
 			dest->FastQueuePacket(&outapp, ack_req);
 		}
