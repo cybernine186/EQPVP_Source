@@ -858,11 +858,6 @@ RULE_BOOL(Inventory, EnforceAugmentWear, true, "Forces augment wear slot validat
 RULE_BOOL(Inventory, DeleteTransformationMold, true, "False if you want mold to last forever")
 RULE_BOOL(Inventory, AllowAnyWeaponTransformation, false, "Weapons can use any weapon transformation")
 RULE_BOOL(Inventory, TransformSummonedBags, false, "Transforms summoned bags into disenchanted ones instead of deleting")
-RULE_BOOL(Inventory, PVPCanLootItems, false, "") //Can players loot items from player corpses?
-RULE_INT(Inventory, PVPLootableEquipSlots, 0, "") //When looting a player's corpse, equipped items in slots listed here are lootable.
-RULE_BOOL(Inventory, PVPCanLootNoTrade, false, "") //Can players loot no trade items from player corpses?
-RULE_BOOL(Inventory, PVPCanLootContainer, false, "") //Can players loot bags/containers from player corpses?
-RULE_BOOL(Inventory, PVPCanLootCoin, false, "") //Can players loot coin from player corpses?
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(Client)
@@ -939,11 +934,17 @@ RULE_INT(PVP, RespawnManaPercent, 100, "How much mana to respawn with when died 
 RULE_BOOL(PVP, AttackTimerEnabled, true, "Enable the pvp attack timer to prevent clients from escaping death by environmental or PvE deaths.")
 RULE_INT(PVP, AttackTimer, 60000, "How much time to pass before client is attacked that they are considered not in pvp combat.")
 RULE_REAL(PVP, PushMultiplier, 0.5, "")
-RULE_INT(PVP, ShadowrestZoneID, 420, "The zone to go to on PVP death.")
+RULE_INT(PVP, ShadowrestZoneID, 0, "The zone id number to spawn on PVP death. 0 = Disabled")
 RULE_REAL(PVP, ShadowrestZoneX, -54.87, "The Shadowrest X location on PVP death.")
 RULE_REAL(PVP, ShadowrestZoneY, 19.47, "The Shadowrest Y location on PVP death.")
 RULE_REAL(PVP, ShadowrestZoneZ, 1.74, "The Shadowrest Z location on PVP death.")
 RULE_REAL(PVP, ShadowrestZoneHeading, 86.2, "The Shadowrest heading on PVP death.")
+RULE_INT(PVP, LootRequest, 0, "Can players loot item from corpses? 0 = Forbidden, 1 = Single, 2 = All, 3 = Defined")
+RULE_INT(PVP, LootRequestDefined, 0, "List item id number can be looted from player corpse.")
+RULE_INT(PVP, LootableEquipSlots, 0, "When looting a player's corpse, equipped items in slots listed here are lootable.")
+RULE_BOOL(PVP, CanLootNoTrade, false, "Can players loot no trade items from player corpses?")
+RULE_BOOL(PVP, CanLootContainer, false, "Can players loot bags/containers from player corpses?")
+RULE_BOOL(PVP, CanLootCoin, false, "Can players loot coin from player corpses?")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(RoZ)
