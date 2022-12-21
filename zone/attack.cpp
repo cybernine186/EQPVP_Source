@@ -2102,7 +2102,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			// creating the corpse takes the cash/items off the player too
 			auto new_corpse = new Corpse(this, exploss);
 
-			std::string tmp;
 			// If Pet gets kill give credit to owner
 			if (killerMob && killerMob->IsPet() && killerMob->GetOwner()->IsClient())
 				killerMob = killerMob->GetOwner();
@@ -2160,51 +2159,49 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					else if (killerMob->IsClient() && killerMob != this)
 					{
 						killerMob->CastToClient()->AddMoneyToPP(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), true);
-						char buf[128];
-						buf[63] = '\0';
 						std::string msg = "You receive";
 						bool one = false;
 
 						if (new_corpse->GetPlatinum() > 0) {
-							snprintf(buf, 63, " %u platinum", new_corpse->GetPlatinum());
-							msg += buf;
+							msg.append(StringFormat(" %u platinum", new_corpse->GetPlatinum()));
 							one = true;
 						}
 						if (new_corpse->GetGold() > 0) {
 							if (one)
-								msg += ",";
-							snprintf(buf, 63, " %u gold", new_corpse->GetGold());
-							msg += buf;
+								msg.append(",");
+							msg.append(StringFormat(" %u gold", new_corpse->GetGold()));
 							one = true;
 						}
 						if (new_corpse->GetSilver() > 0) {
 							if (one)
-								msg += ",";
-							snprintf(buf, 63, " %u silver", new_corpse->GetSilver());
-							msg += buf;
+								msg.append(",");
+							msg.append(StringFormat(" %u silver", new_corpse->GetSilver()));
 							one = true;
 						}
 						if (new_corpse->GetCopper() > 0) {
 							if (one)
-								msg += ",";
+								msg.append(",");
+
 							//this message is not 100% accurate for the splitter
 							//if they are receiving any roundoff
-							snprintf(buf, 63, " and %u copper", new_corpse->GetCopper());
-							msg += buf;
+							msg.append(StringFormat(" and %u copper", new_corpse->GetCopper()));
 							one = true;
 						}
 
 						if (one)
 						{
-							snprintf(buf, 63, " from %s's corpse.", new_corpse->GetCleanName());
-							msg += buf;
+							msg.append(StringFormat(" from %s's corpse.", new_corpse->GetCleanName()));
 							killerMob->Message(Chat::Green, msg.c_str());
 						}
 						new_corpse->RemoveCash();
-						new_corpse->Save();
 					}
 				}
 			}
+			else {
+				new_corpse->SetPlayerKillItemID(0);
+			}
+
+			new_corpse->Save();
 
 			entity_list.AddCorpse(new_corpse, GetID());
 			SetID(0);
