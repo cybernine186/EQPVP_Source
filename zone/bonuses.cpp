@@ -231,9 +231,17 @@ void Client::AddItemBonuses(const EQ::ItemInstance *inst, StatBonuses *newbon, b
 	if (!inst || !inst->IsClassCommon()) {
 		return;
 	}
-
-	if (inst->GetAugmentType() == 0 && isAug == true) {
-		return;
+	
+	if (isAug) {
+		if (inst->GetAugmentType() == 0)
+			return;
+		
+		const int BASH_AUGMENT_ROZ = 599233;
+		
+		if (/* inst->GetItem()->GetID()? */ inst->GetID() == BASH_AUGMENT_ROZ) {
+			SetBashEnablingWeapon(true);
+			// return; // don't return if it has added stats
+		}
 	}
 
 	const EQ::ItemData *item = inst->GetItem();
