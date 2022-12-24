@@ -945,6 +945,7 @@ RULE_INT(PVP, LootableEquipSlots, 0, "When looting a player's corpse, equipped i
 RULE_BOOL(PVP, CanLootNoTrade, false, "Can players loot no trade items from player corpses?")
 RULE_BOOL(PVP, CanLootContainer, false, "Can players loot bags/containers from player corpses?")
 RULE_BOOL(PVP, CanLootCoin, false, "Can players loot coin from player corpses?")
+RULE_BOOL(PVP, CanLootCoinAuto, false, "Allow auto loot of coin in PVP death (CanLootCoin must be true)")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(RoZ)
