@@ -2198,7 +2198,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 					}
 				}
 			}
-			
 
 			entity_list.AddCorpse(new_corpse, GetID());
 			SetID(0);
