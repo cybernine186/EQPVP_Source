@@ -2194,14 +2194,11 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 							killerMob->Message(Chat::Green, msg.c_str());
 						}
 						new_corpse->RemoveCash();
+						new_corpse->Save();
 					}
 				}
 			}
-			else {
-				new_corpse->SetPlayerKillItemID(0);
-			}
-
-			new_corpse->Save();
+			
 
 			entity_list.AddCorpse(new_corpse, GetID());
 			SetID(0);
