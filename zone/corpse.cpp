@@ -41,6 +41,7 @@ Child of the Mob class.
 #include "groups.h"
 #include "mob.h"
 #include "raids.h"
+#include "queryserv.h"
 
 #ifdef BOTS
 #include "bot.h"
@@ -51,7 +52,7 @@ Child of the Mob class.
 #include "worldserver.h"
 #include <iostream>
 
-
+extern QueryServ* QServ;
 extern EntityList entity_list;
 extern Zone* zone;
 extern WorldServer worldserver;
@@ -1617,6 +1618,15 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 
 	if (IsPlayerCorpse()) {
 		client->SendItemLink(inst);
+		
+		// World loot message and discord
+		EQ::SayLinkEngine linker;
+		linker.SetLinkType(EQ::saylink::SayLinkItemInst);
+		linker.SetItemInst(inst);
+		worldserver.SendEmoteMessage(0, 0, 14, "%s has looted a %s from %s's corpse!", client->GetCleanName(), linker.GenerateLink().c_str(), GetOwnerName());
+
+		std::string loot_message = StringFormat("%s has looted a %s from %s's corpse!", client->GetCleanName(), item->Name, GetOwnerName());
+		QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, loot_message); // sent to qserv background process
 	}
 	else {
 		client->SendItemLink(inst, true);
