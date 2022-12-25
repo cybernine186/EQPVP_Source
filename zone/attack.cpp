@@ -1572,11 +1572,11 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 	//Don't do PvP mitigation if the caster is damaging himself
 	//should this be applied to all damage? comments sound like some is for spell DMG
 	//patch notes on PVP reductions only mention archery/throwing ... not normal dmg
-	if (other && (other->IsClient() || other->IsPet()) && (other != this) && damage > 0) {
+	if (other && other->IsClient() && (other != this) && damage > 0) {
 		if (attack_skill == EQ::skills::SkillAbjuration ||  //spells
 			attack_skill == EQ::skills::SkillAlteration ||
 			attack_skill == EQ::skills::SkillConjuration ||
-			attack_skill == EQ::skills::SkillDivination || attack_skill == EQ::skills::SkillTigerClaw ||
+			attack_skill == EQ::skills::SkillDivination ||
 			(attack_skill == EQ::skills::SkillEvocation && spell_id != 2751) ||		// exclude manaburn
 			spell_id == 2821 || spell_id == 88)
 			if (iBuffTic)
@@ -1895,14 +1895,14 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				database.SetLockout(CharacterID(), zone->GetZoneID());
 
 			// Determine if victim can be killed for points/kills
-			if ((GetCanPoints() && !IsCharacterNaked() && Admin() <= AccountStatus::Guide) || killerMob->CastToClient()->Admin() >= AccountStatus::Guide)
+			if (GetCanPoints() && !IsCharacterNaked() && Admin() <= AccountStatus::Guide)
 			{
 				// PVP Point System
 				Client* victim = this;
 				int pvp_points = 0;
 				int accountcount = database.SharedAccountCount(killerMob->CastToClient()->AccountID(), victim->AccountID());
 
-				if (accountcount == 0 || killerMob->CastToClient()->Admin() >= AccountStatus::Guide) // Allows Admins to bypass for testing purposes
+				if (accountcount == 0)
 				{
 					pvp_points = CalculatePVPPoints(killerMob->CastToClient()->GetLevel(), killerMob->CastToClient()->m_pp.PVPInfamy, victim->GetLevel(), victim->m_pp.PVPInfamy);
 
@@ -2102,38 +2102,30 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			// creating the corpse takes the cash/items off the player too
 			auto new_corpse = new Corpse(this, exploss);
 
+			std::string tmp;
+			database.GetVariable("ServerType", tmp);
 			// If Pet gets kill give credit to owner
 			if (killerMob && killerMob->IsPet() && killerMob->GetOwner()->IsClient())
 				killerMob = killerMob->GetOwner();
 
-			if (RuleI(PVP, Settings) >= 1 && killerMob != nullptr && killerMob->IsClient())
-			{
-
-				switch (RuleI(PVP, LootRequest))
-				{
-					case 3: // LootRequestType::Defined
-					{
-						if (RuleI(PVP, LootRequestDefined) > 0)
-							new_corpse->SetPlayerKillItemID(RuleI(PVP, LootRequestDefined));
-						break;
-					}
-					case  2: // LootRequestType::All
-					{
-						new_corpse->SetPlayerKillItemID(-1);
-						break;
-					}
-					case 1: // LootRequestType::Single
-					{
-						new_corpse->SetPlayerKillItemID(1);
-						break;
-					}
-					case 0: // LootRequestType::Forbidden
-					default:
-					{
-						new_corpse->SetPlayerKillItemID(0);
-						break;
-					}
+			if (tmp[0] == '1' && tmp[1] == '\0' && killerMob != nullptr && killerMob->IsClient()) {
+				database.GetVariable("PvPreward", tmp);
+				int reward = atoi(tmp.c_str());
+				if (reward == 3) {
+					database.GetVariable("PvPitem", tmp);
+					int pvpitem = atoi(tmp.c_str());
+					if (pvpitem > 0 && pvpitem < 200000)
+						new_corpse->SetPlayerKillItemID(pvpitem);
 				}
+
+				else if (reward == 3)
+					new_corpse->SetPlayerKillItemID(-1);
+				else if (reward == 2)
+					new_corpse->SetPlayerKillItemID(-1);
+				else if (reward == 1)
+					new_corpse->SetPlayerKillItemID(1);
+				else
+					new_corpse->SetPlayerKillItemID(0);
 
 				if (fake)	// Manual client load on plug doesn't create lootable PVP corpse
 					new_corpse->SetPlayerKillItemID(0);
@@ -2143,59 +2135,62 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				if (ms->IsActive())
 					new_corpse->SetPlayerKillItemID(0);
 
-				if (RuleB(PVP, CanLootCoin) && RuleB(PVP, CanLootCoinAuto))
+
+				if (killerMob && killerMob->IsClient() && killerMob->CastToClient()->GetGroup() && killerMob != this)
 				{
-
-					if (killerMob && killerMob->IsClient() && killerMob->CastToClient()->GetGroup() && killerMob != this)
+					Group* cgroup = entity_list.GetGroupByClient(killerMob->CastToClient());
+					if (cgroup != nullptr)
 					{
-						Group* cgroup = entity_list.GetGroupByClient(killerMob->CastToClient());
-						if (cgroup != nullptr)
-						{
-							cgroup->SplitMoney(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), killerMob->CastToClient());
-							new_corpse->RemoveCash();
-							new_corpse->Save();
-						}
-					}
-					else if (killerMob->IsClient() && killerMob != this)
-					{
-						killerMob->CastToClient()->AddMoneyToPP(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), true);
-						std::string msg = "You receive";
-						bool one = false;
-
-						if (new_corpse->GetPlatinum() > 0) {
-							msg.append(StringFormat(" %u platinum", new_corpse->GetPlatinum()));
-							one = true;
-						}
-						if (new_corpse->GetGold() > 0) {
-							if (one)
-								msg.append(",");
-							msg.append(StringFormat(" %u gold", new_corpse->GetGold()));
-							one = true;
-						}
-						if (new_corpse->GetSilver() > 0) {
-							if (one)
-								msg.append(",");
-							msg.append(StringFormat(" %u silver", new_corpse->GetSilver()));
-							one = true;
-						}
-						if (new_corpse->GetCopper() > 0) {
-							if (one)
-								msg.append(",");
-
-							//this message is not 100% accurate for the splitter
-							//if they are receiving any roundoff
-							msg.append(StringFormat(" and %u copper", new_corpse->GetCopper()));
-							one = true;
-						}
-
-						if (one)
-						{
-							msg.append(StringFormat(" from %s's corpse.", new_corpse->GetCleanName()));
-							killerMob->Message(Chat::Green, msg.c_str());
-						}
+						cgroup->SplitMoney(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), killerMob->CastToClient());
 						new_corpse->RemoveCash();
 						new_corpse->Save();
 					}
+				}
+				else if (killerMob->IsClient() && killerMob != this)
+				{
+					killerMob->CastToClient()->AddMoneyToPP(new_corpse->GetCopper(), new_corpse->GetSilver(), new_corpse->GetGold(), new_corpse->GetPlatinum(), true);
+					char buf[128];
+					buf[63] = '\0';
+					std::string msg = "You receive";
+					bool one = false;
+
+					if (new_corpse->GetPlatinum() > 0) {
+						snprintf(buf, 63, " %u platinum", new_corpse->GetPlatinum());
+						msg += buf;
+						one = true;
+					}
+					if (new_corpse->GetGold() > 0) {
+						if (one)
+							msg += ",";
+						snprintf(buf, 63, " %u gold", new_corpse->GetGold());
+						msg += buf;
+						one = true;
+					}
+					if (new_corpse->GetSilver() > 0) {
+						if (one)
+							msg += ",";
+						snprintf(buf, 63, " %u silver", new_corpse->GetSilver());
+						msg += buf;
+						one = true;
+					}
+					if (new_corpse->GetCopper() > 0) {
+						if (one)
+							msg += ",";
+						//this message is not 100% accurate for the splitter
+						//if they are receiving any roundoff
+						snprintf(buf, 63, " and %u copper", new_corpse->GetCopper());
+						msg += buf;
+						one = true;
+					}
+
+					if (one)
+					{
+						snprintf(buf, 63, " from %s's corpse.", new_corpse->GetCleanName());
+						msg += buf;
+						killerMob->Message(Chat::Green, msg.c_str());
+					}
+					new_corpse->RemoveCash();
+					new_corpse->Save();
 				}
 			}
 
@@ -2274,7 +2269,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		Save();
 		if(!ClientFinishedLoading())
 			database.ClearBuffsAndCoin(std::string(GetName()));
-		if (RuleI(PVP, ShadowrestZoneID) > 0 && killerMob && killerMob->IsClient() && killerMob != this)
+		if (killerMob && killerMob->IsClient() && killerMob != this)
 		{
 			GoToShadowrest();
 		}
@@ -6151,7 +6146,7 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 // slot parameter should be one of: MainPrimary, MainSecondary, MainRange, MainAmmo
 // does not check for immunities
 // calling this with MainRange will also add the arrow damage
-int Client::GetBaseDamage2(Mob *defender, int slot)
+int Client::GetBaseDamage2(Mob *defender, int slot, const EQ::ItemData *arrow)
 {
 	if (slot != EQ::invslot::slotSecondary && slot != EQ::invslot::slotRange && slot != EQ::invslot::slotAmmo)
 		slot = EQ::invslot::slotPrimary;
@@ -6161,16 +6156,27 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 	EQ::ItemInstance* weaponInst = GetInv().GetItem(slot);
 	// const Item_Struct* weapon = nullptr;
 	const EQ::ItemData* weapon = nullptr;
-	if (weaponInst)
+	
+	if (slot == EQ::invslot::slotAmmo && arrow != nullptr)
+	{
+		weapon = arrow;
+
+		if (!weapon->IsEquipable(GetBaseRace(), GetClass()))
+			return dmg;
+	}
+	else if (weaponInst)
+	{
 		weapon = weaponInst->GetItem();
+
+		if (!weaponInst->IsEquipable(GetBaseRace(), GetClass()))
+			return dmg;
+	}
+
 
 	if (weapon)
 	{
 		// cheaters or GMs doing stuff
 		if (weapon->ReqLevel > GetLevel())
-			return dmg;
-
-		if (!weaponInst->IsEquipable(GetBaseRace(), GetClass()))
 			return dmg;
 
 		if (GetLevel() < weapon->RecLevel)
@@ -6209,18 +6215,16 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 			else
 				dmg += weapon->BaneDmgRaceAmt;
 		}
-
-		if (slot == EQ::invslot::slotRange && weapon->ItemType == EQ::item::ItemTypeBow)
-		{
-			EQ::ItemInstance* ammoInst = GetInv().GetItem(EQ::invslot::slotAmmo);
-			if (ammoInst)
-				dmg += GetBaseDamage2(defender, EQ::invslot::slotAmmo);
-		}
 	}
 	else if (slot == EQ::invslot::slotPrimary || slot == EQ::invslot::slotSecondary)
 		dmg = GetHandToHandDamage();
 
 	return dmg;
+}
+
+// bow attacks add the arrow's damage to the bow's base damage
+int Client::GetAdjustedBaseBowDamage(Mob *defender, const EQ::ItemData *arrow) {
+	return GetBaseDamage2(defender, EQ::invslot::slotRange) + GetBaseDamage2(defender, EQ::invslot::slotAmmo, arrow);
 }
 
 // decompile shows that weapon elemental damage resist uses a special function
