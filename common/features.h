@@ -157,7 +157,7 @@ enum {	//timer settings, all in milliseconds
 	AImovement_duration = 100,
 	AIthink_duration = 50,
 	AIscanarea_delay = 6000,
-	AIfeignremember_delay = 9000,
+	AIfeignremember_delay = 500,
 	AItarget_check_duration = 500,
 	AI_scan_door_open_interval = 1000,
 	// AIClientScanarea_delay = 750,	//used in REVERSE_AGGRO
