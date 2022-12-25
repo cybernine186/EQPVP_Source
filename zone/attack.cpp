@@ -6210,9 +6210,11 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 				dmg += weapon->BaneDmgRaceAmt;
 		}
 
-		if (slot == EQ::invslot::slotRange && slot == EQ::item::ItemTypeBow && EQ::invslot::slotAmmo)
+		if (slot == EQ::invslot::slotRange && weapon->ItemType == EQ::item::ItemTypeBow)
 		{
-			dmg += GetBaseDamage2(defender, EQ::invslot::slotAmmo);
+			EQ::ItemInstance* ammoInst = GetInv().GetItem(EQ::invslot::slotAmmo);
+			if (ammoInst)
+				dmg += GetBaseDamage2(defender, EQ::invslot::slotAmmo);
 		}
 	}
 	else if (slot == EQ::invslot::slotPrimary || slot == EQ::invslot::slotSecondary)
