@@ -6150,8 +6150,7 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 // returns the client's weapon (or hand to hand) damage
 // slot parameter should be one of: MainPrimary, MainSecondary, MainRange, MainAmmo
 // does not check for immunities
-// calling this with MainRange will also add the arrow damage
-int Client::GetBaseDamage2(Mob *defender, int slot)
+int Client::GetBaseDamage2(Mob *defender, int slot, const EQ::ItemData *arrow)
 {
 	if (slot != EQ::invslot::slotSecondary && slot != EQ::invslot::slotRange && slot != EQ::invslot::slotAmmo)
 		slot = EQ::invslot::slotPrimary;
@@ -6161,16 +6160,26 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 	EQ::ItemInstance* weaponInst = GetInv().GetItem(slot);
 	// const Item_Struct* weapon = nullptr;
 	const EQ::ItemData* weapon = nullptr;
-	if (weaponInst)
+
+	if (slot == EQ::invslot::slotAmmo && arrow != nullptr)
+	{
+		weapon = arrow;
+
+		if (!weapon->IsEquipable(GetBaseRace(), GetClass()))
+			return dmg;
+	}
+	else if (weaponInst)
+	{
 		weapon = weaponInst->GetItem();
+
+		if (!weaponInst->IsEquipable(GetBaseRace(), GetClass()))
+			return dmg;
+	}
 
 	if (weapon)
 	{
 		// cheaters or GMs doing stuff
 		if (weapon->ReqLevel > GetLevel())
-			return dmg;
-
-		if (!weaponInst->IsEquipable(GetBaseRace(), GetClass()))
 			return dmg;
 
 		if (GetLevel() < weapon->RecLevel)
@@ -6209,16 +6218,16 @@ int Client::GetBaseDamage2(Mob *defender, int slot)
 			else
 				dmg += weapon->BaneDmgRaceAmt;
 		}
-
-		if (slot == EQ::invslot::slotRange && slot == EQ::item::ItemTypeBow && EQ::invslot::slotAmmo)
-		{
-			dmg += GetBaseDamage2(defender, EQ::invslot::slotAmmo);
-		}
 	}
 	else if (slot == EQ::invslot::slotPrimary || slot == EQ::invslot::slotSecondary)
 		dmg = GetHandToHandDamage();
 
 	return dmg;
+}
+
+// bow attacks add the arrow's damage to the bow's base damage
+int Client::GetAdjustedBaseBowDamage(Mob *defender, const EQ::ItemData *arrow) {
+	return GetBaseDamage2(defender, EQ::invslot::slotRange) + GetBaseDamage2(defender, EQ::invslot::slotAmmo, arrow);
 }
 
 // decompile shows that weapon elemental damage resist uses a special function
