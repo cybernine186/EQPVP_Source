@@ -901,7 +901,7 @@ void Mob::DoArcheryAttackDmg(Mob *other, const EQ::ItemInstance *RangeWeapon, co
 	//	NEW RANGED CODE
 	if (IsClient())
 	{
-		int baseDamage = CastToClient()->GetBaseDamage2(other, EQ::invslot::slotRange);		// this includes arrow damage
+		int baseDamage = CastToClient()->GetAdjustedBaseBowDamage(other, ammo_lost ? ammo_lost : Ammo->GetItem());
 		//int damage = 1;
 		TotalDmg = 1;
 		int32 hate2 = baseDamage;
