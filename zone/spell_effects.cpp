@@ -408,13 +408,8 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 				if(dmg < 0) {
 					if (!PassCastRestriction(false, spells[spell_id].base2[i], true))
 						break;
-					dmg = -dmg;
-					if (RuleB(RoZ, DoTPartials))
-					{
-						Log(Logs::General, Logs::Debug, "Partial DoT DD component original: %d - partial: %f", dmg, partial);
-						dmg = dmg * static_cast<uint32>(partial) / 100;
-						Log(Logs::General, Logs::Debug, "Partial DoT DD component post-partial: %d - partial: %f", dmg, partial);
-					}
+					// take partial damage into account
+					dmg = (int32)(dmg * partial / 100) * -1;
 					Damage(caster, dmg, spell_id, spell.skill, false, buffslot, false);
 				} else {
 					if (!PassCastRestriction(false, spells[spell_id].base2[i], false))
