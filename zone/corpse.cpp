@@ -1620,13 +1620,15 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 		client->SendItemLink(inst);
 		
 		// World loot message and discord
-		EQ::SayLinkEngine linker;
-		linker.SetLinkType(EQ::saylink::SayLinkItemInst);
-		linker.SetItemInst(inst);
-		worldserver.SendEmoteMessage(0, 0, 14, "%s has looted a %s from %s's corpse!", client->GetCleanName(), linker.GenerateLink().c_str(), GetOwnerName());
+		if (strcmp(client->GetCleanName(), GetOwnerName()) != 0) {
+			EQ::SayLinkEngine linker;
+			linker.SetLinkType(EQ::saylink::SayLinkItemInst);
+			linker.SetItemInst(inst);
+			worldserver.SendEmoteMessage(0, 0, 14, "%s has looted a %s from %s's corpse!", client->GetCleanName(), linker.GenerateLink().c_str(), GetOwnerName());
 
-		std::string loot_message = StringFormat("%s has looted a %s from %s's corpse!", client->GetCleanName(), item->Name, GetOwnerName());
-		QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, loot_message); // sent to qserv background process
+			std::string loot_message = StringFormat("%s has looted a %s from %s's corpse!", client->GetCleanName(), item->Name, GetOwnerName());
+			QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, loot_message); // sent to qserv background process
+		}
 	}
 	else {
 		client->SendItemLink(inst, true);
