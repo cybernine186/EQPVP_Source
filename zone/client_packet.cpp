@@ -9020,6 +9020,9 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket* app)
 		return;
 	}
 
+	if (item->ItemType == EQ::item::ItemTypePotion)
+		target_id = GetID();
+
 	if (HasActiveSong())
 	{
 		InterruptBardSong();
