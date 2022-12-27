@@ -6150,42 +6150,61 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 // returns the client's weapon (or hand to hand) damage
 // slot parameter should be one of: MainPrimary, MainSecondary, MainRange, MainAmmo
 // does not check for immunities
-int Client::GetBaseDamage2(Mob *defender, int slot, const EQ::ItemData *arrow)
+int Client::GetBaseDamage2(Mob *defender, int slot, const EQ::ItemData *ammo, const EQ::ItemInstance *aug, EQ::skills::SkillType skillid)
 {
-	if (slot != EQ::invslot::slotSecondary && slot != EQ::invslot::slotRange && slot != EQ::invslot::slotAmmo)
-		slot = EQ::invslot::slotPrimary;
-
-	int dmg = 0;
-
-	EQ::ItemInstance* weaponInst = GetInv().GetItem(slot);
-	// const Item_Struct* weapon = nullptr;
+	const EQ::ItemInstance* weaponInst = nullptr;
 	const EQ::ItemData* weapon = nullptr;
-
-	if (slot == EQ::invslot::slotAmmo && arrow != nullptr)
+	int dmg = 0;
+	
+	// This is used in when it's the final ammo spent
+	// by the time this damage check happens, the item doesn't exist in ranged/ammo slots anymore
+	if (ammo != nullptr)
 	{
-		weapon = arrow;
+		weapon = ammo;
 
 		if (!weapon->IsEquipable(GetBaseRace(), GetClass()))
 			return dmg;
 	}
-	else if (weaponInst)
+	else if (aug)
+		weaponInst = aug;
+	else
+	{
+		if (slot != EQ::invslot::slotSecondary && slot != EQ::invslot::slotRange && slot != EQ::invslot::slotAmmo)
+			slot = EQ::invslot::slotPrimary;
+
+		weaponInst = GetInv().GetItem(slot);
+	}
+
+	if (weaponInst)
 	{
 		weapon = weaponInst->GetItem();
 
 		if (!weaponInst->IsEquipable(GetBaseRace(), GetClass()))
 			return dmg;
-	}
 
+		// Add damage from augments
+		for (int r = EQ::invaug::SOCKET_BEGIN; r <= EQ::invaug::SOCKET_END; r++) {
+			const EQ::ItemInstance *aug_i = weaponInst->GetAugment(r);
+			if (!aug_i) // no aug, try next slot!
+				continue;
+
+			dmg += GetBaseDamage2(defender, 0, nullptr, aug_i);
+		}
+	}
+	
 	if (weapon)
 	{
 		// cheaters or GMs doing stuff
 		if (weapon->ReqLevel > GetLevel())
 			return dmg;
 
+		// Use backstab damage if skill is backstab and the weapon's backstab damage is greater than the weapon's normal damage
+		int base_dmg = skillid == EQ::skills::SkillBackstab && weapon->BackstabDmg > weapon->Damage ? weapon->BackstabDmg : weapon->Damage;
+
 		if (GetLevel() < weapon->RecLevel)
-			dmg = CastToClient()->CalcRecommendedLevelBonus(GetLevel(), weapon->RecLevel, weapon->Damage);
+			dmg += CastToClient()->CalcRecommendedLevelBonus(GetLevel(), weapon->RecLevel, base_dmg);
 		else
-			dmg = weapon->Damage;
+			dmg += base_dmg;
 
 		if (weapon->ElemDmgAmt && !defender->GetSpecialAbility(IMMUNE_MAGIC))
 		{

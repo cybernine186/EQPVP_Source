@@ -1491,7 +1491,7 @@ void Mob::DoThrowingAttackDmg(Mob *other, const EQ::ItemInstance *RangeWeapon, c
 		
 		TotalDmg = 1;
 
-		int baseDamage = CastToClient()->GetBaseDamage2(other, EQ::invslot::slotRange);
+		int baseDamage = CastToClient()->GetBaseDamage2(other, EQ::invslot::slotRange, ammo_lost ? ammo_lost : AmmoItem);
 		int hate = baseDamage;
 
 		if (IsImmuneToMelee(this, EQ::invslot::slotRange))
@@ -2526,10 +2526,10 @@ void Client::DoBackstab(Mob* defender)
 			stabs = 2;
 	}
 
-	CastToClient()->CheckIncreaseSkill(EQ::skills::SkillBackstab, defender, -10);	
+	CastToClient()->CheckIncreaseSkill(EQ::skills::SkillBackstab, defender, -10);
 
 	int minHit = 1;
-	int baseDamage = GetBaseDamage2(defender, EQ::invslot::slotPrimary);
+	int baseDamage = GetBaseDamage2(defender, EQ::invslot::slotPrimary, nullptr, nullptr, EQ::skills::SkillBackstab);
 	
 	baseDamage *= (GetSkill(EQ::skills::SkillBackstab) * 2 + 200) / 100;
 	int hate = baseDamage;
