@@ -6630,9 +6630,9 @@ bool Mob::AvoidanceCheck(Mob* attacker, EQ::skills::SkillType skillinuse)
 
 	// Classic Melee Boost
 	uint32 classbit = GetPlayerClassBit(attacker->GetClass());
-	uint32 meleehybridbitmask = 477;
+	uint32 meleehybridbitmask = 16861;
 	uint32 puremeleebitmask = 321;
-	uint32 hybridbitmask = 156;
+	uint32 hybridbitmask = 16540;
 	uint32 attoff = attacker->GetSkill(EQ::skills::SkillOffense);
 	uint32 targdef = GetSkill(EQ::skills::SkillDefense);
 	bool ispvp = attacker->IsClient() && IsClient();
