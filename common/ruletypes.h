@@ -594,6 +594,17 @@ RULE_REAL(Combat, NPCACMultiplier, 1.0, "")
 RULE_INT(Combat, ClientPVEACBoost, 30, "")
 RULE_REAL(Combat, NPCPushMultiplier, 1.0, "")
 RULE_BOOL(Combat, MonkTripleAttack, true, "")
+RULE_REAL(Combat, CritBaseWarrior, 0.5, "") //The Base crit chance for warriors
+RULE_REAL(Combat, CritBaseRanger, 1.35, "") //The Base crit chance for rangers (only applies to archery)
+RULE_REAL(Combat, CritBaseNonWarriorNonRanger, 0.275, "") //The Base crit chance for everyone else, only applies if they have some crit chance from spells/items/aas
+RULE_REAL(Combat, CritPercentDexScalingWarrior, 90.0, "") //The amount of dexterity needed to grant 1% additional crit chance for warriors
+RULE_REAL(Combat, CritPercentDexScalingRanger, 34.0, "") //The amount of dexterity needed to grant 1% additional crit chance for rangers
+RULE_REAL(Combat, CritPercentDexScalingNonWarriorNonRanger, 150.0, "") //The amount of dexterity needed to grant 1% additional crit chance for everyone else
+RULE_INT(Combat, CritDexSoftcap, 255, "") //The dexterity softcap for crit chance scaling
+RULE_REAL(Combat, CritDexScalingPostSoftcap, 400.0, "") //The amount of dexterity needed to grant 1% additional crit chance after the dex softcap
+RULE_REAL(Combat, CritDexScalingPostSoftcapBonusMultiplierRanger, 2.0, "") //The amount of dexterity needed to grant 1% additional crit chance after the dex softcap
+RULE_INT(Combat, CritMultiplier, 17, "") //The damage multiplier for a crit
+RULE_INT(Combat, CritCripplingMultiplier, 29, "") //The damage multiplier for a crippling blow
 RULE_INT ( Combat, RogueCritThrowingChance, 25, "") //Rogue throwing crit bonus
 RULE_INT ( Combat, RogueDeadlyStrikeChance, 80, "") //Rogue chance throwing from behind crit becomes a deadly strike
 RULE_INT ( Combat, RogueDeadlyStrikeMod, 2, "") //Deadly strike modifier to crit damage

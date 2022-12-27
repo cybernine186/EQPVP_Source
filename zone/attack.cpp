@@ -7420,8 +7420,8 @@ void Mob::TryCriticalHit2(Mob *defender, uint16 skill, int32 &damage, int32 minB
 
 		critChance += RuleI(Combat, ClientBaseCritChance);
 		float overCap = 0.0f;
-		if (GetDEX() > 255)
-			overCap = static_cast<float>(GetDEX() - 255) / 400.0f;
+		if (GetDEX() > RuleI(Combat, CritDexSoftcap))
+			overCap = static_cast<float>(GetDEX() - RuleI(Combat, CritDexSoftcap)) / RuleR(Combat, CritDexScalingPostSoftcap);
 
 		// not used in anything, but leaving for custom servers I guess
 		if (spellbonuses.BerserkSPA || itembonuses.BerserkSPA || aabonuses.BerserkSPA)
@@ -7432,15 +7432,15 @@ void Mob::TryCriticalHit2(Mob *defender, uint16 skill, int32 &damage, int32 minB
 			if (IsBerserk())
 				isBerserk = true;
 
-			critChance += 0.5f + static_cast<float>(std::min(GetDEX(), 255)) / 90.0f + overCap;
+			critChance += RuleR(Combat, CritBaseWarrior) + static_cast<float>(std::min(GetDEX(), RuleI(Combat, CritDexSoftcap))) / RuleR(Combat, CritPercentDexScalingWarrior) + overCap;
 		}
 		else if (skill == EQ::skills::SkillArchery && GetClass() == RANGER && GetLevel() > 16)
 		{
-			critChance += 1.35f + static_cast<float>(std::min(GetDEX(), 255)) / 34.0f + overCap * 2;
+			critChance += RuleR(Combat, CritBaseRanger) + static_cast<float>(std::min(GetDEX(), RuleI(Combat, CritDexSoftcap))) / RuleR(Combat, CritPercentDexScalingRanger) + overCap * RuleR(Combat, CritDexScalingPostSoftcapBonusMultiplierRanger);
 		}
 		else if (GetClass() != WARRIOR && critChanceMult)
 		{
-			critChance += 0.275f + static_cast<float>(std::min(GetDEX(), 255)) / 150.0f + overCap;
+			critChance += RuleR(Combat, CritBaseNonWarriorNonRanger) + static_cast<float>(std::min(GetDEX(), RuleI(Combat, CritDexSoftcap))) / RuleR(Combat, CritPercentDexScalingNonWarriorNonRanger) + overCap;
 		}
 
 		if (critChanceMult)
@@ -7473,7 +7473,7 @@ void Mob::TryCriticalHit2(Mob *defender, uint16 skill, int32 &damage, int32 minB
 		Log(Logs::General, Logs::Combat, "%s trying Crit Roll - chance: %f", GetCleanName(), critChance);
 		if (zone->random.Roll(critChance))
 		{
-			int32 critMod = 17;
+			int32 critMod = RuleI(Combat, CritMultiplier);
 			bool crip_success = false;
 			int32 cripplingBlowChance = spellbonuses.CrippBlowChance;		// Holyforge Discipline
 			int32 minDamage = 0;
@@ -7482,7 +7482,7 @@ void Mob::TryCriticalHit2(Mob *defender, uint16 skill, int32 &damage, int32 minB
 			{
 				if (isBerserk || (cripplingBlowChance && zone->random.Roll(cripplingBlowChance)))
 				{
-					critMod = 29;
+					critMod = RuleI(Combat, CritCripplingMultiplier);
 					crip_success = true;
 				}
 			}
