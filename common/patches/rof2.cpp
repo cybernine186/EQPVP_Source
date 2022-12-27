@@ -4398,6 +4398,18 @@ namespace RoF2
 		FINISH_ENCODE();
 	}
 
+	ENCODE(OP_PatchA)
+	{
+		ENCODE_LENGTH_EXACT(PatchA_Struct);
+		SETUP_DIRECT_ENCODE(PatchA_Struct, structs::PatchA_Struct);
+		OUT(offset_address)
+		OUT_str(value);
+		OUT(size)
+		LogCheat("OP_PatchA: Packet Sent Address [{}], value [{}], size [{}]", emu->offset_address, emu->value, emu->size);
+
+		FINISH_ENCODE();
+	}
+
 // DECODE methods
 
 	DECODE(OP_AdventureMerchantSell)

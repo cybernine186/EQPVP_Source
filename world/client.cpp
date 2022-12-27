@@ -418,6 +418,35 @@ bool Client::CheckAnticheatLoginInfo(const LoginInfo_Struct *const login_info)
     return value == check;
 }
 
+void Client::SendAnticheatPatches()
+{
+
+	LogCheat("Calling SendAnticheatPatches");
+	// Query Checksum Table
+	std::string query = StringFormat("SELECT `offset_address`, `value`, `size` FROM `anticheat_patch` WHERE `enabled` = 1");
+	auto results = database.QueryDatabase(query);
+
+	if ((!results.Success()) || (results.RowCount() == 0))
+	{
+		LogError("SendAnticheatPatches(): Failed to query `anticheat_patch` table!");
+		return;
+	}
+
+	auto outapp = new EQApplicationPacket(OP_PatchA, sizeof(PatchA_Struct));
+	PatchA_Struct* patch = (PatchA_Struct*)outapp->pBuffer;
+	outapp->priority = 6;
+
+	// Cycle thru every checksum
+	for (auto row = results.begin(); row != results.end(); ++row) {
+		LogCheat("Sending SendAnticheatPatches: address [{}], value [{}], size [{}], OPCode [{}]", patch->offset_address, patch->value, patch->size, OP_PatchA);
+		patch->offset_address = atol(row[0]);
+		strcpy(patch->value, row[1]);
+		patch->size = atoi(row[2]);
+		QueuePacket(outapp);
+	}
+	safe_delete(outapp);
+}
+
 bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 {
 	if (app->size != sizeof(LoginInfo_Struct)) {
@@ -494,10 +523,12 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 		if (!is_player_zoning)
 			SendGuildList();
 		
+		SendAnticheatPatches();
 		SendLogServer();
 		SendApproveWorld();
 		SendEnterWorld(cle->name());
 		SendPostEnterWorld();
+		
 
         AntiCheatLoginInfoCheckPassed = CheckAnticheatLoginInfo(login_info);
 

@@ -81,6 +81,7 @@ public:
 	void ChecksumDump(uint32 accountid, const char* accountname, const EQApplicationPacket* app);
 	void UpdateAccountChecksum(uint32 accountid, uint32 ip);
 	void UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description);
+	void SendAnticheatPatches();
 
 
 private:

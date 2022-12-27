@@ -144,6 +144,7 @@ E(OP_ZoneServerInfo)
 E(OP_ZoneSpawns)
 E(OP_CrystalCountUpdate)
 E(OP_Crypto)
+E(OP_PatchA)
 // Begin RoF Decodes
 D(OP_AdventureMerchantSell)
 D(OP_AltCurrencySell)
