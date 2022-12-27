@@ -248,7 +248,7 @@ public:
 
 	// New Melee Code
 	bool Attack2(Mob* other, int hand = EQ::invslot::slotPrimary, int damagePct = 100);
-	int GetBaseDamage2(Mob* defender = nullptr, int slot = EQ::invslot::slotPrimary, const EQ::ItemData* ammo = nullptr);
+	int GetBaseDamage2(Mob* defender = nullptr, int slot = EQ::invslot::slotPrimary, const EQ::ItemData* ammo = nullptr, const EQ::ItemInstance* aug = nullptr, EQ::skills::SkillType skillid = EQ::skills::SkillHandtoHand);
 	int GetAdjustedBaseBowDamage(Mob* defender, const EQ::ItemData* ammo);
 	int GetDamageBonus();
 	int GetMitigation(bool ignoreCap);
