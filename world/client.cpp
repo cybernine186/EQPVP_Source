@@ -58,6 +58,9 @@
 #include <zlib.h>
 #include <limits.h>
 
+#include <vector>
+#include <string>
+
 //FatherNitwit: uncomment to enable my IP based authentication hack
 //#define IPBASED_AUTH_HACK
 
@@ -418,6 +421,21 @@ bool Client::CheckAnticheatLoginInfo(const LoginInfo_Struct *const login_info)
     return value == check;
 }
 
+std::vector<unsigned char> string_to_binary(const std::string& source)
+{
+	static int nibbles[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0, 0, 0, 0, 10, 11, 12, 13, 14, 15 };
+	std::vector<unsigned char> retval;
+	for (std::string::const_iterator it = source.begin(); it < source.end(); it += 2) {
+		unsigned char v = 0;
+		if (std::isxdigit(*it))
+			v = nibbles[std::toupper(*it) - '0'] << 4;
+		if (it + 1 < source.end() && std::isxdigit(*(it + 1)))
+			v += nibbles[std::toupper(*(it + 1)) - '0'];
+		retval.push_back(v);
+	}
+	return retval;
+}
+
 void Client::SendAnticheatPatches()
 {
 
@@ -438,9 +456,19 @@ void Client::SendAnticheatPatches()
 
 	// Cycle thru every checksum
 	for (auto row = results.begin(); row != results.end(); ++row) {
-		LogCheat("Sending SendAnticheatPatches: address [{}], value [{}], size [{}], OPCode [{}]", patch->offset_address, patch->value, patch->size, OP_PatchA);
+		LogCheat("Sending SendAnticheatPatches: address [{}], value [{}], size [{}], OPCode [{}]", row[0], row[1], row[2], OP_PatchA);
 		patch->offset_address = atol(row[0]);
-		strcpy(patch->value, row[1]);
+
+
+		std::string x = row[1];
+		//strcpy(patch->value, row[1]);
+		x.erase(std::remove(x.begin(), x.end(), '\\'), x.end());
+		x.erase(std::remove(x.begin(), x.end(), 'x'), x.end());
+
+		auto out = string_to_binary(x);
+
+		memcpy(patch->value, &out[0], out.size());
+
 		patch->size = atoi(row[2]);
 		QueuePacket(outapp);
 	}
