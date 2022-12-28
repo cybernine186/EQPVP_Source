@@ -625,6 +625,7 @@ RULE_REAL(Combat, ClientFlyingKickModifier, 1.0, "Multiplier to increase Flying 
 RULE_REAL(Combat, ClientBackstabModifier, 1.0, "Multiplier to increase Backstab damage (client only)")
 RULE_REAL(Combat, ClientOffenseModifier, 1.0, "Multiplier to increase Offense (client only)")
 RULE_REAL(Combat, ClientAccuracyModifier, 1.0, "Multiplier to increase Accuracy (client only)")
+RULE_BOOL(Combat, EnableDueling, false, "") //Allows the /duel command
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(NPC)
