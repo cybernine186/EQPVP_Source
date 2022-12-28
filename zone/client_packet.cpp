@@ -5741,6 +5741,9 @@ void Client::Handle_OP_DoGroupLeadershipAbility(const EQApplicationPacket *app)
 
 void Client::Handle_OP_DuelDecline(const EQApplicationPacket *app)
 {
+	if (!RuleB(Combat, EnableDueling))
+		return;
+	
 	if (app->size != sizeof(DuelResponse_Struct)) {
 		return;
 	}
@@ -5770,6 +5773,9 @@ void Client::Handle_OP_DuelDecline(const EQApplicationPacket *app)
 
 void Client::Handle_OP_DuelAccept(const EQApplicationPacket *app)
 {
+	if (!RuleB(Combat, EnableDueling))
+		return;
+
 	if (app->size != sizeof(Duel_Struct)) {
 		return;
 	}
@@ -12739,6 +12745,9 @@ void Client::Handle_OP_Report(const EQApplicationPacket *app)
 
 void Client::Handle_OP_RequestDuel(const EQApplicationPacket *app)
 {
+	if (!RuleB(Combat, EnableDueling))
+		return;
+
 	if (app->size != sizeof(Duel_Struct))
 		return;
 
