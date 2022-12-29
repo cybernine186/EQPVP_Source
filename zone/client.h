@@ -377,7 +377,7 @@ public:
 	void PCYellForHelp(Mob* sender, Mob *attacker);
 
 	bool CanCotH() { return can_coth; }
-	void GFluxTimer() { can_gflux = false; gflux_timer.Start(RuleI(World, PVPGFluxTimer)); }
+	void GFluxTimer() { can_gflux = false; gflux_timer.Start(RuleI(PVP, GFluxTimer)); }
 	bool CanGFlux() { return can_gflux; }
 
 	bool Save();
@@ -1633,7 +1633,6 @@ private:
 	Timer rez_timer;
 	Timer coth_timer;
 	Timer gflux_timer;
-	Timer stats_timer;
 	bool can_rez;
 	bool can_points;
 	bool can_coth;

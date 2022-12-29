@@ -1107,6 +1107,12 @@
 
 #define LogF(debug_level, log_category, message, ...) do {\
 } while (0)
+
+#define LogAntiCheat(debug_level, log_category, message, ...) do {\
+} while (0)
+
+#define LogAntiCheatDetail(debug_level, log_category, message, ...) do {\
+} while (0)
 #endif
 
 #endif //EQEMU_EQEMU_LOGSYS_LOG_ALIASES_H

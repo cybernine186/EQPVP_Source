@@ -410,8 +410,9 @@ int main(int argc, char** argv) {
 	database.LoadCharacterCreateAllocations();
 	database.LoadCharacterCreateCombos();
 
-	LogInfo("Loading AntiCheat Patches");
-	database.LoadAnticheatPatches();
+	LogInfo("Loading AntiCheat Data");
+	database.LoadAntiCheatPatches();
+	database.LoadAntiCheatChecksum();
 
 	std::unique_ptr<EQ::Net::ConsoleServer> console;
 	if (Config->TelnetEnabled) {

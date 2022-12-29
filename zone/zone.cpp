@@ -157,7 +157,7 @@ bool Zone::Bootup(uint32 iZoneID, uint32 iInstanceID, bool iStaticZone) {
 	zone->RequestUCSServerStatus();
 
 	LogInfo("Loading anti-cheat checksums");
-	database.LoadFileChecksums();
+	database.LoadAntiCheatChecksums();
 
 	/**
 	 * Set Shutdown timer
@@ -1268,9 +1268,6 @@ void Zone::ReloadStaticData() {
 	content_service.SetExpansionContext();
 
 	ZoneStore::LoadContentFlags();
-	
-	LogInfo("Loading anti-cheat checksums");
-	database.LoadFileChecksums();
 
 	LogInfo("Zone Static Data Reloaded");
 }

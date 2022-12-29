@@ -344,6 +344,7 @@ int command_init(void)
 		command_add("reloadaa", "Reloads AA data", 200, command_reloadaa) ||
 		command_add("reloadallrules", "Executes a reload of all rules.", 80, command_reloadallrules) ||
 		command_add("reloademote", "Reloads NPC Emotes", 80, command_reloademote) ||
+		command_add("reloadanticheat", "Reloads all Anticheat settings from database (File Checksums, Client Patches)", 250, command_reloadanticheat) ||
 		command_add("reloadlevelmods", nullptr, 255, command_reloadlevelmods) ||
 		command_add("reloadmerchants", nullptr, 255, command_reloadmerchants) ||
 		command_add("reloadperlexportsettings", nullptr, 255, command_reloadperlexportsettings) ||
@@ -436,7 +437,6 @@ int command_init(void)
 		command_add("unscribespells", "- Clear out your or your player target's spell book.", 180, command_unscribespells) ||
 		command_add("untraindisc", "[spellid] - Untrain specified discipline from your target.", 180, command_untraindisc) ||
 		command_add("untraindiscs", "- Untrains all disciplines from your target.", 180, command_untraindiscs) ||
-		command_add("updatechecksum", "gm only", 250, command_updatechecksum) ||
 		command_add("uptime", "[zone server id] - Get uptime of worldserver, or zone server if argument provided", 10, command_uptime) ||
 		command_add("version", "- Display current version of EQEmu server", 0, command_version) ||
 		command_add("viewnpctype", "[npctype id] - Show info about an npctype", 100, command_viewnpctype) ||
@@ -9009,22 +9009,6 @@ void command_opcode(Client *c, const Seperator *sep) {
 	}
 }
 
-void command_updatechecksum(Client* c, const Seperator* sep) {
-	if (c)
-	{
-		database.UpdateAuthorizedChecksums(c->AccountID());
-
-		if (c)
-		{
-			auto pack = new ServerPacket(ServerOP_ReloadRulesWorld, 0);
-			worldserver.SendPacket(pack);
-			c->Message(Chat::Red, "Successfully sent the packet to world to reload rules. (only world)");
-			safe_delete(pack);
-		}
-	}
-}
-
-
 void command_qglobal(Client *c, const Seperator *sep) {
 	//In-game switch for qglobal column
 	if(sep->arg[1][0] == 0) {
@@ -9825,6 +9809,7 @@ void command_task(Client *c, const Seperator *sep) {
 	c->Message(Chat::White, "Unable to interpret command. Type #task help");
 
 }
+
 void command_reloadtitles(Client *c, const Seperator *sep)
 {
 	auto pack = new ServerPacket(ServerOP_ReloadTitles, 0);
@@ -14227,4 +14212,16 @@ void command_startevent(Client *c, const Seperator *sep)
 void command_stopevent(Client *c, const Seperator *sep)
 {
 	zone->m_eventsystem->Reset();
+}
+
+void command_reloadanticheat(Client* c, const Seperator* sep)
+{
+	// Update checksum database with GM's current checksums
+	database.UpdateAuthorizedChecksums(c->AccountID());
+
+	auto pack = new ServerPacket(ServerOP_AntiCheatReload, 0);
+	worldserver.SendPacket(pack);
+	safe_delete(pack);
+	c->Message(Chat::Yellow, "Reloading Anti-Cheat Settings (File Checksums, Client Patches).");
+	LogAntiCheat("GM [{}] issued command #reloadanticheat from account [{}]", c->GetCleanName(), c->AccountName());
 }

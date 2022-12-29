@@ -30,6 +30,13 @@
 WorldDatabase database;
 extern std::vector<RaceClassAllocation> character_create_allocations;
 extern std::vector<RaceClassCombos> character_create_race_class_combos;
+
+// Anti-Cheat
+extern uint64 AntiCheat_Checksum;
+extern uint32 AntiCheat_FileChecksum;
+extern uint64 AntiCheat_CRC1;
+extern uint64 AntiCheat_CRC2;
+extern uint64 AntiCheat_CRC3;
 extern std::vector<PatchA_Struct> anticheat_patches;
 
 
@@ -861,21 +868,106 @@ std::vector<unsigned char> string_to_binary(const std::string& source)
 	return retval;
 }
 
-void WorldDatabase::LoadAnticheatPatches()
+void WorldDatabase::LoadAntiCheatChecksum()
+{
+
+	LogAntiCheat("Loading AntiCheat Checksums");
+
+	std::string query = StringFormat("SELECT `id`, `opcode`, `checksum` FROM `anticheat_checksum`");
+	auto results = QueryDatabase(query);
+
+	if (!results.Success())
+	{
+		LogError("SendAnticheatPatches(): Failed to query `anticheat_checksum` table!");
+		return;
+	}
+
+	if (results.RowCount() == 0)
+	{
+		LogAntiCheatDetail("SendAnticheatPatches(): Empty `anticheat_checksum` table!");
+		return;
+	}
+
+	for (auto row = results.begin(); row != results.end(); ++row)
+	{
+		uint64 checksum = atoll(row[2]);
+
+		switch (atoi(row[0]))
+		{
+		case 1: // OP_World_Client_CRC1
+			AntiCheat_CRC1 = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_CRC1 to [{}]", checksum);
+			break;
+		case 2: // OP_World_Client_CRC2
+			AntiCheat_CRC2 = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_CRC2 to [{}]", checksum);
+			break;
+		case 3: // OP_World_Client_CRC3
+			AntiCheat_CRC3 = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_CRC3 to [{}]", checksum);
+			break;
+		case 4: // Anticheat
+			AntiCheat_Checksum = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_Checksum to [{}]", checksum);
+			break;
+		case 5: // AnticheatFile
+			AntiCheat_FileChecksum = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_FileChecksum to [{}]", checksum);
+			break;
+		}
+	}
+}
+
+void WorldDatabase::UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description)
+{
+	std::string query = fmt::format(SQL(INSERT INTO account_mac
+	(account_id,
+		type,
+		address,
+		description)
+		VALUES('{}', '{}', '{}', '{}') ON DUPLICATE KEY UPDATE count = count + 1),
+		accountid,
+		type,
+		address,
+		description);
+
+	database.QueryDatabase(query);
+}
+
+void WorldDatabase::UpdateAccountChecksum(uint32 accountid, std::string ip, uint64 crc1, uint64 crc2, uint64 crc3, uint64 checksum, uint64 checksumfile)
+{
+	std::string query = fmt::format(SQL(INSERT INTO account_login(account_id, ip, OP_World_Client_CRC1, OP_World_Client_CRC2, OP_World_Client_CRC3, AntiCheatChecksum, AntiCheatFileChecksum) VALUES('{}', '{}', '{}', '{}', '{}', '{}', '{}')),
+		accountid,
+		ip,
+		crc1,
+		crc2,
+		crc3,
+		checksum,
+		checksumfile);
+
+	database.QueryDatabase(query);
+}
+
+void WorldDatabase::LoadAntiCheatPatches()
 {
 	anticheat_patches.clear();
 
-	std::string query = StringFormat("SELECT `offset_address`, `value` FROM `anticheat_patch` WHERE `enabled` = 1");
+	std::string query = StringFormat("SELECT `offset_address`, `value` FROM `anticheat_client_patches` WHERE `enabled` = 1 %s", ContentFilterCriteria::apply().c_str());
 	auto results = QueryDatabase(query);
 
-	if ((!results.Success()) || (results.RowCount() == 0))
+	if (!results.Success())
 	{
-		LogError("SendAnticheatPatches(): Failed to query `anticheat_patch` table!");
+		LogError("SendAnticheatPatches(): Failed to query `anticheat_client_patches` table!");
+		return;
+	}
+
+	if (results.RowCount() == 0)
+	{
+		LogAntiCheatDetail("SendAnticheatPatches(): No patches enabled currently enabled!");
 		return;
 	}
 
 	std::string value;
-	//std::pair<uint16, std::vector<unsigned char>>	pair;
 
 	for (auto row = results.begin(); row != results.end(); ++row)
 	{
@@ -891,6 +983,6 @@ void WorldDatabase::LoadAnticheatPatches()
 		memcpy(ins.value, &valuebinary[0], valuebinary.size());
 		anticheat_patches.push_back(ins);
 
-		LogInfo("LoadAnticheatPatches: offset_address [{}], value [{}], size [{}]", atol(row[0]), valuebinary[0], valuebinary.size());
+		LogAntiCheatDetail("LoadAntiCheatPatches: offset_address [{}], value [{}], size [{}]", atol(row[0]), valuebinary[0], valuebinary.size());
 	}
 }
