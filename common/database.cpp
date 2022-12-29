@@ -1480,6 +1480,9 @@ bool Database::MoveCharacterToZone(uint32 iCharID, const char* iZonename, int32 
 }
 
 bool Database::SetHackerFlag(const char* accountname, const char* charactername, const char* hacked) {
+
+	LogCheat("Account: [{}], Character [{}], Hacked [{}]", accountname, charactername, hacked);
+
 	std::string query = StringFormat("INSERT INTO `hackers` (account, name, hacked) values('%s','%s','%s')", accountname, charactername, hacked);
 	auto results = QueryDatabase(query);
 
@@ -1491,6 +1494,9 @@ bool Database::SetHackerFlag(const char* accountname, const char* charactername,
 }
 
 bool Database::SetMQDetectionFlag(const char* accountname, const char* charactername, const char* hacked, const char* zone) {
+	
+	LogCheat("Account: [{}], Character [{}], Zone [{}], Hacked [{}]", accountname, charactername, zone, hacked);
+	
 	//Utilize the "hacker" table, but also give zone information.
 	std::string query = StringFormat("INSERT INTO hackers(account,name,hacked,zone) values(\"%s\",\"%s\",\"%s\",\"%s\")", accountname, charactername, hacked, zone);
 	auto results = QueryDatabase(query);

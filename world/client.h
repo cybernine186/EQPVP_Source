@@ -79,8 +79,7 @@ public:
 	bool ProcessAntiCheatPacket(uint32 account_id, const char* accountname, const EQApplicationPacket* app);
     bool CheckAnticheatLoginInfo(const LoginInfo_Struct *const login_info);
 	void ChecksumDump(uint32 accountid, const char* accountname, const EQApplicationPacket* app);
-	void UpdateAccountChecksum(uint32 accountid, uint32 ip);
-	void UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description);
+	void SendAnticheatPatches();
 
 
 private:
@@ -97,8 +96,8 @@ private:
 	bool	enter_world_triggered;
 
 	// Anti-Cheat
-	uint64		AntiCheatChecksum = 2058553997821587;		// AntiCheat Checksum
-	uint32		AntiCheatFileChecksum = 0;						// AntiCheat File Checksum
+	uint64		OP_World_Client_Checksum = 0;					// AntiCheat Checksum
+	uint32		OP_World_Client_FileChecksum = 0;				// AntiCheat File Checksum
 	bool		anticheat_loaded = false;
     bool        AntiCheatLoginInfoCheckPassed = false;
 	int8		OP_World_Client_CRC1_Count = 0;

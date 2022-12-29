@@ -182,7 +182,6 @@ tmSitting(0),
 shadowstep_timer(0),
 pet_aggro_timer(2000),
 rez_timer(0),
-stats_timer(0),
 coth_timer(0),
 gflux_timer(0),
 ffa_timer(0),
@@ -396,7 +395,7 @@ first_client_update(true)
 	rez_timer.Disable();
 	coth_timer.Disable();
 	gflux_timer.Disable();
-	stats_timer.Disable();
+
 	/**
 	 * GM
 	 */
@@ -628,7 +627,6 @@ Client::Client()
 	shadowstep_timer(0),
 	pet_aggro_timer(2000),
 	rez_timer(0),
-	stats_timer(0),
 	coth_timer(0),
 	gflux_timer(0),
 	ffa_timer(0),
@@ -846,7 +844,6 @@ Client::Client()
 	rez_timer.Disable();
 	coth_timer.Disable();
 	gflux_timer.Disable();
-	stats_timer.Disable();
 
 	/**
 	 * GM
@@ -9892,9 +9889,8 @@ void Client::PlayerDmg(Client* in_mob)
 
 	last_attack_character_id = in_mob->CharacterID();
 
-	rez_timer.Start(RuleI(World, PVPRezBoxTimer));
-	coth_timer.Start(RuleI(World, PVPCotHTimer));
-	stats_timer.Start(RuleI(Character, PVPStatSecs));
+	rez_timer.Start(RuleI(PVP, RezBoxTimer));
+	coth_timer.Start(RuleI(PVP, CotHTimer));
 	pvp_attacked_timer.Start(RuleI(PVP, AttackTimer));
 }
 

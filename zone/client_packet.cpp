@@ -4589,13 +4589,12 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 
 	if (ppu->padding0041 == 1)
 	{
-		LogCheatDetail("Anticheat_Reporting: Anti-Cheat reporting in OK for [{}]", GetCleanName());
+		LogAntiCheatDetail("Anticheat_Reporting: Anti-Cheat reporting in OK for [{}]", GetCleanName());
 		anticheat_report_timer.Start();
 	} 
 	else if (anticheat_report_timer.Enabled()) {
 		std::string info = StringFormat("Anticheat_Reporting: Anti-Cheat reporting cheat detected for [%s], last cheat [%d]", GetCleanName(), ppu->padding0041);
 		database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
-		LogCheat("[{}]", info);
 		anticheat_report_timer.Disable();
 	}
 
@@ -15582,20 +15581,22 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 	if (app->size == sizeof(cheat_packet))
 	{
 		cheat_packet* hax = (cheat_packet*)app->pBuffer;
-		LogCheatDetail("Anticheat_Reporting: Name [{}], Account [{}], Zone [{}], Size [{}], IsCheating [{}], cheat_detection [{}]", AccountName(), GetName(), zone->GetShortName(), app->size, hax->bIsCheating, cheat_detection_desc(hax->cheat_detection));
+		LogAntiCheatDetail("Anticheat_Reporting: Name [{}], Account [{}], Zone [{}], Size [{}], IsCheating [{}], cheat_detection [{}]", AccountName(), GetName(), zone->GetShortName(), app->size, hax->bIsCheating, cheat_detection_desc(hax->cheat_detection));
 
 		// Client is reporting hack found
 		if (hax->bIsCheating)
 		{
+			std::string info;
 			if (hax->cheat_detection < 0 || hax->cheat_detection > CHEAT_DETECTION_MAX)
 			{
-				LogCheat("Anticheat_Reporting: Name [{}], Account [{}], User sent cheat_detection with out of bounds cheat_detection type of [{}]", AccountName(), GetName(), cheat_detection_desc(hax->cheat_detection));
+				info = StringFormat("User sent cheat_detection with out of bounds cheat_detection type of [{}]", cheat_detection_desc(hax->cheat_detection));
+				database.SetMQDetectionFlag(AccountName(), GetName(), info.c_str(), zone->GetShortName());
 				return true;
 			}
 
 			int type = static_cast<cheat_detection>(hax->cheat_detection);
 			simple_decrypt((unsigned char*)hax->info, sizeof(hax->info));
-			std::string info = StringFormat("Cheat Type: [%s] Info: [%s]", cheat_detection_desc(hax->cheat_detection), hax->info);
+			info = StringFormat("Cheat Type: [%s] Info: [%s]", cheat_detection_desc(hax->cheat_detection), hax->info);
 			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
 		}
 		return true;
@@ -15606,19 +15607,19 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 		checksum_zone_packet* checksum = (checksum_zone_packet*)app->pBuffer;
 		//simple_decrypt((unsigned char*)checksum->file, sizeof(checksum->file));
 
-		LogCheatDetail("Anticheat_Reporting File Checksum: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
+		LogAntiCheatDetail("Anticheat_Reporting File Checksum: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
 
 		if (database.GetFileChecksum(checksum->file) != checksum->checksum)
 		{
 			if (Admin() >= AccountStatus::Max)
 			{
 				database.SetFileChecksum(checksum->file, checksum->checksum);
-				LogCheatDetail("Anticheat_Reporting File Checksum Updated: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
+				LogAntiCheatDetail("Anticheat_Reporting File Checksum Updated: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
 			}
 			else {
 				std::string info = StringFormat("File Checksum Mismatch: Zone [%s], checksum: [%d]", checksum->file, checksum->checksum);
 				database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
-				LogCheat("Anticheat_Reporting File Checksum: {}", info);
+				LogAntiCheatDetail("Anticheat_Reporting File Checksum: {}", info);
 			}
 		}
 		return true;

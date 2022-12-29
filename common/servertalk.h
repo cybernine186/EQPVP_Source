@@ -262,6 +262,7 @@
 #define ServerOP_PVPStatData 0x6010
 #define ServerOP_HandlePVPKill 0x6011
 #define ServerOP_WorldRepop 0x7000
+#define ServerOP_AntiCheatReload 0x7001
 
 enum {
 	CZUpdateType_Character,

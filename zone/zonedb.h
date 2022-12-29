@@ -592,7 +592,7 @@ public:
 	/* Anti-Cheat */
 	std::map<std::string, uint32>	checksum_file_array;
 	void UpdateAuthorizedChecksums(uint32 accountid);
-	bool LoadFileChecksums();
+	bool LoadAntiCheatChecksums();
 	uint32 GetFileChecksum(const char* fileName);
 	void SetFileChecksum(const char* fileName, uint32 checksum);
 

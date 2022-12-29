@@ -5256,6 +5256,12 @@ struct Crypto_Struct {
 	char cipher[20];
 };
 
+struct PatchA_Struct {
+	uint32 offset_address;
+	uint16 size;
+	char value[100];
+};
+
 	}; /*structs*/
 
 }; /*RoF2*/

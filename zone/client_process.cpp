@@ -281,7 +281,7 @@ bool Client::Process() {
 			Message(Chat::Yellow, "You are no longer FFA.");
 			ffa_timer.Disable();
 			ffa_message_timer.Disable();
-			if (RuleB(World, RedNameFilter))
+			if (RuleB(PVP, RedNameFilter))
 				SendAppearancePacket(AT_PVP, 1, true, false);
 		}
 
@@ -315,7 +315,6 @@ bool Client::Process() {
 		{
 			std::string info = StringFormat("Anti-Cheat System Failed to report in for [%s].", GetCleanName());
 			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
-			LogCheat(info.c_str());
 
 			anticheat_report_timer.Disable();
 		}
@@ -2560,7 +2559,7 @@ void Client::SendChecksumRequest()
 	checksum_zone* file = (checksum_zone*)outapp->pBuffer;
 	for (std::map<std::string, uint32>::iterator it = database.checksum_file_array.begin(); it != database.checksum_file_array.end(); ++it)
 	{
-		LogCheatDetail("SendChecksumRequest: File [{}], Checksum [{}]", it->first, it->second);
+		LogAntiCheatDetail("SendChecksumRequest: File [{}], Checksum [{}]", it->first, it->second);
 		//simple_encrypt((unsigned char*)file->file, sizeof(file->file));
 		strcpy(file->file, it->first.c_str());
 		QueuePacket(outapp);
