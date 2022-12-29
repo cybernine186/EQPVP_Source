@@ -82,7 +82,7 @@
 
 std::vector<RaceClassAllocation> character_create_allocations;
 std::vector<RaceClassCombos> character_create_race_class_combos;
-std::map<uint32, std::pair<uint16, unsigned char>>	anticheat_patches;
+std::vector<PatchA_Struct> anticheat_patches;
 
 extern ZSList zoneserver_list;
 extern LoginServerList loginserverlist;
@@ -443,17 +443,18 @@ void Client::SendAnticheatPatches()
 	safe_delete(outapp);
 	*/
 	
-	std::map<uint32, std::pair<uint16, unsigned char>>::iterator it;
-	for (it = anticheat_patches.begin(); it != anticheat_patches.end(); ++it)
+	//std::map<uint32, std::pair<uint16, std::vector<unsigned char>>>::iterator it;
+	//for (it = anticheat_patches.begin(); it != anticheat_patches.end(); ++it)
+	for (int i = 0; i < anticheat_patches.size(); ++i)
 	{
 		auto outapp = new EQApplicationPacket(OP_PatchA, sizeof(PatchA_Struct));
 		PatchA_Struct* out = (PatchA_Struct*)outapp->pBuffer;
 		
-		LogInfo("SendChecksumRequest: Account Name [{}], offset_address [{}], size [{}], value [{}]", this->GetAccountName(), it->first, it->second.first, it->second.second);
+		LogInfo("SendChecksumRequest: Account Name [{}], offset_address [{}], size [{}], value [{}]", this->GetAccountName(), anticheat_patches[i].offset_address, anticheat_patches[i].size, anticheat_patches[i].value);
 
-		out->offset_address = it->first;
-		out->size = it->second.first;
-		memcpy(out->value, &it->second.second, it->second.first);
+		out->offset_address = anticheat_patches[i].offset_address;
+		out->size = anticheat_patches[i].size;
+		memcpy(out->value, &anticheat_patches[i].value, anticheat_patches[i].size);
 		QueuePacket(outapp);
 		safe_delete(outapp);
 	}

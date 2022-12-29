@@ -30,7 +30,7 @@
 WorldDatabase database;
 extern std::vector<RaceClassAllocation> character_create_allocations;
 extern std::vector<RaceClassCombos> character_create_race_class_combos;
-extern std::map<uint32, std::pair<uint16, unsigned char>>	anticheat_patches;
+extern std::vector<PatchA_Struct> anticheat_patches;
 
 
 uint32 WorldDatabase::GetMaxLevelOnAccount(uint32 accountID)
@@ -875,20 +875,22 @@ void WorldDatabase::LoadAnticheatPatches()
 	}
 
 	std::string value;
-	std::pair<uint16, unsigned char>	pair;
+	//std::pair<uint16, std::vector<unsigned char>>	pair;
 
 	for (auto row = results.begin(); row != results.end(); ++row)
 	{
+		PatchA_Struct ins;
 		value = row[1];
 		value.erase(std::remove(value.begin(), value.end(), '\\'), value.end());
 		value.erase(std::remove(value.begin(), value.end(), 'x'), value.end());
 
 		std::vector<unsigned char> valuebinary = string_to_binary(value);
 
+		ins.offset_address = atol(row[0]);
+		ins.size = valuebinary.size();
+		memcpy(ins.value, &valuebinary[0], valuebinary.size());
+		anticheat_patches.push_back(ins);
+
 		LogInfo("LoadAnticheatPatches: offset_address [{}], value [{}], size [{}]", atol(row[0]), valuebinary[0], valuebinary.size());
-		
-		pair.first = valuebinary.size();
-		pair.second = valuebinary[0];
-		anticheat_patches[atol(row[0])] = pair;
 	}
 }
