@@ -817,15 +817,13 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 	}
 	case ServerOP_ReloadRules: {
 		zoneserver_list.SendPacket(pack);
-        database.LoadAnticheatPatches();
-        RuleManager::Instance()->LoadRules(&database, "default", true);
+		RuleManager::Instance()->LoadRules(&database, "default", true);
 		break;
 	}
 	case ServerOP_ReloadRulesWorld:
 	{
 		database.LoadVariables();
-        database.LoadAnticheatPatches();
-        RuleManager::Instance()->LoadRules(&database, "default", true);
+		RuleManager::Instance()->LoadRules(&database, "default", true);
 		break;
 	}
 	case ServerOP_ReloadPerlExportSettings:
