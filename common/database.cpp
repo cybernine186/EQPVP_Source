@@ -2508,7 +2508,7 @@ int Database::GetInstanceID(uint32 char_id, uint32 zone_id) {
 struct Character_PVP_Death Database::GetCharacterData(uint32 char_id)
 {
 	Character_PVP_Death data = { 0 };
-	std::string query = StringFormat("SELECT `character_data`.`id`, `character_data`.`name`, `character_data`.`race`, `character_data`.`class`, `character_data`.`level`, `character_data`.`zone_id`, `character_data`.`account_id`, `guild_members`.`guild_id` FROM `character_data` LEFT JOIN `guild_members` ON `character_data`.`id` = `guild_members`.`char_id` WHERE `character_data`.`id` = %d LIMIT 0, 1;", char_id);
+	std::string query = StringFormat("SELECT `character_data`.`id`, `character_data`.`name`, `character_data`.`race`, `character_data`.`class`, `character_data`.`level`, `character_data`.`zone_id`, `character_data`.`account_id`, `character_data`.`pvp_infamy`, `guild_members`.`guild_id` FROM `character_data` LEFT JOIN `guild_members` ON `character_data`.`id` = `guild_members`.`char_id` WHERE `character_data`.`id` = %d LIMIT 0, 1;", char_id);
 	auto results = QueryDatabase(query);
 
 	if (results.Success() && results.RowCount() == 1)
@@ -2522,8 +2522,9 @@ struct Character_PVP_Death Database::GetCharacterData(uint32 char_id)
 		data.Level = atoi(row[4]);
 		data.Zone = atoi(row[5]);
 		data.Account = atoi(row[6]);
+		data.Infamy = atoi(row[7]);
 		if(data.guild_id)
-			data.guild_id = atoi(row[7]);
+			data.guild_id = atoi(row[8]);
 	}
 
 	return data;

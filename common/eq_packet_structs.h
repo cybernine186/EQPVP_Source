@@ -5700,6 +5700,7 @@ struct Character_PVP_Death {
 	uint8 Level;
 	uint16 Zone;
 	uint32 Account;
+	uint32 Infamy;
 	uint32 guild_id;
 };
 

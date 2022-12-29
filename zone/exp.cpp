@@ -861,7 +861,10 @@ void Client::SetLevel(uint8 set_level, bool command)
 		if(m_pp.level2 == 0)
 			m_pp.points += 5;
 		else
+		{
 			m_pp.points += (5 * (set_level - m_pp.level2));
+			m_pp.PVPInfamy += RuleI(PVP, AdditionalInfamyPerLevel);
+		}
 
 		m_pp.level2 = set_level;
 	}

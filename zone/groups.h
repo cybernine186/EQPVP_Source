@@ -88,6 +88,7 @@ public:
 	inline	bool IsLeader(Mob* leadertest) { return leadertest==leader; };
 	uint8	GroupCount();
 	uint8	GroupCountInZone();
+	uint8	GroupCountInZoneInLevelRange(uint8 level);
 	uint32	GetHighestLevel();
 	uint32	GetLowestLevel();
 	void	QueuePacket(const EQApplicationPacket *app, bool ack_req = true);

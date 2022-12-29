@@ -10744,7 +10744,7 @@ void Client::MovePCDynamicZone(const std::string& zone_name)
 	MovePCDynamicZone(zone_id);
 }
 
-bool Client::PVPLevelDifference(Client *c)
+bool Client::PVPLevelDifference(uint8 other_level)
 {
 	int rule_level_diff = RuleI(PVP, LevelDifference);
 
@@ -10767,17 +10767,22 @@ bool Client::PVPLevelDifference(Client *c)
 		}
 	}
 
-	LogDebug("Client::CanPvP World:PVPLevelDifference Rule Level Diff: [{}], Level: [{}], Other Level: [{}]", rule_level_diff, GetLevel(), c->GetLevel());
+	LogDebug("Client::CanPvP World:PVPLevelDifference Rule Level Diff: [{}], Level: [{}], Other Level: [{}]", rule_level_diff, GetLevel(), other_level);
 
 	// Compare Levels
-	if (abs(GetLevel() - c->GetLevel()) > rule_level_diff)
+	if (abs(GetLevel() - other_level) > rule_level_diff)
 	{
-		LogDebug("Client::CanPvP World:PVPLevelDifference Failed, Failed Difference [{}]", abs(GetLevel() - c->GetLevel()));
+		LogDebug("Client::CanPvP World:PVPLevelDifference Failed, Failed Difference [{}]", abs(GetLevel() - other_level));
 		return false;
 	}
 
 	LogDebug("Client::CanPvP World:PVPLevelDifference Passed");
 	return true;
+}
+
+bool Client::PVPLevelDifference(Client *c)
+{
+	return PVPLevelDifference(c->GetLevel());
 }
 
 bool Client::WorldPVPUseGuildBasedPVP(Client *c)
@@ -10895,46 +10900,336 @@ void Client::SendPVPLeaderBoard()
 	safe_delete(outapp);
 }
 
-int Client::CalculatePVPPoints(uint8 killer_level, uint32 killer_PVPInfamy, uint8 victim_level, uint32 victim_PVPInfamy)
+void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 {
-	int points, level_difference, scoring_modifier, infamy_difference;
-	int base_score = RuleI(PVP, BaseScore);
-	int level_weight_mult = RuleI(PVP, LevelWeightMultiplier);
+	if (killer->IsNPC()) {
+		parse->EventNPC(EVENT_SLAY, killer->CastToNPC(), this, "", 0);
 
-	level_difference = abs(victim_level - killer_level);
-	infamy_difference = abs((int)victim_PVPInfamy - (int)killer_PVPInfamy);
+		mod_client_death_npc(killer);
 
-	LogDebug("Client::CalculatePVPPoints(): base_score [{}], level_weight_mult [{}], level_difference [{}], infamy_difference [{}], victim_infamy [{}], killer_infamy [{}]",
-		base_score, level_weight_mult, level_difference, infamy_difference, victim_PVPInfamy, killer_PVPInfamy);
+		uint16 emoteid = killer->GetEmoteID();
+		if (emoteid != 0)
+			killer->CastToNPC()->DoNPCEmote(KILLEDPC, emoteid);
+		killer->TrySpellOnKill(GetLevel(), spell);
+	}
 
-	//original calc
-	//scoring_modifier = ( level_difference + infamy_difference + (vitality*=-1.0) ) * 5.0;
+	if (killer->IsClient() && (IsDueling() || killer->CastToClient()->IsDueling()))
+	{
+		SetMana(RuleI(PVP, RespawnManaPercent));
+		SetDueling(false);
+		SetDuelTarget(0);
+		if (killer->IsClient() && killer->CastToClient()->IsDueling() && killer->CastToClient()->GetDuelTarget() == GetID())
+		{
+			//if duel opponent killed us...
+			killer->CastToClient()->SetDueling(false);
+			killer->CastToClient()->SetDuelTarget(0);
+			entity_list.DuelMessage(killer, this, false);
 
-	scoring_modifier = (level_weight_mult * level_difference + infamy_difference);
-	points = (base_score + scoring_modifier);
+			mod_client_death_duel(killer);
+		}
+		else {
+			//otherwise, we just died, end the duel.
+			Mob* who = entity_list.GetMob(GetDuelTarget());
+			if (who && who->IsClient()) {
+				who->CastToClient()->SetDueling(false);
+				who->CastToClient()->SetDuelTarget(0);
+			}
+		}
+	}
 
-	LogDebug("Client::CalculatePVPPoints(): scoring_modifier [{}], points [{}]", scoring_modifier, points);
+	// Check for PVP Kill
+	if ((killer->IsClient() && killer != this) || (killer->IsPet() && killer->GetOwner()->IsClient()))
+	{
+		Client* victim = this;
 
-	//if the level difference is positive, don't let infamy difference zero out score
-	if (level_difference >= 0 && points < (base_score + level_difference))
-		points = (base_score + level_difference);
+		SetMana(RuleI(PVP, RespawnManaPercent));
 
-	//don't zero out score for large infamy differences in an even fight
-	if (level_difference == 0 && points < 0)
-		points = 1;
+		// If Pet gets kill give credit to owner
+		if (killer->IsPet() && killer->GetOwner()->IsClient())
+			killer = killer->GetOwner();
 
-	if (points < 0 || level_difference > RuleI(PVP, LevelDifference))
-		points = 0;
+		// PVP Zone Lockout
+		if (zone->GetLockout())
+			database.SetLockout(CharacterID(), zone->GetZoneID());
 
-	LogDebug("Client::CalculatePVPPoints(): final points [{}]", points);
+		// Determine if victim can be killed for points/kills
+		if ((GetCanPoints() && Admin() <= AccountStatus::Guide) || killer->CastToClient()->Admin() >= AccountStatus::Guide)
+		{
+			int accountcount = database.SharedAccountCount(killer->CastToClient()->AccountID(), victim->AccountID());
 
-	return points;
+			if (accountcount == 0 || killer->CastToClient()->Admin() >= AccountStatus::Guide) // Allows Admins to bypass for testing purposes
+			{
+				uint32 total_infamy_stolen = GetInfamyStealAmount(victim);
+				uint32 last_death_points = 0;
+
+				if (killer->CastToClient()->isgrouped)
+				{
+					Group* group = entity_list.GetGroupByClient(killer->CastToClient());
+
+					if (group != 0)
+					{
+						uint8 gcount = group->GroupCountInZone();
+						uint8 gcount_in_range = group->GroupCountInZoneInLevelRange(victim->GetLevel());
+						uint32 infamy_per_killer = static_cast<uint32>(floor(static_cast<float>(total_infamy_stolen) / static_cast<float>(gcount_in_range)));
+						uint32 overflow_infamy = total_infamy_stolen % gcount_in_range;
+						uint32 minimum_points_overflow_spent = 0;
+						std::string query_values_string = "";
+
+						for (int i = 0; i < 6; i++)
+						{
+							if (group->members[i] != nullptr)
+							{
+								uint32 pvp_points = 0;
+								uint32 infamy_gained = 0;
+
+								if (PVPLevelDifference(group->members[i]->CastToClient()))
+								{
+									infamy_gained = infamy_per_killer;
+
+									if (overflow_infamy > 0)
+									{
+										infamy_gained++;
+										overflow_infamy--;
+									}
+
+									pvp_points = CalculatePVPPoints(
+										group->members[i]->CastToClient()->GetLevel(),
+										group->members[i]->CastToClient()->m_pp.PVPInfamy,
+										victim->GetLevel(),
+										infamy_gained,
+										total_infamy_stolen,
+										gcount_in_range,
+										minimum_points_overflow_spent);
+									last_death_points += pvp_points;
+
+									group->members[i]->CastToClient()->Message(Chat::Yellow, "You have earned %d PvP Point(s) and %d PvP Infamy.", pvp_points, infamy_gained);
+								}
+								else {
+									group->members[i]->CastToClient()->Message(Chat::Yellow, "This player was out of your PvP level range and yielded no points or infamy.");
+								}
+
+								group->members[i]->CastToClient()->HandlePVPKill(
+									killer->GetCleanName(),
+									killer->GetLevel(),
+									killer->GetRace(),
+									killer->GetClass(),
+									killer->GetZoneID(),
+									infamy_gained,
+									pvp_points);
+								query_values_string += database.GetPVPKillQueryStringValue(group->members[i]->CastToClient(), victim, pvp_points, infamy_gained);
+								if (i < gcount - 1)
+									query_values_string += ", ";
+							}
+						}
+						database.RegisterPVPKill(query_values_string);
+					}
+				}
+				else {
+					uint32 pvp_points = 0;
+					if (PVPLevelDifference(killer->CastToClient()))
+					{
+						pvp_points = CalculatePVPPoints(
+							killer->CastToClient()->GetLevel(),
+							killer->CastToClient()->m_pp.PVPInfamy,
+							victim->GetLevel(),
+							total_infamy_stolen,
+							total_infamy_stolen,
+							1);
+						last_death_points = pvp_points;
+
+						killer->CastToClient()->Message(Chat::Yellow, "You have earned %d PvP Point(s) and %d PvP Infamy.", pvp_points, total_infamy_stolen);
+					}
+					else {
+						total_infamy_stolen = 0;
+						killer->CastToClient()->Message(Chat::Yellow, "This player was out of your PvP level range and yielded no points or infamy.");
+					}
+					killer->CastToClient()->HandlePVPKill(GetCleanName(), GetLevel(), GetRace(), GetClass(), GetZoneID(), total_infamy_stolen, pvp_points);
+					database.RegisterPVPKill(victim, killer->CastToClient(), pvp_points, total_infamy_stolen);
+				}
+
+				this->HandlePVPDeath(killer->GetCleanName(), killer->GetLevel(), killer->GetRace(), killer->GetClass(), killer->GetZoneID(), total_infamy_stolen, last_death_points, IsCharacterNaked());
+
+				// PVP World Emote
+				std::string query;
+				std::string victimMessage;
+				std::string killerMessage;
+
+				// Victim Message
+				if (IsInAGuild())
+				{
+					victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
+				}
+				else
+					victimMessage = StringFormat("%s", GetCleanName());
+
+				// Killer Message
+				if (killer->CastToClient()->IsInAGuild())
+				{
+					killerMessage = StringFormat("%s <%s>", killer->GetCleanName(), guild_mgr.GetGuildName(killer->CastToClient()->GuildID()));
+				}
+				else
+					killerMessage = StringFormat("%s", killer->GetCleanName());
+
+				std::string pvpmsg = StringFormat("[%s] %s has been slain by %s.", zone->GetLongName(), victimMessage.c_str(), killerMessage.c_str());
+				worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
+				QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg); // sent to qserv background process
+			}
+			else {
+				killer->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share.");
+			}
+		}
+		else {
+			killer->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points for killing recently killed players.");
+		}
+	}
 }
 
-void Client::HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 killer_race, uint8 killer_class, uint32 killer_zone_id, uint32 points)
+void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 {
+	SetMana(RuleI(PVP, RespawnManaPercent));
+
+	// Get current character data from database
+	Character_PVP_Death killer = database.GetCharacterData(killer_charid);
+
+	if (killer.char_id != 0)
+	{
+		// PVP Zone Lockout
+		if (database.GetZoneLockoutTime(killer.Zone))
+			database.SetLockout(CharacterID(), killer.Zone);
+
+		// Determine if victim can be killed for points/kills
+		if (GetCanPoints() && Admin() <= AccountStatus::Guide)
+		{
+			// PVP Point System
+			Client* victim = this;
+			int accountcount = database.SharedAccountCount(killer.Account, victim->AccountID());
+
+			if (accountcount == 0)
+			{
+				uint32 infamy_stolen = 0;
+				uint32 pvp_points = 0;
+				std::string killer_point_msg = "";
+
+				if (PVPLevelDifference(killer.Level))
+				{
+					uint32 infamy_stolen = GetInfamyStealAmount(victim);
+					uint32 pvp_points = CalculatePVPPoints(killer.Level, killer.Infamy, victim->CastToClient()->GetLevel(), infamy_stolen, infamy_stolen, 1);
+					killer_point_msg = StringFormat("You have earned %d PvP Point(s) and %d PvP Infamy.", pvp_points, infamy_stolen);
+				}
+				else {
+					killer_point_msg = "This player was out of your PvP level range and yielded no points or infamy.";
+				}
+
+
+				// Record PVP Kills
+				database.RegisterPVPKill(victim, killer.char_id, killer.Name, killer.Level, pvp_points, infamy_stolen);
+				Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, killer_point_msg);
+				SendCrossZoneHandlePVPKill(killer.Name, GetCleanName(), GetLevel(), GetRace(), GetClass(), GetZoneID(), pvp_points, infamy_stolen);
+				HandlePVPDeath(killer.Name, killer.Level, killer.Race, killer.Class, killer.Zone, infamy_stolen, pvp_points, IsCharacterNaked());
+
+				// PVP World Emote
+				std::string query;
+				std::string victimMessage;
+				std::string killerMessage;
+
+				// Victim Message
+				if (IsInAGuild())
+				{
+					victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
+				}
+				else
+					victimMessage = StringFormat("%s", GetCleanName());
+
+				// Killer Message
+				if (killer.guild_id > 0)
+				{
+					killerMessage = StringFormat("%s <%s>", killer.Name, guild_mgr.GetGuildName(killer.guild_id));
+				}
+				else
+					killerMessage = StringFormat("%s", killer.Name);
+
+				std::string pvpmsg = StringFormat("[%s] %s has been slain by %s.", database.GetZoneName(killer.Zone), victimMessage.c_str(), killerMessage.c_str());
+				worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
+				QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg);
+			}
+			else {
+				Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share.");
+			}
+		}
+		else {
+			Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points for killing recently killed players.");
+		}
+	}
+}
+
+uint32 Client::GetInfamyStealAmount(Client* victim)
+{
+	return static_cast<int>(floor(static_cast<float>(victim->m_pp.PVPInfamy) * RuleR(PVP, InfamyStealPercentage) / 100.0f));
+}
+
+uint32 Client::CalculatePVPPoints(
+	uint8 killer_level,
+	uint32 killer_PVPInfamy,
+	uint8 victim_level,
+	uint32 infamy_stolen,
+	uint32 total_infamy_stolen,
+	uint8 group_player_count,
+	uint32 minimum_points_overflow_spent)
+{
+	float points;
+	int level_difference = killer_level - victim_level;
+
+	// percentage of victim's infamy that contributes toward point total
+	points = static_cast<float>(infamy_stolen) * RuleR(PVP, PointsGeneratedFromVictimInfamyPercentage) / 100.0f;
+
+	if (group_player_count > 1) {
+		// check if the total base points generated among the group is lower than the minimum point value
+		// if so, add overflow determined by modulo to the points generated for this killer
+		// used to ensure that the sum of base points across an entire group are equivalent to the minimum point value in this case
+		float total_base_points = static_cast<float>(total_infamy_stolen) * RuleR(PVP, PointsGeneratedFromVictimInfamyPercentage) / 100.0f;
+		LogDebug("Client::CalculatePVPPoints(): total base points [{}], minimum point value [{}]", total_base_points, RuleI(PVP, MinimumPointsOnKill));
+		if (total_base_points < RuleI(PVP, MinimumPointsOnKill) && minimum_points_overflow_spent < RuleI(PVP, MinimumPointsOnKill) % group_player_count)
+		{
+			points++;
+			minimum_points_overflow_spent++;
+		}
+	}
+	else {
+		points = std::max(points, static_cast<float>(RuleI(PVP, MinimumPointsOnKill)));
+	}
+
+
+	// percentage of killer's infamy that contributes toward point total
+	points += static_cast<float>(killer_PVPInfamy) * RuleR(PVP, PointsGeneratedFromKillerInfamyPercentage) / 100.0f;
+
+	// 5% penalty for each level if the killer is higher level than the victim
+	// 5% bonus for each level if the killer is lower level than the victim
+	points *= 1.0 + -(static_cast<float>(level_difference)) * RuleR(PVP, LevelWeightMultiplierPercentage) / 100.0f;
+
+	LogDebug("Client::CalculatePVPPoints(): level weight multiplier percentage [{}], level difference [{}], infamy stolen [{}], killer infamy [{}], final points [{}]",
+		RuleR(PVP, LevelWeightMultiplierPercentage), level_difference, infamy_stolen, killer_PVPInfamy, points);
+
+	// set points to the maximum if calculated value is higher
+	points = std::min(points, static_cast<float>(RuleI(PVP, MaximumPointsOnKill)) / static_cast<float>(group_player_count));
+	
+	points = floor(points);
+	LogDebug("Client::CalculatePVPPoints(): final points [{}]", points);
+
+	return static_cast<uint32>(points);
+}
+
+void Client::HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 killer_race, uint8 killer_class, uint32 killer_zone_id, uint32 infamy_lost, uint32 points, bool is_victim_naked)
+{
+	uint32 points_awarded = 0;
+	
 	m_pp.PVPDeaths += 1;
-	m_pp.PVPInfamy = 0;
+	m_pp.PVPInfamy -= infamy_lost;
+	if (!is_victim_naked)
+	{
+		points_awarded = RuleI(PVP, PointsAwardedToVictim);
+		m_pp.PVPCurrentPoints += points_awarded;
+		m_pp.PVPCareerPoints += points_awarded;
+	}
 	m_pp.PVPCurrentKillStreak = 0;
 	m_pp.PVPCurrentDeathStreak += 1;
 	if (m_pp.PVPCurrentDeathStreak > m_pp.PVPWorstDeathStreak)
@@ -10947,18 +11242,19 @@ void Client::HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 
 	m_pp.PVPLastDeath.Time = time(nullptr);
 	m_pp.PVPLastDeath.Points = points;
 
+	this->Message(Chat::Yellow, "You have earned %d PvP Point(s) and lost %d PvP Infamy.", points_awarded, infamy_lost);
+
 	SetPointTime();
 }
 
-void Client::HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points)
+void Client::HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 infamy_gained, uint32 points)
 {
 	m_pp.PVPCurrentPoints += points;
 	m_pp.PVPCareerPoints += points;
-	m_pp.PVPKills +=1;
-	m_pp.PVPCurrentKillStreak +=1;
+	m_pp.PVPKills += 1;
+	m_pp.PVPCurrentKillStreak += 1;
 	m_pp.PVPCurrentDeathStreak = 0;
-	if (m_pp.PVPInfamy < RuleI(PVP, InfamyCap))
-		m_pp.PVPInfamy += 1;
+	m_pp.PVPInfamy += infamy_gained;
 	if (m_pp.PVPCurrentKillStreak > m_pp.PVPBestKillStreak)
 		m_pp.PVPBestKillStreak = m_pp.PVPCurrentKillStreak;
 	strcpy(m_pp.PVPLastKill.Name, victim_name);
@@ -10972,7 +11268,7 @@ void Client::HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 v
 	SendPVPStats();
 }
 
-void Client::SendCrossZoneHandlePVPKill(const char* killer_name, const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points)
+void Client::SendCrossZoneHandlePVPKill(const char* killer_name, const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points, uint32 infamy_stolen)
 {
 	auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_HandlePVPKill, sizeof(HandlePVPKill_Struct)));
 	auto buf = reinterpret_cast<HandlePVPKill_Struct*>(pack->pBuffer);
@@ -10984,6 +11280,7 @@ void Client::SendCrossZoneHandlePVPKill(const char* killer_name, const char* vic
 	buf->victim_class = victim_class;
 	buf->victim_zone_id = victim_zone_id;
 	buf->points = points;
+	buf->infamy_stolen = infamy_stolen;
 
 	worldserver.SendPacket(pack.get());
 }

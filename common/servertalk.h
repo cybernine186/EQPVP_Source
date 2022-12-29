@@ -1866,6 +1866,7 @@ struct HandlePVPKill_Struct {
 	uint8	victim_class;
 	uint32	victim_zone_id;
 	uint32	points;
+	uint32  infamy_stolen;
 };
 
 #pragma pack()

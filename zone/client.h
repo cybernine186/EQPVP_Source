@@ -796,6 +796,7 @@ public:
 	void CheckIncreaseTradeskill(int16 bonusstat, int16 stat_modifier, float skillup_modifier, uint16 success_modifier, EQ::skills::SkillType tradeskill);
 	void InitInnates();
 	bool CanPvP(Client * c);
+	bool PVPLevelDifference(uint8 other_level);
 	bool PVPLevelDifference(Client * c);
 	bool WorldPVPUseGuildBasedPVP(Client * c);
 	bool WorldPVPUseTeamsBySizeBasedPVP(Client * c);
@@ -1129,11 +1130,14 @@ public:
 	void IncrementAggroCount(bool raid_target = false);
 	void DecrementAggroCount();
 
-	int CalculatePVPPoints(uint8 killer_level, uint32 killer_PVPInfamy, uint8 victim_level, uint32 victim_PVPInfamy);
+	uint32 CalculatePVPPoints(uint8 killer_level, uint32 killer_PVPInfamy, uint8 victim_level, uint32 infamy_stolen, uint32 total_infamy_stolen, uint8 group_player_count, uint32 minimum_points_overflow_spent = 0);
 
-	void HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 killer_race, uint8 killer_class, uint32 killer_zone_id, uint32 points = 0);
-	void HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points = 0);
-	void SendCrossZoneHandlePVPKill(const char* killer_name, const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points);
+	void ProcessPVPDeath(Mob* killer, uint16 spell);
+	void ProcessPVPDeathCrossZone(uint32 killer_charid);
+	uint32 GetInfamyStealAmount(Client* victim);
+	void HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 killer_race, uint8 killer_class, uint32 killer_zone_id, uint32 infamy_lost = 0, uint32 points = 0, bool is_victim_naked = false);
+	void HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 infamy_gained = 0, uint32 points = 0);
+	void SendCrossZoneHandlePVPKill(const char* killer_name, const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 points, uint32 infamy_stolen);
 	void SendPVPStats();
 	void SendPVPLeaderBoard();
 
