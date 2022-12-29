@@ -626,6 +626,7 @@ RULE_REAL(Combat, ClientBackstabModifier, 1.0, "Multiplier to increase Backstab 
 RULE_REAL(Combat, ClientOffenseModifier, 1.0, "Multiplier to increase Offense (client only)")
 RULE_REAL(Combat, ClientAccuracyModifier, 1.0, "Multiplier to increase Accuracy (client only)")
 RULE_BOOL(Combat, EnableDueling, false, "") //Allows the /duel command
+RULE_INT(Combat, DoubleBackStabLevel, 55, "The level rogues double backstab")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(NPC)
