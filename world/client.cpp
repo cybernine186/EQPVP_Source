@@ -82,6 +82,7 @@
 
 std::vector<RaceClassAllocation> character_create_allocations;
 std::vector<RaceClassCombos> character_create_race_class_combos;
+std::map<uint32, std::pair<uint16, unsigned char>>	anticheat_patches;
 
 extern ZSList zoneserver_list;
 extern LoginServerList loginserverlist;
@@ -421,35 +422,12 @@ bool Client::CheckAnticheatLoginInfo(const LoginInfo_Struct *const login_info)
     return value == check;
 }
 
-std::vector<unsigned char> string_to_binary(const std::string& source)
-{
-	static int nibbles[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0, 0, 0, 0, 10, 11, 12, 13, 14, 15 };
-	std::vector<unsigned char> retval;
-	for (std::string::const_iterator it = source.begin(); it < source.end(); it += 2) {
-		unsigned char v = 0;
-		if (std::isxdigit(*it))
-			v = nibbles[std::toupper(*it) - '0'] << 4;
-		if (it + 1 < source.end() && std::isxdigit(*(it + 1)))
-			v += nibbles[std::toupper(*(it + 1)) - '0'];
-		retval.push_back(v);
-	}
-	return retval;
-}
-
 void Client::SendAnticheatPatches()
 {
 
-	LogCheat("Calling SendAnticheatPatches");
-	// Query Checksum Table
-	std::string query = StringFormat("SELECT `offset_address`, `value`, `size` FROM `anticheat_patch` WHERE `enabled` = 1");
-	auto results = database.QueryDatabase(query);
+	LogCheat("SendAnticheatPatches to client.");
 
-	if ((!results.Success()) || (results.RowCount() == 0))
-	{
-		LogError("SendAnticheatPatches(): Failed to query `anticheat_patch` table!");
-		return;
-	}
-
+	/*
 	auto outapp = new EQApplicationPacket(OP_PatchA, sizeof(PatchA_Struct));
 	PatchA_Struct* patch = (PatchA_Struct*)outapp->pBuffer;
 	outapp->priority = 6;
@@ -459,20 +437,26 @@ void Client::SendAnticheatPatches()
 		LogCheat("Sending SendAnticheatPatches: address [{}], value [{}], size [{}], OPCode [{}]", row[0], row[1], row[2], OP_PatchA);
 		patch->offset_address = atol(row[0]);
 
-
-		std::string x = row[1];
-		//strcpy(patch->value, row[1]);
-		x.erase(std::remove(x.begin(), x.end(), '\\'), x.end());
-		x.erase(std::remove(x.begin(), x.end(), 'x'), x.end());
-
-		auto out = string_to_binary(x);
-
-		memcpy(patch->value, &out[0], out.size());
-
-		patch->size = atoi(row[2]);
+		//patch->size = atoi(row[2]);
 		QueuePacket(outapp);
 	}
 	safe_delete(outapp);
+	*/
+	
+	std::map<uint32, std::pair<uint16, unsigned char>>::iterator it;
+	for (it = anticheat_patches.begin(); it != anticheat_patches.end(); ++it)
+	{
+		auto outapp = new EQApplicationPacket(OP_PatchA, sizeof(PatchA_Struct));
+		PatchA_Struct* out = (PatchA_Struct*)outapp->pBuffer;
+		
+		LogInfo("SendChecksumRequest: Account Name [{}], offset_address [{}], size [{}], value [{}]", this->GetAccountName(), it->first, it->second.first, it->second.second);
+
+		out->offset_address = it->first;
+		out->size = it->second.first;
+		memcpy(out->value, &it->second.second, it->second.first);
+		QueuePacket(outapp);
+		safe_delete(outapp);
+	}
 }
 
 bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
@@ -550,6 +534,7 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 		
 		if (!is_player_zoning)
 			SendGuildList();
+		
 		
 		SendAnticheatPatches();
 		SendLogServer();

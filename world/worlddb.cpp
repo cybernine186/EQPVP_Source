@@ -30,7 +30,7 @@
 WorldDatabase database;
 extern std::vector<RaceClassAllocation> character_create_allocations;
 extern std::vector<RaceClassCombos> character_create_race_class_combos;
-
+extern std::map<uint32, std::pair<uint16, unsigned char>>	anticheat_patches;
 
 
 uint32 WorldDatabase::GetMaxLevelOnAccount(uint32 accountID)
@@ -844,4 +844,51 @@ void WorldDatabase::InsertKillStats(std::string myjson)
 {
 	std::string query = StringFormat(R"(INSERT INTO pvp_stats2 (report, time) VALUES ('%s', NOW()))", myjson.c_str());
 	QueryDatabase(query);
+}
+
+std::vector<unsigned char> string_to_binary(const std::string& source)
+{
+	static int nibbles[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0, 0, 0, 0, 10, 11, 12, 13, 14, 15 };
+	std::vector<unsigned char> retval;
+	for (std::string::const_iterator it = source.begin(); it < source.end(); it += 2) {
+		unsigned char v = 0;
+		if (std::isxdigit(*it))
+			v = nibbles[std::toupper(*it) - '0'] << 4;
+		if (it + 1 < source.end() && std::isxdigit(*(it + 1)))
+			v += nibbles[std::toupper(*(it + 1)) - '0'];
+		retval.push_back(v);
+	}
+	return retval;
+}
+
+void WorldDatabase::LoadAnticheatPatches()
+{
+	anticheat_patches.clear();
+
+	std::string query = StringFormat("SELECT `offset_address`, `value` FROM `anticheat_patch` WHERE `enabled` = 1");
+	auto results = QueryDatabase(query);
+
+	if ((!results.Success()) || (results.RowCount() == 0))
+	{
+		LogError("SendAnticheatPatches(): Failed to query `anticheat_patch` table!");
+		return;
+	}
+
+	std::string value;
+	std::pair<uint16, unsigned char>	pair;
+
+	for (auto row = results.begin(); row != results.end(); ++row)
+	{
+		value = row[1];
+		value.erase(std::remove(value.begin(), value.end(), '\\'), value.end());
+		value.erase(std::remove(value.begin(), value.end(), 'x'), value.end());
+
+		std::vector<unsigned char> valuebinary = string_to_binary(value);
+
+		LogInfo("LoadAnticheatPatches: offset_address [{}], value [{}], size [{}]", atol(row[0]), valuebinary[0], valuebinary.size());
+		
+		pair.first = valuebinary.size();
+		pair.second = valuebinary[0];
+		anticheat_patches[atol(row[0])] = pair;
+	}
 }

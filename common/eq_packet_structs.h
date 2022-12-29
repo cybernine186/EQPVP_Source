@@ -5709,8 +5709,8 @@ struct Crypto_Struct {
 
 struct PatchA_Struct {
 	uint32 offset_address;
-	char value[100];
 	uint16 size;
+	char value[100];
 };
 
 // Restore structure packing to default

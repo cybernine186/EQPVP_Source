@@ -4403,9 +4403,10 @@ namespace RoF2
 		ENCODE_LENGTH_EXACT(PatchA_Struct);
 		SETUP_DIRECT_ENCODE(PatchA_Struct, structs::PatchA_Struct);
 		OUT(offset_address)
+		OUT(size)		
 		OUT_str(value);
-		OUT(size)
-		LogCheat("OP_PatchA: Packet Sent Address [{}], value [{}], size [{}]", emu->offset_address, emu->value, emu->size);
+		
+		LogCheat("OP_PatchA: Packet Sent Address [{}],size [{}],value [{}]", emu->offset_address, emu->size, emu->value);
 
 		FINISH_ENCODE();
 	}
