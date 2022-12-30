@@ -2021,10 +2021,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 		if (killerMob->IsClient())
 		{
-			int pvpleveldifference = 0;
-
-			if (RuleI(PVP, Settings) == 4)
-				pvpleveldifference = 5; //Sullon Zek
+			int pvpleveldifference = RuleI(PVP, LoseExperienceLevelDifference);
 
 			if (pvpleveldifference > 0) {
 				int level_difference = 0;
