@@ -679,7 +679,7 @@ public:
 	void AssignToInstance(uint16 instance_id);
 	void RemoveFromInstance(uint16 instance_id);
 	bool CheckLoreConflict(const EQ::ItemData* item);
-    void ChangeLastName(const char* in_lastname);
+	void ChangeLastName(const char* in_lastname);
 	void GetGroupAAs(GroupLeadershipAA_Struct *into) const;
 	void GetRaidAAs(RaidLeadershipAA_Struct *into) const;
 	void ClearGroupAAs();
@@ -1649,9 +1649,9 @@ private:
 	Timer ffa_save_timer;
 	Timer ffa_message_timer;
 
-    inline bool GetFFA() const { return FFA; }
-    void StartFFA(uint32 durationMS = 0);
-    void StopFFA();
+	inline bool GetFFA() const { return FFA; }
+	void StartFFA(uint32 durationMS = 0);
+	void StopFFA();
 
 	void PlayerDmg(Client* in_mob);
 

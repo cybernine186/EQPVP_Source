@@ -277,10 +277,10 @@ bool Client::Process() {
 
 		if (ffa_timer.Check())
 		{
-            StopFFA();
+			StopFFA();
 		}
 
-        if (GetFFA() && ffa_save_timer.Check())
+		if (GetFFA() && ffa_save_timer.Check())
 		{
 			if (!ffa_message_timer.Enabled())
 			{
