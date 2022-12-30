@@ -1637,7 +1637,7 @@ bool Client::SwapItem(MoveItem_Struct* move_in) {
 				banker ? banker->GetName() : "UNKNOWN NPC", distance);
 			database.SetMQDetectionFlag(AccountName(), GetName(), hacked_string, zone->GetShortName());
 			safe_delete_array(hacked_string);
-			Kick("Inventory desync");	// Kicking player to avoid item loss do to client and server inventories not being sync'd
+			LinkDeadKick();	// Kicking player to avoid item loss do to client and server inventories not being sync'd
 			return false;
 		}
 	}
@@ -1753,12 +1753,11 @@ bool Client::SwapItem(MoveItem_Struct* move_in) {
 				ndh_item_data.append(StringFormat(", nodrop=%s(%u)", (ndh_item->NoDrop == 0 ? "true" : "false"), ndh_item->NoDrop));
 			}
 		}
-		LogError("WorldKick() of Player [{}](id:[{}], acct:[{}]) due to 'NoDrop Hack' detection >> SlotID:[{}], ItemData:[{}]",
-			GetName(), CharacterID(), AccountID(), src_slot_id, ndh_item_data.c_str());
+		LogCheat("WorldKick() of Player [{}](id:[{}], acct:[{}]) due to 'NoDrop Hack' detection >> SlotID:[{}], ItemData:[{}]", GetName(), CharacterID(), AccountID(), src_slot_id, ndh_item_data.c_str());
 		ndh_inst = nullptr;
 
 		DeleteItemInInventory(src_slot_id);
-		WorldKick();
+		LinkDeadKick();
 		return false;
 	}
 
@@ -1851,7 +1850,7 @@ bool Client::SwapItem(MoveItem_Struct* move_in) {
 	// Step 4: Check for entity trade
 	if (dst_slot_id >= EQ::invslot::TRADE_BEGIN && dst_slot_id <= EQ::invslot::TRADE_END) {
 		if (src_slot_id != EQ::invslot::slotCursor) {
-			Kick("Trade with non-cursor item");
+			LinkDeadKick();
 			return false;
 		}
 		if (with) {

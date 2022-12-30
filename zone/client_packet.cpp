@@ -10337,7 +10337,7 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 			database.SetMQDetectionFlag(AccountName(), GetName(), detect, zone->GetShortName());
 			//Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
 			safe_delete_array(detect);
-			//Kick(); // Kick client to prevent client and server from getting out-of-sync inventory slots
+			LinkDeadKick(); // Kick client to prevent client and server from getting out-of-sync inventory slots
 			// removed to prevent instant poofing
 			return;
 		}
@@ -10382,7 +10382,8 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 
 void Client::Handle_OP_MoveMultipleItems(const EQApplicationPacket *app)
 {
-	//Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
+	this->LinkDeadKick();
+	LogCheat("OP_MoveMultipleItems: Account [{}], Name [{}], Inventory is desynced from an attempted exploit.", AccountName(), GetCleanName());
 }
 
 void Client::Handle_OP_OpenContainer(const EQApplicationPacket *app)

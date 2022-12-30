@@ -3085,11 +3085,13 @@ void command_test(Client *c, const Seperator *sep)
 {
 	c->Message(Chat::Yellow, "Triggering test command");
 
-	if (sep->arg[1]) {
-		c->SetPrimaryWeaponOrnamentation(atoi(sep->arg[1]));
-	}
-	if (sep->arg[2]) {
-		c->SetSecondaryWeaponOrnamentation(atoi(sep->arg[2]));
+	if (sep->arg[1][0] == 0)
+		c->Message(Chat::White, "Usage: #test [charname]");
+	else {
+		Client* client = entity_list.GetClientByName(sep->arg[1]);
+		if (client != 0) {
+			client->LinkDeadKick();
+		}
 	}
 }
 
