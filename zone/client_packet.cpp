@@ -9807,29 +9807,45 @@ void Client::Handle_OP_LootItem(const EQApplicationPacket *app)
 
 void Client::Handle_OP_LootRequest(const EQApplicationPacket *app)
 {
+
 	if (app->size != sizeof(uint32)) {
-		std::cout << "Wrong size: OP_LootRequest, size=" << app->size << ", expected " << sizeof(uint32) << std::endl;
+
+		LogError("OP_LootRequest: Wrong size [{}], expected [{}]", app->size, sizeof(uint32));
 		return;
 	}
 
 	Entity* ent = entity_list.GetID(*((uint32*)app->pBuffer));
+
 	if (ent == 0) {
-		Message(Chat::Red, "Error: OP_LootRequest: Corpse not found (ent = 0)");
+
+		LogError("OP_LootRequest: Corpse not found (ent == 0)");
+		Message(Chat::Red, "Corpse not found.");
 		Corpse::SendLootReqErrorPacket(this);
 		return;
 	}
-	if (ent->IsCorpse())
-	{
-		SetLooting(ent->GetID()); //store the entity we are looting
 
-		ent->CastToCorpse()->MakeLootRequestPackets(this, app);
-		return;
+	if (ent->IsCorpse()) {
+
+		if (ent->CastToCorpse()->IsBeingLooted()) {
+
+			Message(Chat::Red, "Corpse is being looted by another player.");
+			Corpse::SendLootReqErrorPacket(this);
+			return;
+		}
+		else {
+
+			SetLooting(ent->GetID()); //store the entity we are looting
+			ent->CastToCorpse()->MakeLootRequestPackets(this, app);
+			return;
+		}
 	}
 	else {
-		std::cout << "npc == 0 LOOTING FOOKED3" << std::endl;
-		Message(Chat::Red, "Error: OP_LootRequest: Corpse not a corpse?");
+
+		LogError("OP_LootRequest: Corpse is not a corpse.");
+		Message(Chat::Red, "Corpse not a corpse.");
 		Corpse::SendLootReqErrorPacket(this);
 	}
+
 	return;
 }
 
