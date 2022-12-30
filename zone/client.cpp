@@ -315,7 +315,6 @@ first_client_update(true)
 	}
 
 	pvp_display = 0;
-	m_matchdeath = false;
 
 	KarmaUpdateTimer = new Timer(RuleI(Chat, KarmaUpdateIntervalMS));
 	GlobalChatLimiterTimer = new Timer(RuleI(Chat, IntervalDurationMS));
@@ -764,7 +763,6 @@ Client::Client()
 	}
 
 	pvp_display = 0;
-	m_matchdeath = false;
 
 	KarmaUpdateTimer = new Timer(RuleI(Chat, KarmaUpdateIntervalMS));
 	GlobalChatLimiterTimer = new Timer(RuleI(Chat, IntervalDurationMS));
@@ -9837,48 +9835,29 @@ bool Client::CanPvP(Client *c) {
 			return false;
 	}
 
-	// No Match - Normal Behavior
-	if(zone->m_matchsystem->GetStatus() == MATCH_NONE)
-	{
-		//Dueling overrides normal PvP logic
-		if (IsDueling() && c->IsDueling() && GetDuelTarget() == c->GetID() && c->GetDuelTarget() == GetID())
-			return true;
-
-		if (zone->GetFFA() || c->GetFFA())
-			return true;
-
-		// Is target required level for pvp
-		if (GetLevel() < WorldPVPMinLevel() || c->GetLevel() < WorldPVPMinLevel())
-		{
-			LogDebug("Client::CanPvP World:WorldPVPMinLevel Failed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
-			return false;
-		}
-		else
-		{
-			LogDebug("Client::CanPvP World:WorldPVPMinLevel Passed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
-		}
-
-		// Determine if clients are in range
-		if (!PVPLevelDifference(c))
-			return false;
-
+	//Dueling overrides normal PvP logic
+	if (IsDueling() && c->IsDueling() && GetDuelTarget() == c->GetID() && c->GetDuelTarget() == GetID())
 		return true;
+
+	if (zone->GetFFA() || c->GetFFA())
+		return true;
+
+	// Is target required level for pvp
+	if (GetLevel() < WorldPVPMinLevel() || c->GetLevel() < WorldPVPMinLevel())
+	{
+		LogDebug("Client::CanPvP World:WorldPVPMinLevel Failed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
+		return false;
 	}
 	else
 	{
-		MatchSystem *ms = zone->m_matchsystem;
-
-		std::string p1 (GetName());
-		std::string p2 (c->GetName());
-
-		if (ms->IsRunning())
-			return (ms->CanPlayersMatchAttack(p1, p2));
-
-		if (GetGM())
-			return true;
-
-		return false;
+		LogDebug("Client::CanPvP World:WorldPVPMinLevel Passed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
 	}
+
+	// Determine if clients are in range
+	if (!PVPLevelDifference(c))
+		return false;
+
+	return true;
 }
 
 void Client::PlayerDmg(Client* in_mob)

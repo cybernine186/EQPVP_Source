@@ -810,9 +810,6 @@ void Client::CompleteConnect()
 
 	conn_state = ClientConnectFinished;
 
-	if(zone->m_matchsystem->IsInitialized() || zone->m_matchsystem->IsRunning() || zone->m_matchsystem->IsBuffing() || zone->m_matchsystem->IsBuffingCounting() || zone->m_matchsystem->IsRunningCounting())
-		SetPVP(0);
-
 	//enforce some rules..
 	if (!CanBeInZone()) {
 		LogDebug("[CLIENT] Kicking char from zone, not allowed here");
@@ -9819,7 +9816,6 @@ void Client::Handle_OP_LootRequest(const EQApplicationPacket *app)
 	if (ent == 0) {
 
 		LogError("OP_LootRequest: Corpse not found (ent == 0)");
-		Message(Chat::Red, "Corpse not found.");
 		Corpse::SendLootReqErrorPacket(this);
 		return;
 	}
@@ -9828,7 +9824,6 @@ void Client::Handle_OP_LootRequest(const EQApplicationPacket *app)
 
 		if (ent->CastToCorpse()->IsBeingLooted()) {
 
-			Message(Chat::Red, "Corpse is being looted by another player.");
 			Corpse::SendLootReqErrorPacket(this);
 			return;
 		}
@@ -9842,7 +9837,6 @@ void Client::Handle_OP_LootRequest(const EQApplicationPacket *app)
 	else {
 
 		LogError("OP_LootRequest: Corpse is not a corpse.");
-		Message(Chat::Red, "Corpse not a corpse.");
 		Corpse::SendLootReqErrorPacket(this);
 	}
 

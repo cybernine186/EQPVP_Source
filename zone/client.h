@@ -1523,8 +1523,6 @@ private:
 	EQStreamInterface* eqs;
 
 	bool fake;
-	bool m_matchdeath;
-
 	bool m_rampaging;
 
 	uint32 ip;

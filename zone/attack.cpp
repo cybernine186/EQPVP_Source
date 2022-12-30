@@ -1695,15 +1695,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	int exploss = 0;
 	LogCombat("Fatal blow dealt by [{}] with [{}] damage, spell [{}], skill [{}]", killerMob ? killerMob->GetName() : buffs[buffslot].caster_name, damage, spell, attack_skill);
 
-	bool matchdeath = false;
-
-	if (zone->m_matchsystem->IsPlayerInMatch(std::string(GetName())))
-	{
-		matchdeath = true;
-		m_matchdeath = true;
-		zone->m_matchsystem->Death(std::string(GetName()), std::string(killerMob->GetName()));
-	}
-
 	rez_timer.Disable();
 	LogCombat("Fatal blow dealt by [{}] with [{}] damage, spell [{}], skill [{}]", killerMob ? killerMob->GetName() : "Unknown", damage, spell, attack_skill);
 
@@ -2138,11 +2129,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 				if (fake)	// Manual client load on plug doesn't create lootable PVP corpse
 					new_corpse->SetPlayerKillItemID(0);
 
-				MatchSystem* ms = zone->m_matchsystem;
-
-				if (ms->IsActive())
-					new_corpse->SetPlayerKillItemID(0);
-
 				if (RuleB(PVP, CanLootCoin) && RuleB(PVP, CanLootCoinAuto))
 				{
 
@@ -2257,19 +2243,9 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			r->MemberZoned(this);
 
 		dead_timer.Start(5000, true);
-		if (!matchdeath)
-		{
-			m_pp.zone_id = m_pp.binds[0].zoneId;
-			m_pp.zoneInstance = m_pp.binds[0].instance_id;
-			database.MoveCharacterToZone(this->CharacterID(), database.GetZoneName(m_pp.zone_id), -1, -1, -1);
-		}
-		else
-		{
-			m_pp.zone_id = zone->GetZoneID();
-			m_pp.zoneInstance = 0;
-			MatchSystem* ms = zone->m_matchsystem;
-			database.MoveCharacterToZone(this->CharacterID(), zone->GetShortName(), ms->GetBindX(), ms->GetBindY(), ms->GetBindZ());
-		}
+		m_pp.zone_id = m_pp.binds[0].zoneId;
+		m_pp.zoneInstance = m_pp.binds[0].instance_id;
+		database.MoveCharacterToZone(this->CharacterID(), database.GetZoneName(m_pp.zone_id), -1, -1, -1);
 
 		Save();
 		if(!ClientFinishedLoading())
@@ -2292,7 +2268,6 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		QServ->PlayerLogEvent(Player_Log_Deaths, this->CharacterID(), event_desc);
 	}
 
-	m_matchdeath = false;
 	parse->EventPlayer(EVENT_DEATH_COMPLETE, this, export_string, 0);
 	return true;
 }
