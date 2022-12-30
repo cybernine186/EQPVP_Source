@@ -2441,6 +2441,7 @@ void Client::FillSpawnStruct(NewSpawn_Struct* ns, Mob* ForWho)
 {
 	Mob::FillSpawnStruct(ns, ForWho);
 
+
 	// Populate client-specific spawn information
 	ns->spawn.afk		= AFK;
 	ns->spawn.lfg		= LFG; // afk and lfg are cleared on zoning on live
@@ -2500,6 +2501,10 @@ void Client::Stand() {
 void Client::ChangeLastName(const char* in_lastname) {
 	memset(m_pp.last_name, 0, sizeof(m_pp.last_name));
 	strn0cpy(m_pp.last_name, in_lastname, sizeof(m_pp.last_name));
+
+	memset(lastname, 0, sizeof(lastname));
+	strn0cpy(lastname, in_lastname, sizeof(lastname));
+
 	auto outapp = new EQApplicationPacket(OP_GMLastName, sizeof(GMLastName_Struct));
 	GMLastName_Struct* gmn = (GMLastName_Struct*)outapp->pBuffer;
 	strcpy(gmn->name, name);
@@ -9894,31 +9899,48 @@ void Client::PlayerDmg(Client* in_mob)
 	pvp_attacked_timer.Start(RuleI(PVP, AttackTimer));
 }
 
+static const char *ffa_suffix = "_*FFA*";
+
+static std::string fix_ffa_surname(std::string surname, bool enable)
+{
+	int pos = surname.find(ffa_suffix);
+	if (pos != std::string::npos)
+	{
+		surname.resize(pos);
+	}
+
+	if (enable)
+	{
+		surname += ffa_suffix;
+	}
+
+	return surname;
+}
+
 void Client::StartFFA(uint32 durationMS)
 {
+	if (durationMS == 0)
+		durationMS = RuleI(Character, FFADuration);
+
 	FFA = true;
 	if (RuleB(World, IsRoZ))
 		Message(13, "Casting a beneficial spell on an out of PVP range target has flagged you for FFA.");
-    ffa_timer.Start(durationMS);
+	ffa_timer.Start(durationMS);
 	SendAppearancePacket(AT_PVP, 1, true, false);
 
-    static const char *ffa_suffix = " *FFA*";
-    std::string new_last(GetLastName(), 0, 64);
-    new_last.resize(40); // truncate doesn't deallocate
-    new_last.append(ffa_suffix);
-    ChangeLastName(new_last.c_str());
+	ChangeLastName(fix_ffa_surname(m_pp.last_name, true).c_str());
 }
 
 void Client::StopFFA()
 {
-    FFA = false;
-    Message(Chat::Yellow, "You are no longer FFA.");
-    ffa_timer.Disable();
-    ffa_message_timer.Disable();
-    if (RuleB(PVP, RedNameFilter))
-        SendAppearancePacket(AT_PVP, 1, true, false);
+	FFA = false;
+	Message(Chat::Yellow, "You are no longer FFA.");
+	ffa_timer.Disable();
+	ffa_message_timer.Disable();
+	if (RuleB(PVP, RedNameFilter))
+		SendAppearancePacket(AT_PVP, 1, true, false);
 
-   ChangeLastName(GetLastName());
+	ChangeLastName(fix_ffa_surname(m_pp.last_name, false).c_str());
 }
 
 void Client::ResetDiscipline()
