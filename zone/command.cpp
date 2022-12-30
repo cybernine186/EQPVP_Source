@@ -3085,11 +3085,13 @@ void command_test(Client *c, const Seperator *sep)
 {
 	c->Message(Chat::Yellow, "Triggering test command");
 
-	if (sep->arg[1]) {
-		c->SetPrimaryWeaponOrnamentation(atoi(sep->arg[1]));
-	}
-	if (sep->arg[2]) {
-		c->SetSecondaryWeaponOrnamentation(atoi(sep->arg[2]));
+	if (sep->arg[1][0] == 0)
+		c->Message(Chat::White, "Usage: #test [charname]");
+	else {
+		Client* client = entity_list.GetClientByName(sep->arg[1]);
+		if (client != 0) {
+			client->LinkDeadKick();
+		}
 	}
 }
 
@@ -4371,12 +4373,10 @@ void command_kick(Client *c, const Seperator *sep)
 		if (client != 0) {
 			if (client->Admin() <= c->Admin()) {
 				client->Message(Chat::White, "You have been kicked by %s", c->GetName());
-				//auto outapp = new EQApplicationPacket(OP_GMKick, 0);
-				//client->QueuePacket(outapp);
-				//client->Kick("Ordered kicked by command");
+				auto outapp = new EQApplicationPacket(OP_GMKick, 0);
+				client->QueuePacket(outapp);
+				client->Kick("Ordered kicked by command");
 				c->Message(Chat::White, "Kick: local: kicking %s",  sep->arg[1]);
-
-				client->LinkDead2();
 			}
 		}
 		else if (!worldserver.Connected())
