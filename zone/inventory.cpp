@@ -1756,7 +1756,6 @@ bool Client::SwapItem(MoveItem_Struct* move_in) {
 		LogCheat("WorldKick() of Player [{}](id:[{}], acct:[{}]) due to 'NoDrop Hack' detection >> SlotID:[{}], ItemData:[{}]", GetName(), CharacterID(), AccountID(), src_slot_id, ndh_item_data.c_str());
 		ndh_inst = nullptr;
 
-		DeleteItemInInventory(src_slot_id);
 		LinkDeadKick();
 		return false;
 	}
