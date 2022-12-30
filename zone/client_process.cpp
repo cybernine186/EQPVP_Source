@@ -277,15 +277,10 @@ bool Client::Process() {
 
 		if (ffa_timer.Check())
 		{
-			FFA = false;
-			Message(Chat::Yellow, "You are no longer FFA.");
-			ffa_timer.Disable();
-			ffa_message_timer.Disable();
-			if (RuleB(PVP, RedNameFilter))
-				SendAppearancePacket(AT_PVP, 1, true, false);
+			StopFFA();
 		}
 
-		if (FFA && ffa_save_timer.Check())
+		if (GetFFA() && ffa_save_timer.Check())
 		{
 			if (!ffa_message_timer.Enabled())
 			{

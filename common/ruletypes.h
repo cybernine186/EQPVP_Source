@@ -175,7 +175,8 @@ RULE_BOOL(Character, EnableTGB, true, "Enable /tgb (Target Group Buff) by defaul
 RULE_BOOL(Character, EnableSpellSets, true, "Enable Spell Bar Spell Sets, to disable change to false for a classic experience.")
 RULE_INT(Character, MaxSpellGems, -1, "Max spell gems allowed, -1 = rule disabled and returns EQ::spells::SPELL_GEM_COUNT, 8=Classic-Gates of Discord, 9=Dragons of Norrath, 10=Secrets of Faydwer, 12=Underfoot")
 RULE_REAL(Character, PacketTime, 1000.0, "") //Milliseconds to allow input before rewind
-RULE_INT(Character, FFAMessageFrequency, 30, "")
+RULE_INT(Character, FFAMessageFrequency, 30, "How often to inform client they are FFA (in seconds apparently)")
+RULE_INT(Character, FFADuration, 300000, "The duration of FFA (in milliseconds)")
 RULE_REAL(Character, GroupExpBonusPerMember, 0.10, "")
 RULE_INT(Character, PVPAppearanceResends, 3, "")
 RULE_CATEGORY_END()
