@@ -4412,6 +4412,12 @@ void Client::Handle_OP_ClearNPCMarks(const EQApplicationPacket *app)
 
 void Client::Handle_OP_ClearSurname(const EQApplicationPacket *app)
 {
+	if (GetFFA())
+	{		
+		Message(Chat::Yellow, "You cannot change your surname while FFA.");
+		return;
+	}
+	
 	ChangeLastName("");
 }
 
@@ -14017,6 +14023,12 @@ void Client::Handle_OP_Surname(const EQApplicationPacket *app)
 	if (app->size != sizeof(Surname_Struct))
 	{
 		LogDebug("Size mismatch in Surname expected [{}] got [{}]", sizeof(Surname_Struct), app->size);
+		return;
+	}
+	
+	if (GetFFA())
+	{		
+		Message(Chat::Yellow, "You cannot change your surname while FFA.");
 		return;
 	}
 
