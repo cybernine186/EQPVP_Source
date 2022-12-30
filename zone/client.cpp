@@ -3886,31 +3886,43 @@ void Client::SetLanguageSkill(int langid, int value)
 
 void Client::LinkDead()
 {
-	if (GetGroup())
-	{
+
+	if (GetGroup()) {
+
 		entity_list.MessageGroup(this,true,15,"%s has gone linkdead.",GetName());
 		GetGroup()->DelMember(this);
-		if (GetMerc())
-		{
+
+		if (GetMerc()) {
 			GetMerc()->RemoveMercFromGroup(GetMerc(), GetMerc()->GetGroup());
 		}
 	}
+
 	Raid *raid = entity_list.GetRaidByClient(this);
-	if(raid){
+
+	if(raid) {
+
 		raid->MemberZoned(this);
 	}
+
     Expedition* expedition = GetExpedition();
+
     if (expedition)
     {
+
         expedition->SetMemberStatus(this, ExpeditionMemberStatus::LinkDead);
     }
 
-    //	save_timer.Start(2500);
-	//SendAppearancePacket(AT_PVP, 0);
-	//SendAppearancePacket(AT_Linkdead, 1);
+	SendAppearancePacket(AT_Linkdead, 1);
 	linkdead_timer.Start(RuleI(Zone,ClientLinkdeadMS));
 	client_state = CLIENT_LINKDEAD;
-	//AI_Start(CLIENT_LD_TIMEOUT);
+	AI_Start(CLIENT_LD_TIMEOUT);
+}
+
+void Client::LinkDeadKick()
+{
+
+	WorldKick();
+	LinkDead();
 }
 
 uint8 Client::SlotConvert(uint8 slot,bool bracer){

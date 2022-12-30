@@ -4371,10 +4371,12 @@ void command_kick(Client *c, const Seperator *sep)
 		if (client != 0) {
 			if (client->Admin() <= c->Admin()) {
 				client->Message(Chat::White, "You have been kicked by %s", c->GetName());
-				auto outapp = new EQApplicationPacket(OP_GMKick, 0);
-				client->QueuePacket(outapp);
-				client->Kick("Ordered kicked by command");
+				//auto outapp = new EQApplicationPacket(OP_GMKick, 0);
+				//client->QueuePacket(outapp);
+				//client->Kick("Ordered kicked by command");
 				c->Message(Chat::White, "Kick: local: kicking %s",  sep->arg[1]);
+
+				client->LinkDead2();
 			}
 		}
 		else if (!worldserver.Connected())
