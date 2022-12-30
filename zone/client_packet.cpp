@@ -1327,8 +1327,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	
 	if (ffa_time > 0)
 	{
-		ffa_timer.Start(ffa_time);
-		FFA = true;
+        StartFFA(ffa_time);
 	}
 
 	/* Load AdventureStats */

@@ -1407,8 +1407,6 @@ public:
 
 	uint32 trapid; //ID of trap player has triggered. This is cleared when the player leaves the trap's radius, or it despawns.
 
-	bool GetFFA() { return FFA; }
-
 	bool GetCanPoints();
 	void SetPointTime();
 	void SetFake(bool isfake) { fake = isfake; }
@@ -1647,9 +1645,13 @@ private:
 
 	bool FFA;
 	Timer ffa_timer;
-	void StartFFA();
+
 	Timer ffa_save_timer;
 	Timer ffa_message_timer;
+
+    inline bool GetFFA() const { return FFA; }
+    void StartFFA(uint32 durationMS = 300000);
+    void StopFFA();
 
 	void PlayerDmg(Client* in_mob);
 

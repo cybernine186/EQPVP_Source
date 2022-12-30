@@ -9894,13 +9894,31 @@ void Client::PlayerDmg(Client* in_mob)
 	pvp_attacked_timer.Start(RuleI(PVP, AttackTimer));
 }
 
-void Client::StartFFA()
+void Client::StartFFA(uint32 durationMS)
 {
 	FFA = true;
 	if (RuleB(World, IsRoZ))
 		Message(13, "Casting a beneficial spell on an out of PVP range target has flagged you for FFA.");
-	ffa_timer.Start(300000);
+    ffa_timer.Start(durationMS);
 	SendAppearancePacket(AT_PVP, 1, true, false);
+
+    static const char *ffa_suffix = " *FFA*";
+    std::string new_last(GetLastName(), 0, 64);
+    new_last.resize(40); // truncate doesn't deallocate
+    new_last.append(ffa_suffix);
+    ChangeLastName(new_last.c_str());
+}
+
+void Client::StopFFA()
+{
+    FFA = false;
+    Message(Chat::Yellow, "You are no longer FFA.");
+    ffa_timer.Disable();
+    ffa_message_timer.Disable();
+    if (RuleB(PVP, RedNameFilter))
+        SendAppearancePacket(AT_PVP, 1, true, false);
+
+   ChangeLastName(GetLastName());
 }
 
 void Client::ResetDiscipline()
