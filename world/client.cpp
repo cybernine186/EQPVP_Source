@@ -58,6 +58,9 @@
 #include <zlib.h>
 #include <limits.h>
 
+#include <vector>
+#include <string>
+
 //FatherNitwit: uncomment to enable my IP based authentication hack
 //#define IPBASED_AUTH_HACK
 
@@ -79,6 +82,14 @@
 
 std::vector<RaceClassAllocation> character_create_allocations;
 std::vector<RaceClassCombos> character_create_race_class_combos;
+
+// Anti-Cheat
+uint64		AntiCheat_Checksum = 0;
+uint32		AntiCheat_FileChecksum = 0;
+uint64		AntiCheat_CRC1 = 0;
+uint64		AntiCheat_CRC2 = 0;
+uint64		AntiCheat_CRC3 = 0;
+std::vector<PatchA_Struct> anticheat_patches;
 
 extern ZSList zoneserver_list;
 extern LoginServerList loginserverlist;
@@ -411,11 +422,30 @@ bool Client::CheckAnticheatLoginInfo(const LoginInfo_Struct *const login_info)
     //auto check = *(uint32*)&login_info->unknown064[0];
     auto seed2 = *(uint32*)&login_info->login_info[40];
     auto check = *(uint32*)&login_info->login_info[44];
-    uint32 value = ((uint32)AntiCheatChecksum ^ seed1) + seed2;
+    uint32 value = ((uint32)AntiCheat_Checksum ^ seed1) + seed2;
 
-    LogCheat("Client::CheckAnticheatLoginInfo() - Received [{0}] Expected [{1}]. Seed1 [{2}] Seed2[{3}]. Account: {4}", check, value, seed1, seed2, GetAccountID());
+	LogAntiCheat("Client::CheckAnticheatLoginInfo() - Received [{0}] Expected [{1}]. Seed1 [{2}] Seed2[{3}]. Account: {4}", check, value, seed1, seed2, GetAccountID());
 
     return value == check;
+}
+
+void Client::SendAnticheatPatches()
+{
+	LogAntiCheat("Send Anticheat Patches to client: Account [{}]", this->GetAccountName());
+
+	for (int i = 0; i < anticheat_patches.size(); ++i)
+	{
+		auto outapp = new EQApplicationPacket(OP_PatchA, sizeof(PatchA_Struct));
+		PatchA_Struct* out = (PatchA_Struct*)outapp->pBuffer;
+		
+		LogAntiCheatDetail("SendChecksumRequest: Account Name [{}], offset_address [{}], size [{}], value [{}]", this->GetAccountName(), anticheat_patches[i].offset_address, anticheat_patches[i].size, anticheat_patches[i].value);
+
+		out->offset_address = anticheat_patches[i].offset_address;
+		out->size = anticheat_patches[i].size;
+		memcpy(out->value, &anticheat_patches[i].value, anticheat_patches[i].size);
+		QueuePacket(outapp);
+		safe_delete(outapp);
+	}
 }
 
 bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
@@ -494,10 +524,13 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 		if (!is_player_zoning)
 			SendGuildList();
 		
+		
+		SendAnticheatPatches();
 		SendLogServer();
 		SendApproveWorld();
 		SendEnterWorld(cle->name());
 		SendPostEnterWorld();
+		
 
         AntiCheatLoginInfoCheckPassed = CheckAnticheatLoginInfo(login_info);
 
@@ -737,7 +770,7 @@ bool Client::HandleCharacterCreatePacket(const EQApplicationPacket *app) {
 
 bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 
-	if(RuleB(World, EnableChecksumVerification))
+	if(RuleB(AntiCheat, EnableAntiCheatVerification))
 	{
 		if (is_player_zoning && !ChecksumVerificationZoning(GetAccountID(), GetAccountName())) {
 			LogInfo("Failed Checksum Validation");
@@ -1194,7 +1227,7 @@ bool Client::Process() {
 bool Client::HandleChecksumPacket(const EQApplicationPacket *app)
 {
 	// Is checksum verification turned on
-	if(RuleB(World, EnableChecksumVerification))
+	if(RuleB(AntiCheat, EnableAntiCheatVerification))
 	{
 		ChecksumDump(GetAccountID(), GetAccountName(), app);
 		bool checksum = ProcessChecksumPacket(GetAccountID(), GetAccountName(), app);		
@@ -2163,7 +2196,7 @@ bool Client::ChecksumVerificationZoning(uint32 account_id, const char* accountna
 
 	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
 	{
-		LogCheat("ChecksumVerificationFinal(): Client Passed with GM Status, Account ID [{}], Account Name [{}]", account_id, accountname);
+		LogAntiCheat("ChecksumVerificationFinal(): Client Passed with GM Status, Account ID [{}], Account Name [{}]", account_id, accountname);
 		return true;
 	}
 
@@ -2171,45 +2204,33 @@ bool Client::ChecksumVerificationZoning(uint32 account_id, const char* accountna
 	if ((OP_World_Client_CRC1_Count == 0) ||
 		(OP_World_Client_CRC1_Current == 0))
 	{
-		LogCheat("ChecksumVerificationZoning(): Client failed to send some or all OP_World_Client_CRC packets, possible hack attempt to bypass verification. Account ID [{}], Account Name [{}]", account_id, accountname);
-		LogCheatDetail("ChecksumVerificationZoning(): CRC1 Count [{}], Account ID [{}], Account Name [{}]",
+		LogAntiCheat("ChecksumVerificationZoning(): Client failed to send some or all OP_World_Client_CRC packets, possible hack attempt to bypass verification. Account ID [{}], Account Name [{}]", account_id, accountname);
+		LogAntiCheatDetail("ChecksumVerificationZoning(): CRC1 Count [{}], Account ID [{}], Account Name [{}]",
 			OP_World_Client_CRC1_Count, account_id, accountname);
 		return false;
 	}
 
-	// Query Checksum Table
-	std::string query = StringFormat("SELECT `id`, `opcode`, `checksum` FROM `checksum` WHERE `id` = 1");
-	auto results = database.QueryDatabase(query);
 
-	if ((!results.Success()) || (results.RowCount() == 0))
+	LogAntiCheat("ChecksumVerificationZoning(): OPCode [OP_World_Client_CRC1], Checksum [{}], Account ID [{}], Account Name [{}]", AntiCheat_CRC1, account_id, accountname);
+
+	if (OP_World_Client_CRC1_Current == AntiCheat_CRC1)
 	{
-		LogError("ChecksumVerificationZoning(): Failed to query `checksum` table!");
-		return false;
-	}
-
-	auto row = results.begin();
-	int		id = atoi(row[0]);
-	uint64	checksum = atoll(row[2]);
-
-	LogCheatDetail("ChecksumVerificationZoning(): Row [{}], OPCode [{}], Checksum [{}], Account ID [{}], Account Name [{}]", id, row[1], checksum, account_id, accountname);
-
-	if (OP_World_Client_CRC1_Current == checksum)
-	{
-		LogCheat("ChecksumVerificationZoning(): Client Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC1_Current, account_id, accountname);
+		LogAntiCheat("ChecksumVerificationZoning(): Client Passed [OP_World_Client_CRC1] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_CRC1, OP_World_Client_CRC1_Current, account_id, accountname);
 		return true;
 	}
 
-	LogCheat("ChecksumVerificationZoning(): Client Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC1_Current, account_id, accountname);
+	LogAntiCheat("ChecksumVerificationZoning(): Client Failed [OP_World_Client_CRC1] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_CRC1, OP_World_Client_CRC1_Current, account_id, accountname);
 	return false;
 }
 
 bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountname, uint32 ip)
 {
-	LogCheatDetail("ChecksumVerificationFinal(): account_id [{}], accountname [{}], ip [{}]", account_id, accountname, ip);
-	LogCheatDetail("ChecksumVerificationFinal(): OP_World_Client_CRC1_Current [{}]", OP_World_Client_CRC1_Current);
-	LogCheatDetail("ChecksumVerificationFinal(): OP_World_Client_CRC2_Current [{}]", OP_World_Client_CRC2_Current);
-	LogCheatDetail("ChecksumVerificationFinal(): OP_World_Client_CRC3_Current [{}]", OP_World_Client_CRC3_Current);
-	LogCheatDetail("ChecksumVerificationFinal(): AntiCheatFileChecksum [{}]", AntiCheatFileChecksum);
+	LogAntiCheatDetail("ChecksumVerificationFinal(): account_id [{}], accountname [{}], ip [{}]", account_id, accountname, ip);
+	LogAntiCheatDetail("ChecksumVerificationFinal(): OP_World_Client_CRC1_Current [{}]", OP_World_Client_CRC1_Current);
+	LogAntiCheatDetail("ChecksumVerificationFinal(): OP_World_Client_CRC2_Current [{}]", OP_World_Client_CRC2_Current);
+	LogAntiCheatDetail("ChecksumVerificationFinal(): OP_World_Client_CRC3_Current [{}]", OP_World_Client_CRC3_Current);
+	LogAntiCheatDetail("ChecksumVerificationFinal(): AntiCheatChecksum [{}]", OP_World_Client_Checksum);
+	LogAntiCheatDetail("ChecksumVerificationFinal(): AntiCheatFileChecksum [{}]", OP_World_Client_FileChecksum);
 
     if (!AntiCheatLoginInfoCheckPassed)
         return false;
@@ -2223,100 +2244,81 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 		(OP_World_Client_CRC3_Current == 0) ||
 		!anticheat_loaded)
 	{
-		LogCheat("ChecksumVerificationFinal(): Client failed to send some or all OP_World_Client_CRC packets, possible hack attempt to bypass verification. Account ID [{}], Account Name [{}]", account_id, accountname);
-		LogCheatDetail("ChecksumVerificationFinal(): CRC1 Count [{}], CRC2 Count [{}], CRC3 Count [{}], AntiCheat Loaded [{}], Account ID [{}], Account Name [{}]",
+		LogAntiCheat("ChecksumVerificationFinal(): Client failed to send some or all OP_World_Client_CRC packets, possible hack attempt to bypass verification. Account ID [{}], Account Name [{}]", account_id, accountname);
+		LogAntiCheatDetail("ChecksumVerificationFinal(): CRC1 Count [{}], CRC2 Count [{}], CRC3 Count [{}], AntiCheat Loaded [{}], Account ID [{}], Account Name [{}]",
 			OP_World_Client_CRC1_Count, OP_World_Client_CRC2_Count, OP_World_Client_CRC3_Count, anticheat_loaded, account_id, accountname);
-		return false;
-	}
-
-	// Query Checksum Table
-	std::string query = StringFormat("SELECT `id`, `opcode`, `checksum` FROM `checksum`");
-	auto results = database.QueryDatabase(query);
-
-	if ((!results.Success()) || (results.RowCount() == 0))
-	{
-		LogError("ChecksumVerificationFinal(): Failed to query `checksum` table!");
 		return false;
 	}
 
 	int failed = 0;
 
-	// Cycle thru every checksum
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	// OP_World_Client_CRC1
+	if (OP_World_Client_CRC1_Current == AntiCheat_CRC1)
+	{
+		LogAntiCheatDetail("ChecksumVerificationFinal(): Passed [OP_World_Client_CRC1] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_CRC1, OP_World_Client_CRC1_Current, account_id, accountname);
+	}
+	else {
+		LogAntiCheat("ChecksumVerificationFinal(): Failed [OP_World_Client_CRC1] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_CRC1, OP_World_Client_CRC1_Current, account_id, accountname);
+		failed++;
+	}
 
-		int		id = atoi(row[0]);
-		uint64	checksum = atoll(row[2]);
+	// OP_World_Client_CRC2
+	if (OP_World_Client_CRC2_Current == AntiCheat_CRC2)
+	{
+		LogAntiCheatDetail("ChecksumVerificationFinal(): Passed [OP_World_Client_CRC2] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_CRC2, OP_World_Client_CRC2_Current, account_id, accountname);
+	}
+	else {
+		LogAntiCheat("ChecksumVerificationFinal(): Failed [OP_World_Client_CRC2] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_CRC2, OP_World_Client_CRC2_Current, account_id, accountname);
+		failed++;
+	}
 
-		LogCheatDetail("ChecksumVerificationFinal(): Row [{}], OPCode [{}], Checksum [{}], Account ID [{}], Account Name [{}]", id, row[1], checksum, account_id, accountname);
+	// OP_World_Client_CRC3
+	if (OP_World_Client_CRC3_Current == AntiCheat_CRC3)
+	{
+		LogAntiCheatDetail("ChecksumVerificationFinal(): Passed [OP_World_Client_CRC3] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_CRC3, OP_World_Client_CRC3_Current, account_id, accountname);
+	}
+	else {
+		LogAntiCheat("ChecksumVerificationFinal(): Failed [OP_World_Client_CRC3] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_CRC3, OP_World_Client_CRC3_Current, account_id, accountname);
+		failed++;
+	}
 
-		switch (id)
-		{
-		case 1: // OP_World_Client_CRC1
-			if (OP_World_Client_CRC1_Current == checksum)
-			{
-				LogCheatDetail("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC1_Current, account_id, accountname);
-				continue;
-			}
-			LogCheat("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC1_Current, account_id, accountname);
-			failed++;
-			break;
-		case 2: // OP_World_Client_CRC2
-			if (OP_World_Client_CRC2_Current == checksum)
-			{
-				LogCheatDetail("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC2_Current, account_id, accountname);
-				continue;
-			}
-			LogCheat("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC2_Current, account_id, accountname);
-			failed++;
-			break;
-		case 3: // OP_World_Client_CRC3
-			if (OP_World_Client_CRC3_Current == checksum)
-			{
-				LogCheatDetail("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC3_Current, account_id, accountname);
-				continue;
-			}
-			LogCheat("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, OP_World_Client_CRC3_Current, account_id, accountname);
-			failed++;
-			break;
+	// Anticheat
+	if (OP_World_Client_Checksum == AntiCheat_Checksum)
+	{
+		LogAntiCheatDetail("ChecksumVerificationFinal(): Passed [AntiCheatChecksum] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_Checksum, OP_World_Client_Checksum, account_id, accountname);
+	}
+	else {
+		LogAntiCheat("ChecksumVerificationFinal(): Failed [AntiCheatChecksum] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_Checksum, OP_World_Client_Checksum, account_id, accountname);
+		failed++;
+	}
 
-		case 4: // Anticheat
-			if (AntiCheatChecksum == checksum)
-			{
-				LogCheatDetail("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, AntiCheatChecksum, account_id, accountname);
-				continue;
-			}
-			LogCheat("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, AntiCheatChecksum, account_id, accountname);
-			failed++;
-			break;
-
-		case 5: // AnticheatFile
-			if (AntiCheatFileChecksum == checksum)
-			{
-				LogCheatDetail("ChecksumVerificationFinal(): Passed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, AntiCheatFileChecksum, account_id, accountname);
-				continue;
-			}
-			LogCheat("ChecksumVerificationFinal(): Failed [{}] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", row[1], checksum, AntiCheatFileChecksum, account_id, accountname);
-			failed++;
-			break;
-		}
+	// AnticheatFile
+	if (OP_World_Client_FileChecksum == AntiCheat_FileChecksum)
+	{
+		LogAntiCheatDetail("ChecksumVerificationFinal(): Passed [AntiCheatFileChecksum] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_FileChecksum, OP_World_Client_FileChecksum, account_id, accountname);
+	}
+	else {
+		LogAntiCheat("ChecksumVerificationFinal(): Failed [AntiCheatFileChecksum] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_FileChecksum, OP_World_Client_FileChecksum, account_id, accountname);
+		failed++;
 	}
 
 	// Update Account Checksum Values
-	UpdateAccountChecksum(account_id, ip);
+	database.UpdateAccountChecksum(account_id, long2ip(ip).c_str(), OP_World_Client_CRC1_Current, OP_World_Client_CRC2_Current, OP_World_Client_CRC3_Current, OP_World_Client_Checksum, OP_World_Client_FileChecksum);
 
+	// Allow GM's of specfic status to bypass verfication
 	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
 	{
-		LogCheat("ChecksumVerificationFinal(): Client Passed with GM Status and [{}] File Validations, Account ID [{}], Account Name [{}]", failed, account_id, accountname);
+		LogAntiCheat("ChecksumVerificationFinal(): Client Passed with GM Status and [{}] File Validations, Account ID [{}], Account Name [{}]", failed, account_id, accountname);
 		return true;
 	}
 
 	// Client failed 1 or more checksum validations
 	if (failed > 0) {
-		LogCheat("ChecksumVerificationFinal(): Client Failed [{}] File Validations. Account ID [{}], Account Name [{}]", failed, account_id, accountname);
+		LogAntiCheat("ChecksumVerificationFinal(): Client Failed [{}] File Validations. Account ID [{}], Account Name [{}]", failed, account_id, accountname);
 		return false;
 	}
 
-	LogCheatDetail("ChecksumVerificationFinal(): Client Passed File Validations. Account ID [{}], Account Name [{}]", failed, account_id, accountname);
+	LogAntiCheatDetail("ChecksumVerificationFinal(): Client Passed File Validations. Account ID [{}], Account Name [{}]", failed, account_id, accountname);
 	return true;
 }
 
@@ -2326,48 +2328,39 @@ bool Client::ProcessChecksumPacket(uint32 account_id, const char* accountname, c
 	EmuOpcode opcode = app->GetOpcode();
 	uint64 checksum = cs->checksum;
 	uint32 size = app->Size();
-	std::string dump = DumpPacketToString(app).c_str();
+	//std::string dump = DumpPacketToString(app).c_str();
 	bool result = false;
-
-	//if (size != sizeof(Checksum_Struct))
-	/*if (size != 2318)
-	{
-		LogInfo("ProcessChecksumPacket(): Unexpected [{}] Packet Size, Size [{}], Account ID [{}], Account Name [{}]",
-			OpcodeNames[opcode], size, account_id, accountname);
-		return false;
-	}*/
 
 	// Client sends checksum in order, OP_World_Client_CRC1, OP_World_Client_CRC2, OP_World_Client_CRC3
 	switch (opcode)
 	{
 	case OP_World_Client_CRC1: // eqgame.exe
-		if (checksum == AntiCheatChecksum)
+		if (checksum == AntiCheat_Checksum)
 		{
-			LogCheatDetail("ProcessChecksumPacket(): Calling  ProcessAntiCheatPacket()");
 			return ProcessAntiCheatPacket(account_id, accountname, app);
 		}
 		else {
 			OP_World_Client_CRC1_Current = checksum;
 			OP_World_Client_CRC1_Count++;
-			LogCheatDetail("ProcessChecksumPacket(): Setting OP_World_Client_CRC1 [{}], Count [{}]", OP_World_Client_CRC1_Current, OP_World_Client_CRC1_Count);
+			LogAntiCheatDetail("ProcessChecksumPacket(): Setting OP_World_Client_CRC1 [{}], Count [{}]", OP_World_Client_CRC1_Current, OP_World_Client_CRC1_Count);
 		}
 		result = true;
 		break;
 	case OP_World_Client_CRC2: // SkillCaps.txt
 		OP_World_Client_CRC2_Current = checksum;
 		OP_World_Client_CRC2_Count++;
-		LogCheatDetail("ProcessChecksumPacket(): Setting OP_World_Client_CRC2 [{}], Count [{}]", OP_World_Client_CRC2_Current, OP_World_Client_CRC2_Count);
+		LogAntiCheatDetail("ProcessChecksumPacket(): Setting OP_World_Client_CRC2 [{}], Count [{}]", OP_World_Client_CRC2_Current, OP_World_Client_CRC2_Count);
 		result = true;
 		break;
 	case OP_World_Client_CRC3: // BaseData.txt
 		OP_World_Client_CRC3_Current = checksum;
 		OP_World_Client_CRC3_Count++;
-		LogCheatDetail("ProcessChecksumPacket(): Setting OP_World_Client_CRC3 [{}], Count [{}]", OP_World_Client_CRC3_Current, OP_World_Client_CRC3_Count);
+		LogAntiCheatDetail("ProcessChecksumPacket(): Setting OP_World_Client_CRC3 [{}], Count [{}]", OP_World_Client_CRC3_Current, OP_World_Client_CRC3_Count);
 		result = true;
 		break;
 	}
 
-	LogCheat("ProcessChecksumPacket(): OPCode [{}], Checksum [{}], Size [{}], Account ID [{}], Account Name [{}]", OpcodeNames[opcode], checksum, size, account_id, accountname);
+	LogAntiCheat("ProcessChecksumPacket(): OPCode [{}], Checksum [{}], Size [{}], Account ID [{}], Account Name [{}]", OpcodeNames[opcode], checksum, size, account_id, accountname);
 	return result;
 }
 
@@ -2385,20 +2378,21 @@ bool Client::ProcessAntiCheatPacket(uint32 account_id, const char* accountname, 
 		if (cs->mac_address[i].Type >= 1)
 		{
 			simple_decrypt((unsigned char*)cs->mac_address[i].Description, sizeof(cs->mac_address[i].Description));
-			UpdateAccountMAC(account_id, cs->mac_address[i].Type, cs->mac_address[i].Address, cs->mac_address[i].Description);
+			database.UpdateAccountMAC(account_id, cs->mac_address[i].Type, cs->mac_address[i].Address, cs->mac_address[i].Description);
 		}
 	}
 
-	AntiCheatFileChecksum = file_checksum;
+	OP_World_Client_Checksum = checksum;
+	OP_World_Client_FileChecksum = file_checksum;
 	anticheat_loaded = true;
 
-	LogCheatDetail("ProcessAntiCheatPacket(): accountname [{}], OPCode [{}], Checksum [{}], File Checksum [{}]", accountname, OpcodeNames[opcode], checksum, file_checksum);
+	LogAntiCheatDetail("ProcessAntiCheatPacket(): accountname [{}], OPCode [{}], Checksum [{}], File Checksum [{}]", accountname, OpcodeNames[opcode], checksum, file_checksum);
 	return true;
 }
 
 void Client::ChecksumDump(uint32 accountid, const char* accountname, const EQApplicationPacket* app)
 {
-	if (!RuleB(World, ChecksumDump))
+	if (!RuleB(AntiCheat, ChecksumDump))
 		return;
 
 	Checksum_Struct* cs = (Checksum_Struct*)app->pBuffer;
@@ -2407,38 +2401,9 @@ void Client::ChecksumDump(uint32 accountid, const char* accountname, const EQApp
 	uint32 size = app->Size();
 	std::string dump = DumpPacketToString(app).c_str();
 
-	std::string query = StringFormat("INSERT INTO `checksum_dump`(`acct_id`, `acct_name`, `opcode`, `checksum`, `dump`) VALUES ('%i', '%s', '%s', '%lld', '%s')",
+	std::string query = StringFormat("INSERT INTO `anticheat_checksum_dump`(`acct_id`, `acct_name`, `opcode`, `checksum`, `dump`) VALUES ('%i', '%s', '%s', '%lld', '%s')",
 		accountid, accountname, OpcodeNames[opcode], checksum, EscapeString(dump).c_str());
 
 	database.QueryDatabase(query);
 }
 
-void Client::UpdateAccountChecksum(uint32 accountid, uint32 ip)
-{
-	std::string query = fmt::format(SQL(INSERT INTO account_login(account_id, ip, OP_World_Client_CRC1, OP_World_Client_CRC2, OP_World_Client_CRC3, AntiCheatChecksum, AntiCheatFileChecksum) VALUES('{}', '{}', '{}', '{}', '{}', '{}', '{}')),
-		accountid,
-		long2ip(ip).c_str(),
-		OP_World_Client_CRC1_Current,
-		OP_World_Client_CRC2_Current,
-		OP_World_Client_CRC3_Current,
-		AntiCheatChecksum,
-		AntiCheatFileChecksum);
-
-	database.QueryDatabase(query);
-}
-
-void Client::UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description)
-{
-	std::string query = fmt::format(SQL(INSERT INTO account_mac
-	(account_id,
-		type,
-		address,
-		description)
-		VALUES('{}', '{}', '{}', '{}') ON DUPLICATE KEY UPDATE count = count + 1),
-		accountid,
-		type,
-		address,
-		description);
-
-	database.QueryDatabase(query);
-}

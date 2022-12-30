@@ -1301,44 +1301,43 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		client_list.SendPacket(buf->client_name, pack);
 		break;
 	}
-        case ServerOP_ExpeditionCreate:
-        case ServerOP_ExpeditionDeleted:
-        case ServerOP_ExpeditionLeaderChanged:
-        case ServerOP_ExpeditionLockout:
-        case ServerOP_ExpeditionLockState:
-        case ServerOP_ExpeditionMemberChange:
-        case ServerOP_ExpeditionMemberSwap:
-        case ServerOP_ExpeditionMemberStatus:
-        case ServerOP_ExpeditionReplayOnJoin:
-        case ServerOP_ExpeditionDzCompass:
-        case ServerOP_ExpeditionDzSafeReturn:
-        case ServerOP_ExpeditionDzZoneIn:
+    case ServerOP_ExpeditionCreate:
+    case ServerOP_ExpeditionDeleted:
+    case ServerOP_ExpeditionLeaderChanged:
+    case ServerOP_ExpeditionLockout:
+    case ServerOP_ExpeditionLockState:
+    case ServerOP_ExpeditionMemberChange:
+    case ServerOP_ExpeditionMemberSwap:
+    case ServerOP_ExpeditionMemberStatus:
+    case ServerOP_ExpeditionReplayOnJoin:
+    case ServerOP_ExpeditionDzCompass:
+    case ServerOP_ExpeditionDzSafeReturn:
+    case ServerOP_ExpeditionDzZoneIn:
+    {
+        zoneserver_list.SendPacket(pack);
+        break;
+    }
+    case ServerOP_ExpeditionGetOnlineMembers:
+    case ServerOP_ExpeditionDzAddPlayer:
+    case ServerOP_ExpeditionDzMakeLeader:
+    case ServerOP_ExpeditionRemoveCharLockouts:
+    case ServerOP_ExpeditionSaveInvite:
+    case ServerOP_ExpeditionRequestInvite:
+    {
+        Expedition::HandleZoneMessage(pack);
+        break;
+    }
+    case ServerOP_DzCharacterChange:
+    case ServerOP_DzRemoveAllCharacters:
+    {
+        auto buf = reinterpret_cast<ServerDzCharacter_Struct*>(pack->pBuffer);
+        ZoneServer* instance_zs = zoneserver_list.FindByInstanceID(buf->instance_id);
+        if (instance_zs)
         {
-            zoneserver_list.SendPacket(pack);
-            break;
+            instance_zs->SendPacket(pack);
         }
-        case ServerOP_ExpeditionGetOnlineMembers:
-        case ServerOP_ExpeditionDzAddPlayer:
-        case ServerOP_ExpeditionDzMakeLeader:
-        case ServerOP_ExpeditionRemoveCharLockouts:
-        case ServerOP_ExpeditionSaveInvite:
-        case ServerOP_ExpeditionRequestInvite:
-        {
-            Expedition::HandleZoneMessage(pack);
-            break;
-        }
-        case ServerOP_DzCharacterChange:
-        case ServerOP_DzRemoveAllCharacters:
-        {
-            auto buf = reinterpret_cast<ServerDzCharacter_Struct*>(pack->pBuffer);
-            ZoneServer* instance_zs = zoneserver_list.FindByInstanceID(buf->instance_id);
-            if (instance_zs)
-            {
-                instance_zs->SendPacket(pack);
-            }
-            break;
-        }
-
+        break;
+    }
 	case ServerOP_AntiplugZoneNotification:
 	{
 		Log(Logs::General, Logs::Debug, "RELAYING ANTIPLUG PACKET");
@@ -1381,11 +1380,19 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 
 		// send world repop packet to zones
 		zoneserver_list.SendPacket(pack);
+		break;
 	}
 	case ServerOP_HandlePVPKill:
 	{
 		// send world repop packet to zones
 		zoneserver_list.SendPacket(pack);
+		break;
+	}
+	case ServerOP_AntiCheatReload:
+	{
+		database.LoadAntiCheatPatches();
+		database.LoadAntiCheatChecksum();
+		break;
 	}
 	default:
 	{

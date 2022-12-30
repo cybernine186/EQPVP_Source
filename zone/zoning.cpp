@@ -415,9 +415,6 @@ void Client::DoZoneSuccess(ZoneChange_Struct *zc, uint16 zone_id, uint32 instanc
 
 	std::string name(GetName());
 
-	if(zone->m_matchsystem->IsPlayerInMatch(name))
-		zone->m_matchsystem->Left(name);
-
 	SendLogoutPackets();
 
 	/* QS: PlayerLogZone */
@@ -641,8 +638,6 @@ void Client::ZonePC(uint32 zoneID, uint32 instance_id, float x, float y, float z
 	iZoneNameLength = strlen(pZoneName);
 	glm::vec3 safePoint;
 
-	MatchSystem* ms = zone->m_matchsystem;
-
 	switch(zm) {
 		case EvacToSafeCoords:
 		case ZoneToSafeCoords:
@@ -674,22 +669,10 @@ void Client::ZonePC(uint32 zoneID, uint32 instance_id, float x, float y, float z
 			heading = m_pp.binds[0].heading;
 			break;
 		case ZoneToBindPoint:
-			if (m_matchdeath)
-			{
-				x = m_Position.x = ms->GetBindX();
-				y = m_Position.y = ms->GetBindY();
-				z = m_Position.z = ms->GetBindZ();
-				heading = 0;
-			}
-			else
-			{
-				x = m_Position.x = m_pp.binds[0].x;
-				y = m_Position.y = m_pp.binds[0].y;
-				z = m_Position.z = m_pp.binds[0].z;
-				heading = m_pp.binds[0].heading;
-			}
-
-			m_matchdeath = false;
+			x = m_Position.x = m_pp.binds[0].x;
+			y = m_Position.y = m_pp.binds[0].y;
+			z = m_Position.z = m_pp.binds[0].z;
+			heading = m_pp.binds[0].heading;
 
 			zonesummon_ignorerestrictions = 1;
 			LogDebug("Player [{}] has died and will be zoned to bind point in zone: [{}] at LOC x=[{}], y=[{}], z=[{}], heading=[{}]",
@@ -925,10 +908,7 @@ void Client::GoToBind(uint8 bindnum) {
 }
 
 void Client::GoToDeath() {
-	if (m_matchdeath)
-		MovePC(zone->GetZoneID(), 0, 0.0f, 0.0f, 0.0f, 0.0f, 1, ZoneToBindPoint);
-	else
-		MovePC(m_pp.binds[0].zoneId, m_pp.binds[0].instance_id, 0.0f, 0.0f, 0.0f, 0.0f, 1, ZoneToBindPoint);
+	MovePC(m_pp.binds[0].zoneId, m_pp.binds[0].instance_id, 0.0f, 0.0f, 0.0f, 0.0f, 1, ZoneToBindPoint);
 }
 
 void Client::GoToShadowrest() {

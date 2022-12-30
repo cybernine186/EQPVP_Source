@@ -2162,7 +2162,7 @@ void Mob::SendAppearancePacket(uint32 type, uint32 value, bool WholeZone, bool i
 	appearance->type = type;
 	appearance->parameter = value;
 	
-	if (RuleB(World, RedNameFilter))
+	if (RuleB(PVP, RedNameFilter))
 	{
 		if (type == AT_PVP && value && IsClient())
 		{

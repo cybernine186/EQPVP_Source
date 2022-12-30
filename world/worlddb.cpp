@@ -31,6 +31,13 @@ WorldDatabase database;
 extern std::vector<RaceClassAllocation> character_create_allocations;
 extern std::vector<RaceClassCombos> character_create_race_class_combos;
 
+// Anti-Cheat
+extern uint64 AntiCheat_Checksum;
+extern uint32 AntiCheat_FileChecksum;
+extern uint64 AntiCheat_CRC1;
+extern uint64 AntiCheat_CRC2;
+extern uint64 AntiCheat_CRC3;
+extern std::vector<PatchA_Struct> anticheat_patches;
 
 
 uint32 WorldDatabase::GetMaxLevelOnAccount(uint32 accountID)
@@ -844,4 +851,138 @@ void WorldDatabase::InsertKillStats(std::string myjson)
 {
 	std::string query = StringFormat(R"(INSERT INTO pvp_stats2 (report, time) VALUES ('%s', NOW()))", myjson.c_str());
 	QueryDatabase(query);
+}
+
+std::vector<unsigned char> string_to_binary(const std::string& source)
+{
+	static int nibbles[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0, 0, 0, 0, 10, 11, 12, 13, 14, 15 };
+	std::vector<unsigned char> retval;
+	for (std::string::const_iterator it = source.begin(); it < source.end(); it += 2) {
+		unsigned char v = 0;
+		if (std::isxdigit(*it))
+			v = nibbles[std::toupper(*it) - '0'] << 4;
+		if (it + 1 < source.end() && std::isxdigit(*(it + 1)))
+			v += nibbles[std::toupper(*(it + 1)) - '0'];
+		retval.push_back(v);
+	}
+	return retval;
+}
+
+void WorldDatabase::LoadAntiCheatChecksum()
+{
+
+	LogAntiCheat("Loading AntiCheat Checksums");
+
+	std::string query = StringFormat("SELECT `id`, `opcode`, `checksum` FROM `anticheat_checksum`");
+	auto results = QueryDatabase(query);
+
+	if (!results.Success())
+	{
+		LogError("SendAnticheatPatches(): Failed to query `anticheat_checksum` table!");
+		return;
+	}
+
+	if (results.RowCount() == 0)
+	{
+		LogAntiCheatDetail("SendAnticheatPatches(): Empty `anticheat_checksum` table!");
+		return;
+	}
+
+	for (auto row = results.begin(); row != results.end(); ++row)
+	{
+		uint64 checksum = atoll(row[2]);
+
+		switch (atoi(row[0]))
+		{
+		case 1: // OP_World_Client_CRC1
+			AntiCheat_CRC1 = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_CRC1 to [{}]", checksum);
+			break;
+		case 2: // OP_World_Client_CRC2
+			AntiCheat_CRC2 = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_CRC2 to [{}]", checksum);
+			break;
+		case 3: // OP_World_Client_CRC3
+			AntiCheat_CRC3 = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_CRC3 to [{}]", checksum);
+			break;
+		case 4: // Anticheat
+			AntiCheat_Checksum = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_Checksum to [{}]", checksum);
+			break;
+		case 5: // AnticheatFile
+			AntiCheat_FileChecksum = checksum;
+			LogAntiCheatDetail("Setting AntiCheat_FileChecksum to [{}]", checksum);
+			break;
+		}
+	}
+}
+
+void WorldDatabase::UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description)
+{
+	std::string query = fmt::format(SQL(INSERT INTO account_mac
+	(account_id,
+		type,
+		address,
+		description)
+		VALUES('{}', '{}', '{}', '{}') ON DUPLICATE KEY UPDATE count = count + 1),
+		accountid,
+		type,
+		address,
+		description);
+
+	database.QueryDatabase(query);
+}
+
+void WorldDatabase::UpdateAccountChecksum(uint32 accountid, std::string ip, uint64 crc1, uint64 crc2, uint64 crc3, uint64 checksum, uint64 checksumfile)
+{
+	std::string query = fmt::format(SQL(INSERT INTO account_login(account_id, ip, OP_World_Client_CRC1, OP_World_Client_CRC2, OP_World_Client_CRC3, AntiCheatChecksum, AntiCheatFileChecksum) VALUES('{}', '{}', '{}', '{}', '{}', '{}', '{}')),
+		accountid,
+		ip,
+		crc1,
+		crc2,
+		crc3,
+		checksum,
+		checksumfile);
+
+	database.QueryDatabase(query);
+}
+
+void WorldDatabase::LoadAntiCheatPatches()
+{
+	anticheat_patches.clear();
+
+	std::string query = StringFormat("SELECT `offset_address`, `value` FROM `anticheat_client_patches` WHERE `enabled` = 1 %s", ContentFilterCriteria::apply().c_str());
+	auto results = QueryDatabase(query);
+
+	if (!results.Success())
+	{
+		LogError("SendAnticheatPatches(): Failed to query `anticheat_client_patches` table!");
+		return;
+	}
+
+	if (results.RowCount() == 0)
+	{
+		LogAntiCheatDetail("SendAnticheatPatches(): No patches enabled currently enabled!");
+		return;
+	}
+
+	std::string value;
+
+	for (auto row = results.begin(); row != results.end(); ++row)
+	{
+		PatchA_Struct ins;
+		value = row[1];
+		value.erase(std::remove(value.begin(), value.end(), '\\'), value.end());
+		value.erase(std::remove(value.begin(), value.end(), 'x'), value.end());
+
+		std::vector<unsigned char> valuebinary = string_to_binary(value);
+
+		ins.offset_address = atol(row[0]);
+		ins.size = valuebinary.size();
+		memcpy(ins.value, &valuebinary[0], valuebinary.size());
+		anticheat_patches.push_back(ins);
+
+		LogAntiCheatDetail("LoadAntiCheatPatches: offset_address [{}], value [{}], size [{}]", atol(row[0]), valuebinary[0], valuebinary.size());
+	}
 }

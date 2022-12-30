@@ -175,8 +175,8 @@ RULE_BOOL(Character, EnableTGB, true, "Enable /tgb (Target Group Buff) by defaul
 RULE_BOOL(Character, EnableSpellSets, true, "Enable Spell Bar Spell Sets, to disable change to false for a classic experience.")
 RULE_INT(Character, MaxSpellGems, -1, "Max spell gems allowed, -1 = rule disabled and returns EQ::spells::SPELL_GEM_COUNT, 8=Classic-Gates of Discord, 9=Dragons of Norrath, 10=Secrets of Faydwer, 12=Underfoot")
 RULE_REAL(Character, PacketTime, 1000.0, "") //Milliseconds to allow input before rewind
-RULE_INT(Character, PVPStatSecs, 120000, "") //In-PVP milliseconds before clearing character damage stats
-RULE_INT(Character, FFAMessageFrequency, 30, "")
+RULE_INT(Character, FFAMessageFrequency, 30, "How often to inform client they are FFA (in seconds apparently)")
+RULE_INT(Character, FFADuration, 300000, "The duration of FFA (in milliseconds)")
 RULE_REAL(Character, GroupExpBonusPerMember, 0.10, "")
 RULE_INT(Character, PVPAppearanceResends, 3, "")
 RULE_CATEGORY_END()
@@ -272,18 +272,12 @@ RULE_BOOL(World, StartZoneSameAsBindOnCreation, true, "Should the start zone ALW
 RULE_INT(World, AccountSessionLimit, 1, "")
 RULE_INT(World, ExemptAccountLimitStatus, -1, "")
 RULE_BOOL(World, IsRoZ, true, "") // RoZ specific changes
-RULE_INT(World, PVPRezBoxTimer, 10000, "")
-RULE_INT(World, PVPCotHTimer, 10000, "")
-RULE_INT(World, PVPGFluxTimer, 4000, "")
 RULE_INT(World, ForageItemChance, 75, "")
-RULE_BOOL(World, RedNameFilter, false, "") // If enabled, changes from default red name for all pvp flagged players to only show red for players who you can pvp
 RULE_BOOL(World, AllowExpGuardKilling, false, "")
 RULE_BOOL(World, PetCanBreakMez, true, "")
 RULE_INT(World, MaxPercentDamagePerHit, 100, "")
 RULE_BOOL(World, BoltOutdoorLOSCheck, false, "")
 RULE_INT(World, PVPPetDamageMitigation, 75, "")
-RULE_BOOL(World, EnableChecksumVerification, false, "Enable or Disable the Checksum Verification for eqgame.exe, SkillCaps.txt and BaseData.txt")
-RULE_BOOL(World, ChecksumDump, false, "Enable or Disable the dump of all CRC packets to `checksum_dump`")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(Zone)
@@ -932,7 +926,7 @@ RULE_CATEGORY(PVP)
 RULE_INT(PVP, Settings, 0, "Sets the PVP settings for the server. 1=Rallos Zek Ruleset, 2=Tallon/Vallon Zek (Size) Ruleset, 3=Tallon/Vallon Zek (Guild) Ruleset, 4=Sullon Zek Ruleset, 6=Discord Ruleset, anything above 6 is the Discord Ruleset without the no-drop restrictions removed. NOTE: edit IsAttackAllowed in Zone-table to accomodate for these rules.")
 RULE_INT(PVP, MinLevel, 0, "Minimum level to pvp.")
 RULE_INT(PVP, LevelDifference, 0, "In PvP, if value is greater than 0, players with a difference greater than value will not be attackable.")
-RULE_INT(PVP, LoseExperienceLevelDifference, 0, "In PvP, if value is greater than 0, players lose experience if killed by a player within level difference.")
+RULE_INT(PVP, LoseExperienceLevelDifference, 0, "In PvP, if value is greater than 0, players lose experience if killed by a player within level difference. Sullon Zek = 5")
 RULE_INT(PVP, MeleeMitigation, 67, "Melee damage is mitigated by this amount.")
 RULE_INT(PVP, SpellMitigation, 67, "Spell damage are mitigated by this amount.")
 RULE_INT(PVP, RangedMitigation, 80, "In PvP, ranged attacks (archery/throwing) is mitigated by this amount.")
@@ -959,6 +953,10 @@ RULE_BOOL(PVP, CanLootNoTrade, false, "Can players loot no trade items from play
 RULE_BOOL(PVP, CanLootContainer, false, "Can players loot bags/containers from player corpses?")
 RULE_BOOL(PVP, CanLootCoin, false, "Can players loot coin from player corpses?")
 RULE_BOOL(PVP, CanLootCoinAuto, false, "Allow auto loot of coin in PVP death (CanLootCoin must be true)")
+RULE_BOOL(PVP, RedNameFilter, false, "If enabled, changes from default red name for all pvp flagged players to only show red for players who you can pvp")
+RULE_INT(PVP, RezBoxTimer, 10000, "Prevent player from accepting a resurection box while under pvp attack. Time is in ms, 10000 = 10 seconds")
+RULE_INT(PVP, CotHTimer, 10000, "Prevent player from a Call of the Hero while under pvp attack. Time is in ms, 10000 = 10 seconds")
+RULE_INT(PVP, GFluxTimer, 4000, "Prevent player from having the Gravity Flux spell effect applied within this time limit. Time is in ms, 4000 = 4 seconds")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(RoZ)
@@ -985,6 +983,8 @@ RULE_INT(RoZ, MinLevelWho, 30, "Level required to use /who")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(AntiCheat)
+RULE_BOOL(AntiCheat, EnableAntiCheatVerification, true, "Enable or Disable the Checksum Verification for eqgame.exe, SkillCaps.txt and BaseData.txt")
+RULE_BOOL(AntiCheat, ChecksumDump, false, "Enable or Disable the dump of all CRC packets to `checksum_dump`")
 RULE_INT(AntiCheat, MissingPatchAccountID, 0, "The account with characters to show if login info checksum failed.")
 RULE_CATEGORY_END()
 

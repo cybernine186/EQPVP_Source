@@ -5803,18 +5803,18 @@ bool ZoneDatabase::GetFakeAuth(std::string charname, uint32* oWID, uint32* oAccI
 
 void ZoneDatabase::UpdateAuthorizedChecksums(uint32 accountid)
 {
-	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `OP_World_Client_CRC1` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'OP_World_Client_CRC1'", accountid));
-	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `OP_World_Client_CRC2` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'OP_World_Client_CRC2'", accountid));
-	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `OP_World_Client_CRC3` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'OP_World_Client_CRC3'", accountid));
-	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `AntiCheatChecksum` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'AntiCheatChecksum'", accountid));
-	database.QueryDatabase(fmt::format("UPDATE `checksum` SET `checksum` = (SELECT `AntiCheatFileChecksum` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'AntiCheatFileChecksum'", accountid));
+	database.QueryDatabase(fmt::format("UPDATE `anticheat_checksum` SET `checksum` = (SELECT `OP_World_Client_CRC1` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'OP_World_Client_CRC1'", accountid));
+	database.QueryDatabase(fmt::format("UPDATE `anticheat_checksum` SET `checksum` = (SELECT `OP_World_Client_CRC2` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'OP_World_Client_CRC2'", accountid));
+	database.QueryDatabase(fmt::format("UPDATE `anticheat_checksum` SET `checksum` = (SELECT `OP_World_Client_CRC3` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'OP_World_Client_CRC3'", accountid));
+	database.QueryDatabase(fmt::format("UPDATE `anticheat_checksum` SET `checksum` = (SELECT `AntiCheatChecksum` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'AntiCheatChecksum'", accountid));
+	database.QueryDatabase(fmt::format("UPDATE `anticheat_checksum` SET `checksum` = (SELECT `AntiCheatFileChecksum` FROM `account_login` WHERE `id` = (SELECT MAX(ID) FROM `account_login` WHERE `account_id` = {})) WHERE `opcode` = 'AntiCheatFileChecksum'", accountid));
 }
 
-bool ZoneDatabase::LoadFileChecksums()
+bool ZoneDatabase::LoadAntiCheatChecksums()
 {
 	checksum_file_array.clear();
 
-	std::string query = StringFormat("SELECT `file_name`, `checksum` FROM `checksum_files` WHERE `zoneidnumber` = %d OR `zoneidnumber` = 0", zone->GetZoneID());
+	std::string query = StringFormat("SELECT `file_name`, `checksum` FROM `anticheat_checksum_files` WHERE `zoneidnumber` = %d OR `zoneidnumber` = 0", zone->GetZoneID());
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -5826,7 +5826,7 @@ bool ZoneDatabase::LoadFileChecksums()
 	{
 		std::string file_name = row[0];
 		uint32 checksum = atoll(row[1]);
-		LogCheatDetail("LoadFileChecksums: File Name [{}], Checksum [{}]", file_name, checksum);
+		LogAntiCheatDetail("LoadAntiCheatChecksums: File Name [{}], Checksum [{}]", file_name, checksum);
 		checksum_file_array.insert(std::pair<std::string, uint32>(file_name, checksum));
 	}
 
@@ -5848,6 +5848,6 @@ void ZoneDatabase::SetFileChecksum(const char* file_name, uint32 checksum)
 	if (sizeof(file_name) == 0 || checksum == 0)
 		return;
 
-	auto sql = fmt::format("UPDATE `checksum_files` SET `checksum` = {} WHERE `file_name` = '{}'", checksum, file_name);
+	auto sql = fmt::format("UPDATE `anticheat_checksum_files` SET `checksum` = {} WHERE `file_name` = '{}'", checksum, file_name);
 	database.QueryDatabase(sql);
 }

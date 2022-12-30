@@ -810,9 +810,6 @@ void Client::CompleteConnect()
 
 	conn_state = ClientConnectFinished;
 
-	if(zone->m_matchsystem->IsInitialized() || zone->m_matchsystem->IsRunning() || zone->m_matchsystem->IsBuffing() || zone->m_matchsystem->IsBuffingCounting() || zone->m_matchsystem->IsRunningCounting())
-		SetPVP(0);
-
 	//enforce some rules..
 	if (!CanBeInZone()) {
 		LogDebug("[CLIENT] Kicking char from zone, not allowed here");
@@ -1327,8 +1324,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	
 	if (ffa_time > 0)
 	{
-		ffa_timer.Start(ffa_time);
-		FFA = true;
+        StartFFA(ffa_time);
 	}
 
 	/* Load AdventureStats */
@@ -4415,6 +4411,12 @@ void Client::Handle_OP_ClearNPCMarks(const EQApplicationPacket *app)
 
 void Client::Handle_OP_ClearSurname(const EQApplicationPacket *app)
 {
+	if (GetFFA())
+	{		
+		Message(Chat::Yellow, "You cannot change your surname while FFA.");
+		return;
+	}
+	
 	ChangeLastName("");
 }
 
@@ -4589,13 +4591,12 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 
 	if (ppu->padding0041 == 1)
 	{
-		LogCheatDetail("Anticheat_Reporting: Anti-Cheat reporting in OK for [{}]", GetCleanName());
+		LogAntiCheatDetail("Anticheat_Reporting: Anti-Cheat reporting in OK for [{}]", GetCleanName());
 		anticheat_report_timer.Start();
 	} 
 	else if (anticheat_report_timer.Enabled()) {
 		std::string info = StringFormat("Anticheat_Reporting: Anti-Cheat reporting cheat detected for [%s], last cheat [%d]", GetCleanName(), ppu->padding0041);
 		database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
-		LogCheat("[{}]", info);
 		anticheat_report_timer.Disable();
 	}
 
@@ -9808,29 +9809,42 @@ void Client::Handle_OP_LootItem(const EQApplicationPacket *app)
 
 void Client::Handle_OP_LootRequest(const EQApplicationPacket *app)
 {
+
 	if (app->size != sizeof(uint32)) {
-		std::cout << "Wrong size: OP_LootRequest, size=" << app->size << ", expected " << sizeof(uint32) << std::endl;
+
+		LogError("OP_LootRequest: Wrong size [{}], expected [{}]", app->size, sizeof(uint32));
 		return;
 	}
 
 	Entity* ent = entity_list.GetID(*((uint32*)app->pBuffer));
+
 	if (ent == 0) {
-		Message(Chat::Red, "Error: OP_LootRequest: Corpse not found (ent = 0)");
+
+		LogError("OP_LootRequest: Corpse not found (ent == 0)");
 		Corpse::SendLootReqErrorPacket(this);
 		return;
 	}
-	if (ent->IsCorpse())
-	{
-		SetLooting(ent->GetID()); //store the entity we are looting
 
-		ent->CastToCorpse()->MakeLootRequestPackets(this, app);
-		return;
+	if (ent->IsCorpse()) {
+
+		if (ent->CastToCorpse()->IsBeingLooted()) {
+
+			Corpse::SendLootReqErrorPacket(this);
+			return;
+		}
+		else {
+
+			SetLooting(ent->GetID()); //store the entity we are looting
+			ent->CastToCorpse()->MakeLootRequestPackets(this, app);
+			return;
+		}
 	}
 	else {
-		std::cout << "npc == 0 LOOTING FOOKED3" << std::endl;
-		Message(Chat::Red, "Error: OP_LootRequest: Corpse not a corpse?");
+
+		LogError("OP_LootRequest: Corpse is not a corpse.");
 		Corpse::SendLootReqErrorPacket(this);
 	}
+
 	return;
 }
 
@@ -10323,7 +10337,7 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 			database.SetMQDetectionFlag(AccountName(), GetName(), detect, zone->GetShortName());
 			//Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
 			safe_delete_array(detect);
-			//Kick(); // Kick client to prevent client and server from getting out-of-sync inventory slots
+			LinkDeadKick(); // Kick client to prevent client and server from getting out-of-sync inventory slots
 			// removed to prevent instant poofing
 			return;
 		}
@@ -10368,7 +10382,8 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 
 void Client::Handle_OP_MoveMultipleItems(const EQApplicationPacket *app)
 {
-	//Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
+	this->LinkDeadKick();
+	LogCheat("OP_MoveMultipleItems: Account [{}], Name [{}], Inventory is desynced from an attempted exploit.", AccountName(), GetCleanName());
 }
 
 void Client::Handle_OP_OpenContainer(const EQApplicationPacket *app)
@@ -14010,6 +14025,12 @@ void Client::Handle_OP_Surname(const EQApplicationPacket *app)
 		LogDebug("Size mismatch in Surname expected [{}] got [{}]", sizeof(Surname_Struct), app->size);
 		return;
 	}
+	
+	if (GetFFA())
+	{		
+		Message(Chat::Yellow, "You cannot change your surname while FFA.");
+		return;
+	}
 
 	if (!p_timers.Expired(&database, pTimerSurnameChange, false) && !GetGM())
 	{
@@ -15582,20 +15603,22 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 	if (app->size == sizeof(cheat_packet))
 	{
 		cheat_packet* hax = (cheat_packet*)app->pBuffer;
-		LogCheatDetail("Anticheat_Reporting: Name [{}], Account [{}], Zone [{}], Size [{}], IsCheating [{}], cheat_detection [{}]", AccountName(), GetName(), zone->GetShortName(), app->size, hax->bIsCheating, cheat_detection_desc(hax->cheat_detection));
+		LogAntiCheatDetail("Anticheat_Reporting: Name [{}], Account [{}], Zone [{}], Size [{}], IsCheating [{}], cheat_detection [{}]", AccountName(), GetName(), zone->GetShortName(), app->size, hax->bIsCheating, cheat_detection_desc(hax->cheat_detection));
 
 		// Client is reporting hack found
 		if (hax->bIsCheating)
 		{
+			std::string info;
 			if (hax->cheat_detection < 0 || hax->cheat_detection > CHEAT_DETECTION_MAX)
 			{
-				LogCheat("Anticheat_Reporting: Name [{}], Account [{}], User sent cheat_detection with out of bounds cheat_detection type of [{}]", AccountName(), GetName(), cheat_detection_desc(hax->cheat_detection));
+				info = StringFormat("User sent cheat_detection with out of bounds cheat_detection type of [{}]", cheat_detection_desc(hax->cheat_detection));
+				database.SetMQDetectionFlag(AccountName(), GetName(), info.c_str(), zone->GetShortName());
 				return true;
 			}
 
 			int type = static_cast<cheat_detection>(hax->cheat_detection);
 			simple_decrypt((unsigned char*)hax->info, sizeof(hax->info));
-			std::string info = StringFormat("Cheat Type: [%s] Info: [%s]", cheat_detection_desc(hax->cheat_detection), hax->info);
+			info = StringFormat("Cheat Type: [%s] Info: [%s]", cheat_detection_desc(hax->cheat_detection), hax->info);
 			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
 		}
 		return true;
@@ -15606,19 +15629,19 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 		checksum_zone_packet* checksum = (checksum_zone_packet*)app->pBuffer;
 		//simple_decrypt((unsigned char*)checksum->file, sizeof(checksum->file));
 
-		LogCheatDetail("Anticheat_Reporting File Checksum: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
+		LogAntiCheatDetail("Anticheat_Reporting File Checksum: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
 
 		if (database.GetFileChecksum(checksum->file) != checksum->checksum)
 		{
 			if (Admin() >= AccountStatus::Max)
 			{
 				database.SetFileChecksum(checksum->file, checksum->checksum);
-				LogCheatDetail("Anticheat_Reporting File Checksum Updated: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
+				LogAntiCheatDetail("Anticheat_Reporting File Checksum Updated: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
 			}
 			else {
 				std::string info = StringFormat("File Checksum Mismatch: Zone [%s], checksum: [%d]", checksum->file, checksum->checksum);
 				database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
-				LogCheat("Anticheat_Reporting File Checksum: {}", info);
+				LogAntiCheatDetail("Anticheat_Reporting File Checksum: {}", info);
 			}
 		}
 		return true;

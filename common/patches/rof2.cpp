@@ -4392,9 +4392,22 @@ namespace RoF2
 		{
 			crypto.Initialize((unsigned char*)emu->cipher, sizeof(emu->cipher));
 			crypto_initialized = true;
-			LogCheat("OP_Crypto: Cipher Initialized [{}]", emu->cipher);
+			LogAntiCheatDetail("OP_Crypto: Cipher Initialized [{}]", emu->cipher);
 		}
  
+		FINISH_ENCODE();
+	}
+
+	ENCODE(OP_PatchA)
+	{
+		ENCODE_LENGTH_EXACT(PatchA_Struct);
+		SETUP_DIRECT_ENCODE(PatchA_Struct, structs::PatchA_Struct);
+		OUT(offset_address)
+		OUT(size)		
+		OUT_str(value);
+		
+		LogAntiCheatDetail("OP_PatchA: Packet Sent Address [{}],size [{}],value [{}]", emu->offset_address, emu->size, emu->value);
+
 		FINISH_ENCODE();
 	}
 

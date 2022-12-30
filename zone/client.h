@@ -377,7 +377,7 @@ public:
 	void PCYellForHelp(Mob* sender, Mob *attacker);
 
 	bool CanCotH() { return can_coth; }
-	void GFluxTimer() { can_gflux = false; gflux_timer.Start(RuleI(World, PVPGFluxTimer)); }
+	void GFluxTimer() { can_gflux = false; gflux_timer.Start(RuleI(PVP, GFluxTimer)); }
 	bool CanGFlux() { return can_gflux; }
 
 	bool Save();
@@ -972,6 +972,7 @@ public:
 	bool CheckTradeLoreConflict(Client* other);
 	bool CheckTradeNonDroppable();
 	void LinkDead();
+	void LinkDeadKick();
 	void Insight(uint32 t_id);
 	bool CheckDoubleAttack();
 	bool CheckTripleAttack();
@@ -1407,8 +1408,6 @@ public:
 
 	uint32 trapid; //ID of trap player has triggered. This is cleared when the player leaves the trap's radius, or it despawns.
 
-	bool GetFFA() { return FFA; }
-
 	bool GetCanPoints();
 	void SetPointTime();
 	void SetFake(bool isfake) { fake = isfake; }
@@ -1523,8 +1522,6 @@ private:
 	EQStreamInterface* eqs;
 
 	bool fake;
-	bool m_matchdeath;
-
 	bool m_rampaging;
 
 	uint32 ip;
@@ -1633,7 +1630,6 @@ private:
 	Timer rez_timer;
 	Timer coth_timer;
 	Timer gflux_timer;
-	Timer stats_timer;
 	bool can_rez;
 	bool can_points;
 	bool can_coth;
@@ -1648,9 +1644,13 @@ private:
 
 	bool FFA;
 	Timer ffa_timer;
-	void StartFFA();
+
 	Timer ffa_save_timer;
 	Timer ffa_message_timer;
+
+	inline bool GetFFA() const { return FFA; }
+	void StartFFA(uint32 durationMS = 0);
+	void StopFFA();
 
 	void PlayerDmg(Client* in_mob);
 

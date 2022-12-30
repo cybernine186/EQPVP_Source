@@ -182,7 +182,6 @@ tmSitting(0),
 shadowstep_timer(0),
 pet_aggro_timer(2000),
 rez_timer(0),
-stats_timer(0),
 coth_timer(0),
 gflux_timer(0),
 ffa_timer(0),
@@ -316,7 +315,6 @@ first_client_update(true)
 	}
 
 	pvp_display = 0;
-	m_matchdeath = false;
 
 	KarmaUpdateTimer = new Timer(RuleI(Chat, KarmaUpdateIntervalMS));
 	GlobalChatLimiterTimer = new Timer(RuleI(Chat, IntervalDurationMS));
@@ -396,7 +394,7 @@ first_client_update(true)
 	rez_timer.Disable();
 	coth_timer.Disable();
 	gflux_timer.Disable();
-	stats_timer.Disable();
+
 	/**
 	 * GM
 	 */
@@ -628,7 +626,6 @@ Client::Client()
 	shadowstep_timer(0),
 	pet_aggro_timer(2000),
 	rez_timer(0),
-	stats_timer(0),
 	coth_timer(0),
 	gflux_timer(0),
 	ffa_timer(0),
@@ -766,7 +763,6 @@ Client::Client()
 	}
 
 	pvp_display = 0;
-	m_matchdeath = false;
 
 	KarmaUpdateTimer = new Timer(RuleI(Chat, KarmaUpdateIntervalMS));
 	GlobalChatLimiterTimer = new Timer(RuleI(Chat, IntervalDurationMS));
@@ -846,7 +842,6 @@ Client::Client()
 	rez_timer.Disable();
 	coth_timer.Disable();
 	gflux_timer.Disable();
-	stats_timer.Disable();
 
 	/**
 	 * GM
@@ -2444,6 +2439,7 @@ void Client::FillSpawnStruct(NewSpawn_Struct* ns, Mob* ForWho)
 {
 	Mob::FillSpawnStruct(ns, ForWho);
 
+
 	// Populate client-specific spawn information
 	ns->spawn.afk		= AFK;
 	ns->spawn.lfg		= LFG; // afk and lfg are cleared on zoning on live
@@ -2503,6 +2499,10 @@ void Client::Stand() {
 void Client::ChangeLastName(const char* in_lastname) {
 	memset(m_pp.last_name, 0, sizeof(m_pp.last_name));
 	strn0cpy(m_pp.last_name, in_lastname, sizeof(m_pp.last_name));
+
+	memset(lastname, 0, sizeof(lastname));
+	strn0cpy(lastname, in_lastname, sizeof(lastname));
+
 	auto outapp = new EQApplicationPacket(OP_GMLastName, sizeof(GMLastName_Struct));
 	GMLastName_Struct* gmn = (GMLastName_Struct*)outapp->pBuffer;
 	strcpy(gmn->name, name);
@@ -3891,31 +3891,43 @@ void Client::SetLanguageSkill(int langid, int value)
 
 void Client::LinkDead()
 {
-	if (GetGroup())
-	{
+
+	if (GetGroup()) {
+
 		entity_list.MessageGroup(this,true,15,"%s has gone linkdead.",GetName());
 		GetGroup()->DelMember(this);
-		if (GetMerc())
-		{
+
+		if (GetMerc()) {
 			GetMerc()->RemoveMercFromGroup(GetMerc(), GetMerc()->GetGroup());
 		}
 	}
+
 	Raid *raid = entity_list.GetRaidByClient(this);
-	if(raid){
+
+	if(raid) {
+
 		raid->MemberZoned(this);
 	}
+
     Expedition* expedition = GetExpedition();
+
     if (expedition)
     {
+
         expedition->SetMemberStatus(this, ExpeditionMemberStatus::LinkDead);
     }
 
-    //	save_timer.Start(2500);
-	//SendAppearancePacket(AT_PVP, 0);
-	//SendAppearancePacket(AT_Linkdead, 1);
+	SendAppearancePacket(AT_Linkdead, 1);
 	linkdead_timer.Start(RuleI(Zone,ClientLinkdeadMS));
 	client_state = CLIENT_LINKDEAD;
-	//AI_Start(CLIENT_LD_TIMEOUT);
+	AI_Start(CLIENT_LD_TIMEOUT);
+}
+
+void Client::LinkDeadKick()
+{
+
+	WorldKick();
+	LinkDead();
 }
 
 uint8 Client::SlotConvert(uint8 slot,bool bracer){
@@ -9840,48 +9852,29 @@ bool Client::CanPvP(Client *c) {
 			return false;
 	}
 
-	// No Match - Normal Behavior
-	if(zone->m_matchsystem->GetStatus() == MATCH_NONE)
-	{
-		//Dueling overrides normal PvP logic
-		if (IsDueling() && c->IsDueling() && GetDuelTarget() == c->GetID() && c->GetDuelTarget() == GetID())
-			return true;
-
-		if (zone->GetFFA() || c->GetFFA())
-			return true;
-
-		// Is target required level for pvp
-		if (GetLevel() < WorldPVPMinLevel() || c->GetLevel() < WorldPVPMinLevel())
-		{
-			LogDebug("Client::CanPvP World:WorldPVPMinLevel Failed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
-			return false;
-		}
-		else
-		{
-			LogDebug("Client::CanPvP World:WorldPVPMinLevel Passed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
-		}
-
-		// Determine if clients are in range
-		if (!PVPLevelDifference(c))
-			return false;
-
+	//Dueling overrides normal PvP logic
+	if (IsDueling() && c->IsDueling() && GetDuelTarget() == c->GetID() && c->GetDuelTarget() == GetID())
 		return true;
+
+	if (zone->GetFFA() || c->GetFFA())
+		return true;
+
+	// Is target required level for pvp
+	if (GetLevel() < WorldPVPMinLevel() || c->GetLevel() < WorldPVPMinLevel())
+	{
+		LogDebug("Client::CanPvP World:WorldPVPMinLevel Failed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
+		return false;
 	}
 	else
 	{
-		MatchSystem *ms = zone->m_matchsystem;
-
-		std::string p1 (GetName());
-		std::string p2 (c->GetName());
-
-		if (ms->IsRunning())
-			return (ms->CanPlayersMatchAttack(p1, p2));
-
-		if (GetGM())
-			return true;
-
-		return false;
+		LogDebug("Client::CanPvP World:WorldPVPMinLevel Passed, Level [{}], Target Level [{}], Min Level Rule [{}]", GetLevel(), c->GetLevel(), WorldPVPMinLevel());
 	}
+
+	// Determine if clients are in range
+	if (!PVPLevelDifference(c))
+		return false;
+
+	return true;
 }
 
 void Client::PlayerDmg(Client* in_mob)
@@ -9892,19 +9885,53 @@ void Client::PlayerDmg(Client* in_mob)
 
 	last_attack_character_id = in_mob->CharacterID();
 
-	rez_timer.Start(RuleI(World, PVPRezBoxTimer));
-	coth_timer.Start(RuleI(World, PVPCotHTimer));
-	stats_timer.Start(RuleI(Character, PVPStatSecs));
+	rez_timer.Start(RuleI(PVP, RezBoxTimer));
+	coth_timer.Start(RuleI(PVP, CotHTimer));
 	pvp_attacked_timer.Start(RuleI(PVP, AttackTimer));
 }
 
-void Client::StartFFA()
+static const char *ffa_suffix = "_*FFA*";
+
+static std::string fix_ffa_surname(std::string surname, bool enable)
 {
+	int pos = surname.find(ffa_suffix);
+	if (pos != std::string::npos)
+	{
+		surname.resize(pos);
+	}
+
+	if (enable)
+	{
+		surname += ffa_suffix;
+	}
+
+	return surname;
+}
+
+void Client::StartFFA(uint32 durationMS)
+{
+	if (durationMS == 0)
+		durationMS = RuleI(Character, FFADuration);
+
 	FFA = true;
 	if (RuleB(World, IsRoZ))
 		Message(13, "Casting a beneficial spell on an out of PVP range target has flagged you for FFA.");
-	ffa_timer.Start(300000);
+	ffa_timer.Start(durationMS);
 	SendAppearancePacket(AT_PVP, 1, true, false);
+
+	ChangeLastName(fix_ffa_surname(m_pp.last_name, true).c_str());
+}
+
+void Client::StopFFA()
+{
+	FFA = false;
+	Message(Chat::Yellow, "You are no longer FFA.");
+	ffa_timer.Disable();
+	ffa_message_timer.Disable();
+	if (RuleB(PVP, RedNameFilter))
+		SendAppearancePacket(AT_PVP, 1, true, false);
+
+	ChangeLastName(fix_ffa_surname(m_pp.last_name, false).c_str());
 }
 
 void Client::ResetDiscipline()

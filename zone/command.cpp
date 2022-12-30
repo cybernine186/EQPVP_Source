@@ -277,7 +277,6 @@ int command_init(void)
 		command_add("makeguard", " - toggles pvp guard assist radius", 250, command_makeguard) ||
 		command_add("makepet", "[level] [class] [race] [texture] - Make a pet", 50, command_makepet) ||
 		command_add("mana", "- Fill your or your target's mana", 50, command_mana) ||
-		command_add("match", "- Create a PvP match", 300, command_match) ||
 		command_add("maxskills", "Maxes skills for you.", 200, command_max_all_skills) ||
 		command_add("memspell", "[slotid] [spellid] - Memorize spellid in the specified slot", 50, command_memspell) ||
 		command_add("merchant_close_shop",  "Closes a merchant shop",  100, command_merchantcloseshop) ||
@@ -344,6 +343,7 @@ int command_init(void)
 		command_add("reloadaa", "Reloads AA data", 200, command_reloadaa) ||
 		command_add("reloadallrules", "Executes a reload of all rules.", 80, command_reloadallrules) ||
 		command_add("reloademote", "Reloads NPC Emotes", 80, command_reloademote) ||
+		command_add("reloadanticheat", "Reloads all Anticheat settings from database (File Checksums, Client Patches)", 250, command_reloadanticheat) ||
 		command_add("reloadlevelmods", nullptr, 255, command_reloadlevelmods) ||
 		command_add("reloadmerchants", nullptr, 255, command_reloadmerchants) ||
 		command_add("reloadperlexportsettings", nullptr, 255, command_reloadperlexportsettings) ||
@@ -436,7 +436,6 @@ int command_init(void)
 		command_add("unscribespells", "- Clear out your or your player target's spell book.", 180, command_unscribespells) ||
 		command_add("untraindisc", "[spellid] - Untrain specified discipline from your target.", 180, command_untraindisc) ||
 		command_add("untraindiscs", "- Untrains all disciplines from your target.", 180, command_untraindiscs) ||
-		command_add("updatechecksum", "gm only", 250, command_updatechecksum) ||
 		command_add("uptime", "[zone server id] - Get uptime of worldserver, or zone server if argument provided", 10, command_uptime) ||
 		command_add("version", "- Display current version of EQEmu server", 0, command_version) ||
 		command_add("viewnpctype", "[npctype id] - Show info about an npctype", 100, command_viewnpctype) ||
@@ -3086,11 +3085,13 @@ void command_test(Client *c, const Seperator *sep)
 {
 	c->Message(Chat::Yellow, "Triggering test command");
 
-	if (sep->arg[1]) {
-		c->SetPrimaryWeaponOrnamentation(atoi(sep->arg[1]));
-	}
-	if (sep->arg[2]) {
-		c->SetSecondaryWeaponOrnamentation(atoi(sep->arg[2]));
+	if (sep->arg[1][0] == 0)
+		c->Message(Chat::White, "Usage: #test [charname]");
+	else {
+		Client* client = entity_list.GetClientByName(sep->arg[1]);
+		if (client != 0) {
+			client->LinkDeadKick();
+		}
 	}
 }
 
@@ -9009,22 +9010,6 @@ void command_opcode(Client *c, const Seperator *sep) {
 	}
 }
 
-void command_updatechecksum(Client* c, const Seperator* sep) {
-	if (c)
-	{
-		database.UpdateAuthorizedChecksums(c->AccountID());
-
-		if (c)
-		{
-			auto pack = new ServerPacket(ServerOP_ReloadRulesWorld, 0);
-			worldserver.SendPacket(pack);
-			c->Message(Chat::Red, "Successfully sent the packet to world to reload rules. (only world)");
-			safe_delete(pack);
-		}
-	}
-}
-
-
 void command_qglobal(Client *c, const Seperator *sep) {
 	//In-game switch for qglobal column
 	if(sep->arg[1][0] == 0) {
@@ -9825,6 +9810,7 @@ void command_task(Client *c, const Seperator *sep) {
 	c->Message(Chat::White, "Unable to interpret command. Type #task help");
 
 }
+
 void command_reloadtitles(Client *c, const Seperator *sep)
 {
 	auto pack = new ServerPacket(ServerOP_ReloadTitles, 0);
@@ -13606,540 +13592,6 @@ void command_bot(Client *c, const Seperator *sep)
 }
 #endif
 
-// 0 white
-// 10 white
-// 13 red
-// 15 yellow
-
-void command_match(Client *c, const Seperator *sep)
-{
-	if (sep->argnum == 0)
-	{
-		c->Message(0, "--- Match System Help ---");
-		c->Message(0, "#match init <players_per_team> <teams_per_match>");
-		/*
-		c->Message(0, "#match end");
-		c->Message(0, "#match info");
-		c->Message(0, "#match add <team> <player>");
-		c->Message(0, "#match remove <player>");
-		c->Message(0, "#match ready");
-		c->Message(0, "#match start");
-		c->Message(0, "#match finish");
-		*/
-		return;
-	}
-	
-	MatchSystem *ms = zone->m_matchsystem;
-	
-	
-	std::string arg1(sep->arg[1]);
-	
-	if (arg1 == "init")
-	{
-		if (sep->argnum != 3)
-		{
-			c->Message(Chat::Yellow, "Invalid #match init");
-			c->Message(Chat::Yellow, "#match init <numplayers> <numteams>");
-			return;
-		}
-
-		ms->Initialize(atoi(sep->arg[2]), atoi(sep->arg[3]), c);
-	}
-	
-	else if (arg1 == "addteam")
-	{
-		if (sep->argnum != ms->GetPlayersPerTeam() + 1)
-		{
-			c->Message(Chat::Yellow, StringFormat("A team must have %d players to be added", ms->GetPlayersPerTeam()).c_str());
-			return;
-		}
-		
-		std::vector<std::string> players;
-		for(int i = 0; i < ms->GetPlayersPerTeam(); i++)
-			players.push_back(std::string(sep->arg[i + 2]));
-		ms->AddTeam(players, c);
-	}
-	
-	else if (arg1 == "info")
-	{
-		ms->Info(c);
-	}
-
-	else if (arg1 == "clearstage")
-	{
-		ms->ClearStage();
-		c->Message(Chat::Yellow, "Match Stage Cleared");
-	}
-	
-	else if (arg1 == "stage")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(Chat::Yellow, "Invalid #match stage");
-			c->Message(Chat::Yellow, "#match stage <team_numer>");
-			return;
-		}
-		
-		if (!ms->IsInitialized())
-		{
-			c->Message(Chat::Yellow, "Cannot stage while match is in this mode.");
-			return;
-		}
-		
-		int num = atoi(sep->arg[2]);
-		if (num >= ms->GetNumTeams())
-		{
-			c->Message(Chat::Yellow, "Invalid Team Number");
-			c->Message(Chat::Yellow, "Total Number of Existing Teams: %d", ms->GetNumTeams());
-			return;
-		}
-		
-		if (ms->GetNumTeamsStaged() >= ms->GetTeamsPerMatch())
-		{
-			c->Message(Chat::Yellow, "The current stage is full.");
-			return;
-		}
-		
-		if (ms->IsTeamStaged(num))
-		{
-			c->Message(Chat::Yellow, "Team %d is already staged.", num);
-			return;
-		}
-		
-		ms->Stage(num);
-		c->Message(Chat::Yellow, "Team %d staged for next match.", num);
-	}
-	
-	else if (arg1 == "end")
-	{
-		if (ms->GetStatus() == MATCH_NONE)
-		{
-			c->Message(Chat::Yellow, "No match to end.");
-			return;
-		}
-		
-		if (ms->GetStatus() >= MATCH_BUFFING)
-		{
-			c->Message(Chat::Yellow, "Match is running - can not end.");
-			return;
-		}
-		
-		ms->End();
-		c->Message(Chat::Yellow, "Match Ended");
-	}
-	
-	else if (arg1 == "ready")
-	{
-		bool ready = ms->Ready(c);
-		if (ready)
-			c->Message(Chat::Yellow, "Match is Ready");
-		else
-			c->Message(Chat::Yellow, "Match is NOT Ready");
-	}
-	
-	else if (arg1 == "start")
-	{
-		ms->Start(c);
-	}
-	else if (arg1 == "pell")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match pell");
-			c->Message(0, "#match pell [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Pell(true);
-			c->Message(Chat::Yellow, "Match Pells turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Pell(false);
-			c->Message(Chat::Yellow, "Match Pells turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match pell");
-			c->Message(0, "#match pell [on/off]");
-			return;
-		}
-	}
-	else if (arg1 == "heal")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match heal");
-			c->Message(0, "#match heal [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Heal(true);
-			c->Message(Chat::Yellow, "Match Heals turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Heal(false);
-			c->Message(Chat::Yellow, "Match Heals turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match heal");
-			c->Message(0, "#match heal [on/off]");
-			return;
-		}
-	}
-	else if (arg1 == "mana")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match mana");
-			c->Message(0, "#match mana [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Mana(true);
-			c->Message(Chat::Yellow, "Match Mana turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Mana(false);
-			c->Message(Chat::Yellow, "MatchMana turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match mana");
-			c->Message(0, "#match mana [on/off]");
-			return;
-		}
-	}
-	else if (arg1 == "buff")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match buff");
-			c->Message(0, "#match buff <time>");
-			return;
-		}
-		
-		int time = atoi(sep->arg[2]);
-		
-		ms->BuffPeriod(time);
-		
-		c->Message(Chat::Yellow, StringFormat("Match Buff Period set to %d seconds", time).c_str());
-	}
-	else if (arg1 == "countdown")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match countdown");
-			c->Message(0, "#match countdown <time>");
-			return;
-		}
-		
-		int time = atoi(sep->arg[2]);
-		
-		ms->Countdown(time);
-		
-		c->Message(Chat::Yellow, StringFormat("Match Countdown Period set to %d seconds", time).c_str());
-	}
-	else if (arg1 == "sow")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match sow");
-			c->Message(0, "#match sow [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Sow(true);
-			c->Message(Chat::Yellow, "Match SoW turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Sow(false);
-			c->Message(Chat::Yellow, "Match SoW turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match sow");
-			c->Message(0, "#match sow [on/off]");
-			return;
-		}
-	}
-	else if (arg1 == "lev")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match lev");
-			c->Message(0, "#match lev [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Lev(true);
-			c->Message(Chat::Yellow, "Match Lev turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Lev(false);
-			c->Message(Chat::Yellow, "Match Lev turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match lev");
-			c->Message(0, "#match lev [on/off]");
-			return;
-		}
-	}
-	else if (arg1 == "finish")
-	{
-		ms->Finish(c);
-	}
-	else if (arg1 == "setbind")
-	{
-		Mob* targ = c->GetTarget();
-		if (!targ)
-			ms->SetBind(c->GetX(), c->GetY(), c->GetZ());
-		else
-			ms->SetBind(targ->GetX(), targ->GetY(), targ->GetZ());
-		c->Message(0, "Match bind set.");
-	}
-	else if (arg1 == "setherald")
-	{
-		ms->SetHerald(std::string(""));
-	}
-	
-/*
-	else if (arg1 == "add")
-	{
-		if (sep->argnum != 3)
-		{
-			c->Message(0, "Invalid #match add");
-			c->Message(0, "#match add <team> <player>");
-			return;
-		}
-		
-		ms->Add(atoi(sep->arg[2]), std::string(sep->arg[3]), c);
-	}
-	else if (arg1 == "remove")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match remove");
-			c->Message(0, "#match add <team> <player>");
-			return;
-		}
-		
-		ms->Remove(std::string(sep->arg[2]), c);
-	}
-	else if (arg1 == "end")
-	{
-		ms->End(c);
-	}
-	else if (arg1 == "start")
-	{
-		ms->Start(c);
-	}
-	else if (arg1 == "finish")
-	{
-		ms->Finish(c);
-	}
-	else if (arg1 == "info")
-	{
-		ms->Info(c);
-	}
-	else if (arg1 == "ready")
-	{
-		if(ms->IsReady(c))
-			c->Message(Chat::Yellow, "Match is ready to start");
-		else
-			c->Message(Chat::Yellow, "Match is NOT ready to start");
-	}
-	else if (arg1 == "pell")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match pell");
-			c->Message(0, "#match pell [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Pell(true);
-			c->Message(Chat::Yellow, "Match Pells turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Pell(false);
-			c->Message(Chat::Yellow, "Match Pells turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match pell");
-			c->Message(0, "#match pell [on/off]");
-			return;
-		}
-	}
-	else if (arg1 == "heal")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match heal");
-			c->Message(0, "#match heal [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Heal(true);
-			c->Message(Chat::Yellow, "Match Heals turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Heal(false);
-			c->Message(Chat::Yellow, "Match Heals turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match heal");
-			c->Message(0, "#match heal [on/off]");
-			return;
-		}
-	}
-	else if (arg1 == "mana")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match mana");
-			c->Message(0, "#match mana [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Mana(true);
-			c->Message(Chat::Yellow, "Match Mana turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Mana(false);
-			c->Message(Chat::Yellow, "MatchMana turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match mana");
-			c->Message(0, "#match mana [on/off]");
-			return;
-		}
-	}
-	else if (arg1 == "buff")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match buff");
-			c->Message(0, "#match buff <time>");
-			return;
-		}
-		
-		int time = atoi(sep->arg[2]);
-		
-		ms->BuffPeriod(time);
-		
-		c->Message(Chat::Yellow, StringFormat("Match Buff Period set to %d seconds", time).c_str());
-	}
-	else if (arg1 == "countdown")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match countdown");
-			c->Message(0, "#match countdown <time>");
-			return;
-		}
-		
-		int time = atoi(sep->arg[2]);
-		
-		ms->Countdown(time);
-		
-		c->Message(Chat::Yellow, StringFormat("Match Countdown Period set to %d seconds", time).c_str());
-	}
-	else if (arg1 == "sow")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match sow");
-			c->Message(0, "#match sow [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Sow(true);
-			c->Message(Chat::Yellow, "Match SoW turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Sow(false);
-			c->Message(Chat::Yellow, "Match SoW turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match sow");
-			c->Message(0, "#match sow [on/off]");
-			return;
-		}
-	}
-	else if (arg1 == "lev")
-	{
-		if (sep->argnum != 2)
-		{
-			c->Message(0, "Invalid #match lev");
-			c->Message(0, "#match lev [on/off]");
-			return;
-		}
-		std::string arg2(sep->arg[2]);
-		
-		if (arg2 == "on")
-		{
-			ms->Lev(true);
-			c->Message(Chat::Yellow, "Match Lev turned ON");
-		}
-		else if (arg2 == "off")
-		{
-			ms->Lev(false);
-			c->Message(Chat::Yellow, "Match Lev turned OFF");
-		}
-		else
-		{
-			c->Message(0, "Invalid #match lev");
-			c->Message(0, "#match lev [on/off]");
-			return;
-		}
-	}
-*/
-	else
-		c->Message(0, StringFormat("Unknown Match Command: %s", arg1.c_str()).c_str());
-}
-
 void command_resetdisc(Client *c, const Seperator *sep)
 {
 	Mob *tar = c->GetTarget();
@@ -14227,4 +13679,16 @@ void command_startevent(Client *c, const Seperator *sep)
 void command_stopevent(Client *c, const Seperator *sep)
 {
 	zone->m_eventsystem->Reset();
+}
+
+void command_reloadanticheat(Client* c, const Seperator* sep)
+{
+	// Update checksum database with GM's current checksums
+	database.UpdateAuthorizedChecksums(c->AccountID());
+
+	auto pack = new ServerPacket(ServerOP_AntiCheatReload, 0);
+	worldserver.SendPacket(pack);
+	safe_delete(pack);
+	c->Message(Chat::Yellow, "Reloading Anti-Cheat Settings (File Checksums, Client Patches).");
+	LogAntiCheat("GM [{}] issued command #reloadanticheat from account [{}]", c->GetCleanName(), c->AccountName());
 }

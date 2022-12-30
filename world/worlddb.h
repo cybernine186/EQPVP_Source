@@ -41,6 +41,12 @@ public:
 	bool LoadCharacterCreateCombos();
 	
 	void InsertKillStats(std::string myjson);
+
+	void LoadAntiCheatChecksum();
+	void UpdateAccountMAC(uint32 accountid, uint32 type, uint64 address, const char* description);
+	void UpdateAccountChecksum(uint32 accountid, std::string ip, uint64 crc1, uint64 crc2, uint64 crc3, uint64 checksum, uint64 checksumfile);
+	void LoadAntiCheatPatches();
+
 private:
 	void SetTitaniumDefaultStartZone(PlayerProfile_Struct* in_pp, CharCreate_Struct* in_cc);
 	void SetSoFDefaultStartZone(PlayerProfile_Struct* in_pp, CharCreate_Struct* in_cc);
