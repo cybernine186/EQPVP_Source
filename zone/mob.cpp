@@ -357,6 +357,7 @@ Mob::Mob(
 	spellbonuses.AssistRange = -1;
 	SetPetID(0);
 	SetOwnerID(0);
+	SetSummonerID(0);
 	typeofpet         = petNone; // default to not a pet
 	petpower          = 0;
 	held              = false;

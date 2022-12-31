@@ -281,6 +281,13 @@ Lua_Mob lua_spawn2(int npc_type, int grid, int guild = 0, double x = 0.0, double
 	return Lua_Mob(quest_manager.spawn2(npc_type, grid, guild, position));
 }
 
+Lua_Mob lua_spawn_with_summoner(int npc_type, int summoner_id, int grid, int guild = 0, double x = 0.0, double y = 0.0, double z = 0.0, double heading = 0.0) {
+	auto position = glm::vec4(x, y, z, heading);
+	Lua_Mob lua_mob = Lua_Mob(quest_manager.spawn2(npc_type, grid, guild, position));
+	lua_mob.SetSummonerID(summoner_id);
+	return lua_mob;
+}
+
 Lua_Mob lua_unique_spawn(int npc_type, int grid, int guild = 0, double x = 0.0, double y = 0.0, double z = 0.0, double heading = 0.0) {
 	auto position = glm::vec4(x, y, z, heading);
 	return Lua_Mob(quest_manager.unique_spawn(npc_type, grid, guild, position));
@@ -2032,6 +2039,7 @@ luabind::scope lua_register_general() {
 		luabind::def("unregister_spell_event", (void(*)(std::string, int, int))&unregister_spell_event),
 		luabind::def("unregister_spell_event", (void(*)(int, int))&unregister_spell_event),
 		luabind::def("spawn2", (Lua_Mob(*)(int,int,int,double,double,double,double))&lua_spawn2),
+		luabind::def("spawn_with_summoner", (Lua_Mob(*)(int,int,int,int,double,double,double,double))&lua_spawn_with_summoner),
 		luabind::def("unique_spawn", (Lua_Mob(*)(int,int,int,double,double,double))&lua_unique_spawn),
 		luabind::def("unique_spawn", (Lua_Mob(*)(int,int,int,double,double,double,double))&lua_unique_spawn),
 		luabind::def("spawn_from_spawn2", (Lua_Mob(*)(uint32))&lua_spawn_from_spawn2),

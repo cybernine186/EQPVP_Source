@@ -533,6 +533,16 @@ int Lua_Mob::SetMana(int mana) {
 	return self->SetMana(mana);
 }
 
+int Lua_Mob::GetSummonerID() {
+	Lua_Safe_Call_Int();
+	return self->GetSummonerID();
+}
+
+void Lua_Mob::SetSummonerID(uint16 summoner_id) {
+	Lua_Safe_Call_Void();
+	self->SetSummonerID(summoner_id);
+}
+
 double Lua_Mob::GetManaRatio() {
 	Lua_Safe_Call_Real();
 	return self->GetManaRatio();
@@ -926,6 +936,16 @@ bool Lua_Mob::SpellFinished(int spell_id, Lua_Mob target, int slot, int mana_use
 bool Lua_Mob::SpellFinished(int spell_id, Lua_Mob target, int slot, int mana_used, uint32 inventory_slot, int resist_adjust, bool proc) {
 	Lua_Safe_Call_Bool();
 	return self->SpellFinished(spell_id, target, static_cast<EQ::spells::CastingSlot>(slot), mana_used, inventory_slot, resist_adjust, proc);
+}
+
+// Casts a spell on behalf of a client/player, defaults to self if player is no longer in zone
+bool Lua_Mob::SpellFinishedByClient(int spell_id, Lua_Mob target, int caster_id) {
+	Lua_Safe_Call_Bool();
+	Client *client = entity_list.GetClientByCharID(caster_id);
+	if (client)
+		return client->SpellFinished(spell_id, target);
+	
+	return self->SpellFinished(spell_id, target);
 }
 
 void Lua_Mob::SendBeginCast(int spell_id, int cast_time) {
@@ -2368,6 +2388,8 @@ luabind::scope lua_register_mob() {
 		.def("GetMaxMana", &Lua_Mob::GetMaxMana)
 		.def("GetMana", &Lua_Mob::GetMana)
 		.def("SetMana", &Lua_Mob::SetMana)
+		.def("GetSummonerID", &Lua_Mob::GetSummonerID)
+		.def("SetSummonerID", &Lua_Mob::SetSummonerID)
 		.def("GetManaRatio", &Lua_Mob::GetManaRatio)
 		.def("GetAC", &Lua_Mob::GetAC)
 		.def("GetATK", &Lua_Mob::GetATK)
@@ -2436,6 +2458,7 @@ luabind::scope lua_register_mob() {
 		.def("SpellFinished", (bool(Lua_Mob::*)(int,Lua_Mob,int,int,uint32))&Lua_Mob::SpellFinished)
 		.def("SpellFinished", (bool(Lua_Mob::*)(int,Lua_Mob,int,int,uint32,int))&Lua_Mob::SpellFinished)
 		.def("SpellFinished", (bool(Lua_Mob::*)(int,Lua_Mob,int,int,uint32,int,bool))&Lua_Mob::SpellFinished)
+		.def("SpellFinishedByClient", (bool(Lua_Mob::*)(int,Lua_Mob,int))&Lua_Mob::SpellFinishedByClient)
 		.def("SendBeginCast", &Lua_Mob::SendBeginCast)
 		.def("SpellEffect", &Lua_Mob::SpellEffect)
 		.def("GetPet", &Lua_Mob::GetPet)

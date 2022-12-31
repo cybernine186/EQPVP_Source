@@ -28,6 +28,7 @@ class Lua_Mob : public Lua_Entity
 public:
 	Lua_Mob() { SetLuaPtrData(nullptr); }
 	Lua_Mob(Mob *d) { SetLuaPtrData(reinterpret_cast<Entity*>(d)); }
+	Lua_Mob(Mob *d, int owner_id) {}
 	virtual ~Lua_Mob() { }
 
 	operator Mob*() {
@@ -126,6 +127,8 @@ public:
 	int GetMaxMana();
 	int GetMana();
 	int SetMana(int mana);
+	int GetSummonerID();
+	void SetSummonerID(uint16 summoner_id);
 	double GetManaRatio();
 	int GetAC();
 	int GetATK();
@@ -194,6 +197,7 @@ public:
 	bool SpellFinished(int spell_id, Lua_Mob target, int slot, int mana_used, uint32 inventory_slot);
 	bool SpellFinished(int spell_id, Lua_Mob target, int slot, int mana_used, uint32 inventory_slot, int resist_adjust);
 	bool SpellFinished(int spell_id, Lua_Mob target, int slot, int mana_used, uint32 inventory_slot, int resist_adjust, bool proc);
+	bool SpellFinishedByClient(int spell_id, Lua_Mob target, int client_id);
 	void SendBeginCast(int spell_id, int cast_time);
 	void SpellEffect(Lua_Mob caster, int spell_id, double partial);
 	Lua_Mob GetPet();
