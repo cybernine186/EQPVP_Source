@@ -1728,7 +1728,7 @@ bodyType GetBodyTypeForIllusion(int race) {
 		break;
 	default:
 		new_race = BT_Humanoid;
-
+		break;
 	}
 
 	return new_race;
