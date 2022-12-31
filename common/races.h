@@ -19,6 +19,7 @@
 #ifndef RACES_H
 #define RACES_H
 #include "../common/types.h"
+#include "../common/bodytypes.h"
 
 #define MALE 0
 #define FEMALE 1
@@ -860,6 +861,7 @@ uint16 GetRaceIDFromPlayerRaceBit(uint32 player_race_bit);
 
 float GetRaceGenderDefaultHeight(int race, int gender);
 
+bodyType GetBodyTypeForIllusion(int race);
 
 // player race-/gender-based model feature validators
 namespace PlayerAppearance

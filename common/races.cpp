@@ -1689,6 +1689,51 @@ float GetRaceGenderDefaultHeight(int race, int gender)
 	return male_height[race];
 }
 
+bodyType GetBodyTypeForIllusion(int race) {
+
+	bodyType new_race;
+	switch (race) {
+
+	// Undead Races
+	case RT_SKELETON: // 60
+	case RT_SKELETON_2: // 367
+	case RT_SKELETON_3: // 484
+	case RT_SPECTRE: // 85
+	case RT_SPECTRE_2: // 485
+		new_race = BT_Undead;
+		break;
+
+	// Animal Races
+	case RT_WEREWOLF: // 14
+	case RT_DIRE_WOLF: // 171
+	case RT_WOLF: // 42
+	case RT_WOLF_2: // 120
+	case RT_WOLF_3: // 482
+	case RT_BEAR: // 482
+	case RT_BEAR_2: // 482
+	case RT_BEAR_3: // 482
+		new_race = BT_Animal;
+		break;
+
+	case ELEMENTAL: // 75
+	case RT_AIR_ELEMENTAL: // 210
+	case RT_AIR_ELEMENTAL_2: // 475
+	case RT_EARTH_ELEMENTAL: // 209
+	case RT_EARTH_ELEMENTAL_2: // 475
+	case RT_FIRE_ELEMENTAL: // 212
+	case RT_FIRE_ELEMENTAL_2: // 477
+	case RT_WATER_ELEMENTAL: // 211
+	case RT_WATER_ELEMENTAL_2: // 478
+		new_race = BT_Summoned;
+		break;
+	default:
+		new_race = BT_Humanoid;
+
+	}
+
+	return new_race;
+}
+
 // PlayerAppearance prep
 #define HUMAN_MALE ((HUMAN << 8) | MALE)
 #define HUMAN_FEMALE ((HUMAN << 8) | FEMALE)

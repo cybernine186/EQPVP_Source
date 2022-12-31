@@ -963,6 +963,7 @@ RULE_REAL(PVP, PointsGeneratedFromVictimInfamyPercentage, 47.5, "Percentage of v
 RULE_INT(PVP, MinimumPointsOnKill, 6, "Minimum amount of points awarded to a PVP killer.")
 RULE_INT(PVP, MaximumPointsOnKill, 1000, "Maximum amount of points awarded to a PVP killer.")
 RULE_INT(PVP, PointsAwardedToVictim, 1, "Amount of points awarded to a PVP victim.")
+RULE_BOOL(PVP, AllowIllusionsToModifyBodyType, false, "Allow illusions to change the bodytype of the player, i.e. Undead Nukes to land on Undead Race Illusions.")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(RoZ)

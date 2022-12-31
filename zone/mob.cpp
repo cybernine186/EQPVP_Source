@@ -1818,8 +1818,14 @@ void Mob::SendIllusionPacket(
 	new_aa_title = in_aa_title;
 	size = (in_size <= 0.0f) ? GetSize() : in_size;
 
+	// Set bodytype depending on race illusion
+	if (RuleB(PVP, AllowIllusionsToModifyBodyType)) {
+		bodytype = GetBodyTypeForIllusion(race);
+	}
+
 	// Reset features to Base from the Player Profile
 	if (IsClient() && in_race == 0) {
+		bodytype						= BT_Humanoid;
 		race							= CastToClient()->GetBaseRace();
 		gender							= CastToClient()->GetBaseGender();
 		new_texture = texture			= 0xFF;
