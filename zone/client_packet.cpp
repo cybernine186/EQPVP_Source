@@ -9810,7 +9810,7 @@ void Client::Handle_OP_LootItem(const EQApplicationPacket *app)
 
 void Client::Handle_OP_LootRequest(const EQApplicationPacket *app)
 {
-
+	LogInventory("Handle_OP_LootRequest begin");
 	if (app->size != sizeof(uint32)) {
 
 		LogError("OP_LootRequest: Wrong size [{}], expected [{}]", app->size, sizeof(uint32));

@@ -121,7 +121,7 @@ class Corpse : public Mob {
 	void	LootItem(Client* client, const EQApplicationPacket* app);
 	void	EndLoot(Client* client, const EQApplicationPacket* app);
 	void	MakeLootRequestPackets(Client* client, const EQApplicationPacket* app);
-	void	RandomizeDedupeItemList();
+	void	RandomizeItemList();
 	void	AllowPlayerLoot(Mob *them, uint8 slot);
 	void	AddLooter(Mob *who);
 	uint32	CountItems();
