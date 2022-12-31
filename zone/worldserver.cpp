@@ -2549,7 +2549,7 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		
 		if (client)
 		{
-			client->HandlePVPKill(pvp->victim_name, pvp->victim_level, pvp->victim_race, pvp->victim_class, pvp->victim_zone_id, pvp->points);
+			client->HandlePVPKill(pvp->victim_name, pvp->victim_level, pvp->victim_race, pvp->victim_class, pvp->victim_zone_id, pvp->infamy_stolen, pvp->points);
 		}
 		break;
 	}

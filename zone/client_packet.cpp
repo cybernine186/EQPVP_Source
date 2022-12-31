@@ -522,6 +522,7 @@ void Client::CompleteConnect()
 	autosave_timer.Start();
 	SetDuelTarget(0);
 	SetDueling(false);
+	SendPVPStats();
 
 	EnteringMessages(this);
 	LoadZoneFlags();

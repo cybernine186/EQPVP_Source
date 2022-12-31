@@ -585,8 +585,10 @@ public:
 	void GetPVPLeaderBoardDetails(PVPLeaderBoardDetailsReply_Struct* pvplbdr, const char* name);
 	void LoadCharacterPVPRecentKills(uint32 character_id, PlayerProfile_Struct* pp);
 	void GetPVPKillsLast24Hours(Client* client, PVPStats_Struct* pvps);	
-	void RegisterPVPKill(Client* victim, uint32 points, Client* killer1, Client* killer2 = nullptr, Client* killer3 = nullptr, Client* killer4 = nullptr, Client* killer5 = nullptr, Client* killer6 = nullptr);
-	void RegisterPVPKill(Client* victim, uint32 points, uint32 char_id, const char* name, uint8 level);
+	void RegisterPVPKill(Client* victim, Client* killer, uint32 points, uint32 infamy);
+	void RegisterPVPKill(Client* victim, uint32 killer_char_id, const char* killer_name, uint8 killer_level, uint32 points, uint32 infamy);
+	void RegisterPVPKill(std::string query_values_string);
+	std::string GetPVPKillQueryStringValue(Client* killer, Client* victim, uint32 points, uint32 infamy);
 	void HandlePVPKill(Client* victim, uint32 points, uint32 char_id, const char* name, uint8 level);
 	
 	/* Anti-Cheat */

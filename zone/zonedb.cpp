@@ -5409,58 +5409,29 @@ void ZoneDatabase::HandlePVPKill(Client* victim, uint32 points, uint32 char_id, 
 	QueryDatabase(query);
 }
 
-void ZoneDatabase::RegisterPVPKill(Client* victim, uint32 points, uint32 char_id, const char* name, uint8 level)
+void ZoneDatabase::RegisterPVPKill(Client* victim, Client* killer, uint32 points, uint32 infamy)
 {
-	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
-		char_id, name, level, victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
+	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `infamy`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+		killer->CharacterID(), killer->GetName(), killer->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points, infamy);
 	QueryDatabase(query);
 }
 
-void ZoneDatabase::RegisterPVPKill(Client* victim, uint32 points, Client* killer1, Client* killer2, Client* killer3, Client* killer4, Client* killer5, Client* killer6)
+void ZoneDatabase::RegisterPVPKill(Client* victim, uint32 killer_char_id, const char* killer_name, uint8 killer_level, uint32 points, uint32 infamy)
 {
-	if (killer1 == nullptr)
-		return;
-
-	// Killer1
-	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
-		killer1->CharacterID(), killer1->GetName(), killer1->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
-
-	// Killer2
-	if (killer2)
-	{
-		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
-			killer2->CharacterID(), killer2->GetName(), killer2->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
-	}
-
-	// Killer3
-	if (killer3)
-	{
-		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
-			killer3->CharacterID(), killer3->GetName(), killer3->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
-	}
-
-	// Killer4
-	if (killer4)
-	{
-		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
-			killer4->CharacterID(), killer4->GetName(), killer4->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
-	}
-
-	// Killer5
-	if (killer5)
-	{
-		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
-			killer5->CharacterID(), killer5->GetName(), killer5->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
-	}
-
-	// Killer6
-	if (killer6)
-	{
-		query += StringFormat(", (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
-			killer6->CharacterID(), killer6->GetName(), killer6->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
-	}
-
+	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `infamy`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+		killer_char_id, killer_name, killer_level, victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points, infamy);
 	QueryDatabase(query);
+}
+
+void ZoneDatabase::RegisterPVPKill(std::string query_values_string)
+{
+	QueryDatabase("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `infamy`, `timestamp`) VALUES " + query_values_string);
+}
+
+std::string ZoneDatabase::GetPVPKillQueryStringValue(Client* killer, Client* victim, uint32 points, uint32 infamy)
+{
+	return StringFormat("(%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+		killer->CharacterID(), killer->GetName(), killer->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points, infamy);
 }
 
 double ZoneDatabase::GetAAEXPModifier(uint32 character_id, uint32 zone_id) const {
