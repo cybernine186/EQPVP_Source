@@ -1403,7 +1403,7 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 	if (GetPlayerKillItem() > 1) {
 		item = database.GetItem(GetPlayerKillItem());
 	}
-	else if (GetPlayerKillItem() == -1 || GetPlayerKillItem() == 1) {
+	else if (GetCharID() != client->CharacterID() && (GetPlayerKillItem() == -1 || GetPlayerKillItem() == 1)) { // HERE
 		item_data =
 			GetItem(lootitem->slot_id); // dont allow them to loot entire bags of items as pvp reward
 	}
