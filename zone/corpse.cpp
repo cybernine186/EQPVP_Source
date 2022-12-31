@@ -51,6 +51,10 @@ Child of the Mob class.
 #include "string_ids.h"
 #include "worldserver.h"
 #include <iostream>
+#include <algorithm>
+#include <vector>
+#include <random>
+#include <list>
 
 extern QueryServ* QServ;
 extern EntityList entity_list;
@@ -1102,81 +1106,81 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 	
 	int i = 0, j = 0, filter = 0;
 	const EQ::ItemData* item = nullptr;
-	bool reachend = false;
-	ItemList::iterator cur,end;
-	cur = itemlist.begin();
-	end = itemlist.end();
+	// bool reachend = false;
+	// ItemList::iterator cur,end;
+	// cur = itemlist.begin();
+	// end = itemlist.end();
 	
 	bool notradeaug = false;
-	
-	ServerLootItem_Struct* notradeaugitem = nullptr;
-	
+		
 	// PVP loot filtering
 	if (loot_request_type >= LootRequestType::AllowedPVPAll && RuleI(PVP, LootRequest) >= 1)
 	{
-		while (!reachend)
-		{
-			i = 0;
-			j = 0;
-			cur = itemlist.begin();
-			for(; cur != end; ++cur)
-			{
-				ServerLootItem_Struct* item_data = *cur;
-				item_data->lootslot = 0xFFFF;
+		RandomizeDedupeItemList();
+
+		// while (!reachend)
+		// {
+		// 	i = 0;
+		// 	j = 0;
+		// 	cur = itemlist.begin();
+		// 	for(; cur != end; ++cur)
+		// 	{
+		// 		ServerLootItem_Struct* item_data = *cur;
+		// 		item_data->lootslot = 0xFFFF;
 				
-				if (j < 31)
-				{
-					item = database.GetItem(item_data->item_id);
-					if(client && item)
-					{
-						EQ::ItemInstance* inst = database.CreateItem(item, item_data->charges, item_data->aug_1, item_data->aug_2, item_data->aug_3, item_data->aug_4, item_data->aug_5, item_data->aug_6, item_data->attuned);
-						if(inst) {
-							notradeaug = false;
-							for (int k = EQ::invaug::SOCKET_BEGIN; k <= EQ::invaug::SOCKET_END; k++) {
-								EQ::ItemInstance *auginst=inst->GetAugment(k);
-								if (auginst && auginst->GetItem() && auginst->GetItem()->NoDrop == 0)
-								{
-									notradeaug = true;
-									notradeaugitem = item_data;
-								}
-							}
-							if(!((loot_request_type >= LootRequestType::AllowedPVPAll && inst->GetItem()->NoDrop == 0 && !inst->GetItem()->ArtifactFlag) ||  // Don't show notrade items on PvP corpses
-							(notradeaug) ||
-							(loot_request_type >= LootRequestType::AllowedPVPAll && RuleI(PVP, LootableEquipSlots) == 0 && item_data->equip_slot < 22 && !inst->GetItem()->ArtifactFlag) || // Don't show equipped items on PvP corpses
-							(loot_request_type >= LootRequestType::AllowedPVPAll && inst->GetItem()->BagSlots > 0 && !RuleB(PVP, CanLootContainer)) ||
-							(filter >= 1 ? (item->ItemType == EQ::item::ItemTypeFood || item->ItemType == EQ::item::ItemTypeDrink) : false) ||
-							(filter >= 2 ? (item->Stackable && item->Price <= 1000) : false) ||
-							(filter >= 3 ? (!(item->Magic) && item->Price < 5000) : false) ||
-							(filter >= 4 ? (item->Stackable && item->Price < 5000) : false) ||
-							(filter >= 5 ? (item->ID == 14524) : false) || // pumice
-							(filter >= 6 ? (!(item->Magic) && item->Price < 10000) : false) ||
-							(filter >= 7 ? (item->Stackable && item->Price < 10000) : false) ||
-							(filter >= 8 ? (!(item->Magic) && item->Price < 20000) : false) ||
-							(filter >= 9 ? (item->Stackable && item->Price < 20000) : false) ||
-							(filter >= 10 ? (!(item->Magic) && item->Price < 50000) : false) ||
-							(filter >= 11 ? (item->Stackable && item->Price < 50000) : false)
-							))
-							{
-								j++;
-							}
-							safe_delete(inst);
-						}
+		// 		if (j < 31)
+		// 		{
+		// 			item = database.GetItem(item_data->item_id);
+		// 			if(client && item)
+		// 			{
+		// 				EQ::ItemInstance* inst = database.CreateItem(item, item_data->charges, item_data->aug_1, item_data->aug_2, item_data->aug_3, item_data->aug_4, item_data->aug_5, item_data->aug_6, item_data->attuned);
+		// 				if(inst) {
+		// 					notradeaug = false;
+		// 					for (int k = EQ::invaug::SOCKET_BEGIN; k <= EQ::invaug::SOCKET_END; k++) {
+		// 						EQ::ItemInstance *auginst=inst->GetAugment(k);
+		// 						if (auginst && auginst->GetItem() && auginst->GetItem()->NoDrop == 0)
+		// 						{
+		// 							notradeaug = true;
+		// 							notradeaugitem = item_data;
+		// 						}
+		// 					}
+		// 					if(!((loot_request_type >= LootRequestType::AllowedPVPAll && inst->GetItem()->NoDrop == 0 && !inst->GetItem()->ArtifactFlag) ||  // Don't show notrade items on PvP corpses
+		// 					(notradeaug) ||
+		// 					(loot_request_type >= LootRequestType::AllowedPVPAll && RuleI(PVP, LootableEquipSlots) == 0 && item_data->equip_slot < 22 && !inst->GetItem()->ArtifactFlag) || // Don't show equipped items on PvP corpses
+		// 					(loot_request_type >= LootRequestType::AllowedPVPAll && inst->GetItem()->BagSlots > 0 && !RuleB(PVP, CanLootContainer)) ||
+		// 					(filter >= 1 ? (item->ItemType == EQ::item::ItemTypeFood || item->ItemType == EQ::item::ItemTypeDrink) : false) ||
+		// 					(filter >= 2 ? (item->Stackable && item->Price <= 1000) : false) ||
+		// 					(filter >= 3 ? (!(item->Magic) && item->Price < 5000) : false) ||
+		// 					(filter >= 4 ? (item->Stackable && item->Price < 5000) : false) ||
+		// 					(filter >= 5 ? (item->ID == 14524) : false) || // pumice
+		// 					(filter >= 6 ? (!(item->Magic) && item->Price < 10000) : false) ||
+		// 					(filter >= 7 ? (item->Stackable && item->Price < 10000) : false) ||
+		// 					(filter >= 8 ? (!(item->Magic) && item->Price < 20000) : false) ||
+		// 					(filter >= 9 ? (item->Stackable && item->Price < 20000) : false) ||
+		// 					(filter >= 10 ? (!(item->Magic) && item->Price < 50000) : false) ||
+		// 					(filter >= 11 ? (item->Stackable && item->Price < 50000) : false)
+		// 					))
+		// 					{
+		// 						j++;
+		// 					}
+		// 					safe_delete(inst);
+		// 				}
 						
-						item_data->lootslot = i;
-					}
-				}
-				else
-				{
-					j++;
-					filter++;
-					break;
-				}
+		// 				item_data->lootslot = i;
+		// 			}
+		// 		}
+		// 		else
+		// 		{
+		// 			j++;
+		// 			filter++;
+		// 			break;
+		// 		}
 				
-				i++;
-			}
-			if(j <= 31)
-				reachend = true;
-		}
+		// 		i++;
+		// 	}
+		// 	if(j <= 31)
+		// 		reachend = true;
+		// }
 	}
 	
 	//std::vector<EQApplicationPacket*> mypackets;
@@ -1203,10 +1207,21 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 			// PVP loot
 			if (loot_request_type >= LootRequestType::AllowedPVPAll && RuleI(PVP, LootRequest) > 0)
 			{
+				EQ::ItemInstance* inst = database.CreateItem(item, item_data->charges, item_data->aug_1, item_data->aug_2, item_data->aug_3, item_data->aug_4, item_data->aug_5, item_data->aug_6, item_data->attuned);
+				if(inst) {
+					for (int k = EQ::invaug::SOCKET_BEGIN; k <= EQ::invaug::SOCKET_END; k++) {
+						EQ::ItemInstance *auginst=inst->GetAugment(k);
+						if (auginst && auginst->GetItem() && auginst->GetItem()->NoDrop == 0)
+						{
+							notradeaug = true;
+						}
+					}
+				}
+
 				if(!RuleB(PVP, CanLootNoTrade) && !item->NoDrop && !item->ArtifactFlag)
 					continue;
 				
-				if (item_data == notradeaugitem)
+				if (notradeaug)
 					continue;
 				
 				if(!RuleB(PVP, CanLootContainer) && item->BagSlots > 0)
@@ -1215,71 +1230,71 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 				if (item_data->equip_slot <= 22 && !item->ArtifactFlag) // no worn
 					continue;
 				
-				if (filter >= 1)
-				{
-					if (item->ItemType == EQ::item::ItemTypeFood || item->ItemType == EQ::item::ItemTypeDrink)
-						continue;
-				}
+				// if (filter >= 1)
+				// {
+				// 	if (item->ItemType == EQ::item::ItemTypeFood || item->ItemType == EQ::item::ItemTypeDrink)
+				// 		continue;
+				// }
 				
-				if (filter >= 2)
-				{
-					if (item->Stackable && item->Price <= 1000)
-						continue;
-				}
+				// if (filter >= 2)
+				// {
+				// 	if (item->Stackable && item->Price <= 1000)
+				// 		continue;
+				// }
 				
-				if (filter >= 3)
-				{
-					if (!(item->Magic) && item->Price < 5000)
-						continue;
-				}
+				// if (filter >= 3)
+				// {
+				// 	if (!(item->Magic) && item->Price < 5000)
+				// 		continue;
+				// }
 				
-				if (filter >= 4)
-				{
-					if (item->Stackable && item->Price < 5000)
-						continue;
-				}
+				// if (filter >= 4)
+				// {
+				// 	if (item->Stackable && item->Price < 5000)
+				// 		continue;
+				// }
 				
-				if (filter >= 5)
-				{
-					if (item->ID == 14524)
-						continue;
-				}
+				// if (filter >= 5)
+				// {
+				// 	if (item->ID == 14524)
+				// 		continue;
+				// }
 				
-				if (filter >= 6)
-				{
-					if (!(item->Magic) && item->Price < 10000)
-						continue;
-				}
+				// if (filter >= 6)
+				// {
+				// 	if (!(item->Magic) && item->Price < 10000)
+				// 		continue;
+				// }
 				
-				if (filter >= 7)
-				{
-					if (item->Stackable && item->Price < 10000)
-						continue;
-				}
+				// if (filter >= 7)
+				// {
+				// 	if (item->Stackable && item->Price < 10000)
+				// 		continue;
+				// }
 				
-				if (filter >= 8)
-				{
-					if (!(item->Magic) && item->Price < 20000)
-						continue;
-				}
+				// if (filter >= 8)
+				// {
+				// 	if (!(item->Magic) && item->Price < 20000)
+				// 		continue;
+				// }
 				
-				if (filter >= 9)
-				{
-					if (item->Stackable && item->Price < 20000)
-						continue;
-				}
+				// if (filter >= 9)
+				// {
+				// 	if (item->Stackable && item->Price < 20000)
+				// 		continue;
+				// }
 				
-				if (filter >= 10)
-				{
-					if (!(item->Magic) && item->Price < 50000)
-						continue;
-				}
+				// if (filter >= 10)
+				// {
+				// 	if (!(item->Magic) && item->Price < 50000)
+				// 		continue;
+				// }
 				
-				if (filter >= 11)
-				{
-					if (item->Stackable && item->Price < 50000)
-						continue;
-				}
+				// if (filter >= 11)
+				// {
+				// 	if (item->Stackable && item->Price < 50000)
+				// 		continue;
+				// }
 			}
 			// regular player corpse loot
 			else
@@ -1325,6 +1340,35 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 		if (client->ClientVersion() >= EQ::versions::ClientVersion::SoD)
 			SendLootReqErrorPacket(client, LootResponse::LootAll);
 	}
+}
+
+void Corpse::RandomizeDedupeItemList() {
+	std::vector<ServerLootItem_Struct*> items(itemlist.begin(), itemlist.end());
+	auto gen = std::default_random_engine {};
+	std::shuffle(items.begin(), items.end(), gen);
+
+	for (int i = 0; i < items.size(); i++) {
+		ServerLootItem_Struct* current = items.at(i);
+
+		for (int j = i; i < items.size(); j++) {
+			if (j == i)
+				continue;
+			else
+			{
+				ServerLootItem_Struct* temp = items.at(j);
+				if (current->item_id == temp->item_id) {
+					if (current->charges < temp->charges)
+						current->charges = temp->charges;
+
+					std::vector<ServerLootItem_Struct*>::iterator iter = items.begin() + j;
+					items.erase(iter);
+					j--;
+				}
+			}
+		}
+	}
+
+	itemlist.assign(items.begin(), items.end());
 }
 
 void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
@@ -1403,7 +1447,7 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 	if (GetPlayerKillItem() > 1) {
 		item = database.GetItem(GetPlayerKillItem());
 	}
-	else if (GetPlayerKillItem() == -1 || GetPlayerKillItem() == 1) {
+	else if (GetCharID() != client->CharacterID() && (GetPlayerKillItem() == -1 || GetPlayerKillItem() == 1)) { // HERE
 		item_data =
 			GetItem(lootitem->slot_id); // dont allow them to loot entire bags of items as pvp reward
 	}
