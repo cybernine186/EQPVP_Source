@@ -1700,6 +1700,36 @@ bodyType GetBodyTypeForIllusion(int race) {
 	case RT_SKELETON_3: // 484
 	case RT_SPECTRE: // 85
 	case RT_SPECTRE_2: // 485
+	case RT_UNDEAD_CHOKIDAI: // 357
+	case RT_UNDEAD_FOOTMAN: // 324
+	case RT_UNDEAD_FROGLOK: // 350
+	case RT_UNDEAD_IKSAR: // 161
+	case RT_UNDEAD_KNIGHT: // 297
+	case RT_UNDEAD_SARNAK: // 155
+	case RT_UNDEAD_VEKSAR: // 358
+	case RT_SHADE: // 224
+	case RT_SHADE_2: // 373
+	case RT_SHADE_3: // 576
+	case RT_ZOMBIE: // 70
+	case RT_ZOMBIE_2: // 471
+	case RT_IKSAR_SPIRIT: // 147
+	case RT_VEKSAR: // 353
+	case RT_VEKSAR_2: // 354
+	case RT_VEKSAR_3: // 355
+	case RT_ANIMATED_ARMOR: // 323
+	case RT_SARNAK_SPIRIT: // 146
+	case RT_GHOST: // 32
+	case RT_GHOST_2: // 117
+	case RT_GHOST_3: // 118
+	case RT_GHOST_4: // 334
+	case RT_GHOST_SHIP: // 114
+	case RT_GHOST_SHIP_2: // 552
+	case RT_GHOUL: // 33
+	case RT_GHOUL_2: // 571
+	case RT_FROGLOK_2: // 27
+	case RT_SHADEL: // 205
+	case RT_VAMPIRE_2: // 98
+	case RT_SHISSAR: // 217
 		new_race = BT_Undead;
 		break;
 

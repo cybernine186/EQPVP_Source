@@ -1778,29 +1778,24 @@ void Mob::SendIllusionPacket(
 	uint32 new_drakkin_details;
 
 	race = in_race;
-	if (race == 0)
-		{
-		race = (use_model) ? use_model : GetBaseRace();
-		}
+	if (race == 0) {
+		race = use_model ? use_model : GetBaseRace();
+	}
 
-	if (in_gender != 0xFF)
-		{
+	if (in_gender != 0xFF) {
 		gender = in_gender;
-		}
-	else
-		{
-		gender = (in_race) ? GetDefaultGender(race, gender) : GetBaseGender();
-		}
+	}
+	else {
+		gender = in_race ? GetDefaultGender(race, gender) : GetBaseGender();
+	}
 
-	if (in_texture == 0xFF && !IsPlayerRace(in_race))
-		{
+	if (in_texture == 0xFF && !IsPlayerRace(in_race)) {
 		new_texture = GetTexture();
-		}
+	}
 
-	if (in_helmtexture == 0xFF && !IsPlayerRace(in_race))
-		{
+	if (in_helmtexture == 0xFF && !IsPlayerRace(in_race)) {
 		new_helmtexture = GetHelmTexture();
-		}
+	}
 
 	new_haircolor = (in_haircolor == 0xFF) ? GetHairColor() : in_haircolor;
 	new_beardcolor = (in_beardcolor == 0xFF) ? GetBeardColor() : in_beardcolor;
@@ -1841,37 +1836,10 @@ void Mob::SendIllusionPacket(
 		new_drakkin_heritage = drakkin_heritage	= CastToClient()->GetBaseHeritage();
 		new_drakkin_tattoo = drakkin_tattoo	= CastToClient()->GetBaseTattoo();
 		new_drakkin_details = drakkin_details	= CastToClient()->GetBaseDetails();
-		switch (race) {
-			case OGRE:
-				size = 9;
-				break;
-			case TROLL:
-				size = 8;
-				break;
-			case VAHSHIR:
-			case BARBARIAN:
-				size = 7;
-				break;
-			case HALF_ELF:
-			case WOOD_ELF:
-			case DARK_ELF:
-			case FROGLOK:
-				size = 5;
-				break;
-			case DWARF:
-				size = 4;
-				break;
-			case HALFLING:
-			case GNOME:
-				size = 3;
-				break;
-			default:
-				size = 6;
-				break;
-		}
+		size = GetRaceSize(race);
 	}
 
-	auto            outapp = new EQApplicationPacket(OP_Illusion, sizeof(Illusion_Struct));
+	auto outapp = new EQApplicationPacket(OP_Illusion, sizeof(Illusion_Struct));
 	Illusion_Struct *is    = (Illusion_Struct *) outapp->pBuffer;
 	is->spawnid = GetID();
 	strcpy(is->charname, GetCleanName());
@@ -1890,14 +1858,16 @@ void Mob::SendIllusionPacket(
 	is->drakkin_tattoo   = new_drakkin_tattoo;
 	is->drakkin_details  = new_drakkin_details;
 	is->size             = size;
+
 	entity_list.QueueClients(this, outapp);
 	safe_delete(outapp);
 
 	/* Refresh armor and tints after send illusion packet */
-	this->SendArmorAppearance();
+	SendArmorAppearance();
 
-	LogSpells("Illusion: Race = [{}], Gender = [{}], Texture = [{}], HelmTexture = [{}], HairColor = [{}], BeardColor = [{}], EyeColor1 = [{}], EyeColor2 = [{}], HairStyle = [{}], Face = [{}], DrakkinHeritage = [{}], DrakkinTattoo = [{}], DrakkinDetails = [{}], Size = [{}]",
+	LogSpells("Illusion: Race = [{}], BodyType = [{}], Gender = [{}], Texture = [{}], HelmTexture = [{}], HairColor = [{}], BeardColor = [{}], EyeColor1 = [{}], EyeColor2 = [{}], HairStyle = [{}], Face = [{}], DrakkinHeritage = [{}], DrakkinTattoo = [{}], DrakkinDetails = [{}], Size = [{}]",
 		race,
+		bodytype,
 		gender,
 		new_texture,
 		new_helmtexture,

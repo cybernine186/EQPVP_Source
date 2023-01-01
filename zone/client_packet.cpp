@@ -1392,6 +1392,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	m_Position.z = m_pp.z;
 	m_Position.w = m_pp.heading;
 	race = m_pp.race;
+	bodytype = GetBodyTypeForIllusion(race);
 	base_race = m_pp.race;
 	gender = m_pp.gender;
 	base_gender = m_pp.gender;
