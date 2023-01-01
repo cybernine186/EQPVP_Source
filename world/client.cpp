@@ -2233,6 +2233,13 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 	LogAntiCheatDetail("ChecksumVerificationFinal(): AntiCheatChecksum [{}]", OP_World_Client_Checksum);
 	LogAntiCheatDetail("ChecksumVerificationFinal(): AntiCheatFileChecksum [{}]", OP_World_Client_FileChecksum);
 
+	// Allow GM's of specfic status to bypass verfication
+	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
+	{
+		LogAntiCheat("ChecksumVerificationFinal(): Client Passed with GM Status, Account ID [{}], Account Name [{}]", account_id, accountname);
+		return true;
+	}
+
     if (!AntiCheatLoginInfoCheckPassed)
         return false;
 
@@ -2305,13 +2312,6 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 
 	// Update Account Checksum Values
 	database.UpdateAccountChecksum(account_id, long2ip(ip).c_str(), OP_World_Client_CRC1_Current, OP_World_Client_CRC2_Current, OP_World_Client_CRC3_Current, OP_World_Client_Checksum, OP_World_Client_FileChecksum);
-
-	// Allow GM's of specfic status to bypass verfication
-	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
-	{
-		LogAntiCheat("ChecksumVerificationFinal(): Client Passed with GM Status and [{}] File Validations, Account ID [{}], Account Name [{}]", failed, account_id, accountname);
-		return true;
-	}
 
 	// Client failed 1 or more checksum validations
 	if (failed > 0) {
