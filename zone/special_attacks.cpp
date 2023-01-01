@@ -2522,7 +2522,7 @@ void Client::DoBackstab(Mob* defender)
 	}
 	else
 	{
-		if (level > 54 && CastToClient()->CheckDoubleAttack())		// Chaotic Stab doesn't double, but it does skill-up
+		if (level > RuleI(Combat, DoubleBackStabLevel) && CastToClient()->CheckDoubleAttack())		// Chaotic Stab doesn't double, but it does skill-up
 			stabs = 2;
 	}
 
