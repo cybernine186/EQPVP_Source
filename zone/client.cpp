@@ -10941,6 +10941,7 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 	if ((killer->IsClient() && killer != this) || (killer->IsPet() && killer->GetOwner()->IsClient()))
 	{
 		Client* victim = this;
+		bool worth_points = false;
 
 		SetMana(RuleI(PVP, RespawnManaPercent));
 
@@ -10961,6 +10962,7 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 			{
 				uint32 total_infamy_stolen = GetInfamyStealAmount(victim);
 				uint32 last_death_points = 0;
+				worth_points = true;
 
 				if (killer->CastToClient()->isgrouped)
 				{
@@ -11048,31 +11050,6 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 				}
 
 				this->HandlePVPDeath(killer->GetCleanName(), killer->GetLevel(), killer->GetRace(), killer->GetClass(), killer->GetZoneID(), total_infamy_stolen, last_death_points, IsCharacterNaked());
-
-				// PVP World Emote
-				std::string query;
-				std::string victimMessage;
-				std::string killerMessage;
-
-				// Victim Message
-				if (IsInAGuild())
-				{
-					victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
-				}
-				else
-					victimMessage = StringFormat("%s", GetCleanName());
-
-				// Killer Message
-				if (killer->CastToClient()->IsInAGuild())
-				{
-					killerMessage = StringFormat("%s <%s>", killer->GetCleanName(), guild_mgr.GetGuildName(killer->CastToClient()->GuildID()));
-				}
-				else
-					killerMessage = StringFormat("%s", killer->GetCleanName());
-
-				std::string pvpmsg = StringFormat("[%s] %s has been slain by %s.", zone->GetLongName(), victimMessage.c_str(), killerMessage.c_str());
-				worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
-				QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg); // sent to qserv background process
 			}
 			else {
 				killer->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share.");
@@ -11081,11 +11058,15 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 		else {
 			killer->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points for killing recently killed players.");
 		}
+
+		SendGlobalPVPKillMessage(killer->CastToClient()->GuildID(), killer->GetCleanName(), zone->GetLongName(), worth_points);
 	}
 }
 
 void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 {
+	bool worth_points = false;
+
 	SetMana(RuleI(PVP, RespawnManaPercent));
 
 	// Get current character data from database
@@ -11109,48 +11090,23 @@ void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 				uint32 infamy_stolen = 0;
 				uint32 pvp_points = 0;
 				std::string killer_point_msg = "";
+				worth_points = true;
 
 				if (PVPLevelDifference(killer.Level))
 				{
-					uint32 infamy_stolen = GetInfamyStealAmount(victim);
-					uint32 pvp_points = CalculatePVPPoints(killer.Level, killer.Infamy, victim->CastToClient()->GetLevel(), infamy_stolen, infamy_stolen, 1);
+					infamy_stolen = GetInfamyStealAmount(victim);
+					pvp_points = CalculatePVPPoints(killer.Level, killer.Infamy, victim->CastToClient()->GetLevel(), infamy_stolen, infamy_stolen, 1);
 					killer_point_msg = StringFormat("You have earned %d PvP Point(s) and %d PvP Infamy.", pvp_points, infamy_stolen);
 				}
 				else {
 					killer_point_msg = "This player was out of your PvP level range and yielded no points or infamy.";
 				}
 
-
 				// Record PVP Kills
 				database.RegisterPVPKill(victim, killer.char_id, killer.Name, killer.Level, pvp_points, infamy_stolen);
 				Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, killer_point_msg);
 				SendCrossZoneHandlePVPKill(killer.Name, GetCleanName(), GetLevel(), GetRace(), GetClass(), GetZoneID(), pvp_points, infamy_stolen);
 				HandlePVPDeath(killer.Name, killer.Level, killer.Race, killer.Class, killer.Zone, infamy_stolen, pvp_points, IsCharacterNaked());
-
-				// PVP World Emote
-				std::string query;
-				std::string victimMessage;
-				std::string killerMessage;
-
-				// Victim Message
-				if (IsInAGuild())
-				{
-					victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
-				}
-				else
-					victimMessage = StringFormat("%s", GetCleanName());
-
-				// Killer Message
-				if (killer.guild_id > 0)
-				{
-					killerMessage = StringFormat("%s <%s>", killer.Name, guild_mgr.GetGuildName(killer.guild_id));
-				}
-				else
-					killerMessage = StringFormat("%s", killer.Name);
-
-				std::string pvpmsg = StringFormat("[%s] %s has been slain by %s.", database.GetZoneName(killer.Zone), victimMessage.c_str(), killerMessage.c_str());
-				worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
-				QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg);
 			}
 			else {
 				Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points or kills for killing characters on accounts you share.");
@@ -11160,6 +11116,37 @@ void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 			Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points for killing recently killed players.");
 		}
 	}
+
+	SendGlobalPVPKillMessage(killer.guild_id, killer.Name, zone->GetLongName(), worth_points);
+}
+
+void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer_name, const char* zone_name, bool worth_points) {
+	std::string victimMessage;
+	std::string killerMessage;
+	std::string pvpmsg;
+
+	// Victim Message
+	if (IsInAGuild())
+	{
+		victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
+	}
+	else
+		victimMessage = StringFormat("%s", GetCleanName());
+
+	// Killer Message
+	if (killer_guild_id > 0 && killer_guild_id != 0xFFFFFFFF)
+	{
+		killerMessage = StringFormat("%s <%s>", killer_name, guild_mgr.GetGuildName(killer_guild_id));
+	}
+	else
+		killerMessage = StringFormat("%s", killer_name);
+
+	if (worth_points)
+		pvpmsg = StringFormat("[%s] %s has been slain by %s.", zone_name, victimMessage.c_str(), killerMessage.c_str());
+	else
+		pvpmsg = StringFormat("[%s] %s has been slain by %s. (No reward)", zone_name, victimMessage.c_str(), killerMessage.c_str());
+	worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
+	QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg);
 }
 
 uint32 Client::GetInfamyStealAmount(Client* victim)
