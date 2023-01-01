@@ -278,6 +278,7 @@ RULE_BOOL(World, PetCanBreakMez, true, "")
 RULE_INT(World, MaxPercentDamagePerHit, 100, "")
 RULE_BOOL(World, BoltOutdoorLOSCheck, false, "")
 RULE_INT(World, PVPPetDamageMitigation, 75, "")
+RULE_BOOL(World, AcrossZoneGroupInvite, true, "If false it will disable across zone group /invite")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(Zone)

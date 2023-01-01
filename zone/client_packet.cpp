@@ -7224,7 +7224,7 @@ void Client::Handle_OP_GroupInvite2(const EQApplicationPacket *app)
 		}
 #endif
 	}
-	else
+	else if (RuleB(World, AcrossZoneGroupInvite))
 	{
 		auto pack = new ServerPacket(ServerOP_GroupInvite, sizeof(GroupInvite_Struct));
 		memcpy(pack->pBuffer, gis, sizeof(GroupInvite_Struct));
