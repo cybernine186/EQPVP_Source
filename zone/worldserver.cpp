@@ -1981,6 +1981,9 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		const char* client_name = CZM->client_name;
 		if (update_type == CZUpdateType_Character) {
 			auto client = entity_list.GetClientByCharID(update_identifier);
+			if (!client) {
+				client = entity_list.GetClientByName(client_name);
+			}
 			if (client) {
 				client->Message(type, message);
 			}
