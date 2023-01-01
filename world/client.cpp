@@ -85,7 +85,7 @@ std::vector<RaceClassCombos> character_create_race_class_combos;
 
 // Anti-Cheat
 uint64		AntiCheat_Checksum = 0;
-uint64		AntiCheat_FileChecksum = 0;
+uint32		AntiCheat_FileChecksum = 0;
 uint64		AntiCheat_CRC1 = 0;
 uint64		AntiCheat_CRC2 = 0;
 uint64		AntiCheat_CRC3 = 0;
@@ -2372,7 +2372,7 @@ bool Client::ProcessAntiCheatPacket(uint32 account_id, const char* accountname, 
 	uint32 size = app->Size();
 
 	uint64 checksum = cs->checksum;
-	uint64 file_checksum = cs->dwFilesChecksum;
+	uint32 file_checksum = cs->dwFilesChecksum;
 
 	for (int i = 0; i < 16; i++)
 	{
