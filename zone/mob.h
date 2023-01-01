@@ -928,6 +928,8 @@ public:
 	inline void SetPetTargetLockID(uint32 value) { pet_targetlock_id = value; };
 	void SetOwnerID(uint16 NewOwnerID);
 	inline uint16 GetOwnerID() const { return ownerid; }
+	inline void SetSummonerID(uint16 new_summoner_id) { summonerid = new_summoner_id; }
+	inline uint16 GetSummonerID() const { return summonerid; }
 	inline virtual bool HasOwner() { if(GetOwnerID()==0){return false;} return( entity_list.GetMob(GetOwnerID()) != 0); }
 	inline virtual bool IsPet() { return(HasOwner() && !IsMerc()); }
 	inline bool HasPet() const { if(GetPetID()==0){return false;} return (entity_list.GetMob(GetPetID()) != 0);}
@@ -1350,6 +1352,7 @@ protected:
 	StatBonuses aabonuses;
 	uint16 petid;
 	uint16 ownerid;
+	uint16 summonerid;
 	PetType typeofpet;
 	int16 petpower;
 	uint32 follow_id;

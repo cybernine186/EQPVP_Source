@@ -1427,6 +1427,8 @@ public:
 	// Anti-Cheat
 	void SendChecksumRequest();
 
+	inline bool GetFFA() const { return FFA; }
+
 protected:
 	friend class Mob;
 	void CalcItemBonuses(StatBonuses* newbon);
@@ -1652,7 +1654,6 @@ private:
 	Timer ffa_save_timer;
 	Timer ffa_message_timer;
 
-	inline bool GetFFA() const { return FFA; }
 	void StartFFA(uint32 durationMS = 0);
 	void StopFFA();
 
