@@ -31,6 +31,14 @@ extern LoginServerList loginserverlist;
 extern ClientList      client_list;
 extern volatile bool   RunLoops;
 
+// Anti-Cheat
+extern uint64 AntiCheat_CRC1;
+extern uint64 AntiCheat_CRC2;
+extern uint64 AntiCheat_CRC3;
+extern uint64 AntiCheat_Checksum;
+extern uint32 AntiCheat_FileChecksum;
+
+
 /**
  * @param in_id
  * @param in_loginserver_id
@@ -393,3 +401,44 @@ void ClientListEntry::ProcessTellQueue()
 	return;
 }
 
+void ClientListEntry::SetAntiCheatChecksums(uint64 crc1, uint64 crc2, uint64 crc3, uint32 filechecksum) {
+	
+	LogAntiCheat("SetAntiCheatChecksums: Updating Anti-Cheat Checksum Values for Account [{}]: OP_World_Client_CRC1 [{}], OP_World_Client_CRC2 [{}], OP_World_Client_CRC3 [{}], AntiCheat_FileChecksum [{}]",
+		AccountName(),
+		crc1,
+		crc2,
+		crc3,
+		filechecksum);
+
+	AntiCheat_CLE_CRC1 = crc1;
+	AntiCheat_CLE_CRC2 = crc2;
+	AntiCheat_CLE_CRC3 = crc3;
+	AntiCheat_CLE_FileChecksum = filechecksum;
+
+}
+
+void ClientListEntry::UpdateAuthorizedChecksums()
+{
+
+	LogAntiCheat("UpdateAuthorizedChecksums: Updating Server Anti-Cheat Checksum Values: OP_World_Client_CRC1 [{}], OP_World_Client_CRC2 [{}], OP_World_Client_CRC3 [{}], AntiCheat_FileChecksum [{}]",
+		AntiCheat_CLE_CRC1,
+		AntiCheat_CLE_CRC2,
+		AntiCheat_CLE_CRC3,
+		AntiCheat_CLE_FileChecksum);
+
+	// Update World Server
+	AntiCheat_CRC1 = AntiCheat_CLE_CRC1;
+	AntiCheat_CRC2 = AntiCheat_CLE_CRC2;
+	AntiCheat_CRC3 = AntiCheat_CLE_CRC3;
+	AntiCheat_FileChecksum = AntiCheat_CLE_FileChecksum;
+
+	// Update Database
+	std::string query = fmt::format("REPLACE INTO `anticheat_checksum` (`id`, `opcode`, `checksum`, `notes`) VALUES "
+		"(1, 'OP_World_Client_CRC1', '{}', 'eqgame.exe'),"
+		"(2, 'OP_World_Client_CRC2', '{}', 'SkillCaps.txt'),"
+		"(3, 'OP_World_Client_CRC3', '{}', 'BaseData.txt'),"
+		"(4, 'AntiCheatFileChecksum', '{}', 'AntiCheat File Checksum Calculation')", 
+		AntiCheat_CLE_CRC1, AntiCheat_CLE_CRC2, AntiCheat_CLE_CRC3, AntiCheat_CLE_FileChecksum);
+
+	database.QueryDatabase(query);
+}

@@ -259,3 +259,10 @@ static inline const char* cheat_detection_desc(int cheat)
 	default: { return "UNKNOWN"; break; }
 	};
 }
+
+struct AntiCheatPatches {
+	char name[40];
+	uint32 offset_address;
+	uint16 size;
+	char value[100];
+};

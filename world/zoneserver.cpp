@@ -1390,8 +1390,14 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 	}
 	case ServerOP_AntiCheatReload:
 	{
-		database.LoadAntiCheatPatches();
-		database.LoadAntiCheatChecksum();
+
+		ClientListEntry* cle = client_list.FindCLEByAccountID(*((uint32*)pack->pBuffer));
+		if (cle) {
+			LogAntiCheat("ServerOP_AntiCheatReload: AccountName [{}]", cle->AccountName());
+			cle->UpdateAuthorizedChecksums();
+			database.LoadAntiCheatPatches();
+		}
+
 		break;
 	}
 	default:

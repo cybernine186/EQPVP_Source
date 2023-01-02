@@ -13683,12 +13683,10 @@ void command_stopevent(Client *c, const Seperator *sep)
 
 void command_reloadanticheat(Client* c, const Seperator* sep)
 {
-	// Update checksum database with GM's current checksums
-	database.UpdateAuthorizedChecksums(c->AccountID());
+	ServerPacket flagUpdatePack(ServerOP_AntiCheatReload, 4);
+	*((uint32*)&flagUpdatePack.pBuffer[0]) = c->AccountID();
+	worldserver.SendPacket(&flagUpdatePack);
 
-	auto pack = new ServerPacket(ServerOP_AntiCheatReload, 0);
-	worldserver.SendPacket(pack);
-	safe_delete(pack);
 	c->Message(Chat::Yellow, "Reloading Anti-Cheat Settings (File Checksums, Client Patches).");
 	LogAntiCheat("GM [{}] issued command #reloadanticheat from account [{}]", c->GetCleanName(), c->AccountName());
 }
