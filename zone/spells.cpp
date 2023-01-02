@@ -7671,11 +7671,11 @@ void Client::ResetCastbarCooldownBySpellID(uint32 spell_id) {
 		if(IsValidSpell(m_pp.mem_spells[i]) && m_pp.mem_spells[i] == spell_id) {
 			m_pp.spellSlotRefresh[i] = 1;
 			GetPTimers().Clear(&database, (pTimerSpellStart + m_pp.mem_spells[i]));
-			if (!IsLinkedSpellReuseTimerReady(spells[m_pp.mem_spells[i]].timer_id)) {
-				GetPTimers().Clear(&database, (pTimerLinkedSpellReuseStart + spells[m_pp.mem_spells[i]].timer_id));
+			if (!IsLinkedSpellReuseTimerReady(spells[m_pp.mem_spells[i]].EndurTimerIndex)) {
+				GetPTimers().Clear(&database, (pTimerLinkedSpellReuseStart + spells[m_pp.mem_spells[i]].EndurTimerIndex));
 			}
-			if (spells[m_pp.mem_spells[i]].timer_id > 0 && spells[m_pp.mem_spells[i]].timer_id < MAX_DISCIPLINE_TIMERS) {
-				SetLinkedSpellReuseTimer(spells[m_pp.mem_spells[i]].timer_id, 0);
+			if (spells[m_pp.mem_spells[i]].EndurTimerIndex > 0 && spells[m_pp.mem_spells[i]].EndurTimerIndex < MAX_DISCIPLINE_TIMERS) {
+				SetLinkedSpellReuseTimer(spells[m_pp.mem_spells[i]].EndurTimerIndex, 0);
 			}
 			SendSpellBarEnable(m_pp.mem_spells[i]);
 			break;
