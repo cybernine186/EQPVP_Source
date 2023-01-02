@@ -89,7 +89,8 @@ uint64		AntiCheat_CRC2 = 0;
 uint64		AntiCheat_CRC3 = 0;
 uint64		AntiCheat_Checksum = 0;
 uint32		AntiCheat_FileChecksum = 0;
-std::vector<PatchA_Struct> anticheat_patches;
+
+std::vector<AntiCheatPatches> anticheat_patches;
 
 extern ZSList zoneserver_list;
 extern LoginServerList loginserverlist;
@@ -445,7 +446,7 @@ void Client::SendAnticheatPatches()
 		auto outapp = new EQApplicationPacket(OP_PatchA, sizeof(PatchA_Struct));
 		PatchA_Struct* out = (PatchA_Struct*)outapp->pBuffer;
 		
-		LogAntiCheatDetail("SendChecksumRequest: Account Name [{}], offset_address [{}], size [{}], value [{}]", this->GetAccountName(), anticheat_patches[i].offset_address, anticheat_patches[i].size, anticheat_patches[i].value);
+		LogAntiCheatDetail("SendChecksumRequest: Account Name [{}], name [{}], offset_address [{}], size [{}]", this->GetAccountName(), anticheat_patches[i].name, anticheat_patches[i].offset_address, anticheat_patches[i].size);
 
 		out->offset_address = anticheat_patches[i].offset_address;
 		out->size = anticheat_patches[i].size;

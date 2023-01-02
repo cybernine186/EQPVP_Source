@@ -4405,9 +4405,7 @@ namespace RoF2
 		OUT(offset_address)
 		OUT(size)		
 		OUT_str(value);
-		
-		LogAntiCheatDetail("OP_PatchA: Packet Sent Address [{}],size [{}],value [{}]", emu->offset_address, emu->size, emu->value);
-
+	
 		FINISH_ENCODE();
 	}
 

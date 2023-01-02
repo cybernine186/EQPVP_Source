@@ -21,6 +21,7 @@
 #include "../common/eq_packet_structs.h"
 #include "../common/inventory_profile.h"
 #include "../common/rulesys.h"
+#include "../common/anticheat.h"
 #include <iostream>
 #include <cstdlib>
 #include <vector>
@@ -37,7 +38,7 @@ extern uint64 AntiCheat_CRC2;
 extern uint64 AntiCheat_CRC3;
 extern uint64 AntiCheat_Checksum;
 extern uint32 AntiCheat_FileChecksum;
-extern std::vector<PatchA_Struct> anticheat_patches;
+extern std::vector<AntiCheatPatches> anticheat_patches;
 
 
 uint32 WorldDatabase::GetMaxLevelOnAccount(uint32 accountID)
@@ -979,19 +980,20 @@ void WorldDatabase::LoadAntiCheatPatches()
 
 	for (auto row = results.begin(); row != results.end(); ++row)
 	{
-		PatchA_Struct ins;
+		AntiCheatPatches ins;
 		value = row[2];
 		value.erase(std::remove(value.begin(), value.end(), '\\'), value.end());
 		value.erase(std::remove(value.begin(), value.end(), 'x'), value.end());
 
 		std::vector<unsigned char> valuebinary = string_to_binary(value);
 
+		strcpy(ins.name, row[0]);
 		ins.offset_address = atol(row[1]);
 		ins.size = valuebinary.size();
 		memcpy(ins.value, &valuebinary[0], valuebinary.size());
 		anticheat_patches.push_back(ins);
 
-		LogAntiCheatDetail("LoadAntiCheatPatches: name [{}], offset_address [{}], value [{}], size [{}]", row[0], atol(row[1]), valuebinary[0], valuebinary.size());
+		LogAntiCheatDetail("LoadAntiCheatPatches: name [{}], offset_address [{}], size [{}]", row[0], atol(row[1]), valuebinary.size());
 	}
 }
 
