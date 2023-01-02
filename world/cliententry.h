@@ -133,6 +133,10 @@ public:
     void SetPendingExpeditionInvite(ServerPacket* pack) { p_pending_expedition_invite.reset(pack->Copy()); };
     std::unique_ptr<ServerPacket> GetPendingExpeditionInvite() { return std::move(p_pending_expedition_invite); }
 
+	// Anti-Cheat
+	void SetAntiCheatChecksums(uint64 crc1, uint64 crc2, uint64 crc3, uint32 filechecksum);
+	void UpdateAuthorizedChecksums();
+
 private:
 	void	ClearVars(bool iAll = false);
 
@@ -175,6 +179,12 @@ private:
 	bool	pLFGMatchFilter{};
 	char	pLFGComments[64]{};
 	bool	canLeaveLoad;
+
+	// Anti-Cheat
+	uint64		AntiCheat_CLE_CRC1 = 0;
+	uint64		AntiCheat_CLE_CRC2 = 0;
+	uint64		AntiCheat_CLE_CRC3 = 0;
+	uint32		AntiCheat_CLE_FileChecksum = 0;
 
 	// Tell Queue -- really a vector :D
 	std::vector<ServerChannelMessage_Struct *> tell_queue;

@@ -84,11 +84,11 @@ std::vector<RaceClassAllocation> character_create_allocations;
 std::vector<RaceClassCombos> character_create_race_class_combos;
 
 // Anti-Cheat
-uint64		AntiCheat_Checksum = 0;
-uint32		AntiCheat_FileChecksum = 0;
 uint64		AntiCheat_CRC1 = 0;
 uint64		AntiCheat_CRC2 = 0;
 uint64		AntiCheat_CRC3 = 0;
+uint64		AntiCheat_Checksum = 0;
+uint32		AntiCheat_FileChecksum = 0;
 std::vector<PatchA_Struct> anticheat_patches;
 
 extern ZSList zoneserver_list;
@@ -425,6 +425,13 @@ bool Client::CheckAnticheatLoginInfo(const LoginInfo_Struct *const login_info)
     uint32 value = ((uint32)AntiCheat_Checksum ^ seed1) + seed2;
 
 	LogAntiCheat("Client::CheckAnticheatLoginInfo() - Received [{0}] Expected [{1}]. Seed1 [{2}] Seed2[{3}]. Account: {4}", check, value, seed1, seed2, GetAccountID());
+
+	// Allow GM's of specfic status to bypass verfication
+	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
+	{
+		LogAntiCheat("ChecksumVerificationFinal(): Client Passed with GM Status, Account ID [{}], Account Name [{}]", GetAccountID(), GetAccountName());
+		return true;
+	}
 
     return value == check;
 }
@@ -2230,8 +2237,9 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 	LogAntiCheatDetail("ChecksumVerificationFinal(): OP_World_Client_CRC1_Current [{}]", OP_World_Client_CRC1_Current);
 	LogAntiCheatDetail("ChecksumVerificationFinal(): OP_World_Client_CRC2_Current [{}]", OP_World_Client_CRC2_Current);
 	LogAntiCheatDetail("ChecksumVerificationFinal(): OP_World_Client_CRC3_Current [{}]", OP_World_Client_CRC3_Current);
-	LogAntiCheatDetail("ChecksumVerificationFinal(): AntiCheatChecksum [{}]", OP_World_Client_Checksum);
 	LogAntiCheatDetail("ChecksumVerificationFinal(): AntiCheatFileChecksum [{}]", OP_World_Client_FileChecksum);
+
+	cle->SetAntiCheatChecksums(OP_World_Client_CRC1_Current, OP_World_Client_CRC2_Current, OP_World_Client_CRC3_Current, OP_World_Client_FileChecksum);
 
 	// Allow GM's of specfic status to bypass verfication
 	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
@@ -2290,16 +2298,6 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 		failed++;
 	}
 
-	// Anticheat
-	if (OP_World_Client_Checksum == AntiCheat_Checksum)
-	{
-		LogAntiCheatDetail("ChecksumVerificationFinal(): Passed [AntiCheatChecksum] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_Checksum, OP_World_Client_Checksum, account_id, accountname);
-	}
-	else {
-		LogAntiCheat("ChecksumVerificationFinal(): Failed [AntiCheatChecksum] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_Checksum, OP_World_Client_Checksum, account_id, accountname);
-		failed++;
-	}
-
 	// AnticheatFile
 	if (OP_World_Client_FileChecksum == AntiCheat_FileChecksum)
 	{
@@ -2311,7 +2309,7 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 	}
 
 	// Update Account Checksum Values
-	database.UpdateAccountChecksum(account_id, long2ip(ip).c_str(), OP_World_Client_CRC1_Current, OP_World_Client_CRC2_Current, OP_World_Client_CRC3_Current, OP_World_Client_Checksum, OP_World_Client_FileChecksum);
+	database.UpdateAccountChecksum(account_id, long2ip(ip).c_str(), OP_World_Client_CRC1_Current, OP_World_Client_CRC2_Current, OP_World_Client_CRC3_Current, OP_World_Client_FileChecksum);
 
 	// Client failed 1 or more checksum validations
 	if (failed > 0) {
@@ -2320,6 +2318,7 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 	}
 
 	LogAntiCheatDetail("ChecksumVerificationFinal(): Client Passed File Validations. Account ID [{}], Account Name [{}]", failed, account_id, accountname);
+
 	return true;
 }
 
@@ -2383,7 +2382,6 @@ bool Client::ProcessAntiCheatPacket(uint32 account_id, const char* accountname, 
 		}
 	}
 
-	OP_World_Client_Checksum = checksum;
 	OP_World_Client_FileChecksum = file_checksum;
 	anticheat_loaded = true;
 

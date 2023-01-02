@@ -96,7 +96,6 @@ private:
 	bool	enter_world_triggered;
 
 	// Anti-Cheat
-	uint64		OP_World_Client_Checksum = 0;					// AntiCheat Checksum
 	uint32		OP_World_Client_FileChecksum = 0;				// AntiCheat File Checksum
 	bool		anticheat_loaded = false;
     bool        AntiCheatLoginInfoCheckPassed = false;

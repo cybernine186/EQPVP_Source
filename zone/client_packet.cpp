@@ -4593,7 +4593,7 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 
 	if (ppu->padding0041 == 1)
 	{
-		LogAntiCheatDetail("Anticheat_Reporting: Anti-Cheat reporting in OK for [{}]", GetCleanName());
+		//LogAntiCheatDetail("Anticheat_Reporting: Anti-Cheat reporting in OK for [{}]", GetCleanName());
 		anticheat_report_timer.Start();
 	} 
 	else if (anticheat_report_timer.Enabled()) {
