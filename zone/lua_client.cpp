@@ -1841,6 +1841,11 @@ uint16 Lua_Client::GetBoatNPCTypeID() {
 	return self->GetBoatNPCTypeID();
 }
 
+void Lua_Client::ResetCastbarCooldownBySpellID(uint32 spell_id) {
+	Lua_Safe_Call_Void();
+	self->ResetCastbarCooldownBySpellID(spell_id);
+}
+
 luabind::scope lua_register_client() {
 	return luabind::class_<Lua_Client, Lua_Mob>("Client")
 		.def(luabind::constructor<>())
@@ -2168,6 +2173,7 @@ luabind::scope lua_register_client() {
 		.def("IsControllingBoat", (bool(Lua_Client::*)(void))& Lua_Client::IsControllingBoat)
 		.def("GetBoatID", (uint16(Lua_Client::*)(void))& Lua_Client::GetBoatID)
 		.def("GetBoatNPCTypeID", (uint16(Lua_Client::*)(void))& Lua_Client::GetBoatNPCTypeID);
+		.def("ResetCastbarCooldownBySpellID", (void(Lua_Client::*)(uint32))&Lua_Client::ResetCastbarCooldownBySpellID)
 }
 
 luabind::scope lua_register_inventory_where() {

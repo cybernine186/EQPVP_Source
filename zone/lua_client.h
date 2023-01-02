@@ -339,8 +339,8 @@ public:
 	void RemoveItem(uint32 item_id, uint32 quantity);
 	bool IsControllingBoat();
 	uint16 GetBoatID();
-	uint16 GetBoatNPCTypeID();
-	
+	uint16 GetBoatNPCTypeID();	
+	void ResetCastbarCooldownBySpellID(uint32 spell_id);
 
     Lua_Expedition  CreateExpedition(luabind::object dz_info, luabind::object expedition_info);
     Lua_Expedition  CreateExpedition(std::string zone_name, uint32 version, uint32 duration, std::string expedition_name, uint32 min_players, uint32 max_players);
