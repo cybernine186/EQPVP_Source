@@ -1837,6 +1837,11 @@ void lua_world_wide_marquee(uint32 type, uint32 priority, uint32 fade_in, uint32
 	quest_manager.WorldWideMarquee(type, priority, fade_in, fade_out, duration, message, min_status, max_status);
 }
 
+
+void lua_discord_send(std::string webhook_name, std::string message) {
+	zone->SendDiscordMessage(webhook_name, message);
+}
+
 #define LuaCreateNPCParse(name, c_type, default_value) do { \
 	cur = table[#name]; \
 	if(luabind::type(cur) != LUA_TNIL) { \
@@ -2259,6 +2264,7 @@ luabind::scope lua_register_general() {
         luabind::def("get_expedition", (Lua_Expedition(*)())&lua_get_expedition),
         luabind::def("get_expedition_by_char_id", (Lua_Expedition(*)(uint32 char_id))&lua_get_expedition_by_char_id),
         luabind::def("get_expedition_by_instance_id", (Lua_Expedition(*)(uint32 instance_id))&lua_get_expedition_by_instance_id),
+		luabind::def("discord_send", &lua_discord_send),
 		luabind::def("cross_zone_message_player_by_char_id", &lua_cross_zone_message_player_by_char_id),
 		luabind::def("cross_zone_message_player_by_group_id", &lua_cross_zone_message_player_by_group_id),
 		luabind::def("cross_zone_message_player_by_raid_id", &lua_cross_zone_message_player_by_raid_id),
