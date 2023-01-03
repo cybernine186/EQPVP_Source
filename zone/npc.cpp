@@ -3508,7 +3508,7 @@ std::vector<int> NPC::GetLootList() {
 	return npc_items;
 }
 
-bool NPC::HasQuestLootItem(int16 itemid)
+bool NPC::HasQuestLootItem(int32 itemid)
 {
 	ItemList::iterator cur, end;
 	cur = itemlist.begin();
@@ -3524,7 +3524,7 @@ bool NPC::HasQuestLootItem(int16 itemid)
 	return false;
 }
 
-bool NPC::HasPetLootItem(int16 itemid)
+bool NPC::HasPetLootItem(int32 itemid)
 {
 	ItemList::iterator cur, end;
 	cur = itemlist.begin();
@@ -3540,95 +3540,95 @@ bool NPC::HasPetLootItem(int16 itemid)
 	return false;
 }
 
-bool NPC::HasRequiredQuestLoot(int16 itemid1, int16 itemid2, int16 itemid3, int16 itemid4)
+bool NPC::HasRequiredQuestLoot(int32 itemid1, int32 itemid2, int32 itemid3, int32 itemid4)
 {
 	if (itemid2 == 0 && itemid3 == 0 && itemid4 == 0)
-		return true;
+        return true;
 
-	uint8 item2count = 0, item3count = 0, item4count = 0, item1npc = 0, item2npc = 0, item3npc = 0, item4npc = 0;
-	uint8 item1count = 1;
-	if (itemid2 > 0)
-		item2count = 1;
-	if (itemid3 > 0)
-		item3count = 1;
-	if (itemid4 > 0)
-		item4count = 1;
+    uint8 item2count = 0, item3count = 0, item4count = 0, item1npc = 0, item2npc = 0, item3npc = 0, item4npc = 0;
+    uint8 item1count = 1;
+    if (itemid2 > 0)
+        item2count = 1;
+    if (itemid3 > 0)
+        item3count = 1;
+    if (itemid4 > 0)
+        item4count = 1;
 
-	if (itemid1 == itemid2 && itemid2 > 0)
-	{
-		item2count = item1count;
-		++item1count;
-		++item2count;
-	}
-	if (itemid1 == itemid3 && itemid3 > 0)
-	{
-		item3count = item1count;
-		++item1count;
-		++item3count;
-	}
-	if (itemid1 == itemid4 && itemid4 > 0)
-	{
-		item4count = item1count;
-		++item1count;
-		++item4count;
-	}
+    if (itemid1 == itemid2 && itemid2 > 0)
+    {
+        item2count = item1count;
+        ++item1count;
+        ++item2count;
+    }
+    if (itemid1 == itemid3 && itemid3 > 0)
+    {
+        item3count = item1count;
+        ++item1count;
+        ++item3count;
+    }
+    if (itemid1 == itemid4 && itemid4 > 0)
+    {
+        item4count = item1count;
+        ++item1count;
+        ++item4count;
+    }
 
-	if (itemid2 == itemid3 && itemid2 > 0 && itemid3 > 0)
-	{
-		item3count = item2count;
-		++item2count;
-		++item3count;
-	}
-	if (itemid2 == itemid4 && itemid2 > 0 && itemid4 > 0)
-	{
-		item4count = item2count;
-		++item2count;
-		++item4count;
-	}
+    if (itemid2 == itemid3 && itemid2 > 0 && itemid3 > 0)
+    {
+        item3count = item2count;
+        ++item2count;
+        ++item3count;
+    }
+    if (itemid2 == itemid4 && itemid2 > 0 && itemid4 > 0)
+    {
+        item4count = item2count;
+        ++item2count;
+        ++item4count;
+    }
 
-	if (itemid3 == itemid4 && itemid3 > 0 && itemid4 > 0)
-	{
-		item4count = item3count;
-		++item3count;
-		++item4count;
-	}
+    if (itemid3 == itemid4 && itemid3 > 0 && itemid4 > 0)
+    {
+        item4count = item3count;
+        ++item3count;
+        ++item4count;
+    }
 
-	ItemList::iterator cur, end;
-	cur = itemlist.begin();
-	end = itemlist.end();
-	for (; cur != end; ++cur) {
-		ServerLootItem_Struct* sitem = *cur;
-		if (sitem && sitem->quest == 1)
-		{
-			if (sitem->item_id == itemid1)
-				++item1npc;
+    ItemList::iterator cur, end;
+    cur = itemlist.begin();
+    end = itemlist.end();
+    for (; cur != end; ++cur) {
+        ServerLootItem_Struct* sitem = *cur;
+        if (sitem && sitem->quest == 1)
+        {
+            if (sitem->item_id == itemid1 || sitem->item_id == itemid1 + 400000 || sitem->item_id == itemid1 + 500000)
+                ++item1npc;
 
-			if (sitem->item_id == itemid2 && itemid2 > 0)
-				++item2npc;
+            if (itemid2 > 0 && (sitem->item_id == itemid2 || sitem->item_id == itemid2 + 400000 || sitem->item_id == itemid2 + 500000))
+                ++item2npc;
 
-			if (sitem->item_id == itemid3 && itemid3 > 0)
-				++item3npc;
+            if (itemid3 > 0 && (sitem->item_id == itemid3 || sitem->item_id == itemid3 + 400000 || sitem->item_id == itemid3 + 500000))
+                ++item3npc;
 
-			if (sitem->item_id == itemid4 && itemid4 > 0)
-				++item4npc;
-		}
-	}
+            if (itemid4 > 0 && (sitem->item_id == itemid4 || sitem->item_id == itemid4 + 400000 || sitem->item_id == itemid4 + 500000))
+                ++item4npc;
+        }
+    }
 
-	if (item1npc < item1count)
-	{
-		return false;
-	}
+    if (item1npc < item1count)
+    {
+        return false;
+    }
 
-	if (itemid2 > 0 && item2npc < item2count)
-		return false;
+    if (itemid2 > 0 && item2npc < item2count)
+        return false;
 
-	if (itemid3 > 0 && item3npc < item3count)
-		return false;
+    if (itemid3 > 0 && item3npc < item3count)
+        return false;
 
-	if (itemid4 > 0 && item4npc < item4count)
-		return false;
+    if (itemid4 > 0 && item4npc < item4count)
+        return false;
 
-	return true;
+    return true;
 }
 
 bool NPC::HasQuestLoot()
@@ -3678,7 +3678,7 @@ void NPC::CleanQuestLootItems()
 	}
 }
 
-uint8 NPC::CountQuestItem(uint16 itemid)
+uint8 NPC::CountQuestItem(uint32 itemid)
 {
 	ItemList::iterator cur, end;
 	cur = itemlist.begin();
@@ -3714,7 +3714,7 @@ uint8 NPC::CountQuestItems()
 	return count;
 }
 
-bool NPC::RemoveQuestLootItems(int16 itemid)
+bool NPC::RemoveQuestLootItems(int32 itemid)
 {
 	ItemList::iterator cur, end;
 	cur = itemlist.begin();
@@ -3733,7 +3733,7 @@ bool NPC::RemoveQuestLootItems(int16 itemid)
 	return false;
 }
 
-bool NPC::RemovePetLootItems(int16 itemid)
+bool NPC::RemovePetLootItems(int32 itemid)
 {
 	ItemList::iterator cur, end;
 	cur = itemlist.begin();
@@ -3752,14 +3752,14 @@ bool NPC::RemovePetLootItems(int16 itemid)
 	return false;
 }
 
-bool NPC::AddQuestLoot(int16 itemid, int8 charges)
+bool NPC::AddQuestLoot(int32 itemid, int8 charges)
 {
 	const EQ::ItemData* item = database.GetItem(itemid);
 	if (item)
 	{
 		AddLootDrop(
 			item,
-			&itemlist,
+			&itemlist, 
 			NPC::NewLootDropEntry(),
 			false,
 			true
@@ -3777,7 +3777,7 @@ bool NPC::AddQuestLoot(int16 itemid, int8 charges)
 	return true;
 }
 
-bool NPC::AddPetLoot(int16 itemid, int8 charges, bool fromquest)
+bool NPC::AddPetLoot(int32 itemid, int8 charges, bool fromquest)
 {
 	const EQ::ItemData* item = database.GetItem(itemid);
 
@@ -3812,36 +3812,44 @@ bool NPC::AddPetLoot(int16 itemid, int8 charges, bool fromquest)
 	return false;
 }
 
-void NPC::DeleteQuestLoot(int16 itemid1, int16 itemid2, int16 itemid3, int16 itemid4)
+void NPC::DeleteQuestLoot(int32 itemid1, int32 itemid2, int32 itemid3, int32 itemid4)
 {
 	LogTrading("DeleteQuestLoot(): item1 [{}], item2 [{}], item3 [{}], item4 [{}]", itemid1, itemid2, itemid3, itemid4);
 
-	int16 items = itemlist.size();
-	for (int i = 0; i < items; ++i)
-	{
-		if (itemid1 == 0)
-		{
-			if (!RemoveQuestLootItems(itemid1))
-				break;
-		}
-		else
-		{
-			if (itemid1 != 0)
-			{
-				RemoveQuestLootItems(itemid1);
-			}
-			if (itemid2 != 0)
-			{
-				RemoveQuestLootItems(itemid2);
-			}
-			if (itemid3 != 0)
-			{
-				RemoveQuestLootItems(itemid3);
-			}
-			if (itemid4 != 0)
-			{
-				RemoveQuestLootItems(itemid4);
-			}
-		}
-	}
+    int16 items = itemlist.size();
+    for (int i = 0; i < items; ++i)
+    {
+        if (itemid1 == 0)
+        {
+            if (!RemoveQuestLootItems(itemid1) && !RemoveQuestLootItems(itemid1 + 400000) && !RemoveQuestLootItems(itemid1 + 500000))
+                break;
+        }
+        else
+        {
+            if (itemid1 != 0)
+            {
+                RemoveQuestLootItems(itemid1);
+                RemoveQuestLootItems(itemid1 + 400000);
+                RemoveQuestLootItems(itemid1 + 500000);
+            }
+            if (itemid2 != 0)
+            {
+                RemoveQuestLootItems(itemid2);
+                RemoveQuestLootItems(itemid2 + 400000);
+                RemoveQuestLootItems(itemid2 + 500000);
+            }
+            if (itemid3 != 0)
+            {
+                RemoveQuestLootItems(itemid3);
+                RemoveQuestLootItems(itemid3 + 400000);
+                RemoveQuestLootItems(itemid3 + 500000);
+            }
+            if (itemid4 != 0)
+            {
+                RemoveQuestLootItems(itemid4);
+                RemoveQuestLootItems(itemid4 + 400000);
+                RemoveQuestLootItems(itemid4 + 500000);
+            }
+        }
+    }
 }
