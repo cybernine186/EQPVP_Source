@@ -28,7 +28,7 @@ Copyright (C) 2001-2008 EQEMu Development Team (http://eqemulator.net)
 
 #include "../common/misc_functions.h"
 #include "../common/rulesys.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/say_link.h"
 
 #include "client.h"
@@ -246,7 +246,7 @@ bool TaskManager::LoadTasks(int singleTask)
 		Tasks[taskID]->Activity[Tasks[taskID]->ActivityCount].GoalCount = atoi(row[11]);
 		Tasks[taskID]->Activity[Tasks[taskID]->ActivityCount].DeliverToNPC = atoi(row[12]);
 		Tasks[taskID]->Activity[Tasks[taskID]->ActivityCount].zones = row[13];
-		auto zones = SplitString(Tasks[taskID]->Activity[Tasks[taskID]->ActivityCount].zones, ';');
+		auto zones = Strings::Split(Tasks[taskID]->Activity[Tasks[taskID]->ActivityCount].zones, ';');
 		for (auto && e : zones)
 			Tasks[taskID]->Activity[Tasks[taskID]->ActivityCount].ZoneIDs.push_back(std::stoi(e));
 		Tasks[taskID]->Activity[Tasks[taskID]->ActivityCount].Optional = atoi(row[14]);

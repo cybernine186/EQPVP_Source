@@ -20,7 +20,7 @@
 #include "database.h"
 
 //#include "misc_functions.h"
-#include "string_util.h"
+#include "strings.h"
 #include <cstdlib>
 #include <cstring>
 
@@ -239,9 +239,9 @@ bool BaseGuildManager::_StoreGuildDB(uint32 guild_id) {
 	auto name_esc = new char[info->name.length() * 2 + 1];
 	auto motd_esc = new char[info->motd.length() * 2 + 1];
 	auto motd_set_esc = new char[info->motd_setter.length() * 2 + 1];
-	m_db->DoEscapeString(name_esc, info->name.c_str(), info->name.length());
-	m_db->DoEscapeString(motd_esc, info->motd.c_str(), info->motd.length());
-	m_db->DoEscapeString(motd_set_esc, info->motd_setter.c_str(), info->motd_setter.length());
+	m_db->DoStrings::Escape(name_esc, info->name.c_str(), info->name.length());
+	m_db->DoStrings::Escape(motd_esc, info->motd.c_str(), info->motd.length());
+	m_db->DoStrings::Escape(motd_set_esc, info->motd_setter.c_str(), info->motd_setter.length());
 
 	//insert the new `guilds` entry
 	query = StringFormat("INSERT INTO guilds (id,name,leader,minstatus,motd,motd_setter) VALUES(%lu,'%s',%lu,%d,'%s', '%s')",
@@ -265,7 +265,7 @@ bool BaseGuildManager::_StoreGuildDB(uint32 guild_id) {
 		const RankInfo &rankInfo = info->ranks[rank];
 
 		auto title_esc = new char[rankInfo.name.length() * 2 + 1];
-		m_db->DoEscapeString(title_esc, rankInfo.name.c_str(), rankInfo.name.length());
+		m_db->DoStrings::Escape(title_esc, rankInfo.name.c_str(), rankInfo.name.length());
 
         query = StringFormat("INSERT INTO guild_ranks "
         "(guild_id,rank,title,can_hear,can_speak,can_invite,can_remove,can_promote,can_demote,can_motd,can_warpeace)"
@@ -565,7 +565,7 @@ bool BaseGuildManager::DBRenameGuild(uint32 guild_id, const char* name) {
 	//escape our strings.
 	uint32 len = strlen(name);
 	auto esc = new char[len * 2 + 1];
-	m_db->DoEscapeString(esc, name, len);
+	m_db->DoStrings::Escape(esc, name, len);
 
 	//insert the new `guilds` entry
 	std::string query = StringFormat("UPDATE guilds SET name='%s' WHERE id=%d", esc, guild_id);
@@ -638,8 +638,8 @@ bool BaseGuildManager::DBSetGuildMOTD(uint32 guild_id, const char* motd, const c
 	uint32 len2 = strlen(setter);
 	auto esc = new char[len * 2 + 1];
 	auto esc_set = new char[len2 * 2 + 1];
-	m_db->DoEscapeString(esc, motd, len);
-	m_db->DoEscapeString(esc_set, setter, len2);
+	m_db->DoStrings::Escape(esc, motd, len);
+	m_db->DoStrings::Escape(esc_set, setter, len2);
 
 	//insert the new `guilds` entry
 	std::string query = StringFormat("UPDATE guilds SET motd='%s',motd_setter='%s' WHERE id=%d", esc, esc_set, guild_id);
@@ -676,7 +676,7 @@ bool BaseGuildManager::DBSetGuildURL(uint32 GuildID, const char* URL)
 	//escape our strings.
 	uint32 len = strlen(URL);
 	auto esc = new char[len * 2 + 1];
-	m_db->DoEscapeString(esc, URL, len);
+	m_db->DoStrings::Escape(esc, URL, len);
 
     std::string query = StringFormat("UPDATE guilds SET url='%s' WHERE id=%d", esc, GuildID);
 	auto results = m_db->QueryDatabase(query);
@@ -710,7 +710,7 @@ bool BaseGuildManager::DBSetGuildChannel(uint32 GuildID, const char* Channel)
 	//escape our strings.
 	uint32 len = strlen(Channel);
 	auto esc = new char[len * 2 + 1];
-	m_db->DoEscapeString(esc, Channel, len);
+	m_db->DoStrings::Escape(esc, Channel, len);
 
     std::string query = StringFormat("UPDATE guilds SET channel='%s' WHERE id=%d", esc, GuildID);
     auto results = m_db->QueryDatabase(query);
@@ -833,7 +833,7 @@ bool BaseGuildManager::DBSetPublicNote(uint32 charid, const char* note) {
 	//escape our strings.
 	uint32 len = strlen(note);
 	auto esc = new char[len * 2 + 1];
-	m_db->DoEscapeString(esc, note, len);
+	m_db->DoStrings::Escape(esc, note, len);
 
 	//insert the new `guilds` entry
 	std::string query = StringFormat("UPDATE guild_members SET public_note='%s' WHERE char_id=%d", esc, charid);
@@ -938,7 +938,7 @@ bool BaseGuildManager::GetCharInfo(const char *char_name, CharGuildInfo &into) {
 	//escape our strings.
 	uint32 nl = strlen(char_name);
 	auto esc = new char[nl * 2 + 1];
-	m_db->DoEscapeString(esc, char_name, nl);
+	m_db->DoStrings::Escape(esc, char_name, nl);
 
 	//load up the rank info for each guild.
     std::string query = StringFormat(GuildMemberBaseQuery " WHERE c.name='%s' AND c.deleted_at IS NULL", esc);

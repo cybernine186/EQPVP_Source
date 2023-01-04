@@ -20,7 +20,7 @@
 #include "worlddb.h"
 #include "launcher_link.h"
 #include "launcher_list.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include <cstdlib>
 #include <cstring>
 
@@ -36,7 +36,7 @@ void EQLConfig::LoadSettings() {
 
 	LauncherZone tmp;
 	char namebuf[128];
-	database.DoEscapeString(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
+	database.DoStrings::Escape(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 
     std::string query = StringFormat("SELECT dynamics FROM launcher WHERE name = '%s'", namebuf);
@@ -68,7 +68,7 @@ void EQLConfig::LoadSettings() {
 EQLConfig *EQLConfig::CreateLauncher(const char *name, uint8 dynamic_count) {
 
 	char namebuf[128];
-	database.DoEscapeString(namebuf, name, strlen(name)&0x3F);	//limit len to 64
+	database.DoStrings::Escape(namebuf, name, strlen(name)&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 
     std::string query = StringFormat("INSERT INTO launcher (name, dynamics) VALUES('%s', %d)", namebuf, dynamic_count);
@@ -112,7 +112,7 @@ void EQLConfig::DeleteLauncher() {
 	launcher_list.Remove(m_name.c_str());
 
 	char namebuf[128];
-	database.DoEscapeString(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
+	database.DoStrings::Escape(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 
     std::string query = StringFormat("DELETE FROM launcher WHERE name = '%s'", namebuf);
@@ -161,10 +161,10 @@ bool EQLConfig::BootStaticZone(Const_char *short_name, uint16 port) {
 
 	//database update
 	char namebuf[128];
-	database.DoEscapeString(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
+	database.DoStrings::Escape(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 	char zonebuf[32];
-	database.DoEscapeString(zonebuf, short_name, strlen(short_name)&0xF);	//limit len to 16
+	database.DoStrings::Escape(zonebuf, short_name, strlen(short_name)&0xF);	//limit len to 16
 	zonebuf[31] = '\0';
 
     std::string query = StringFormat("INSERT INTO launcher_zones (launcher, zone, port) "
@@ -204,10 +204,10 @@ bool EQLConfig::ChangeStaticZone(Const_char *short_name, uint16 port) {
 	}
 
 	char namebuf[128];
-	database.DoEscapeString(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
+	database.DoStrings::Escape(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 	char zonebuf[32];
-	database.DoEscapeString(zonebuf, short_name, strlen(short_name)&0xF);	//limit len to 16
+	database.DoStrings::Escape(zonebuf, short_name, strlen(short_name)&0xF);	//limit len to 16
 	zonebuf[31] = '\0';
 
     std::string query = StringFormat("UPDATE launcher_zones SET port=%d WHERE "
@@ -240,10 +240,10 @@ bool EQLConfig::DeleteStaticZone(Const_char *short_name) {
 	}
 
 	char namebuf[128];
-	database.DoEscapeString(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
+	database.DoStrings::Escape(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 	char zonebuf[32];
-	database.DoEscapeString(zonebuf, short_name, strlen(short_name)&0xF);	//limit len to 16
+	database.DoStrings::Escape(zonebuf, short_name, strlen(short_name)&0xF);	//limit len to 16
 	zonebuf[31] = '\0';
 
     std::string query = StringFormat("DELETE FROM launcher_zones WHERE "
@@ -268,7 +268,7 @@ bool EQLConfig::DeleteStaticZone(Const_char *short_name) {
 bool EQLConfig::SetDynamicCount(int count) {
 
 	char namebuf[128];
-	database.DoEscapeString(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
+	database.DoStrings::Escape(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 
     std::string query = StringFormat("UPDATE launcher SET dynamics=%d WHERE name='%s'", count, namebuf);

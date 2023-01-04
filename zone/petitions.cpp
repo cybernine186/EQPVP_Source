@@ -33,7 +33,7 @@ Copyright (C) 2001-2002 EQEMu Development Team (http://eqemu.org)
 
 #include "../common/eq_packet_structs.h"
 #include "../common/servertalk.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 
 #include "entity.h"
 #include "petitions.h"
@@ -231,7 +231,7 @@ void ZoneDatabase::InsertPetitionToDB(Petition* wpet)
 	uint32 len = strlen(wpet->GetPetitionText());
 	auto petitiontext = new char[2 * len + 1];
 	memset(petitiontext, 0, 2*len+1);
-	DoEscapeString(petitiontext, wpet->GetPetitionText(), len);
+	DoStrings::Escape(petitiontext, wpet->GetPetitionText(), len);
 
 	std::string query = StringFormat("INSERT INTO petitions "
                                     "(petid, charname, accountname, lastgm, "

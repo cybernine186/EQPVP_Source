@@ -16,7 +16,7 @@
 	Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 */
 
-#include "../common/string_util.h"
+#include "../common/strings.h"
 
 #include "client.h"
 #include "entity.h"
@@ -301,7 +301,7 @@ void Raid::SetRaidLeader(const char *wasLead, const char *name)
 void Raid::SaveGroupLeaderAA(uint32 gid)
 {
 	auto queryBuffer = new char[sizeof(GroupLeadershipAA_Struct) * 2 + 1];
-	database.DoEscapeString(queryBuffer, (char*)&group_aa[gid], sizeof(GroupLeadershipAA_Struct));
+	database.DoStrings::Escape(queryBuffer, (char*)&group_aa[gid], sizeof(GroupLeadershipAA_Struct));
 
 	std::string query = "UPDATE raid_leaders SET leadershipaa = '";
 	query += queryBuffer;
@@ -315,7 +315,7 @@ void Raid::SaveGroupLeaderAA(uint32 gid)
 void Raid::SaveRaidLeaderAA()
 {
 	auto queryBuffer = new char[sizeof(RaidLeadershipAA_Struct) * 2 + 1];
-	database.DoEscapeString(queryBuffer, (char*)&raid_aa, sizeof(RaidLeadershipAA_Struct));
+	database.DoStrings::Escape(queryBuffer, (char*)&raid_aa, sizeof(RaidLeadershipAA_Struct));
 
 	std::string query = "UPDATE raid_leaders SET leadershipaa = '";
 	query += queryBuffer;
@@ -1485,7 +1485,7 @@ void Raid::GetRaidDetails()
 void Raid::SaveRaidMOTD()
 {
 	std::string query = StringFormat("UPDATE raid_details SET motd = '%s' WHERE raidid = %lu",
-			EscapeString(motd).c_str(), (unsigned long)GetID());
+			Strings::Escape(motd).c_str(), (unsigned long)GetID());
 
 	auto results = database.QueryDatabase(query);
 }

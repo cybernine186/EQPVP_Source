@@ -47,7 +47,7 @@
 
 #include "database.h"
 #include "../common/eq_packet_structs.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/servertalk.h"
 
 Database::Database()
@@ -112,9 +112,9 @@ void Database::AddSpeech(
 	auto escapedFrom    = new char[strlen(from) * 2 + 1];
 	auto escapedTo      = new char[strlen(to) * 2 + 1];
 	auto escapedMessage = new char[strlen(message) * 2 + 1];
-	DoEscapeString(escapedFrom, from, strlen(from));
-	DoEscapeString(escapedTo, to, strlen(to));
-	DoEscapeString(escapedMessage, message, strlen(message));
+	DoStrings::Escape(escapedFrom, from, strlen(from));
+	DoStrings::Escape(escapedTo, to, strlen(to));
+	DoStrings::Escape(escapedMessage, message, strlen(message));
 
 	std::string query = StringFormat(
 		"INSERT INTO `qs_player_speech` "

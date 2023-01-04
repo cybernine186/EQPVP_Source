@@ -1712,7 +1712,7 @@ private:
 
 		inline bool is_space_or_tab(char c) { return c == ' ' || c == '\t'; }
 
-		inline std::pair<size_t, size_t> trim(const char *b, const char *e, size_t left,
+		inline std::pair<size_t, size_t> Strings::Trim(const char *b, const char *e, size_t left,
 											  size_t right) {
 			while (b + left < e && is_space_or_tab(b[left])) {
 				left++;
@@ -1724,7 +1724,7 @@ private:
 		}
 
 		inline std::string trim_copy(const std::string &s) {
-			auto r = trim(s.data(), s.data() + s.size(), 0, s.size());
+			auto r = Strings::Trim(s.data(), s.data() + s.size(), 0, s.size());
 			return s.substr(r.first, r.second - r.first);
 		}
 
@@ -1734,7 +1734,7 @@ private:
 
 			while (e ? (b + i < e) : (b[i] != '\0')) {
 				if (b[i] == d) {
-					auto r = trim(b, e, beg, i);
+					auto r = Strings::Trim(b, e, beg, i);
 					if (r.first < r.second) { fn(&b[r.first], &b[r.second]); }
 					beg = i + 1;
 				}
@@ -1742,7 +1742,7 @@ private:
 			}
 
 			if (i) {
-				auto r = trim(b, e, beg, i);
+				auto r = Strings::Trim(b, e, beg, i);
 				if (r.first < r.second) { fn(&b[r.first], &b[r.second]); }
 			}
 		}

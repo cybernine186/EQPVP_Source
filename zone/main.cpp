@@ -36,7 +36,7 @@
 #include "../common/rulesys.h"
 #include "../common/profanity_manager.h"
 #include "../common/misc_functions.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/platform.h"
 #include "../common/crash.h"
 #include "../common/ipc_mutex.h"
@@ -171,7 +171,7 @@ int main(int argc, char** argv) {
 	if (argc == 4) {
 		instance_id = atoi(argv[3]);
 		worldserver.SetLauncherName(argv[2]);
-		auto zone_port = SplitString(argv[1], ':');
+		auto zone_port = Strings::Split(argv[1], ':');
 
 		if (!zone_port.empty()) {
 			z_name = zone_port[0];
@@ -192,7 +192,7 @@ int main(int argc, char** argv) {
 	}
 	else if (argc == 3) {
 		worldserver.SetLauncherName(argv[2]);
-		auto zone_port = SplitString(argv[1], ':');
+		auto zone_port = Strings::Split(argv[1], ':');
 
 		if (!zone_port.empty()) {
 			z_name = zone_port[0];
@@ -213,7 +213,7 @@ int main(int argc, char** argv) {
 	}
 	else if (argc == 2) {
 		worldserver.SetLauncherName("NONE");
-		auto zone_port = SplitString(argv[1], ':');
+		auto zone_port = Strings::Split(argv[1], ':');
 
 		if (!zone_port.empty()) {
 			z_name = zone_port[0];

@@ -17,7 +17,7 @@
 */
 
 #include "../common/eq_packet_structs.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/misc_functions.h"
 
 #include "client.h"
@@ -252,7 +252,7 @@ void TitleManager::CreateNewPlayerTitle(Client *client, const char *title)
 
 	client->SetAATitle(title);
 
-	database.DoEscapeString(escTitle, title, strlen(title));
+	database.DoStrings::Escape(escTitle, title, strlen(title));
     auto query = StringFormat("SELECT `id` FROM titles "
                             "WHERE `prefix` = '%s' AND char_id = %i",
                             escTitle, client->CharacterID());
@@ -283,7 +283,7 @@ void TitleManager::CreateNewPlayerSuffix(Client *client, const char *suffix)
     client->SetTitleSuffix(suffix);
 
     auto escSuffix = new char[strlen(suffix) * 2 + 1];
-    database.DoEscapeString(escSuffix, suffix, strlen(suffix));
+    database.DoStrings::Escape(escSuffix, suffix, strlen(suffix));
 
     std::string query = StringFormat("SELECT `id` FROM titles "
                                     "WHERE `suffix` = '%s' AND char_id = %i",

@@ -42,7 +42,7 @@
 #include "../common/rulesys.h"
 #include "../common/skills.h"
 #include "../common/spdat.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/anticheat.h"
 #include "event_codes.h"
 #include "expedition.h"
@@ -309,7 +309,7 @@ bool Client::Process() {
 		if (anticheat_report_timer.Check())
 		{
 			std::string info = StringFormat("Anti-Cheat System Failed to report in for [%s].", GetCleanName());
-			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
+			database.SetMQDetectionFlag(AccountName(), GetName(), Strings::Escape(info).c_str(), zone->GetShortName());
 
 			anticheat_report_timer.Disable();
 		}

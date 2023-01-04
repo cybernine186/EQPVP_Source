@@ -21,7 +21,7 @@
 #include "../common/global_define.h"
 #include "../common/seperator.h"
 #include "../common/misc_functions.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/features.h"
 #include "masterentity.h"
 #include "embparser.h"
@@ -886,7 +886,7 @@ int PerlembParser::SendCommands(
 				"Script Error | Package [{}] Event [{}] Error [{}]",
 				pkgprefix,
 				event,
-				trim(e)
+				Strings::Trim(e)
 			)
 		);
 	}

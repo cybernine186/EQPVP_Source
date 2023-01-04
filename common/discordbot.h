@@ -5,7 +5,7 @@
 #include "http/httplib.h"
 #include "json/json.h"
 #include "types.h"
-//#include "../../common/string_util.h"
+//#include "../../common/strings.h"
 #include "../common/eqemu_logsys.h"
 #include "discordbot_config.h"
 

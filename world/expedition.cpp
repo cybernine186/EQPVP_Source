@@ -25,7 +25,7 @@
 #include "zoneserver.h"
 #include "worlddb.h"
 #include "../common/servertalk.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 
 extern ClientList client_list;
 extern ZSList zoneserver_list;

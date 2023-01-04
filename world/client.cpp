@@ -31,7 +31,7 @@
 #include "../common/languages.h"
 #include "../common/skills.h"
 #include "../common/extprofile.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/emu_versions.h"
 #include "../common/random.h"
 #include "../common/shareddb.h"
@@ -2402,7 +2402,7 @@ void Client::ChecksumDump(uint32 accountid, const char* accountname, const EQApp
 	std::string dump = DumpPacketToString(app).c_str();
 
 	std::string query = StringFormat("INSERT INTO `anticheat_checksum_dump`(`acct_id`, `acct_name`, `opcode`, `checksum`, `dump`) VALUES ('%i', '%s', '%s', '%lld', '%s')",
-		accountid, accountname, OpcodeNames[opcode], checksum, EscapeString(dump).c_str());
+		accountid, accountname, OpcodeNames[opcode], checksum, Strings::Escape(dump).c_str());
 
 	database.QueryDatabase(query);
 }

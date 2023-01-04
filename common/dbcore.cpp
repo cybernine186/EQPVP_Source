@@ -203,7 +203,7 @@ void DBcore::TransactionRollback()
 	QueryDatabase("ROLLBACK");
 }
 
-uint32 DBcore::DoEscapeString(char *tobuf, const char *frombuf, uint32 fromlen)
+uint32 DBcore::DoStrings::Escape(char *tobuf, const char *frombuf, uint32 fromlen)
 {
 //	No good reason to lock the DB, we only need it in the first place to check char encoding.
 //	LockMutex lock(&MDatabase);

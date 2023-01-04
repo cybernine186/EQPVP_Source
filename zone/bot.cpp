@@ -23,7 +23,7 @@
 #include "doors.h"
 #include "quest_parser_collection.h"
 #include "lua_parser.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/say_link.h"
 
 extern volatile bool is_zone_loaded;
@@ -10058,7 +10058,7 @@ std::string Bot::CreateSayLink(Client* c, const char* message, const char* name)
 	int saylink_size = strlen(message);
 	char* escaped_string = new char[saylink_size * 2];
 
-	database.DoEscapeString(escaped_string, message, saylink_size);
+	database.DoStrings::Escape(escaped_string, message, saylink_size);
 
 	uint32 saylink_id = database.LoadSaylinkID(escaped_string);
 	safe_delete_array(escaped_string);

@@ -18,7 +18,7 @@
 
 #include "rulesys.h"
 #include "database.h"
-#include "string_util.h"
+#include "strings.h"
 #include <cstdlib>
 #include <cstring>
 #include <fmt/format.h>
@@ -367,7 +367,7 @@ void RuleManager::_SaveRule(Database *database, RuleType type, uint16 index) {
 			m_activeRuleset,
 			_GetRuleName(type, index),
 			value_string,
-			EscapeString(_GetRuleNotes(type, index)).c_str()
+			Strings::Escape(_GetRuleNotes(type, index)).c_str()
 	);
 
 	database->QueryDatabase(query);
@@ -441,7 +441,7 @@ bool RuleManager::UpdateInjectedRules(Database *db, const char *ruleset_name, bo
 					ruleset_id,								// `ruleset_id`
 					rd_iter.first,							// `rule_name`
 					rd_iter.second.first,					// `rule_value`	
-					EscapeString(*rd_iter.second.second)	// `notes`
+					Strings::Escape(*rd_iter.second.second)	// `notes`
 				)
 			);
 
@@ -462,7 +462,7 @@ bool RuleManager::UpdateInjectedRules(Database *db, const char *ruleset_name, bo
 		std::string query(
 			fmt::format(
 				"REPLACE INTO `rule_values`(`ruleset_id`, `rule_name`, `rule_value`, `notes`) VALUES {}",
-				implode(
+				Strings::Implode(
 					",",
 					std::pair<char, char>('(', ')'),
 					join_tuple(",", std::pair<char, char>('\'', '\''), injected_rule_entries)
@@ -529,7 +529,7 @@ bool RuleManager::UpdateOrphanedRules(Database *db, bool quiet_update)
 		std::string query (
 			fmt::format(
 				"DELETE FROM `rule_values` WHERE `rule_name` IN ({})",
-				implode(",", std::pair<char, char>('\'', '\''), orphaned_rule_entries)
+				Strings::Implode(",", std::pair<char, char>('\'', '\''), orphaned_rule_entries)
 			)
 		);
 
@@ -577,7 +577,7 @@ bool RuleManager::RestoreRuleNotes(Database *db)
 		std::string query(
 			fmt::format(
 				"UPDATE `rule_values` SET `notes` = '{}' WHERE `ruleset_id` = '{}' AND `rule_name` = '{}'",
-				EscapeString(rule.notes),
+				Strings::Escape(rule.notes),
 				row[0],
 				row[1]
 			)
@@ -601,7 +601,7 @@ int RuleManager::GetRulesetID(Database *database, const char *ruleset_name) {
 
 	uint32 len = static_cast<uint32>(strlen(ruleset_name));
 	auto rst = new char[2 * len + 1];
-	database->DoEscapeString(rst, ruleset_name, len);
+	database->DoStrings::Escape(rst, ruleset_name, len);
 
 	std::string query = StringFormat("SELECT ruleset_id FROM rule_sets WHERE name='%s'", rst);
 	safe_delete_array(rst);
@@ -625,7 +625,7 @@ int RuleManager::_FindOrCreateRuleset(Database *database, const char *in_ruleset
 
 	uint32 len = strlen(in_ruleset_name);
 	auto ruleset_name = new char[2 * len + 1];
-	database->DoEscapeString(ruleset_name, in_ruleset_name, len);
+	database->DoStrings::Escape(ruleset_name, in_ruleset_name, len);
 
 	std::string query = StringFormat("INSERT INTO rule_sets (ruleset_id, name) VALUES(0, '%s')", ruleset_name);
 	safe_delete_array(ruleset_name);

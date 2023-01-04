@@ -17,7 +17,7 @@
 */
 
 #include "../common/global_define.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 
 #include "client.h"
 #include "entity.h"
@@ -646,7 +646,7 @@ uint32 ZoneDatabase::AddObject(uint32 type, uint32 icon, const Object_Struct& ob
 	// SQL Escape object_name
 	uint32 len = strlen(object.object_name) * 2 + 1;
 	auto object_name = new char[len];
-	DoEscapeString(object_name, object.object_name, strlen(object.object_name));
+	DoStrings::Escape(object_name, object.object_name, strlen(object.object_name));
 
     // Save new record for object
 	std::string query = StringFormat("INSERT INTO object "
@@ -683,7 +683,7 @@ void ZoneDatabase::UpdateObject(uint32 id, uint32 type, uint32 icon, const Objec
 	// SQL Escape object_name
 	uint32 len = strlen(object.object_name) * 2 + 1;
 	auto object_name = new char[len];
-	DoEscapeString(object_name, object.object_name, strlen(object.object_name));
+	DoStrings::Escape(object_name, object.object_name, strlen(object.object_name));
 
 	// Save new record for object
 	std::string query = StringFormat("UPDATE object SET "
