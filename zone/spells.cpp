@@ -5984,6 +5984,36 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 			else
 				return 0;	
 		}
+		else if (spell_id != 0 && IsFearSpell(spell_id))
+		{
+			int resist_rate_spread = RuleI(Spells, PVPFearResistRateSoftcap) - RuleI(Spells, PVPFearMinResistRate);
+			
+			int clevel = caster->GetLevel();
+			clevel -= 10;
+			if (clevel < 0)
+				clevel = 0;					
+			
+			int resist_for_threshold = RuleI(Spells, PVPFearMinLevelResistThreshold) + (RuleI(Spells, PVPFearMaxLevelResistThreshold) - RuleI(Spells, PVPFearMinLevelResistThreshold)) * clevel / 40;
+			
+			int roll_to_land = 0;
+			
+			if (resist_chance < resist_for_threshold)
+				roll_to_land = RuleI(Spells, PVPFearMinResistRate) + resist_rate_spread * resist_chance / resist_for_threshold;
+			else if (resist_chance > resist_for_threshold)
+				roll_to_land = RuleI(Spells, PVPFearResistRateSoftcap) + (resist_chance - resist_for_threshold) / RuleI(Spells, PVPFearOverCapReturn);
+			else
+				roll_to_land = RuleI(Spells, PVPFearResistRateSoftcap);
+			
+			if (roll_to_land > RuleI(Spells, PVPFearMaxResistRate))
+				roll_to_land = RuleI(Spells, PVPFearMaxResistRate);
+			
+			int roll = zone->random.Int(0, 100);
+			
+			if (roll >= roll_to_land)
+				return 100;
+			else
+				return 0;
+		}
 		// END NEW SHIT
 
 	}
