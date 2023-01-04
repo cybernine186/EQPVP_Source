@@ -1,3 +1,23 @@
+/**
+ * EQEmulator: Everquest Server Emulator
+ * Copyright (C) 2001-2019 EQEmulator Development Team (https://github.com/EQEmu/Server)
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; version 2 of the License.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY except by those people which sell it, which
+ * are required to give you total support for your newly bought product;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+ * A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ *
+ */
+
 #include "../common/global_define.h"
 
 #include "database.h"
@@ -25,6 +45,11 @@ Database::Database(
 	std::string name
 )
 {
+	this->user = user;
+	this->pass = pass;
+	this->host = host;
+	this->name = name;
+
 	uint32 errnum = 0;
 	char   errbuf[MYSQL_ERRMSG_SIZE];
 	if (!Open(
@@ -50,8 +75,8 @@ Database::Database(
  */
 Database::~Database()
 {
-	if (m_database) {
-		mysql_close(m_database);
+	if (database) {
+		mysql_close(database);
 	}
 }
 
@@ -330,13 +355,11 @@ void Database::UpdateLoginserverAccountPasswordHash(
 
 /**
  * @param short_name
- * @param long_name
  * @param login_world_server_admin_id
  * @return
  */
 Database::DbWorldRegistration Database::GetWorldRegistration(
 	const std::string &short_name,
-	const std::string &long_name,
 	uint32 login_world_server_admin_id
 )
 {
@@ -352,46 +375,45 @@ Database::DbWorldRegistration Database::GetWorldRegistration(
 		"  login_world_servers AS WSR\n"
 		"  JOIN login_server_list_types AS SLT ON WSR.login_server_list_type_id = SLT.id\n"
 		"WHERE\n"
-		"  WSR.short_name = '{}' AND WSR.long_name = '{}' AND WSR.login_server_admin_id = {} LIMIT 1",
+		"  WSR.short_name = '{0}' AND WSR.login_server_admin_id = {1} LIMIT 1",
 		EscapeString(short_name),
-		EscapeString(long_name),
 		login_world_server_admin_id
 	);
 
-	Database::DbWorldRegistration r{};
+	Database::DbWorldRegistration world_registration{};
 
 	auto results = QueryDatabase(query);
 	if (!results.Success() || results.RowCount() != 1) {
-		return r;
+		return world_registration;
 	}
 
 	auto row = results.begin();
 
-	r.loaded                  = true;
-	r.server_id               = std::stoi(row[0]);
-	r.server_description      = row[1];
-	r.server_list_type        = std::stoi(row[3]);
-	r.is_server_trusted       = std::stoi(row[2]) > 0;
-	r.server_list_description = row[4];
-	r.server_admin_id         = std::stoi(row[5]);
+	world_registration.loaded                  = true;
+	world_registration.server_id               = std::stoi(row[0]);
+	world_registration.server_description      = row[1];
+	world_registration.server_list_type        = std::stoi(row[3]);
+	world_registration.is_server_trusted       = std::stoi(row[2]) > 0;
+	world_registration.server_list_description = row[4];
+	world_registration.server_admin_id         = std::stoi(row[5]);
 
-	if (r.server_admin_id <= 0) {
-		return r;
+	if (world_registration.server_admin_id <= 0) {
+		return world_registration;
 	}
 
 	auto world_registration_query = fmt::format(
 		"SELECT account_name, account_password FROM login_server_admins WHERE id = {0} LIMIT 1",
-		r.server_admin_id
+		world_registration.server_admin_id
 	);
 
 	auto world_registration_results = QueryDatabase(world_registration_query);
 	if (world_registration_results.Success() && world_registration_results.RowCount() == 1) {
 		auto world_registration_row = world_registration_results.begin();
-		r.server_admin_account_name     = world_registration_row[0];
-		r.server_admin_account_password = world_registration_row[1];
+		world_registration.server_admin_account_name     = world_registration_row[0];
+		world_registration.server_admin_account_password = world_registration_row[1];
 	}
 
-	return r;
+	return world_registration;
 }
 
 /**
@@ -643,21 +665,21 @@ Database::DbLoginServerAdmin Database::GetLoginServerAdmin(const std::string &ac
 
 	auto results = QueryDatabase(query);
 
-	Database::DbLoginServerAdmin r{};
+	Database::DbLoginServerAdmin login_server_admin{};
 	if (results.RowCount() == 1) {
 		auto row = results.begin();
-		r.loaded                  = true;
-		r.id                      = std::stoi(row[0]);
-		r.account_name            = row[1];
-		r.account_password        = row[2];
-		r.first_name              = row[3];
-		r.last_name               = row[4];
-		r.email                   = row[5];
-		r.registration_date       = row[7];
-		r.registration_ip_address = row[8];
+		login_server_admin.loaded                  = true;
+		login_server_admin.id                      = std::stoi(row[0]);
+		login_server_admin.account_name            = row[1];
+		login_server_admin.account_password        = row[2];
+		login_server_admin.first_name              = row[3];
+		login_server_admin.last_name               = row[4];
+		login_server_admin.email                   = row[5];
+		login_server_admin.registration_date       = row[7];
+		login_server_admin.registration_ip_address = row[8];
 	}
 
-	return r;
+	return login_server_admin;
 }
 
 /**
@@ -679,20 +701,20 @@ Database::DbLoginServerAccount Database::GetLoginServerAccountByAccountName(
 
 	auto results = QueryDatabase(query);
 
-	Database::DbLoginServerAccount r{};
+	Database::DbLoginServerAccount login_server_account{};
 	if (results.RowCount() == 1) {
 		auto row = results.begin();
-		r.loaded             = true;
-		r.id                 = std::stoi(row[0]);
-		r.account_name       = row[1];
-		r.account_password   = row[2];
-		r.account_email      = row[3];
-		r.source_loginserver = row[4];
-		r.last_ip_address    = row[5];
-		r.last_login_date    = row[6];
-		r.created_at         = row[7];
-		r.updated_at         = row[8];
+		login_server_account.loaded             = true;
+		login_server_account.id                 = std::stoi(row[0]);
+		login_server_account.account_name       = row[1];
+		login_server_account.account_password   = row[2];
+		login_server_account.account_email      = row[3];
+		login_server_account.source_loginserver = row[4];
+		login_server_account.last_ip_address    = row[5];
+		login_server_account.last_login_date    = row[6];
+		login_server_account.created_at         = row[7];
+		login_server_account.updated_at         = row[8];
 	}
 
-	return r;
+	return login_server_account;
 }

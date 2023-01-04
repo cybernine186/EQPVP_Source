@@ -36,7 +36,6 @@ class WorldServer
 		void HandleMessage(uint16 opcode, const EQ::Net::Packet &p);
 	private:
 		std::unique_ptr<EQ::Net::ServertalkClient> m_connection;
-
-        std::string DiscordToken;
 };
 #endif
+

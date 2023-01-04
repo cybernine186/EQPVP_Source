@@ -24,7 +24,6 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "../common/packet_functions.h"
 #include "../common/servertalk.h"
 #include "../common/net/packet.h"
-#include "../common/discordbot.h"
 
 #include "database.h"
 #include "lfguild.h"
@@ -45,8 +44,6 @@ extern LFGuildManager lfguildmanager;
 
 WorldServer::WorldServer()
 {
-    DiscordToken = database.GetDiscordAuthorization();
-    //DiscordBot::SendDiscordMessage(DiscordToken, DiscordBot::Channel::YellowText, "Testing DB");
 }
 
 WorldServer::~WorldServer()
@@ -55,7 +52,7 @@ WorldServer::~WorldServer()
 
 void WorldServer::Connect()
 {
-	m_connection.reset(new EQ::Net::ServertalkClient(Config->WorldIP, Config->WorldTCPPort, false, "QueryServ", Config->SharedKey));
+	m_connection = std::make_unique<EQ::Net::ServertalkClient>(Config->WorldIP, Config->WorldTCPPort, false, "QueryServ", Config->SharedKey);
 	m_connection->OnMessage(std::bind(&WorldServer::HandleMessage, this, std::placeholders::_1, std::placeholders::_2));
 }
 
@@ -87,22 +84,6 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		break;
 	}
 	case ServerOP_KeepAlive: {
-		break;
-	}
-	case ServerOP_QSSendDiscordMessage: {
-        if (DiscordToken != "")
-        {
-            ServerPacket pack;
-            pack.pBuffer = (uchar*)p.Data();
-            pack.opcode = opcode;
-            pack.size = (uint32)p.Length();
-            DiscordBot::Channel channel = static_cast<DiscordBot::Channel>(pack.ReadUInt32());
-            auto strBuffer    = new char[pack.ReadUInt32() + 1];
-            pack.ReadString(strBuffer);
-            DiscordBot::SendDiscordMessage(DiscordToken, channel, strBuffer);
-            safe_delete_array(strBuffer);
-            pack.pBuffer = nullptr;
-        }
 		break;
 	}
 	case ServerOP_Speech: {

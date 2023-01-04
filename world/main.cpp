@@ -107,8 +107,8 @@ uint32 numzones = 0;
 bool holdzones = false;
 const WorldConfig *Config;
 EQEmuLogSys LogSys;
-WebInterfaceList web_interface;
 WorldContentService content_service;
+WebInterfaceList web_interface;
 
 void CatchSignal(int sig_num);
 void CheckForServerScript(bool force_download = false);
@@ -202,7 +202,7 @@ void RegisterLoginservers()
 
 /**
  * World process entrypoint
- * 
+ *
  * @param argc
  * @param argv
  * @return
@@ -230,17 +230,10 @@ int main(int argc, char** argv) {
 	if (argc > 1) {
 		LogSys.SilenceConsoleLogging();
 
-		/**
-		 * Get Config
-		 */
 		WorldConfig::LoadConfig();
 		Config = WorldConfig::get();
 
-		/**
-		 * Load database
-		 */
 		LoadDatabaseConnections();
-
 		LogSys.EnableConsoleLogging();
 
 		WorldserverCommandHandler::CommandHandler(argc, argv);
@@ -275,11 +268,9 @@ int main(int argc, char** argv) {
 
 	guild_mgr.SetDatabase(&database);
 
-	/**
-	 * Logging
-	 */
-	database.LoadLogSettings(LogSys.log_settings);
-	LogSys.StartFileLogs();
+	LogSys.SetDatabase(&database)
+		->LoadLogDatabaseSettings()
+		->StartFileLogs();
 
 	/**
 	 * Parse simple CLI passes
@@ -418,13 +409,13 @@ int main(int argc, char** argv) {
 	std::unique_ptr<EQ::Net::ConsoleServer> console;
 	if (Config->TelnetEnabled) {
 		LogInfo("Console (TCP) listener started");
-		console.reset(new EQ::Net::ConsoleServer(Config->TelnetIP, Config->TelnetTCPPort));
+		console = std::make_unique<EQ::Net::ConsoleServer>(Config->TelnetIP, Config->TelnetTCPPort);
 		RegisterConsoleFunctions(console);
 	}
 
 	zoneserver_list.Init();
 	std::unique_ptr<EQ::Net::ServertalkServer> server_connection;
-	server_connection.reset(new EQ::Net::ServertalkServer());
+	server_connection = std::make_unique<EQ::Net::ServertalkServer>();
 
 	EQ::Net::ServertalkServerOptions server_opts;
 	server_opts.port = Config->WorldTCPPort;
