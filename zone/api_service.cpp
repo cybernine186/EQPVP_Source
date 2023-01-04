@@ -797,6 +797,7 @@ Json::Value ApiGetZoneAttributes(EQ::Net::WebsocketServerConnection *connection,
 	row["can_cast_outdoor"]        = zone->CanCastOutdoor();
 	row["can_do_combat"]           = zone->CanDoCombat();
 	row["can_levitate"]            = zone->CanLevitate();
+	row["can_augment"]			   = zone->CanAugment();
 	row["count_auth"]              = zone->CountAuth();
 	row["count_spawn2"]            = zone->CountSpawn2();
 	row["file_name"]               = zone->GetFileName();

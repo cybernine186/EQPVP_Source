@@ -90,6 +90,7 @@ bool ZoneDatabase::GetZoneCFG(
 	bool &can_combat,
 	bool &can_levitate,
 	bool &can_castoutdoor,
+	bool &can_augment,
 	bool &is_city,
 	bool &is_hotzone,
 	bool &allow_mercs,
@@ -166,7 +167,8 @@ bool ZoneDatabase::GetZoneCFG(
 		"npc_max_aggro_dist, "		 // 60
 		"ffa, "						 // 61
 		"lockout, "					 // 62
-		"max_movement_update_range " // 63
+		"max_movement_update_range, "// 63
+		"canaugment  "				 // 64
 		"FROM zone WHERE zoneidnumber = %i AND version = %i %s",
 		zoneid,
 		instance_id,
@@ -226,6 +228,7 @@ bool ZoneDatabase::GetZoneCFG(
 	can_combat = atoi(row[32]) == 0 ? false : true;
 	can_levitate = atoi(row[33]) == 0 ? false : true;
 	can_castoutdoor = atoi(row[34]) == 0 ? false : true;
+	can_augment = atoi(row[64]) == 0 ? false : true;
 	is_hotzone = atoi(row[35]) == 0 ? false : true;
 	max_movement_update_range = atof(row[63]);
 

@@ -425,6 +425,7 @@ public:
 		bool &can_combat, 
 		bool &can_levitate, 
 		bool &can_castoutdoor, 
+		bool &can_augment, 
 		bool &is_city, 
 		bool &is_hotzone, 
 		bool &allow_mercs, 

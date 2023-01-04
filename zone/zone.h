@@ -156,6 +156,7 @@ public:
 	bool CanCastOutdoor() const { return (can_castoutdoor); } //qadar
 	bool CanDoCombat() const { return (can_combat); }
 	bool CanLevitate() const { return (can_levitate); } // Magoth78
+	bool CanAugment() const { return (can_augment); }
 	bool Depop(bool StartSpawnTimer = false);
 	bool did_adventure_actions;
 	bool GetAuth(
@@ -419,6 +420,7 @@ private:
 	bool      can_castoutdoor;
 	bool      can_combat;
 	bool      can_levitate;
+	bool	  can_augment;
 	bool      is_city;
 	bool      is_hotzone;
 	bool      pers_instance;

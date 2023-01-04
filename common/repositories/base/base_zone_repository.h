@@ -112,6 +112,7 @@ public:
 		int         underworld_teleport_index;
 		int         lava_damage;
 		int         min_lava_damage;
+		int			canaugment;
 	};
 
 	static std::string PrimaryKey()
@@ -216,6 +217,7 @@ public:
 			"underworld_teleport_index",
 			"lava_damage",
 			"min_lava_damage",
+			"canaugment",
 		};
 	}
 
@@ -345,6 +347,7 @@ public:
 		entry.underworld_teleport_index = 0;
 		entry.lava_damage               = 50;
 		entry.min_lava_damage           = 10;
+		entry.canaugment				= 0;
 
 		return entry;
 	}
@@ -474,6 +477,7 @@ public:
 			entry.underworld_teleport_index = atoi(row[91]);
 			entry.lava_damage               = atoi(row[92]);
 			entry.min_lava_damage           = atoi(row[93]);
+			entry.canaugment				= atoi(row[94]);
 
 			return entry;
 		}
@@ -600,6 +604,7 @@ public:
 		update_values.push_back(columns[91] + " = " + std::to_string(zone_entry.underworld_teleport_index));
 		update_values.push_back(columns[92] + " = " + std::to_string(zone_entry.lava_damage));
 		update_values.push_back(columns[93] + " = " + std::to_string(zone_entry.min_lava_damage));
+		update_values.push_back(columns[94] + " = " + std::to_string(zone_entry.canaugment));
 
 		auto results = db.QueryDatabase(
 			fmt::format(
@@ -715,6 +720,7 @@ public:
 		insert_values.push_back(std::to_string(zone_entry.underworld_teleport_index));
 		insert_values.push_back(std::to_string(zone_entry.lava_damage));
 		insert_values.push_back(std::to_string(zone_entry.min_lava_damage));
+		insert_values.push_back(std::to_string(zone_entry.canaugment));
 
 		auto results = db.QueryDatabase(
 			fmt::format(
@@ -838,6 +844,7 @@ public:
 			insert_values.push_back(std::to_string(zone_entry.underworld_teleport_index));
 			insert_values.push_back(std::to_string(zone_entry.lava_damage));
 			insert_values.push_back(std::to_string(zone_entry.min_lava_damage));
+			insert_values.push_back(std::to_string(zone_entry.canaugment));
 
 			insert_chunks.push_back("(" + implode(",", insert_values) + ")");
 		}
@@ -965,6 +972,7 @@ public:
 			entry.underworld_teleport_index = atoi(row[91]);
 			entry.lava_damage               = atoi(row[92]);
 			entry.min_lava_damage           = atoi(row[93]);
+			entry.canaugment				= atoi(row[94]);
 
 			all_entries.push_back(entry);
 		}
@@ -1083,6 +1091,7 @@ public:
 			entry.underworld_teleport_index = atoi(row[91]);
 			entry.lava_damage               = atoi(row[92]);
 			entry.min_lava_damage           = atoi(row[93]);
+			entry.canaugment				= atoi(row[94]);
 
 			all_entries.push_back(entry);
 		}
