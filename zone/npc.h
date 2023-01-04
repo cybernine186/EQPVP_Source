@@ -213,18 +213,18 @@ public:
 	std::vector<int> GetLootList();
 	uint32	CountLoot();
 	inline uint32	GetLoottableID()	const { return loottable_id; }
-	bool	HasQuestLootItem(int16 itemid);
-	bool	HasPetLootItem(int16 itemid);
+	bool	HasQuestLootItem(int32 itemid);
+	bool	HasPetLootItem(int32 itemid);
 	bool	HasQuestLoot(); 
-	bool	RemoveQuestLootItems(int16 itemid);
-	bool	RemovePetLootItems(int16 itemid);
-	bool	HasRequiredQuestLoot(int16 itemid1, int16 itemid2, int16 itemid3, int16 itemid4);
+	bool	RemoveQuestLootItems(int32 itemid);
+	bool	RemovePetLootItems(int32 itemid);
+	bool	HasRequiredQuestLoot(int32 itemid1, int32 itemid2, int32 itemid3, int32 itemid4);
 	void	CleanQuestLootItems();
-	uint8	CountQuestItem(uint16 itemid);
+	uint8	CountQuestItem(uint32 itemid);
 	uint8	CountQuestItems();
-	bool	AddQuestLoot(int16 itemid, int8 charges = 1);
-	bool	AddPetLoot(int16 itemid, int8 charges = 1, bool fromquest = false);
-	void	DeleteQuestLoot(int16 itemid1, int16 itemid2 = 0, int16 itemid3 = 0, int16 itemid4 = 0);
+	bool	AddQuestLoot(int32 itemid, int8 charges = 1);
+	bool	AddPetLoot(int32 itemid, int8 charges = 1, bool fromquest = false);
+	void	DeleteQuestLoot(int32 itemid1, int32 itemid2 = 0, int32 itemid3 = 0, int32 itemid4 = 0);
 	virtual void UpdateEquipmentLight();
 	inline bool DropsGlobalLoot() const { return !skip_global_loot; }
 
