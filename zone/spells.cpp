@@ -5761,6 +5761,8 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 					roll_to_land = RuleI(Spells, PVPBardMezMaxResistRate);
 				
 				int roll = zone->random.Int(0, 100);
+
+				Log(Logs::Detail, Logs::Debug, "roll_to_land: %d, roll: %d", roll_to_land, roll);
 				
 				if (roll >= roll_to_land)
 					return 100;
@@ -5791,6 +5793,8 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 					roll_to_land = RuleI(Spells, PVPMezMaxResistRate);
 				
 				int roll = zone->random.Int(0, 100);
+
+				Log(Logs::Detail, Logs::Debug, "roll_to_land: %d, roll: %d", roll_to_land, roll);
 				
 				if (roll >= roll_to_land)
 					return 100;
@@ -5886,6 +5890,9 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 				roll_to_land = RuleI(Spells, PVPBlindMaxResistRate);
 			
 			int roll = zone->random.Int(0, 100);
+
+			Log(Logs::Detail, Logs::Debug, "roll_to_land: %d, roll: %d", roll_to_land, roll);
+
 			if (roll >= roll_to_land)
 				return 100;
 			else
@@ -5916,6 +5923,8 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 			
 			int roll = zone->random.Int(0, 100);
 
+			Log(Logs::Detail, Logs::Debug, "roll_to_land: %d, roll: %d", roll_to_land, roll);
+
 			if (roll >= roll_to_land)
 				return 100;
 			else
@@ -5945,6 +5954,8 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 				roll_to_land = RuleI(Spells, PVPSlowMaxResistRate);
 			
 			int roll = zone->random.Int(0, 100);
+
+			Log(Logs::Detail, Logs::Debug, "roll_to_land: %d, roll: %d", roll_to_land, roll);
 
 			if (roll >= roll_to_land)
 				return 100;
@@ -6008,6 +6019,40 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 				roll_to_land = RuleI(Spells, PVPFearMaxResistRate);
 			
 			int roll = zone->random.Int(0, 100);
+
+			Log(Logs::Detail, Logs::Debug, "roll_to_land: %d, roll: %d", roll_to_land, roll);
+			
+			if (roll >= roll_to_land)
+				return 100;
+			else
+				return 0;
+		}
+		else if (spell_id != 0 && IsStatDebuffSpell(spell_id))
+		{
+			int resist_rate_spread = RuleI(Spells, PVPStatDebuffResistRateSoftcap) - RuleI(Spells, PVPStatDebuffMinResistRate);
+			
+			int clevel = caster->GetLevel();
+			clevel -= 10;
+			if (clevel < 0)
+				clevel = 0;					
+			
+			int resist_for_threshold = RuleI(Spells, PVPStatDebuffMinLevelResistThreshold) + (RuleI(Spells, PVPStatDebuffMaxLevelResistThreshold) - RuleI(Spells, PVPStatDebuffMinLevelResistThreshold)) * clevel / 40;
+			
+			int roll_to_land = 0;
+			
+			if (resist_chance < resist_for_threshold)
+				roll_to_land = RuleI(Spells, PVPStatDebuffMinResistRate) + resist_rate_spread * resist_chance / resist_for_threshold;
+			else if (resist_chance > resist_for_threshold)
+				roll_to_land = RuleI(Spells, PVPStatDebuffResistRateSoftcap) + (resist_chance - resist_for_threshold) / RuleI(Spells, PVPStatDebuffOverCapReturn);
+			else
+				roll_to_land = RuleI(Spells, PVPStatDebuffResistRateSoftcap);
+			
+			if (roll_to_land > RuleI(Spells, PVPStatDebuffMaxResistRate))
+				roll_to_land = RuleI(Spells, PVPStatDebuffMaxResistRate);
+			
+			int roll = zone->random.Int(0, 100);
+
+			Log(Logs::Detail, Logs::Debug, "roll_to_land: %d, roll: %d", roll_to_land, roll);
 			
 			if (roll >= roll_to_land)
 				return 100;
@@ -6015,7 +6060,6 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 				return 0;
 		}
 		// END NEW SHIT
-
 	}
 	
 	//Dispels unresistable

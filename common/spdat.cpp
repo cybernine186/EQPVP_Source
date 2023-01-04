@@ -534,6 +534,20 @@ bool IsEffectInSpell(uint16 spellid, int effect)
 	return false;
 }
 
+bool IsNegativeEffectInSpell(uint16 spellid, int effect)
+{
+	int j;
+
+	if (!IsValidSpell(spellid))
+		return false;
+
+	for (j = 0; j < EFFECT_COUNT; j++)
+		if (spells[spellid].effectid[j] == effect && spells[spellid].base < 0)
+			return true;
+
+	return false;
+}
+
 // arguments are spell id and the index of the effect to check.
 // this is used in loops that process effects inside a spell to skip
 // the blanks
@@ -1425,6 +1439,28 @@ bool IsRainSpell(uint16 spell_id)
 {
 	if (IsDetrimentalSpell(spell_id) && spells[spell_id].targettype == ST_AETarget &&
 		spells[spell_id].AEDuration > 2000 && spells[spell_id].AEDuration < 360000)		// Sentinel and Sanctuary have durations of 360,000
+	{
+		return true;
+	}
+
+	return false;
+}
+
+bool IsStatDebuffSpell(uint16 spell_id)
+{
+	if (IsDetrimentalSpell(spell_id) && 
+		(
+			IsNegativeEffectInSpell(spell_id, SE_STR) || 
+			IsNegativeEffectInSpell(spell_id, SE_STA) || 
+			IsNegativeEffectInSpell(spell_id, SE_AGI) || 
+			IsNegativeEffectInSpell(spell_id, SE_DEX) ||
+			IsNegativeEffectInSpell(spell_id, SE_WIS) ||
+			IsNegativeEffectInSpell(spell_id, SE_INT) ||
+			IsNegativeEffectInSpell(spell_id, SE_CHA) ||
+			IsNegativeEffectInSpell(spell_id, SE_ArmorClass) ||
+			IsNegativeEffectInSpell(spell_id, SE_ATK)
+		)
+	)
 	{
 		return true;
 	}
