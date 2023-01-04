@@ -542,7 +542,7 @@ bool IsNegativeEffectInSpell(uint16 spellid, int effect)
 		return false;
 
 	for (j = 0; j < EFFECT_COUNT; j++)
-		if (spells[spellid].effectid[j] == effect && spells[spellid].base < 0)
+		if (spells[spellid].effectid[j] == effect && spells[spellid].base[j] < 0)
 			return true;
 
 	return false;
