@@ -301,7 +301,7 @@ void Raid::SetRaidLeader(const char *wasLead, const char *name)
 void Raid::SaveGroupLeaderAA(uint32 gid)
 {
 	auto queryBuffer = new char[sizeof(GroupLeadershipAA_Struct) * 2 + 1];
-	database.DoStrings::Escape(queryBuffer, (char*)&group_aa[gid], sizeof(GroupLeadershipAA_Struct));
+	database.DoEscapeString(queryBuffer, (char*)&group_aa[gid], sizeof(GroupLeadershipAA_Struct));
 
 	std::string query = "UPDATE raid_leaders SET leadershipaa = '";
 	query += queryBuffer;
@@ -315,7 +315,7 @@ void Raid::SaveGroupLeaderAA(uint32 gid)
 void Raid::SaveRaidLeaderAA()
 {
 	auto queryBuffer = new char[sizeof(RaidLeadershipAA_Struct) * 2 + 1];
-	database.DoStrings::Escape(queryBuffer, (char*)&raid_aa, sizeof(RaidLeadershipAA_Struct));
+	database.DoEscapeString(queryBuffer, (char*)&raid_aa, sizeof(RaidLeadershipAA_Struct));
 
 	std::string query = "UPDATE raid_leaders SET leadershipaa = '";
 	query += queryBuffer;

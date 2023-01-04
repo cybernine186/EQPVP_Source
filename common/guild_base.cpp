@@ -63,7 +63,7 @@ bool BaseGuildManager::LoadGuilds() {
 	for (auto row=results.begin();row!=results.end();++row)
 		_CreateGuild(atoi(row[0]), row[1], atoi(row[2]), atoi(row[3]), row[4], row[5], row[6], row[7]);
 
-    query = "SELECT guild_id,rank,title,can_hear,can_speak,can_invite,can_remove,can_promote,can_demote,can_motd,can_warpeace FROM guild_ranks";
+    query = "SELECT guild_id,`rank`,title,can_hear,can_speak,can_invite,can_remove,can_promote,can_demote,can_motd,can_warpeace FROM guild_ranks";
 	results = m_db->QueryDatabase(query);
 
 	if (!results.Success())
@@ -131,7 +131,7 @@ bool BaseGuildManager::RefreshGuild(uint32 guild_id) {
 
 	info = _CreateGuild(guild_id, row[0], atoi(row[1]), atoi(row[2]), row[3], row[4], row[5], row[6]);
 
-    query = StringFormat("SELECT guild_id, rank, title, can_hear, can_speak, can_invite, can_remove, can_promote, can_demote, can_motd, can_warpeace "
+    query = StringFormat("SELECT guild_id, `rank`, title, can_hear, can_speak, can_invite, can_remove, can_promote, can_demote, can_motd, can_warpeace "
                         "FROM guild_ranks WHERE guild_id=%lu", (unsigned long)guild_id);
 	results = m_db->QueryDatabase(query);
 
@@ -239,9 +239,9 @@ bool BaseGuildManager::_StoreGuildDB(uint32 guild_id) {
 	auto name_esc = new char[info->name.length() * 2 + 1];
 	auto motd_esc = new char[info->motd.length() * 2 + 1];
 	auto motd_set_esc = new char[info->motd_setter.length() * 2 + 1];
-	m_db->DoStrings::Escape(name_esc, info->name.c_str(), info->name.length());
-	m_db->DoStrings::Escape(motd_esc, info->motd.c_str(), info->motd.length());
-	m_db->DoStrings::Escape(motd_set_esc, info->motd_setter.c_str(), info->motd_setter.length());
+	m_db->DoEscapeString(name_esc, info->name.c_str(), info->name.length());
+	m_db->DoEscapeString(motd_esc, info->motd.c_str(), info->motd.length());
+	m_db->DoEscapeString(motd_set_esc, info->motd_setter.c_str(), info->motd_setter.length());
 
 	//insert the new `guilds` entry
 	query = StringFormat("INSERT INTO guilds (id,name,leader,minstatus,motd,motd_setter) VALUES(%lu,'%s',%lu,%d,'%s', '%s')",
@@ -265,10 +265,10 @@ bool BaseGuildManager::_StoreGuildDB(uint32 guild_id) {
 		const RankInfo &rankInfo = info->ranks[rank];
 
 		auto title_esc = new char[rankInfo.name.length() * 2 + 1];
-		m_db->DoStrings::Escape(title_esc, rankInfo.name.c_str(), rankInfo.name.length());
+		m_db->DoEscapeString(title_esc, rankInfo.name.c_str(), rankInfo.name.length());
 
         query = StringFormat("INSERT INTO guild_ranks "
-        "(guild_id,rank,title,can_hear,can_speak,can_invite,can_remove,can_promote,can_demote,can_motd,can_warpeace)"
+        "(guild_id,`rank`,title,can_hear,can_speak,can_invite,can_remove,can_promote,can_demote,can_motd,can_warpeace)"
 		" VALUES(%d,%d,'%s',%d,%d,%d,%d,%d,%d,%d,%d)",
 			guild_id, rank, title_esc,
 			rankInfo.permissions[GUILD_HEAR],
@@ -565,7 +565,7 @@ bool BaseGuildManager::DBRenameGuild(uint32 guild_id, const char* name) {
 	//escape our strings.
 	uint32 len = strlen(name);
 	auto esc = new char[len * 2 + 1];
-	m_db->DoStrings::Escape(esc, name, len);
+	m_db->DoEscapeString(esc, name, len);
 
 	//insert the new `guilds` entry
 	std::string query = StringFormat("UPDATE guilds SET name='%s' WHERE id=%d", esc, guild_id);
@@ -638,8 +638,8 @@ bool BaseGuildManager::DBSetGuildMOTD(uint32 guild_id, const char* motd, const c
 	uint32 len2 = strlen(setter);
 	auto esc = new char[len * 2 + 1];
 	auto esc_set = new char[len2 * 2 + 1];
-	m_db->DoStrings::Escape(esc, motd, len);
-	m_db->DoStrings::Escape(esc_set, setter, len2);
+	m_db->DoEscapeString(esc, motd, len);
+	m_db->DoEscapeString(esc_set, setter, len2);
 
 	//insert the new `guilds` entry
 	std::string query = StringFormat("UPDATE guilds SET motd='%s',motd_setter='%s' WHERE id=%d", esc, esc_set, guild_id);
@@ -676,7 +676,7 @@ bool BaseGuildManager::DBSetGuildURL(uint32 GuildID, const char* URL)
 	//escape our strings.
 	uint32 len = strlen(URL);
 	auto esc = new char[len * 2 + 1];
-	m_db->DoStrings::Escape(esc, URL, len);
+	m_db->DoEscapeString(esc, URL, len);
 
     std::string query = StringFormat("UPDATE guilds SET url='%s' WHERE id=%d", esc, GuildID);
 	auto results = m_db->QueryDatabase(query);
@@ -710,7 +710,7 @@ bool BaseGuildManager::DBSetGuildChannel(uint32 GuildID, const char* Channel)
 	//escape our strings.
 	uint32 len = strlen(Channel);
 	auto esc = new char[len * 2 + 1];
-	m_db->DoStrings::Escape(esc, Channel, len);
+	m_db->DoEscapeString(esc, Channel, len);
 
     std::string query = StringFormat("UPDATE guilds SET channel='%s' WHERE id=%d", esc, GuildID);
     auto results = m_db->QueryDatabase(query);
@@ -738,7 +738,7 @@ bool BaseGuildManager::DBSetGuild(uint32 charid, uint32 guild_id, uint8 rank) {
 	std::string query;
 
 	if(guild_id != GUILD_NONE) {
-        query = StringFormat("REPLACE INTO guild_members (char_id,guild_id,rank,public_note) VALUES(%d,%d,%d,'')", charid, guild_id, rank);
+        query = StringFormat("REPLACE INTO guild_members (char_id,guild_id,`rank`,public_note) VALUES(%d,%d,%d,'')", charid, guild_id, rank);
         auto results = m_db->QueryDatabase(query);
 
 		if (!results.Success()) {
@@ -758,7 +758,7 @@ bool BaseGuildManager::DBSetGuild(uint32 charid, uint32 guild_id, uint8 rank) {
 }
 
 bool BaseGuildManager::DBSetGuildRank(uint32 charid, uint8 rank) {
-	std::string query = StringFormat("UPDATE guild_members SET rank=%d WHERE char_id=%d", rank, charid);
+	std::string query = StringFormat("UPDATE guild_members SET `rank`=%d WHERE char_id=%d", rank, charid);
 	return(QueryWithLogging(query, "setting a guild member's rank"));
 }
 
@@ -833,7 +833,7 @@ bool BaseGuildManager::DBSetPublicNote(uint32 charid, const char* note) {
 	//escape our strings.
 	uint32 len = strlen(note);
 	auto esc = new char[len * 2 + 1];
-	m_db->DoStrings::Escape(esc, note, len);
+	m_db->DoEscapeString(esc, note, len);
 
 	//insert the new `guilds` entry
 	std::string query = StringFormat("UPDATE guild_members SET public_note='%s' WHERE char_id=%d", esc, charid);
@@ -938,7 +938,7 @@ bool BaseGuildManager::GetCharInfo(const char *char_name, CharGuildInfo &into) {
 	//escape our strings.
 	uint32 nl = strlen(char_name);
 	auto esc = new char[nl * 2 + 1];
-	m_db->DoStrings::Escape(esc, char_name, nl);
+	m_db->DoEscapeString(esc, char_name, nl);
 
 	//load up the rank info for each guild.
     std::string query = StringFormat(GuildMemberBaseQuery " WHERE c.name='%s' AND c.deleted_at IS NULL", esc);
@@ -1208,7 +1208,7 @@ BaseGuildManager::RankInfo::RankInfo() {
 
 BaseGuildManager::GuildInfo::GuildInfo() {
 	leader_char_id = 0;
-	minstatus = 0;
+	minstatus = AccountStatus::Player;
 }
 
 uint32 BaseGuildManager::DoesAccountContainAGuildLeader(uint32 AccountID)
@@ -1225,6 +1225,66 @@ uint32 BaseGuildManager::DoesAccountContainAGuildLeader(uint32 AccountID)
 	return results.RowCount();
 }
 
+std::string BaseGuildManager::GetGuildNameByID(uint32 guild_id) const {
+	if(guild_id == GUILD_NONE) {
+		return std::string();
+	}
 
+	std::map<uint32, GuildInfo *>::const_iterator res;
+	res = m_guilds.find(guild_id);
+	if(res == m_guilds.end()) {
+		return "Invalid Guild";
+	}
 
+	return res->second->name;
+}
 
+std::string BaseGuildManager::GetGuildRankName(uint32 guild_id, uint8 rank) const
+{
+	if(rank > GUILD_MAX_RANK) {
+		return "Invalid Rank";
+	}
+
+	std::map<uint32, GuildInfo *>::const_iterator res;
+	res = m_guilds.find(guild_id);
+	if(res == m_guilds.end()) {
+		return "Invalid Guild Rank";
+	}
+
+	return res->second->ranks[rank].name;
+}
+
+uint32 BaseGuildManager::GetGuildIDByCharacterID(uint32 character_id)
+{
+    if(!m_db) {
+		return GUILD_NONE;
+	}
+
+    std::string query = fmt::format(
+		"SELECT `guild_id` FROM `guild_members` WHERE char_id = {} LIMIT 1",
+		character_id
+	);
+    auto results = m_db->QueryDatabase(query);
+	if(!results.Success() || !results.RowCount()) {
+		return GUILD_NONE;
+	}
+
+	auto row = results.begin();
+	auto guild_id = std::stoul(row[0]);
+	return guild_id;
+}
+
+bool BaseGuildManager::IsCharacterInGuild(uint32 character_id, uint32 guild_id)
+{
+	auto current_guild_id = GetGuildIDByCharacterID(character_id);
+
+	if (current_guild_id == GUILD_NONE) {
+		return false;
+	}
+
+	if (guild_id && current_guild_id != guild_id) {
+		return false;
+	}
+
+	return true;
+}

@@ -340,8 +340,8 @@ bool ZoneDatabase::logevents(const char* accountname,uint32 accountid,uint8 stat
 	auto targetarr = new char[2 * len2 + 1];
 	memset(descriptiontext, 0, 2*len+1);
 	memset(targetarr, 0, 2*len2+1);
-	DoStrings::Escape(descriptiontext, description, len);
-	DoStrings::Escape(targetarr, target, len2);
+	DoEscapeString(descriptiontext, description, len);
+	DoEscapeString(targetarr, target, len2);
 
 	std::string query = StringFormat("INSERT INTO eventlog (accountname, accountid, status, "
                                     "charname, target, descriptiontype, description, event_nid) "
@@ -1648,7 +1648,7 @@ bool ZoneDatabase::SaveCharacterTribute(uint32 character_id, PlayerProfile_Struc
 bool ZoneDatabase::SaveCharacterBandolier(uint32 character_id, uint8 bandolier_id, uint8 bandolier_slot, uint32 item_id, uint32 icon, const char* bandolier_name)
 {
 	char bandolier_name_esc[64];
-	DoStrings::Escape(bandolier_name_esc, bandolier_name, strlen(bandolier_name));
+	DoEscapeString(bandolier_name_esc, bandolier_name, strlen(bandolier_name));
 	std::string query = StringFormat("REPLACE INTO `character_bandolier` (id, bandolier_id, bandolier_slot, item_id, icon, bandolier_name) VALUES (%u, %u, %u, %u, %u,'%s')", character_id, bandolier_id, bandolier_slot, item_id, icon, bandolier_name_esc);
 	auto results = QueryDatabase(query);
 	LogDebug("ZoneDatabase::SaveCharacterBandolier for character ID: [{}], bandolier_id: [{}], bandolier_slot: [{}] item_id: [{}], icon:[{}] band_name:[{}]  done", character_id, bandolier_id, bandolier_slot, item_id, icon, bandolier_name);

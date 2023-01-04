@@ -566,7 +566,7 @@ bool Object::HandleClick(Client* sender, const ClickObject_Struct* click_object)
 		// Remove object
 		database.DeleteObject(m_id);
 		if(!m_ground_spawn)
-			entity_list.RemoveEntity(this->GetID());
+			entity_list.RemoveEntity(GetID());
 	} else {
 		// Tradeskill item
 		auto outapp = new EQApplicationPacket(OP_ClickObjectAction, sizeof(ClickObjectAction_Struct));
@@ -646,7 +646,7 @@ uint32 ZoneDatabase::AddObject(uint32 type, uint32 icon, const Object_Struct& ob
 	// SQL Escape object_name
 	uint32 len = strlen(object.object_name) * 2 + 1;
 	auto object_name = new char[len];
-	DoStrings::Escape(object_name, object.object_name, strlen(object.object_name));
+	DoEscapeString(object_name, object.object_name, strlen(object.object_name));
 
     // Save new record for object
 	std::string query = StringFormat("INSERT INTO object "
@@ -662,9 +662,10 @@ uint32 ZoneDatabase::AddObject(uint32 type, uint32 icon, const Object_Struct& ob
 		return 0;
 	}
 
-    // Save container contents, if container
-	if (inst && inst->IsType(EQ::item::ItemClassBag))
-        SaveWorldContainer(object.zone_id, database_id, inst);
+	// Save container contents, if container
+	if (inst && inst->IsType(EQ::item::ItemClassBag)) {
+		SaveWorldContainer(object.zone_id, database_id, inst);
+	}
 
 	return database_id;
 }
@@ -683,7 +684,7 @@ void ZoneDatabase::UpdateObject(uint32 id, uint32 type, uint32 icon, const Objec
 	// SQL Escape object_name
 	uint32 len = strlen(object.object_name) * 2 + 1;
 	auto object_name = new char[len];
-	DoStrings::Escape(object_name, object.object_name, strlen(object.object_name));
+	DoEscapeString(object_name, object.object_name, strlen(object.object_name));
 
 	// Save new record for object
 	std::string query = StringFormat("UPDATE object SET "
@@ -701,9 +702,10 @@ void ZoneDatabase::UpdateObject(uint32 id, uint32 type, uint32 icon, const Objec
 		return;
 	}
 
-    // Save container contents, if container
-	if (inst && inst->IsType(EQ::item::ItemClassBag))
-        SaveWorldContainer(object.zone_id, id, inst);
+	// Save container contents, if container
+	if (inst && inst->IsType(EQ::item::ItemClassBag)) {
+		SaveWorldContainer(object.zone_id, id, inst);
+	}
 }
 
 Ground_Spawns* ZoneDatabase::LoadGroundSpawns(uint32 zone_id, int16 version, Ground_Spawns* gs) {

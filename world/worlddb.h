@@ -39,6 +39,12 @@ public:
 
 	bool LoadCharacterCreateAllocations();
 	bool LoadCharacterCreateCombos();
+
+	bool StoreCharacter(
+		uint32 account_id,
+		PlayerProfile_Struct *p_player_profile_struct,
+		EQ::InventoryProfile *p_inventory_profile
+	);
 	
 	void InsertKillStats(std::string myjson);
 

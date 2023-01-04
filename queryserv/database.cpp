@@ -112,9 +112,9 @@ void Database::AddSpeech(
 	auto escapedFrom    = new char[strlen(from) * 2 + 1];
 	auto escapedTo      = new char[strlen(to) * 2 + 1];
 	auto escapedMessage = new char[strlen(message) * 2 + 1];
-	DoStrings::Escape(escapedFrom, from, strlen(from));
-	DoStrings::Escape(escapedTo, to, strlen(to));
-	DoStrings::Escape(escapedMessage, message, strlen(message));
+	DoEscapeString(escapedFrom, from, strlen(from));
+	DoEscapeString(escapedTo, to, strlen(to));
+	DoEscapeString(escapedMessage, message, strlen(message));
 
 	std::string query = StringFormat(
 		"INSERT INTO `qs_player_speech` "
@@ -266,6 +266,7 @@ void Database::LogPlayerHandin(QSPlayerLogHandin_Struct *QS, uint32 detailCount)
 			LogInfo("[{}]", query.c_str());
 		}
 	}
+
 }
 
 void Database::LogPlayerNPCKill(QSPlayerLogNPCKill_Struct *QS, uint32 members)

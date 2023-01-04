@@ -10058,7 +10058,7 @@ std::string Bot::CreateSayLink(Client* c, const char* message, const char* name)
 	int saylink_size = strlen(message);
 	char* escaped_string = new char[saylink_size * 2];
 
-	database.DoStrings::Escape(escaped_string, message, saylink_size);
+	database.DoEscapeString(escaped_string, message, saylink_size);
 
 	uint32 saylink_id = database.LoadSaylinkID(escaped_string);
 	safe_delete_array(escaped_string);
