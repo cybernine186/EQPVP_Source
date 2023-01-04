@@ -449,8 +449,6 @@ bool IsPartialCapableSpell(uint16 spell_id)
 
 		if ((tid == SE_CurrentHPOnce || tid == SE_CurrentHP) && spells[spell_id].base[o] < 0)
 			return true;
-
-		return false;
 	}
 
 	return false;
