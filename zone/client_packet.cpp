@@ -3056,6 +3056,12 @@ void Client::Handle_OP_AugmentItem(const EQApplicationPacket *app)
 		return;
 	}
 
+	if (!zone->CanAugment())
+	{
+		Message(Chat::Red, "Error: You must be in a starting city.");
+		return;
+	}
+
 	AugmentItem_Struct* in_augment = (AugmentItem_Struct*)app->pBuffer;
 	bool deleteItems = false;
 	if (ClientVersion() >= EQ::versions::ClientVersion::RoF)
@@ -3098,6 +3104,8 @@ void Client::Handle_OP_AugmentItem(const EQApplicationPacket *app)
 			Message(Chat::Red, "Error: Invalid item passed for augmenting.");
 			return;
 		}
+
+
 
 		if ((in_augment->augment_action == 1) || (in_augment->augment_action == 2))
 		{
