@@ -4580,8 +4580,8 @@ void Mob::ApplyMeleeDamageMods(uint16 skill, int &damage, Mob *defender, ExtraAt
 		// 168 defensive
 		dmgbonusmod += (defender->spellbonuses.MeleeMitigationEffect +
 		                defender->itembonuses.MeleeMitigationEffect +
-						defender->itembonuses.MeleeMitigation + 
 		                defender->aabonuses.MeleeMitigationEffect);
+		dmgbonusmod -= defender->itembonuses.MeleeMitigation;
 	}
 
 	damage += damage * dmgbonusmod / 100;
@@ -5885,6 +5885,8 @@ bool Client::Attack2(Mob* other, int hand, int damagePct)
 
 	// Melee Mitigation Effect no longer in CalcMeleeDamage()
 	damage += damage * other->GetSpellBonuses().MeleeMitigationEffect / 100;
+	// Melee Mitigation (Shielding)
+	damage -= damage * other->GetItemBonuses().MeleeMitigation / 100;
 
 	///////////////////////////////////////////////////////////
 	////// Send Attack Damage
