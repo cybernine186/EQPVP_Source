@@ -4580,6 +4580,7 @@ void Mob::ApplyMeleeDamageMods(uint16 skill, int &damage, Mob *defender, ExtraAt
 		// 168 defensive
 		dmgbonusmod += (defender->spellbonuses.MeleeMitigationEffect +
 		                defender->itembonuses.MeleeMitigationEffect +
+						defender->itembonuses.MeleeMitigation + 
 		                defender->aabonuses.MeleeMitigationEffect);
 	}
 
