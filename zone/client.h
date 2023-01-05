@@ -623,9 +623,12 @@ public:
 
 	bool UpdateLDoNPoints(int32 points, uint32 theme);
 	void SetPVPPoints(uint32 Points) { m_pp.PVPCurrentPoints = Points; }
+	void SetPVPInfamy(uint32 Infamy) { m_pp.PVPInfamy = Infamy; }
 	uint32 GetPVPPoints() { return m_pp.PVPCurrentPoints; }
+	uint32 GetPVPInfamy() { return m_pp.PVPInfamy; }
 	uint32 GetLifetimePVPPoints() { return m_pp.PVPCareerPoints; }
 	void AddPVPPoints(uint32 Points);
+	void AddPVPInfamy(uint32 Infamy);
 	uint32 GetRadiantCrystals() { return m_pp.currentRadCrystals; }
 	void SetRadiantCrystals(uint32 Crystals) { m_pp.currentRadCrystals = Crystals; }
 	uint32 GetEbonCrystals() { return m_pp.currentEbonCrystals; }

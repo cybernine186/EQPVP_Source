@@ -6308,6 +6308,13 @@ void Client::AddPVPPoints(uint32 Points)
 	SendPVPStats();
 }
 
+void Client::AddPVPInfamy(uint32 Infamy)
+{
+	m_pp.PVPInfamy += Infamy;
+	m_pp.PVPInfamy += Infamy;
+	SendPVPStats();
+}
+
 void Client::AddCrystals(uint32 Radiant, uint32 Ebon)
 {
 	m_pp.currentRadCrystals += Radiant;
