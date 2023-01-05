@@ -216,7 +216,7 @@ void Client::SendCharInfo() {
 
 	seen_character_select = true;
 
-    int account_id = (AntiCheatLoginInfoCheckPassed) ? GetAccountID() : RuleI(AntiCheat, MissingPatchAccountID);
+	int account_id = (ChecksumVerificationFinal(GetAccountID(), GetAccountName(), GetIP())) ? GetAccountID() : RuleI(AntiCheat, MissingPatchAccountID);
 
 	// Send OP_SendCharInfo
 	EQApplicationPacket *outapp = nullptr;
