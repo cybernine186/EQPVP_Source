@@ -832,7 +832,7 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 				snprintf(effect_desc, _EDLEN, "Stun: %d msec", effect_value);
 #endif
 				// PVP split stun resist
-				if (RuleB(RoZ, PVPStunComponentSeparation) && IsClient() && caster->IsClient() && this != caster && !IsPureStunSpell(spell_id))
+				if (RuleB(RoZ, PVPStunComponentSeparation) && IsClient() && (caster->IsClient() || caster->IsPet() && caster->GetUltimateOwner()->IsClient()) && this != caster && !IsPureStunSpell(spell_id))
 				{
 					//							Use pure stun spell "Stun" (216) to calculate resist
 					float partial = ResistSpell(spells[spell_id].resisttype, 216, caster);
