@@ -3878,6 +3878,7 @@ void Client::Handle_OP_Bind_Wound(const EQApplicationPacket *app)
 	if (app->size != sizeof(BindWound_Struct)) {
 		LogError("Size mismatch for Bind wound packet");
 		DumpPacket(app);
+		return;
 	}
 	BindWound_Struct* bind_in = (BindWound_Struct*)app->pBuffer;
 	Mob* bindmob = entity_list.GetMob(bind_in->to);
@@ -6068,7 +6069,7 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 		damage -= damage * mod / 100;
 	}
 
-	if (damage < 0 || damage > 31337)
+	if (damage < 0 || damage > 31337) // clamp damage
 		damage = 31337;
 
 	if (admin >= minStatusToAvoidFalling && GetGM()) {
@@ -11353,6 +11354,7 @@ void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 	{
 		LogError("Size mismatch for Pick Pocket packet");
 		DumpPacket(app);
+		return;
 	}
 
 	if (!HasSkill(EQ::skills::SkillPickPockets))
