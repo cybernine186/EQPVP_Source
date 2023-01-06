@@ -6068,7 +6068,7 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 		damage -= damage * mod / 100;
 	}
 
-	if (damage < 0)
+	if (damage < 0 || damage > 31337)
 		damage = 31337;
 
 	if (admin >= minStatusToAvoidFalling && GetGM()) {
