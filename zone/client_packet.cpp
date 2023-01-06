@@ -4905,17 +4905,23 @@ void Client::Handle_OP_ConfirmDelete(const EQApplicationPacket* app)
 
 void Client::Handle_OP_Consent(const EQApplicationPacket *app)
 {
-	if (app->size<64) {
+	if (app->size < 64) {
 		Consent_Struct* c = (Consent_Struct*)app->pBuffer;
-		ConsentCorpses(c->name, false);
+		char name[64] = { 0 };
+		strn0cpy(name, c->name, app->size);
+		name[63] = '\0';
+		ConsentCorpses(name, false);
 	}
 }
 
 void Client::Handle_OP_ConsentDeny(const EQApplicationPacket *app)
 {
-	if (app->size<64) {
+	if (app->size < 64) {
 		Consent_Struct* c = (Consent_Struct*)app->pBuffer;
-		ConsentCorpses(c->name, true);
+		char name[64] = { 0 };
+		strn0cpy(name, c->name, app->size);
+		name[63] = '\0';
+		ConsentCorpses(name, true);
 	}
 }
 
