@@ -52,3 +52,16 @@ bool QueryServConnection::SendPacket(ServerPacket* pack)
 
 	return true;
 }
+
+void QueryServConnection::ReportHack(std::string account, std::string character, std::string zone, std::string hacked)
+{
+	auto outapp = new ServerPacket(ServerOP_QSSendDiscordMessage, sizeof(AntiCheatReportCheaters_Struct));
+	AntiCheatReportCheaters_Struct* discord = (AntiCheatReportCheaters_Struct*)outapp->pBuffer;
+	discord->DiscordChannel = 4;
+	strcpy(discord->AccountName, account.c_str());
+	strcpy(discord->CharacterName, character.c_str());
+	strcpy(discord->Zone, zone.c_str());
+	strcpy(discord->Hacked, hacked.c_str());
+	zoneserver_list.SendPacket(outapp);
+	safe_delete(outapp);
+}

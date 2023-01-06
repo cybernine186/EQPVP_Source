@@ -550,7 +550,7 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
             // zoning w/o sending checksum means anticheat was unloaded somehow
             if (!AntiCheatLoginInfoCheckPassed)
             {
-                database.SetHackerFlag(name, "---", "AntiCheat: Player zoned without sending OP_LoginInfo checksum! NOP'd our hooks.");
+				QSLink.ReportHack(name, "NA", "World", "AntiCheat: Player zoned without sending OP_LoginInfo checksum!NOP'd our hooks.");
                 // return false; // can return false to kick them
             }
         }
@@ -868,7 +868,7 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 			}
 			else {
 				LogInfo("[{}] is trying to go home before they're able", char_name);
-				database.SetHackerFlag(GetAccountName(), char_name, "MQGoHome: player tried to go home before they were able.");
+				QSLink.ReportHack(GetAccountName(), char_name, "World", "MQGoHome: player tried to go home before they were able.");
 				eqs->Close();
 				return true;
 			}
@@ -892,7 +892,7 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 			}
 			else {
 				LogInfo("[{}] is trying to go to tutorial but are not allowed", char_name);
-				database.SetHackerFlag(GetAccountName(), char_name, "MQTutorial: player tried to enter the tutorial without having tutorial enabled for this character.");
+				QSLink.ReportHack(GetAccountName(), char_name, "World", "MQTutorial: player tried to enter the tutorial without having tutorial enabled for this character.");
 				eqs->Close();
 				return true;
 			}

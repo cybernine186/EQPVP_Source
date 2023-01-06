@@ -83,6 +83,7 @@ Copyright (C) 2001-2002 EQEMu Development Team (http://eqemu.org)
 #include "worldserver.h"
 #include "fastmath.h"
 #include "water_map.h"
+#include "queryserv.h"
 
 #include <assert.h>
 #include <math.h>
@@ -108,6 +109,7 @@ extern Zone* zone;
 extern volatile bool is_zone_loaded;
 extern WorldServer worldserver;
 extern FastMath g_Math;
+extern QueryServ* QServ;
 
 using EQ::spells::CastingSlot;
 
@@ -311,7 +313,7 @@ bool Mob::CastSpell(uint16 spell_id, uint16 target_id, CastingSlot slot,
 					// They are casting a spell from an item that requires equipping but shouldn't let them equip it
 					LogError("HACKER: [{}] (account: [{}]) attempted to click an equip-only effect on item [{}] (id: [{}]) which they shouldn't be able to equip!",
 						CastToClient()->GetCleanName(), CastToClient()->AccountName(), itm->GetItem()->Name, itm->GetItem()->ID);
-					database.SetHackerFlag(CastToClient()->AccountName(), CastToClient()->GetCleanName(), "Clicking equip-only item with an invalid class");
+					QServ->ReportHack(CastToClient()->AccountName(), CastToClient()->GetCleanName(), zone->GetShortName(), "Clicking equip-only item with an invalid class");
 				}
 				else {
 					MessageString(Chat::Red, MUST_EQUIP_ITEM);
@@ -323,7 +325,7 @@ bool Mob::CastSpell(uint16 spell_id, uint16 target_id, CastingSlot slot,
 					// They are casting a spell from an item that they don't meet the race/class requirements to cast
 					LogError("HACKER: [{}] (account: [{}]) attempted to click a race/class restricted effect on item [{}] (id: [{}]) which they shouldn't be able to click!",
 						CastToClient()->GetCleanName(), CastToClient()->AccountName(), itm->GetItem()->Name, itm->GetItem()->ID);
-					database.SetHackerFlag(CastToClient()->AccountName(), CastToClient()->GetCleanName(), "Clicking race/class restricted item with an invalid class");
+					QServ->ReportHack(CastToClient()->AccountName(), CastToClient()->GetCleanName(), zone->GetShortName(), "Clicking race/class restricted item with an invalid class");
 				}
 				else {
 					if (CastToClient()->ClientVersion() >= EQ::versions::ClientVersion::RoF)
@@ -343,7 +345,7 @@ bool Mob::CastSpell(uint16 spell_id, uint16 target_id, CastingSlot slot,
 			if (CastToClient()->ClientVersion() < EQ::versions::ClientVersion::SoF) {
 				// They are attempting to cast a must equip clicky without having it equipped
 				LogError("HACKER: [{}] (account: [{}]) attempted to click an equip-only effect on item [{}] (id: [{}]) without equiping it!", CastToClient()->GetCleanName(), CastToClient()->AccountName(), itm->GetItem()->Name, itm->GetItem()->ID);
-				database.SetHackerFlag(CastToClient()->AccountName(), CastToClient()->GetCleanName(), "Clicking equip-only item without equiping it");
+				QServ->ReportHack(CastToClient()->AccountName(), CastToClient()->GetCleanName(), zone->GetShortName(), "Clicking equip-only item without equiping it");
 			}
 			else {
 				MessageString(Chat::Red, MUST_EQUIP_ITEM);

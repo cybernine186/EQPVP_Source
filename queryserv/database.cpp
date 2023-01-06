@@ -551,3 +551,9 @@ std::string Database::GetDiscordAuthorization()
 
     return ret;
 }
+
+void Database::InsertHackerFlag(AntiCheatReportCheaters_Struct *cheat) {
+
+	std::string query = StringFormat("INSERT INTO `qs_hackers` (`account`, `name`, `hacked`, `zone` ) values('%s','%s','%s', '%s')", cheat->AccountName, cheat->CharacterName, cheat->Hacked, cheat->Zone);
+	auto results = QueryDatabase(query);
+}

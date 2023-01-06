@@ -21,10 +21,12 @@
 
 #include "../common/string_util.h"
 #include "quest_parser_collection.h"
+#include "queryserv.h"
 #include "worldserver.h"
 #include "zonedb.h"
 
 extern WorldServer worldserver;
+extern QueryServ* QServ;
 
 // @merth: this needs to be touched up
 uint32 Client::NukeItem(uint32 itemnum, uint8 where_to_check) {
@@ -611,7 +613,7 @@ void Client::DropItem(int16 slot_id, bool recurse)
 		}
 		invalid_drop = nullptr;
 
-		database.SetHackerFlag(this->AccountName(), this->GetCleanName(), "Tried to drop an item on the ground that was nodrop!");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "Tried to drop an item on the ground that was nodrop!");
 		GetInv().DeleteItem(slot_id);
 		return;
 	}

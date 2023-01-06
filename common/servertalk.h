@@ -253,6 +253,7 @@
 #define ServerOP_QSSendQuery 0x5006
 #define ServerOP_QSPlayerDropItem 0x5007
 #define ServerOP_QSSendDiscordMessage 0x5021
+#define ServerOP_QSReportHacker 0x5022
 
 /**
  * Misc
@@ -1867,6 +1868,14 @@ struct HandlePVPKill_Struct {
 	uint32	victim_zone_id;
 	uint32	points;
 	uint32  infamy_stolen;
+};
+
+struct AntiCheatReportCheaters_Struct {
+	uint32 DiscordChannel;
+	char AccountName[30];
+	char CharacterName[32];
+	char Zone[25];
+	char Hacked[500];
 };
 
 #pragma pack()
