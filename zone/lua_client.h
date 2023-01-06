@@ -236,8 +236,10 @@ public:
 	void KeyRingAdd(uint32 item);
 	bool KeyRingCheck(uint32 item);
 	void AddPVPPoints(uint32 points);
+	void AddPVPInfamy(uint32 infamy);
 	void AddCrystals(uint32 radiant, uint32 ebon);
 	uint32 GetPVPPoints();
+	uint32 GetPVPInfamy();
 	uint32 GetRadiantCrystals();
 	uint32 GetEbonCrystals();
 	void QuestReadBook(const char *text, int type);
