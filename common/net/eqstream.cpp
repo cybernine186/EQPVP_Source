@@ -103,6 +103,7 @@ void EQ::Net::EQStream::FastQueuePacket(EQApplicationPacket **p, bool ack_req) {
 }
 
 EQApplicationPacket *EQ::Net::EQStream::PopPacket() {
+
 	if (m_packet_queue.empty()) {
 		return nullptr;
 	}
@@ -111,13 +112,20 @@ EQApplicationPacket *EQ::Net::EQStream::PopPacket() {
 		auto &p = m_packet_queue.front();
 
 		uint16 opcode = 0;
-		switch (m_owner->GetOptions().opcode_size) {
-		case 1:
-			opcode = p->GetUInt8(0);
-			break;
-		case 2:
-			opcode = p->GetUInt16(0);
-			break;
+
+		try {
+			switch (m_owner->GetOptions().opcode_size) {
+			case 1:
+				opcode = p->GetUInt8(0);
+				break;
+			case 2:
+				opcode = p->GetUInt16(0);
+				break;
+			}
+		} catch (const std::out_of_range& e) {
+			LogF(Logs::General, Logs::Netcode, "[PopPacket] {0}", e.what());
+			m_packet_queue.pop_front(); // remove bad packet
+			return nullptr;
 		}
 
 		EmuOpcode emu_op = (*m_opcode_manager)->EQToEmu(opcode);
