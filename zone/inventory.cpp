@@ -21,10 +21,12 @@
 
 #include "../common/string_util.h"
 #include "quest_parser_collection.h"
+#include "queryserv.h"
 #include "worldserver.h"
 #include "zonedb.h"
 
 extern WorldServer worldserver;
+extern QueryServ* QServ;
 
 // @merth: this needs to be touched up
 uint32 Client::NukeItem(uint32 itemnum, uint8 where_to_check) {
@@ -611,7 +613,7 @@ void Client::DropItem(int16 slot_id, bool recurse)
 		}
 		invalid_drop = nullptr;
 
-		database.SetHackerFlag(this->AccountName(), this->GetCleanName(), "Tried to drop an item on the ground that was nodrop!");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "Tried to drop an item on the ground that was nodrop!");
 		GetInv().DeleteItem(slot_id);
 		return;
 	}
@@ -1632,11 +1634,10 @@ bool Client::SwapItem(MoveItem_Struct* move_in) {
 
 		if(!banker || distance > USE_NPC_RANGE2)
 		{
-			char *hacked_string = nullptr;
-			MakeAnyLenString(&hacked_string, "Player tried to make use of a banker(items) but %s is non-existant or too far away (%u units).",
-				banker ? banker->GetName() : "UNKNOWN NPC", distance);
-			database.SetMQDetectionFlag(AccountName(), GetName(), hacked_string, zone->GetShortName());
-			safe_delete_array(hacked_string);
+			auto hacked_string = fmt::format("Player tried to make use of a banker(items) but {} is "
+							 "non-existant or too far away ({} units).",
+							 banker ? banker->GetName() : "UNKNOWN NPC", distance);
+			QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacked_string.c_str());
 			LinkDeadKick();	// Kicking player to avoid item loss do to client and server inventories not being sync'd
 			return false;
 		}

@@ -7,7 +7,8 @@
 #include "types.h"
 //#include "../../common/string_util.h"
 #include "../common/eqemu_logsys.h"
-#include "discordbot_config.h"
+//#include "discordbot_config.h"
+#include "../common/discordbot_config.h"
 
 namespace DiscordBot
 {
@@ -45,13 +46,15 @@ namespace DiscordBot
     case Channel::WorldEmote:
       path = WorldEmoteChannel;
 	  break;
+	case Channel::Cheat:
+      path = CheatersChannel;
+	  break;
     default:
       return; // no valid channel, dont send http
     }
 
     // Result Post(const char *path, const Headers &headers, const std::string &body, const char *content_type);
     auto res = cli.Post(path.c_str(), headers, ss.str(), "application/json");
-    //LogInfo("DiscordBot: Status ({}) for Channel ({}) Message: {}", (uint32)(res->status), (uint32)channel, Message.c_str());
   }
 }
 

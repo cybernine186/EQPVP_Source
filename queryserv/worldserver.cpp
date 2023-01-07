@@ -25,6 +25,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "../common/servertalk.h"
 #include "../common/net/packet.h"
 #include "../common/discordbot.h"
+#include "../common/string_util.h"
 
 #include "database.h"
 #include "lfguild.h"
@@ -87,6 +88,19 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		break;
 	}
 	case ServerOP_KeepAlive: {
+		break;
+	}
+	case ServerOP_QSReportHacker: { 
+		
+		AntiCheatReportCheaters_Struct* QS = (AntiCheatReportCheaters_Struct*)p.Data();
+
+		database.InsertHackerFlag(QS);
+
+		std::string hacked = StringFormat("Account: [%s], Character [%s], Zone [%s], Hacked [%s]", QS->AccountName, QS->CharacterName, QS->Zone, QS->Hacked);
+
+		if (DiscordToken != "") {
+			DiscordBot::SendDiscordMessage(DiscordToken, DiscordBot::Channel::Cheat, hacked.c_str());
+		}
 		break;
 	}
 	case ServerOP_QSSendDiscordMessage: {

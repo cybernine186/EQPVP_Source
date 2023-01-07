@@ -1240,6 +1240,16 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		QSLink.SendPacket(pack);
 		break;
 	}
+	case ServerOP_QSReportHacker:
+	{
+		auto discord = (AntiCheatReportCheaters_Struct*)pack->pBuffer;
+
+		std::string hacked = StringFormat("Account: [%s], Character [%s], Zone [%s], Hacked [%s]", discord->AccountName, discord->CharacterName, discord->Zone, discord->Hacked);
+		LogCheat("{}", hacked.c_str());
+		zoneserver_list.SendEmoteMessage(0, 0, AccountStatus::Guide, 15, hacked.c_str());
+		QSLink.SendPacket(pack);
+		break;
+	}
 	case ServerOP_CZDialogueWindow:
 	case ServerOP_CZLDoNUpdate:
 	case ServerOP_CZMarquee:

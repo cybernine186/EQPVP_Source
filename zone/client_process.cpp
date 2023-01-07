@@ -309,7 +309,7 @@ bool Client::Process() {
 		if (anticheat_report_timer.Check())
 		{
 			std::string info = StringFormat("Anti-Cheat System Failed to report in for [%s].", GetCleanName());
-			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
+			QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
 
 			anticheat_report_timer.Disable();
 		}
@@ -664,7 +664,7 @@ bool Client::Process() {
 	if (client_state == DISCONNECTED) {
 		OnDisconnect(true);
 		std::cout << "Client disconnected (cs=d): " << GetName() << std::endl;
-		database.SetMQDetectionFlag(this->AccountName(), GetName(), "/MQInstantCamp: Possible instant camp disconnect.", zone->GetShortName());
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "/MQInstantCamp: Possible instant camp disconnect.");
 		return false;
 	}
 
@@ -678,7 +678,7 @@ bool Client::Process() {
 		OnDisconnect(true);
 		LogInfo("Client linkdead: {}", name);
 
-		if (Admin() > 100) {
+		if (Admin() > AccountStatus::GMAdmin) {
 			if (GetMerc()) {
 				GetMerc()->Save();
 				GetMerc()->Depop();
@@ -1279,14 +1279,12 @@ void Client::OPMemorizeSpell(const EQApplicationPacket* app)
 				Message(0,"Scribing a spell without an inst on your cursor?");
 			break;
 		}
-		case memSpellMemorize:	{	// memming spell
-			if(HasSpellScribed(memspell->spell_id))
-			{
+		case memSpellMemorize: {
+			if (HasSpellScribed(memspell->spell_id)) {
 				MemSpell(memspell->spell_id, memspell->slot);
 			}
-			else
-			{
-				database.SetMQDetectionFlag(AccountName(), GetName(), "OP_MemorizeSpell but we don't have this spell scribed...", zone->GetShortName());
+			else {
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_MemorizeSpell but we don't have this spell scribed...");
 			}
 			break;
 		}
@@ -1425,11 +1423,10 @@ void Client::OPMoveCoin(const EQApplicationPacket* app)
 			NPC *banker = entity_list.GetClosestBanker(this, distance);
 			if(!banker || distance > USE_NPC_RANGE2)
 			{
-				char *hacked_string = nullptr;
-				MakeAnyLenString(&hacked_string, "Player tried to make use of a banker(coin move) but %s is non-existant or too far away (%u units).",
-					banker ? banker->GetName() : "UNKNOWN NPC", distance);
-				database.SetMQDetectionFlag(AccountName(), GetName(), hacked_string, zone->GetShortName());
-				safe_delete_array(hacked_string);
+				auto hacked_string = fmt::format("Player tried to make use of a banker(coin move) but "
+								 "{} is non-existant or too far away ({} units).",
+								 banker ? banker->GetName() : "UNKNOWN NPC", distance);
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacked_string.c_str());
 				return;
 			}
 
@@ -1457,11 +1454,10 @@ void Client::OPMoveCoin(const EQApplicationPacket* app)
 			NPC *banker = entity_list.GetClosestBanker(this, distance);
 			if(!banker || distance > USE_NPC_RANGE2)
 			{
-				char *hacked_string = nullptr;
-				MakeAnyLenString(&hacked_string, "Player tried to make use of a banker(shared coin move) but %s is non-existant or too far away (%u units).",
-					banker ? banker->GetName() : "UNKNOWN NPC", distance);
-				database.SetMQDetectionFlag(AccountName(), GetName(), hacked_string, zone->GetShortName());
-				safe_delete_array(hacked_string);
+				auto hacked_string =
+				    fmt::format("Player tried to make use of a banker(shared coin move) but {} is non-existant or too far away ({} units).",
+						banker ? banker->GetName() : "UNKNOWN NPC", distance);
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacked_string.c_str());
 				return;
 			}
 			if(mc->cointype1 == COINTYPE_PP)	// there's only platinum here
@@ -1513,11 +1509,9 @@ void Client::OPMoveCoin(const EQApplicationPacket* app)
 			NPC *banker = entity_list.GetClosestBanker(this, distance);
 			if(!banker || distance > USE_NPC_RANGE2)
 			{
-				char *hacked_string = nullptr;
-				MakeAnyLenString(&hacked_string, "Player tried to make use of a banker(coin move) but %s is non-existant or too far away (%u units).",
-					banker ? banker->GetName() : "UNKNOWN NPC", distance);
-				database.SetMQDetectionFlag(AccountName(), GetName(), hacked_string, zone->GetShortName());
-				safe_delete_array(hacked_string);
+				auto hacked_string = fmt::format("Player tried to make use of a banker(coin move) but {} is non-existant or too far away ({} units).",
+								 banker ? banker->GetName() : "UNKNOWN NPC", distance);
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacked_string.c_str());
 				return;
 			}
 			switch(mc->cointype2)
@@ -1557,11 +1551,10 @@ void Client::OPMoveCoin(const EQApplicationPacket* app)
 			NPC *banker = entity_list.GetClosestBanker(this, distance);
 			if(!banker || distance > USE_NPC_RANGE2)
 			{
-				char *hacked_string = nullptr;
-				MakeAnyLenString(&hacked_string, "Player tried to make use of a banker(shared coin move) but %s is non-existant or too far away (%u units).",
-					banker ? banker->GetName() : "UNKNOWN NPC", distance);
-				database.SetMQDetectionFlag(AccountName(), GetName(), hacked_string, zone->GetShortName());
-				safe_delete_array(hacked_string);
+				auto hacked_string =
+				    fmt::format("Player tried to make use of a banker(shared coin move) but {} is non-existant or too far away ({} units).",
+						banker ? banker->GetName() : "UNKNOWN NPC", distance);
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacked_string.c_str());
 				return;
 			}
 			if(mc->cointype2 == COINTYPE_PP)	// there's only platinum here

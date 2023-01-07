@@ -3503,11 +3503,10 @@ void Client::Handle_OP_BankerChange(const EQApplicationPacket *app)
 
 	if (!banker || distance > USE_NPC_RANGE2)
 	{
-		char *hacked_string = nullptr;
-		MakeAnyLenString(&hacked_string, "Player tried to make use of a banker(money) but %s is non-existant or too far away (%u units).",
-			banker ? banker->GetName() : "UNKNOWN NPC", distance);
-		database.SetMQDetectionFlag(AccountName(), GetName(), hacked_string, zone->GetShortName());
-		safe_delete_array(hacked_string);
+		auto hacked_string = fmt::format(
+		    "Player tried to make use of a banker(money) but {} is non-existant or too far away ({} units).",
+		    banker ? banker->GetName() : "UNKNOWN NPC", distance);
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacked_string.c_str());
 		return;
 	}
 
@@ -4237,7 +4236,7 @@ void Client::Handle_OP_CastSpell(const EQApplicationPacket *app)
 				const EQ::ItemData* item = inst->GetItem();
 				if (item->Click.Effect != (uint32)castspell->spell_id)
 				{
-					database.SetMQDetectionFlag(account_name, name, "OP_CastSpell with item, tried to cast a different spell.", zone->GetShortName());
+					QServ->ReportHack(account_name, name, zone->GetShortName(), "OP_CastSpell with item, tried to cast a different spell.");
 					InterruptSpell(castspell->spell_id);	//CHEATER!!
 					return;
 				}
@@ -4264,7 +4263,7 @@ void Client::Handle_OP_CastSpell(const EQApplicationPacket *app)
 						}
 						else
 						{
-							database.SetMQDetectionFlag(account_name, name, "OP_CastSpell with item, did not meet req level.", zone->GetShortName());
+							QServ->ReportHack(account_name, name, zone->GetShortName(), "OP_CastSpell with item, did not meet req level.");
 							Message(0, "Error: level not high enough.", castspell->inventoryslot);
 							InterruptSpell(castspell->spell_id);
 						}
@@ -4607,7 +4606,7 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 	} 
 	else if (anticheat_report_timer.Enabled()) {
 		std::string info = StringFormat("Anticheat_Reporting: Anti-Cheat reporting cheat detected for [%s], last cheat [%d]", GetCleanName(), ppu->padding0041);
-		database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
 		anticheat_report_timer.Disable();
 	}
 
@@ -5222,10 +5221,8 @@ void Client::Handle_OP_ControlBoat(const EQApplicationPacket *app)
 
 	if (!boat->IsNPC() || !boat->IsControllableBoat())
 	{
-		char *hacked_string = nullptr;
-		MakeAnyLenString(&hacked_string, "OP_Control Boat was sent against %s which is of race %u", boat->GetName(), boat->GetRace());
-		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), hacked_string, zone->GetShortName());
-		safe_delete_array(hacked_string);
+		auto hacked_string = fmt::format("OP_Control Boat was sent against {} which is of race {}", boat->GetName(), boat->GetRace());
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacked_string.c_str());
 		return;
 	}
 
@@ -5236,7 +5233,7 @@ void Client::Handle_OP_ControlBoat(const EQApplicationPacket *app)
 		}
 		else {
 
-			this->MessageString(Chat::Red, IN_USE);
+			MessageString(Chat::Red, IN_USE);
 			return;
 		}
 	}
@@ -5550,10 +5547,8 @@ void Client::Handle_OP_Disarm(const EQApplicationPacket *app) {
 		return;
 	if (pmob->GetID() != GetID()) {
 		// Client sent a disarm request with an originator ID not matching their own ID.
-		char *hack_str = NULL;
-		MakeAnyLenString(&hack_str, "Player %s (%d) sent OP_Disarm with source ID of: %d", GetCleanName(), GetID(), pmob->GetID());
-		database.SetMQDetectionFlag(this->account_name, this->name, hack_str, zone->GetShortName());
-		safe_delete_array(hack_str);
+		auto hack_str = fmt::format("Player {} ({}) sent OP_Disarm with source ID of: {}", GetCleanName(), GetID(), pmob->GetID());
+		QServ->ReportHack(account_name, name, zone->GetShortName(), hack_str.c_str());
 		return;
 	}
 	// No disarm on corpses
@@ -6152,7 +6147,6 @@ void Client::Handle_OP_FaceChange(const EQApplicationPacket *app)
 	m_pp.drakkin_details = fc->drakkin_details;
 	Save();
 	MessageString(Chat::Red, FACE_ACCEPTED);
-	//Message(Chat::Red, "Facial features updated.");
 	return;
 }
 
@@ -6160,10 +6154,10 @@ void Client::Handle_OP_FeignDeath(const EQApplicationPacket *app)
 {
 	if (!HasSkill(EQ::skills::SkillFeignDeath))
 	{
-		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "Handle_OP_FeignDeath was sent from a class without skill.", zone->GetShortName());
+		QServ->ReportHack(this->AccountName(), this->GetName(), zone->GetShortName(), "Handle_OP_FeignDeath was sent from a class without skill.");
 		return;
 	}
-	
+
 	if (!p_timers.Expired(&database, pTimerFeignDeath, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
 		return;
@@ -6375,7 +6369,7 @@ void Client::Handle_OP_GMBecomeNPC(const EQApplicationPacket *app)
 {
 	if (this->Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/becomenpc");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/becomenpc");
 		return;
 	}
 	if (app->size != sizeof(BecomeNPC_Struct)) {
@@ -6406,7 +6400,7 @@ void Client::Handle_OP_GMDelCorpse(const EQApplicationPacket *app)
 		return;
 	if (this->Admin() < commandEditPlayerCorpses) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/delcorpse");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/delcorpse");
 		return;
 	}
 	GMDelCorpse_Struct* dc = (GMDelCorpse_Struct *)app->pBuffer;
@@ -6427,7 +6421,7 @@ void Client::Handle_OP_GMEmoteZone(const EQApplicationPacket *app)
 {
 	if (this->Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/emote");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/emote");
 		return;
 	}
 	if (app->size != sizeof(GMEmoteZone_Struct)) {
@@ -6460,7 +6454,7 @@ void Client::Handle_OP_GMFind(const EQApplicationPacket *app)
 {
 	if (this->Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/find");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/find");
 		return;
 	}
 	if (app->size != sizeof(GMSummon_Struct)) {
@@ -6498,7 +6492,7 @@ void Client::Handle_OP_GMGoto(const EQApplicationPacket *app)
 	}
 	if (this->Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/goto");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/goto");
 		return;
 	}
 	GMSummon_Struct* gmg = (GMSummon_Struct*)app->pBuffer;
@@ -6525,7 +6519,7 @@ void Client::Handle_OP_GMHideMe(const EQApplicationPacket *app)
 {
 	if (this->Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/hideme");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/hideme");
 		return;
 	}
 	if (app->size != sizeof(SpawnAppearance_Struct)) {
@@ -6545,7 +6539,7 @@ void Client::Handle_OP_GMKick(const EQApplicationPacket *app)
 		return;
 	if (this->Admin() < minStatusToKick) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/kick");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/kick");
 		return;
 	}
 	GMKick_Struct* gmk = (GMKick_Struct *)app->pBuffer;
@@ -6575,7 +6569,7 @@ void Client::Handle_OP_GMKill(const EQApplicationPacket *app)
 {
 	if (this->Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/kill");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/kill");
 		return;
 	}
 	if (app->size != sizeof(GMKill_Struct)) {
@@ -6627,7 +6621,7 @@ void Client::Handle_OP_GMLastName(const EQApplicationPacket *app)
 		else {
 			if (this->Admin() < minStatusToUseGMCommands) {
 				Message(Chat::Red, "Your account has been reported for hacking.");
-				database.SetHackerFlag(client->account_name, client->name, "/lastname");
+				QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/lastname");
 				return;
 			}
 			else
@@ -6652,7 +6646,7 @@ void Client::Handle_OP_GMNameChange(const EQApplicationPacket *app)
 	const GMName_Struct* gmn = (const GMName_Struct *)app->pBuffer;
 	if (this->Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/name");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/name");
 		return;
 	}
 	Client* client = entity_list.GetClientByName(gmn->oldname);
@@ -6795,7 +6789,7 @@ void Client::Handle_OP_GMToggle(const EQApplicationPacket *app)
 	}
 	if (this->Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/toggle");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/toggle");
 		return;
 	}
 	GMToggle_Struct *ts = (GMToggle_Struct *)app->pBuffer;
@@ -6846,7 +6840,7 @@ void Client::Handle_OP_GMZoneRequest(const EQApplicationPacket *app)
 	}
 	if (this->Admin() < minStatusToBeGM) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/zone");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/zone");
 		return;
 	}
 
@@ -6894,7 +6888,7 @@ void Client::Handle_OP_GMZoneRequest2(const EQApplicationPacket *app)
 {
 	if (this->Admin() < minStatusToBeGM) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
-		database.SetHackerFlag(this->account_name, this->name, "/zone");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/zone");
 		return;
 	}
 	if (app->size < sizeof(uint32)) {
@@ -8558,7 +8552,7 @@ void Client::Handle_OP_Illusion(const EQApplicationPacket *app)
 
 	if (!GetGM())
 	{
-		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "OP_Illusion sent by non Game Master.", zone->GetShortName());
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_Illusion sent by non Game Master.");
 		return;
 	}
 
@@ -10342,20 +10336,16 @@ void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 	{
 		if (mi->from_slot != mi->to_slot && (mi->from_slot <= EQ::invslot::GENERAL_END || mi->from_slot > 39) && IsValidSlot(mi->from_slot) && IsValidSlot(mi->to_slot))
 		{
-			char *detect = nullptr;
 			const EQ::ItemInstance *itm_from = GetInv().GetItem(mi->from_slot);
 			const EQ::ItemInstance *itm_to = GetInv().GetItem(mi->to_slot);
-			MakeAnyLenString(&detect, "Player issued a move item from %u(item id %u) to %u(item id %u) while casting %u.",
+			auto detect = fmt::format("Player issued a move item from {}(item id {}) to {}(item id {}) while casting {}.",
 				mi->from_slot,
 				itm_from ? itm_from->GetID() : 0,
 				mi->to_slot,
 				itm_to ? itm_to->GetID() : 0,
 				casting_spell_id);
-			database.SetMQDetectionFlag(AccountName(), GetName(), detect, zone->GetShortName());
-			//Message(13, "Your inventory is desynced from an attempted exploit. Please /quit immediately or risk loss of items.");
-			safe_delete_array(detect);
+			QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), detect.c_str());
 			LinkDeadKick(); // Kick client to prevent client and server from getting out-of-sync inventory slots
-			// removed to prevent instant poofing
 			return;
 		}
 	}
@@ -11371,7 +11361,7 @@ void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 	if (!p_timers.Expired(&database, pTimerBeggingPickPocket, false))
 	{
 		Message(Chat::Red, "Ability recovery time not yet met.");
-		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "OP_PickPocket was sent again too quickly.", zone->GetShortName());
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_PickPocket was sent again too quickly.");
 		return;
 	}
 	PickPocket_Struct* pick_in = (PickPocket_Struct*)app->pBuffer;
@@ -11398,7 +11388,7 @@ void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 	}
 	else if (Distance(GetPosition(), victim->GetPosition()) > 200) {
 		Message(Chat::Red, "Attempt to pickpocket out of range detected.");
-		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "OP_PickPocket was sent from outside combat range.", zone->GetShortName());
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_PickPocket was sent from outside combat range.");
 	}
 	else if (victim->IsNPC()) {
 		safe_delete(outapp);
@@ -13348,12 +13338,9 @@ void Client::Handle_OP_ShopPlayerBuy(const EQApplicationPacket *app)
 
 	if (!TakeMoneyFromPP(mpo->price))
 	{
-		char *hacker_str = nullptr;
-		MakeAnyLenString(&hacker_str, "Vendor Cheat: attempted to buy %i of %i: %s that cost %d cp but only has %d pp %d gp %d sp %d cp\n",
-			mpo->quantity, item->ID, item->Name,
-			mpo->price, m_pp.platinum, m_pp.gold, m_pp.silver, m_pp.copper);
-		database.SetMQDetectionFlag(AccountName(), GetName(), hacker_str, zone->GetShortName());
-		safe_delete_array(hacker_str);
+		auto hacker_str = fmt::format("Vendor Cheat: attempted to buy {} of {}: {} that cost {} cp but only has {} pp {} gp {} sp {} cp",
+			mpo->quantity, item->ID, item->Name, mpo->price, m_pp.platinum, m_pp.gold, m_pp.silver, m_pp.copper);
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacker_str.c_str());
 		safe_delete(outapp);
 		safe_delete(inst);
 		return;
@@ -13835,10 +13822,8 @@ void Client::Handle_OP_SpawnAppearance(const EQApplicationPacket *app)
 			{
 				if (ClientVersion() < EQ::versions::ClientVersion::SoF)
 				{
-					char *hack_str = nullptr;
-					MakeAnyLenString(&hack_str, "Player sent OP_SpawnAppearance with AT_Invis: %i", sa->parameter);
-					database.SetMQDetectionFlag(this->account_name, this->name, hack_str, zone->GetShortName());
-					safe_delete_array(hack_str);
+					auto hack_str = fmt::format("Player sent OP_SpawnAppearance with AT_Invis: {}", sa->parameter);
+					QServ->ReportHack(account_name, name, zone->GetShortName(), hack_str.c_str());
 				}
 			}
 			return;
@@ -13937,10 +13922,8 @@ void Client::Handle_OP_SpawnAppearance(const EQApplicationPacket *app)
 		{
 			if (!HasSkill(EQ::skills::SkillSneak))
 			{
-				char *hack_str = nullptr;
-				MakeAnyLenString(&hack_str, "Player sent OP_SpawnAppearance with AT_Sneak: %i", sa->parameter);
-				database.SetMQDetectionFlag(this->account_name, this->name, hack_str, zone->GetShortName());
-				safe_delete_array(hack_str);
+				auto hack_str = fmt::format("Player sent OP_SpawnAppearance with AT_Sneak: {}", sa->parameter);
+				QServ->ReportHack(account_name, name, zone->GetShortName(), hack_str.c_str());
 			}
 			return;
 		}
@@ -13949,10 +13932,8 @@ void Client::Handle_OP_SpawnAppearance(const EQApplicationPacket *app)
 	}
 	else if (sa->type == AT_Size)
 	{
-		char *hack_str = nullptr;
-		MakeAnyLenString(&hack_str, "Player sent OP_SpawnAppearance with AT_Size: %i", sa->parameter);
-		database.SetMQDetectionFlag(this->account_name, this->name, hack_str, zone->GetShortName());
-		safe_delete_array(hack_str);
+		auto hack_str = fmt::format("Player sent OP_SpawnAppearance with AT_Size: {}", sa->parameter);
+		QServ->ReportHack(account_name, name, zone->GetShortName(), hack_str.c_str());
 	}
 	else if (sa->type == AT_Light)	// client emitting light (lightstone, shiny shield)
 	{
@@ -14302,11 +14283,9 @@ void Client::Handle_OP_TargetCommand(const EQApplicationPacket *app)
 			else if (GetTarget()->GetBodyType() == BT_NoTarget2 || GetTarget()->GetBodyType() == BT_Special
 				|| GetTarget()->GetBodyType() == BT_NoTarget)
 			{
-				char *hacker_str = nullptr;
-				MakeAnyLenString(&hacker_str, "%s attempting to target something untargetable, %s bodytype: %i\n",
+				auto hacker_str = fmt::format("{} attempting to target something untargetable, {} bodytype: {}",
 					GetName(), GetTarget()->GetName(), (int)GetTarget()->GetBodyType());
-				database.SetMQDetectionFlag(AccountName(), GetName(), hacker_str, zone->GetShortName());
-				safe_delete_array(hacker_str);
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacker_str.c_str());
 				SetTarget((Mob*)nullptr);
 				return;
 			}
@@ -14327,13 +14306,15 @@ void Client::Handle_OP_TargetCommand(const EQApplicationPacket *app)
 				{
 					if (DistanceSquared(m_Position, GetTarget()->GetPosition()) > (zone->newzone_data.maxclip*zone->newzone_data.maxclip))
 					{
-						char *hacker_str = nullptr;
-						MakeAnyLenString(&hacker_str, "%s attempting to target something beyond the clip plane of %.2f units,"
-							" from (%.2f, %.2f, %.2f) to %s (%.2f, %.2f, %.2f)", GetName(),
-							(zone->newzone_data.maxclip*zone->newzone_data.maxclip),
-							GetX(), GetY(), GetZ(), GetTarget()->GetName(), GetTarget()->GetX(), GetTarget()->GetY(), GetTarget()->GetZ());
-						database.SetMQDetectionFlag(AccountName(), GetName(), hacker_str, zone->GetShortName());
-						safe_delete_array(hacker_str);
+						auto hacker_str = fmt::format(
+						    "{} attempting to target something beyond the clip plane of {:.2f} "
+						    "units, from ({:.2f}, {:.2f}, {:.2f}) to {} ({:.2f}, {:.2f}, "
+						    "{:.2f})",
+						    GetName(),
+						    (zone->newzone_data.maxclip * zone->newzone_data.maxclip), GetX(),
+						    GetY(), GetZ(), GetTarget()->GetName(), GetTarget()->GetX(),
+						    GetTarget()->GetY(), GetTarget()->GetZ());
+						QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacker_str.c_str());
 						SetTarget(nullptr);
 						return;
 					}
@@ -14341,13 +14322,13 @@ void Client::Handle_OP_TargetCommand(const EQApplicationPacket *app)
 			}
 			else if (DistanceSquared(m_Position, GetTarget()->GetPosition()) > (zone->newzone_data.maxclip*zone->newzone_data.maxclip))
 			{
-				char *hacker_str = nullptr;
-				MakeAnyLenString(&hacker_str, "%s attempting to target something beyond the clip plane of %.2f units,"
-					" from (%.2f, %.2f, %.2f) to %s (%.2f, %.2f, %.2f)", GetName(),
-					(zone->newzone_data.maxclip*zone->newzone_data.maxclip),
-					GetX(), GetY(), GetZ(), GetTarget()->GetName(), GetTarget()->GetX(), GetTarget()->GetY(), GetTarget()->GetZ());
-				database.SetMQDetectionFlag(AccountName(), GetName(), hacker_str, zone->GetShortName());
-				safe_delete_array(hacker_str);
+				auto hacker_str =
+				    fmt::format("{} attempting to target something beyond the clip plane of {:.2f} "
+						"units, from ({:.2f}, {:.2f}, {:.2f}) to {} ({:.2f}, {:.2f}, {:.2f})",
+						GetName(), (zone->newzone_data.maxclip * zone->newzone_data.maxclip),
+						GetX(), GetY(), GetZ(), GetTarget()->GetName(), GetTarget()->GetX(),
+						GetTarget()->GetY(), GetTarget()->GetZ());
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacker_str.c_str());
 				SetTarget(nullptr);
 				return;
 			}
@@ -14386,7 +14367,7 @@ void Client::Handle_OP_Taunt(const EQApplicationPacket* app)
 
 	if (!HasSkill(EQ::skills::SkillTaunt))
 	{
-		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "Handle_OP_Taunt was sent from a class without skill.", zone->GetShortName());
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "Handle_OP_Taunt was sent from a class without skill.");
 		return;
 	}
 
@@ -14405,7 +14386,7 @@ void Client::Handle_OP_Taunt(const EQApplicationPacket* app)
 	}
 
 	if (Distance(GetPosition(), GetTarget()->CastToNPC()->GetPosition()) > 200) {
-		database.SetMQDetectionFlag(this->AccountName(), this->GetName(), "Handle_OP_Taunt was sent from outside combat range.", zone->GetShortName());
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "Handle_OP_Taunt was sent from outside combat range.");
 	}
 
 	Taunt(GetTarget()->CastToNPC(), false);
@@ -15630,14 +15611,14 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 			if (hax->cheat_detection < 0 || hax->cheat_detection > CHEAT_DETECTION_MAX)
 			{
 				info = StringFormat("User sent cheat_detection with out of bounds cheat_detection type of [{}]", cheat_detection_desc(hax->cheat_detection));
-				database.SetMQDetectionFlag(AccountName(), GetName(), info.c_str(), zone->GetShortName());
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), info.c_str());
 				return true;
 			}
 
 			int type = static_cast<cheat_detection>(hax->cheat_detection);
 			simple_decrypt((unsigned char*)hax->info, sizeof(hax->info));
 			info = StringFormat("Cheat Type: [%s] Info: [%s]", cheat_detection_desc(hax->cheat_detection), hax->info);
-			database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
+			QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
 		}
 		return true;
 	}
@@ -15658,7 +15639,7 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 			}
 			else {
 				std::string info = StringFormat("File Checksum Mismatch: Zone [%s], checksum: [%d]", checksum->file, checksum->checksum);
-				database.SetMQDetectionFlag(AccountName(), GetName(), EscapeString(info).c_str(), zone->GetShortName());
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
 				LogAntiCheatDetail("Anticheat_Reporting File Checksum: {}", info);
 			}
 		}

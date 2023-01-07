@@ -4853,7 +4853,7 @@ void Client::DiscoverItem(uint32 itemid) {
         worldserver.SendEmoteMessage(0, 0, 14, "%s has discovered %s", GetCleanName(), linker.GenerateLink().c_str());
 
         std::string discovered_message = StringFormat("%s has discovered %s", GetCleanName(), item->Name);
-        QServ->SendDiscordMessage(DiscordBot::Channel::ItemDiscovery, discovered_message); // sent to qserv background process
+        QServ->SendDiscordMessage(DiscordBot::Channel::ItemDiscovery, discovered_message);
     }
 
 	parse->EventPlayer(EVENT_DISCOVER_ITEM, this, "", itemid);

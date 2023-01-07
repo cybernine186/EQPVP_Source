@@ -29,6 +29,7 @@
 #include "quest_parser_collection.h"
 #include "string_ids.h"
 #include "worldserver.h"
+#include "queryserv.h"
 
 class QueryServ;
 
@@ -1603,7 +1604,7 @@ void Client::BuyTraderItem(TraderBuy_Struct* tbs, Client* Trader, const EQApplic
 
 	if(!TakeMoneyFromPP(TotalCost))
 	{
-		database.SetHackerFlag(account_name, name, "Attempted to buy something in bazaar but did not have enough money.");
+		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "Attempted to buy something in bazaar but did not have enough money.");
 		TradeRequestFailed(app);
 		safe_delete(outapp);
 		return;

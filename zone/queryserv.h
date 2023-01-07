@@ -31,6 +31,7 @@ class QueryServ{
 		void SendQuery(std::string Query);
 		void PlayerLogEvent(int Event_Type, int Character_ID, std::string Event_Desc);
 		void SendDiscordMessage(DiscordBot::Channel Channel, const std::string &Message);
+		void ReportHack(std::string account, std::string character, std::string zone, std::string hacked);
 };
 
 #endif /* QUERYSERV_ZONE_H */
