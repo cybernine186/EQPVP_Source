@@ -3877,6 +3877,7 @@ void Client::Handle_OP_Bind_Wound(const EQApplicationPacket *app)
 	if (app->size != sizeof(BindWound_Struct)) {
 		LogError("Size mismatch for Bind wound packet");
 		DumpPacket(app);
+		return;
 	}
 	BindWound_Struct* bind_in = (BindWound_Struct*)app->pBuffer;
 	Mob* bindmob = entity_list.GetMob(bind_in->to);
@@ -4903,17 +4904,23 @@ void Client::Handle_OP_ConfirmDelete(const EQApplicationPacket* app)
 
 void Client::Handle_OP_Consent(const EQApplicationPacket *app)
 {
-	if (app->size<64) {
+	if (app->size < 64) {
 		Consent_Struct* c = (Consent_Struct*)app->pBuffer;
-		ConsentCorpses(c->name, false);
+		char name[64] = { 0 };
+		strn0cpy(name, c->name, app->size);
+		name[63] = '\0';
+		ConsentCorpses(name, false);
 	}
 }
 
 void Client::Handle_OP_ConsentDeny(const EQApplicationPacket *app)
 {
-	if (app->size<64) {
+	if (app->size < 64) {
 		Consent_Struct* c = (Consent_Struct*)app->pBuffer;
-		ConsentCorpses(c->name, true);
+		char name[64] = { 0 };
+		strn0cpy(name, c->name, app->size);
+		name[63] = '\0';
+		ConsentCorpses(name, true);
 	}
 }
 
@@ -6063,7 +6070,7 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 		damage -= damage * mod / 100;
 	}
 
-	if (damage < 0)
+	if (damage < 0 || damage > 31337) // clamp damage
 		damage = 31337;
 
 	if (admin >= minStatusToAvoidFalling && GetGM()) {
@@ -11343,6 +11350,7 @@ void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 	{
 		LogError("Size mismatch for Pick Pocket packet");
 		DumpPacket(app);
+		return;
 	}
 
 	if (!HasSkill(EQ::skills::SkillPickPockets))
