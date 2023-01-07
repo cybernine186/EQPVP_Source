@@ -6346,9 +6346,12 @@ void Client::Handle_OP_Forage(const EQApplicationPacket *app)
 
 void Client::Handle_OP_FriendsWho(const EQApplicationPacket *app)
 {
-	char *FriendsString = (char*)app->pBuffer;
-	FriendsWho(FriendsString);
-	return;
+	if (app->size > 0) {
+		char *FriendsString = (char*)app->pBuffer;
+		FriendsString[app->size] = '\0';
+		FriendsWho(FriendsString);
+		return;
+	}
 }
 
 void Client::Handle_OP_GetGuildMOTD(const EQApplicationPacket *app)
@@ -9292,6 +9295,11 @@ void Client::Handle_OP_KeyRing(const EQApplicationPacket *app)
 
 void Client::Handle_OP_KickPlayers(const EQApplicationPacket *app)
 {
+	if (app->size < sizeof(KickPlayers_Struct)) {
+		LogError("Handle_OP_KickPlayers size mismatch.");
+		return;
+	}
+
     auto buf = reinterpret_cast<KickPlayers_Struct*>(app->pBuffer);
     if (buf->kick_expedition)
     {
@@ -9383,7 +9391,7 @@ void Client::Handle_OP_LDoNOpen(const EQApplicationPacket *app)
 void Client::Handle_OP_LDoNPickLock(const EQApplicationPacket *app)
 {
 	Mob * target = GetTarget();
-	if (target->IsNPC())
+	if (target && target->IsNPC())
 	{
 		if (HasSkill(EQ::skills::SkillPickLock))
 		{
