@@ -39,6 +39,29 @@
 #include <cinttypes>
 
 
+// safer parsing
+#define VARSTRUCT_FAIL(Packet) \
+	LogNetcode("VARSTRUCT_FAIL invoked for {0}", Packet->GetOpcode()); \
+	Packet->SetOpcode(OP_Unknown); \
+	return;
+
+#define VARSTRUCT_OFFSET(Buffer, Packet) ((size_t)((unsigned char*)Buffer - (unsigned char*)Packet->pBuffer))
+
+#define VARSTRUCT_DECODE_STRING_SAFER(Dest, Buffer, Packet) \
+	if (VARSTRUCT_OFFSET(Buffer, Packet) >= Packet->size) {  \
+		VARSTRUCT_FAIL(Packet); \
+	} \
+	strn0cpy(Dest, Buffer, std::min(sizeof(Dest), Packet->size - VARSTRUCT_OFFSET(Buffer, Packet))); \
+	Buffer += strlen(Dest) + 1;
+
+#define VARSTRUCT_DECODE_TYPE_SAFER(Dest, Type, Buffer, Packet) \
+	if (VARSTRUCT_OFFSET(Buffer, Packet) + sizeof(Type) > Packet->size) { \
+		VARSTRUCT_FAIL(Packet); \
+	} \
+	Dest = *(Type*)Buffer; \
+	Buffer += sizeof(Type);
+// /safer parsing
+
 namespace RoF2
 {
 	static const char *name = "RoF2";
@@ -4501,7 +4524,8 @@ namespace RoF2
 	{
 		char *Buffer = (char *)__packet->pBuffer;
 
-		uint8 SubAction = VARSTRUCT_DECODE_TYPE(uint8, Buffer);
+		uint8 SubAction = 0;
+		VARSTRUCT_DECODE_TYPE_SAFER(SubAction, uint8, Buffer, __packet);
 
 		if ((SubAction != BazaarInspectItem) || (__packet->size != sizeof(structs::NewBazaarInspect_Struct)))
 			return;
@@ -4583,23 +4607,26 @@ namespace RoF2
 	DECODE(OP_ChannelMessage)
 	{
 		unsigned char *__eq_buffer = __packet->pBuffer;
-
 		char *InBuffer = (char *)__eq_buffer;
+		size_t Offset = 0;
 
 		char Sender[64];
 		char Target[64];
 
-		VARSTRUCT_DECODE_STRING(Sender, InBuffer);
-		VARSTRUCT_DECODE_STRING(Target, InBuffer);
+		VARSTRUCT_DECODE_STRING_SAFER(Sender, InBuffer, __packet);
+		VARSTRUCT_DECODE_STRING_SAFER(Target, InBuffer, __packet);
 
 		InBuffer += 4;
 
-		uint32 Language = VARSTRUCT_DECODE_TYPE(uint32, InBuffer);
-		uint32 Channel = VARSTRUCT_DECODE_TYPE(uint32, InBuffer);
+		uint32 Language = 0;
+		VARSTRUCT_DECODE_TYPE_SAFER(Language, uint32, InBuffer, __packet);
+		uint32 Channel = 0;
+		VARSTRUCT_DECODE_TYPE_SAFER(Channel, uint32, InBuffer, __packet);
 
 		InBuffer += 5;
 
-		uint32 Skill = VARSTRUCT_DECODE_TYPE(uint32, InBuffer);
+		uint32 Skill = 0;
+		VARSTRUCT_DECODE_TYPE_SAFER(Skill, uint32, InBuffer, __packet);
 
 		std::string old_message = InBuffer;
 		std::string new_message;
@@ -4792,6 +4819,14 @@ namespace RoF2
 	{
 		unsigned char *__eq_buffer = __packet->pBuffer;
 
+		if (__packet->size < 5 || __packet->size > sizeof(Emote_Struct)) {
+			__packet->size = 0;
+			delete[] __packet->pBuffer;
+			return;
+		}
+
+		__packet->pBuffer[__packet->size] = '\0';
+
 		std::string old_message = (char *)&__eq_buffer[4]; // unknown01 offset
 		std::string new_message;
 		RoF2ToServerSayLink(new_message, old_message);
@@ -4946,6 +4981,11 @@ namespace RoF2
 
 	DECODE(OP_GuildBank)
 	{
+		if (__packet->size < 4) {
+			VARSTRUCT_FAIL(__packet);
+			return; // superfluous
+		}
+
 		// all actions are 1 off due to the removal of one of enums
 		switch (__packet->ReadUInt32()) {
 		case 2: {// GuildBankPromote
