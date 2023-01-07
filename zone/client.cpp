@@ -10944,10 +10944,14 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 		}
 	}
 
+	Group* group = entity_list.GetGroupByClient(killer->CastToClient());
+	Client* victim = this;
+	bool shares_group = group != 0 && group->IsGroupMember(victim);
+	bool shares_guild = killer->CastToClient()->GuildID() != GUILD_NONE && victim->GuildID() != GUILD_NONE && killer->CastToClient()->GuildID() == victim->GuildID();
+
 	// Check for PVP Kill
-	if ((killer->IsClient() && killer != this) || (killer->IsPet() && killer->GetOwner()->IsClient()))
+	if (((killer->IsClient() && killer != victim) || (killer->IsPet() && killer->GetOwner()->IsClient())) && !shares_group && !shares_guild)
 	{
-		Client* victim = this;
 		bool worth_points = false;
 
 		SetMana(RuleI(PVP, RespawnManaPercent));
@@ -10973,12 +10977,11 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 
 				if (killer->CastToClient()->isgrouped)
 				{
-					Group* group = entity_list.GetGroupByClient(killer->CastToClient());
-
 					if (group != 0)
 					{
 						uint8 gcount = group->GroupCountInZone();
 						uint8 gcount_in_range = group->GroupCountInZoneInLevelRange(victim->GetLevel());
+						uint8 processed_count = 0;
 						uint32 infamy_per_killer = static_cast<uint32>(floor(static_cast<float>(total_infamy_stolen) / static_cast<float>(gcount_in_range)));
 						uint32 overflow_infamy = total_infamy_stolen % gcount_in_range;
 						uint32 minimum_points_overflow_spent = 0;
@@ -11018,16 +11021,19 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 								}
 
 								group->members[i]->CastToClient()->HandlePVPKill(
-									killer->GetCleanName(),
-									killer->GetLevel(),
-									killer->GetRace(),
-									killer->GetClass(),
-									killer->GetZoneID(),
+									GetCleanName(),
+									GetLevel(),
+									GetRace(),
+									GetClass(),
+									GetZoneID(),
 									infamy_gained,
 									pvp_points);
 								query_values_string += database.GetPVPKillQueryStringValue(group->members[i]->CastToClient(), victim, pvp_points, infamy_gained);
-								if (i < gcount - 1)
+
+								// Since group client lists can have nullptr at a given index and Client instances following it, use processed_count instead of i
+								if (processed_count < gcount - 1)
 									query_values_string += ", ";
+								processed_count++;
 							}
 						}
 						database.RegisterPVPKill(query_values_string);
@@ -11078,12 +11084,15 @@ void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 
 	// Get current character data from database
 	Character_PVP_Death killer = database.GetCharacterData(killer_charid);
+	bool shares_guild = killer.guild_id != GUILD_NONE && GuildID() != GUILD_NONE && killer.guild_id == GuildID();
 
-	if (killer.char_id != 0)
+	LogDebug("Client::ProcessPVPDeathCrossZone - killer guild id: [{}] - victim guild id: [{}]", killer.guild_id, GuildID());
+
+	if (killer.char_id != 0 && !shares_guild)
 	{
 		// PVP Zone Lockout
-		if (database.GetZoneLockoutTime(killer.Zone))
-			database.SetLockout(CharacterID(), killer.Zone);
+		if (zone->GetLockout())
+			database.SetLockout(CharacterID(), zone->GetZoneID());
 
 		// Determine if victim can be killed for points/kills
 		if (GetCanPoints() && Admin() <= AccountStatus::Guide)
@@ -11122,9 +11131,9 @@ void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 		else {
 			Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points for killing recently killed players.");
 		}
-	}
 
-	SendGlobalPVPKillMessage(killer.guild_id, killer.Name, zone->GetLongName(), worth_points);
+		SendGlobalPVPKillMessage(killer.guild_id, killer.Name, zone->GetLongName(), worth_points);
+	}
 }
 
 void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer_name, const char* zone_name, bool worth_points) {
@@ -11192,9 +11201,8 @@ uint32 Client::CalculatePVPPoints(
 		points = std::max(points, static_cast<float>(RuleI(PVP, MinimumPointsOnKill)));
 	}
 
-
 	// percentage of killer's infamy that contributes toward point total
-	points += static_cast<float>(killer_PVPInfamy) * RuleR(PVP, PointsGeneratedFromKillerInfamyPercentage) / 100.0f;
+	points += static_cast<float>(killer_PVPInfamy) * RuleR(PVP, PointsGeneratedFromKillerInfamyPercentage) / static_cast<float>(group_player_count) / 100.0f;
 
 	// 5% penalty for each level if the killer is higher level than the victim
 	// 5% bonus for each level if the killer is lower level than the victim

@@ -2043,7 +2043,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		Save();
 		if(!ClientFinishedLoading())
 			database.ClearBuffsAndCoin(std::string(GetName()));
-		if (RuleI(PVP, ShadowrestZoneID) > 0 && killerMob && killerMob->IsClient() && killerMob != this)
+		if (RuleI(PVP, ShadowrestZoneID) > 0 && ((killerMob && killerMob->IsClient() && killerMob != this) || iBuffTic && buffslot >= 0 && buffs[buffslot].client))
 		{
 			GoToShadowrest();
 		}

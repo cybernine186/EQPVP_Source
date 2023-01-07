@@ -2493,7 +2493,7 @@ struct Character_PVP_Death Database::GetCharacterData(uint32 char_id)
 		data.Zone = atoi(row[5]);
 		data.Account = atoi(row[6]);
 		data.Infamy = atoi(row[7]);
-		if(data.guild_id)
+		if (row[8] != nullptr)
 			data.guild_id = atoi(row[8]);
 	}
 
