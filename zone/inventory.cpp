@@ -1634,11 +1634,10 @@ bool Client::SwapItem(MoveItem_Struct* move_in) {
 
 		if(!banker || distance > USE_NPC_RANGE2)
 		{
-			char *hacked_string = nullptr;
-			MakeAnyLenString(&hacked_string, "Player tried to make use of a banker(items) but %s is non-existant or too far away (%u units).",
-				banker ? banker->GetName() : "UNKNOWN NPC", distance);
-			database.SetMQDetectionFlag(AccountName(), GetName(), hacked_string, zone->GetShortName());
-			safe_delete_array(hacked_string);
+			auto hacked_string = fmt::format("Player tried to make use of a banker(items) but {} is "
+							 "non-existant or too far away ({} units).",
+							 banker ? banker->GetName() : "UNKNOWN NPC", distance);
+			QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacked_string.c_str());
 			LinkDeadKick();	// Kicking player to avoid item loss do to client and server inventories not being sync'd
 			return false;
 		}

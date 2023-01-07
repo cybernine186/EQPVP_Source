@@ -91,16 +91,14 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		break;
 	}
 	case ServerOP_QSReportHacker: { 
-		if (DiscordToken != "")
-		{
-			AntiCheatReportCheaters_Struct* QS = (AntiCheatReportCheaters_Struct*)p.Data();
+		
+		AntiCheatReportCheaters_Struct* QS = (AntiCheatReportCheaters_Struct*)p.Data();
 
-			database.InsertHackerFlag(QS);
+		database.InsertHackerFlag(QS);
 
-			std::string hacked = StringFormat("Account: [%s], Character [%s], Zone [%s], Hacked [%s]", QS->AccountName, QS->CharacterName, QS->Zone, QS->Hacked);
+		std::string hacked = StringFormat("Account: [%s], Character [%s], Zone [%s], Hacked [%s]", QS->AccountName, QS->CharacterName, QS->Zone, QS->Hacked);
 
-			LogCheat("{}", hacked.c_str());
-
+		if (DiscordToken != "") {
 			DiscordBot::SendDiscordMessage(DiscordToken, DiscordBot::Channel::Cheat, hacked.c_str());
 		}
 		break;

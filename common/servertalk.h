@@ -1871,7 +1871,6 @@ struct HandlePVPKill_Struct {
 };
 
 struct AntiCheatReportCheaters_Struct {
-	uint32 DiscordChannel;
 	char AccountName[30];
 	char CharacterName[32];
 	char Zone[25];

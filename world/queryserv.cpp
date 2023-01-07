@@ -4,7 +4,7 @@
 #include "world_config.h"
 #include "clientlist.h"
 #include "zonelist.h"
-
+#include "../common/discordbot_config.h"
 
 #include "../common/md5.h"
 #include "../common/packet_dump.h"
@@ -55,9 +55,8 @@ bool QueryServConnection::SendPacket(ServerPacket* pack)
 
 void QueryServConnection::ReportHack(std::string account, std::string character, std::string zone, std::string hacked)
 {
-	auto outapp = new ServerPacket(ServerOP_QSSendDiscordMessage, sizeof(AntiCheatReportCheaters_Struct));
+	auto outapp = new ServerPacket(ServerOP_QSReportHacker, sizeof(AntiCheatReportCheaters_Struct));
 	AntiCheatReportCheaters_Struct* discord = (AntiCheatReportCheaters_Struct*)outapp->pBuffer;
-	discord->DiscordChannel = 4;
 	strcpy(discord->AccountName, account.c_str());
 	strcpy(discord->CharacterName, character.c_str());
 	strcpy(discord->Zone, zone.c_str());

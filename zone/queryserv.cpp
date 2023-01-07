@@ -62,9 +62,8 @@ void QueryServ::SendDiscordMessage(DiscordBot::Channel Channel, const std::strin
 
 void QueryServ::ReportHack(std::string account, std::string character, std::string zone, std::string hacked)
 {
-	auto outapp = new ServerPacket(ServerOP_QSSendDiscordMessage, sizeof(AntiCheatReportCheaters_Struct));
-	AntiCheatReportCheaters_Struct* discord = (AntiCheatReportCheaters_Struct*)outapp->pBuffer);
-	discord->DiscordChannel = 4;
+	auto outapp = new ServerPacket(ServerOP_QSReportHacker, sizeof(AntiCheatReportCheaters_Struct));
+	AntiCheatReportCheaters_Struct* discord = (AntiCheatReportCheaters_Struct*)outapp->pBuffer;
 	strcpy(discord->AccountName, account.c_str());
 	strcpy(discord->CharacterName, character.c_str());
 	strcpy(discord->Zone, zone.c_str());
