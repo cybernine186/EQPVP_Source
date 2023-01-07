@@ -4820,8 +4820,7 @@ namespace RoF2
 		unsigned char *__eq_buffer = __packet->pBuffer;
 
 		if (__packet->size < 5 || __packet->size > sizeof(Emote_Struct)) {
-			__packet->size = 0;
-			delete[] __packet->pBuffer;
+			VARSTRUCT_FAIL(__packet);
 			return;
 		}
 
