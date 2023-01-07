@@ -563,6 +563,20 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 	return false;
 }
 
+static bool is_valid_name(const char *name) {
+	if (name[0] == '\0' || name[0] < 'A' || name[0] > 'Z')
+		return false;
+
+	size_t i;
+	for (i = 1; name[i] != '\0'; ++i)
+	{
+		if (name[i] < 'a' || name[i] > 'z')
+			return false;
+	}
+
+	return i >= 3;
+}
+
 bool Client::HandleNameApprovalPacket(const EQApplicationPacket *app)
 {
 	if (GetAccountID() == 0) {
@@ -587,7 +601,7 @@ bool Client::HandleNameApprovalPacket(const EQApplicationPacket *app)
 		valid = false; 
 	}
 	/* Name must begin with an upper-case letter. */
-	else if (islower(char_name[0])) { 
+	else if (!is_valid_name(char_name)) {
 		valid = false; 
 	} 
 	else if (database.ReserveName(GetAccountID(), char_name)) { 
@@ -1578,6 +1592,9 @@ bool Client::OPCharCreate(char *name, CharCreate_Struct *cc)
 			return false;
 		}
 	}
+
+	if (!is_valid_name(name)) // check here too in case some weird way client can get to this state
+		return false;
 
 	/* Convert incoming cc_s to the new PlayerProfile_Struct */
 	memset(&pp, 0, sizeof(PlayerProfile_Struct));	// start building the profile
