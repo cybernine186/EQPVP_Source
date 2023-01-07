@@ -13,6 +13,7 @@ namespace DiscordBot
   constexpr char OOCChannel[] = "/api/channels/UNUSED/messages";
   constexpr char WorldEmoteChannel[] = "/api/channels/935370474345611365/messages";
   constexpr char CheatersChannel[] = "/api/channels/1059660197502664835/messages";
+  constexpr char ServerInfoChannel[] = "/api/channels/1061154610347266108/messages";
 
   enum class Channel : uint32
   {
@@ -20,7 +21,8 @@ namespace DiscordBot
       ItemDiscovery,
       OOC,
       WorldEmote,
-	  Cheat
+	  Cheat,
+	  ServerInfo
   };
 }
 #endif

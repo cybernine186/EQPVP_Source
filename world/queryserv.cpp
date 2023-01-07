@@ -53,6 +53,20 @@ bool QueryServConnection::SendPacket(ServerPacket* pack)
 	return true;
 }
 
+void QueryServConnection::SendDiscordMessage(DiscordBot::Channel Channel, const std::string& Message)
+{
+	auto pack = new ServerPacket(ServerOP_QSSendDiscordMessage, Message.length() + 10);
+	pack->WriteUInt32((uint32)Channel);
+	pack->WriteUInt32(Message.length());
+	pack->WriteString(Message.c_str());
+
+	for (auto& stream : m_streams) {
+		stream.second->SendPacket(pack);
+	}
+
+	safe_delete(pack);
+}
+
 void QueryServConnection::ReportHack(std::string account, std::string character, std::string zone, std::string hacked)
 {
 	auto outapp = new ServerPacket(ServerOP_QSReportHacker, sizeof(AntiCheatReportCheaters_Struct));
@@ -61,6 +75,9 @@ void QueryServConnection::ReportHack(std::string account, std::string character,
 	strcpy(discord->CharacterName, character.c_str());
 	strcpy(discord->Zone, zone.c_str());
 	strcpy(discord->Hacked, hacked.c_str());
-	zoneserver_list.SendPacket(outapp);
+
+	for (auto& stream : m_streams) {
+		stream.second->SendPacket(outapp);
+	}
 	safe_delete(outapp);
 }

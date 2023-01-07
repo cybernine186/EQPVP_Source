@@ -49,6 +49,9 @@ namespace DiscordBot
 	case Channel::Cheat:
       path = CheatersChannel;
 	  break;
+	case Channel::ServerInfo:
+      path = ServerInfoChannel;
+	  break;
     default:
       return; // no valid channel, dont send http
     }

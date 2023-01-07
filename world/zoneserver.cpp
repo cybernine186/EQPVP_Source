@@ -36,6 +36,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "ucs.h"
 #include "queryserv.h"
 #include "expedition.h"
+#include "../common/discordbot.h"
 
 extern ClientList client_list;
 extern GroupLFPList LFPGroupList;
@@ -146,6 +147,9 @@ void ZoneServer::LSShutDownUpdate(uint32 zoneid) {
 		zsd->zone_wid = GetID();
 		loginserverlist.SendPacket(pack);
 		safe_delete(pack);
+
+		auto msg = fmt::format("Zone shutdown: [{}]", database.GetZoneName(zoneid));
+		QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 	}
 }
 void ZoneServer::LSBootUpdate(uint32 zoneid, uint32 instanceid, bool startup) {
@@ -202,6 +206,8 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		if (pack->size == sizeof(ZoneBoot_Struct)) {
 			ZoneBoot_Struct* zbs = (ZoneBoot_Struct*)pack->pBuffer;
 			SetCompile(zbs->compile_time);
+			auto msg = fmt::format("Zone bootup: [{}], Instance [{}]", zbs->zone, zbs->instance);
+			QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 		}
 		break;
 	}
@@ -620,7 +626,9 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		const LaunchName_Struct* ln = (const LaunchName_Struct*)pack->pBuffer;
 		launcher_name = ln->launcher_name;
 		launched_name = ln->zone_name;
-		LogInfo("Zone started with name [{}] by launcher [{}]", launched_name.c_str(), launcher_name.c_str());
+		auto msg = fmt::format("Zone started with name [{}] by launcher [{}]", launched_name.c_str(), launcher_name.c_str());
+		LogInfo(msg);
+		QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 		break;
 	}
 	case ServerOP_ShutdownAll: {
@@ -655,10 +663,15 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		else
 			zoneserver_list.SendEmoteMessage(s->adminname, 0, 0, 0, "Error: SOP_ZoneShutdown: neither ID nor name specified");
 
-		if (zs == 0)
+		if (zs == 0) {
 			zoneserver_list.SendEmoteMessage(s->adminname, 0, 0, 0, "Error: SOP_ZoneShutdown: zoneserver not found");
-		else
+		}
+		else {
 			zs->SendPacket(pack);
+			auto msg = fmt::format("{} issued command to shutdown zone: {}", s->adminname, database.GetZoneName(s->zoneid));
+			QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
+		}
+			
 		break;
 	}
 	case ServerOP_ZoneBootup: {
@@ -926,16 +939,29 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 			WorldConfig::UnlockWorld();
 		if (loginserverlist.Connected()) {
 			loginserverlist.SendStatus();
-			if (slock->mode >= 1)
-				this->SendEmoteMessage(slock->myname, 0, 0, 13, "World locked");
-			else
-				this->SendEmoteMessage(slock->myname, 0, 0, 13, "World unlocked");
+
+			if (slock->mode >= 1) {
+				auto msg = "World locked";
+				SendEmoteMessage(slock->myname, 0, 0, 13, msg);
+				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg);
+			}
+			else {
+				auto msg = "World unlocked";
+				SendEmoteMessage(slock->myname, 0, 0, 13, msg);
+				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg);
+			}
 		}
 		else {
-			if (slock->mode >= 1)
-				this->SendEmoteMessage(slock->myname, 0, 0, 13, "World locked, but login server not connected.");
-			else
-				this->SendEmoteMessage(slock->myname, 0, 0, 13, "World unlocked, but login server not conencted.");
+			if (slock->mode >= 1) {
+				auto msg = "World locked, but login server not connected.";
+				SendEmoteMessage(slock->myname, 0, 0, 13, msg);
+				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg);
+			}
+			else {
+				auto msg = "World unlocked, but login server not conencted.";
+				SendEmoteMessage(slock->myname, 0, 0, 13, msg);
+				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg);
+			}
 		}
 		break;
 	}
@@ -1021,16 +1047,24 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 			zoneserver_list.ListLockedZones(s->adminname, this);
 			break;
 		case 1:
-			if (zoneserver_list.SetLockedZone(s->zoneID, true))
-				zoneserver_list.SendEmoteMessage(0, 0, 80, 15, "Zone locked: %s", database.GetZoneName(s->zoneID));
-			else
-				this->SendEmoteMessageRaw(s->adminname, 0, 0, 0, "Failed to change lock");
+			if (zoneserver_list.SetLockedZone(s->zoneID, true)) {
+				auto msg = fmt::format("Zone locked: %s", database.GetZoneName(s->zoneID));
+				zoneserver_list.SendEmoteMessage(0, 0, 80, 15, msg.c_str());
+				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
+			}
+			else {
+				SendEmoteMessageRaw(s->adminname, 0, 0, 0, "Failed to change lock");
+			}
 			break;
 		case 2:
-			if (zoneserver_list.SetLockedZone(s->zoneID, false))
-				zoneserver_list.SendEmoteMessage(0, 0, 80, 15, "Zone unlocked: %s", database.GetZoneName(s->zoneID));
-			else
-				this->SendEmoteMessageRaw(s->adminname, 0, 0, 0, "Failed to change lock");
+			if (zoneserver_list.SetLockedZone(s->zoneID, false)) {
+				auto msg = fmt::format("Zone unlocked: %s", database.GetZoneName(s->zoneID));
+				zoneserver_list.SendEmoteMessage(0, 0, 80, 15, msg.c_str());
+				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
+			}
+			else {
+				SendEmoteMessageRaw(s->adminname, 0, 0, 0, "Failed to change lock");
+			}
 			break;
 		}
 		break;
@@ -1422,6 +1456,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 void ZoneServer::SendEmoteMessage(const char* to, uint32 to_guilddbid, int16 to_minstatus, uint32 type, const char* message, ...) {
 	if (!message)
 		return;
+
 	va_list argptr;
 	char buffer[1024];
 

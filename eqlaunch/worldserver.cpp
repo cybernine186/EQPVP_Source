@@ -126,8 +126,6 @@ void WorldServer::HandleMessage(uint16 opcode, EQ::Net::Packet &p) {
 	}
 }
 
-
-
 void WorldServer::SendStatus(const char *short_name, uint32 start_count, bool running) {
 	auto pack = new ServerPacket(ServerOP_LauncherZoneStatus, sizeof(LauncherZoneStatus));
 	LauncherZoneStatus* it = (LauncherZoneStatus*)pack->pBuffer;
