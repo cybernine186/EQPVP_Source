@@ -112,7 +112,8 @@ typedef enum {
 	GateToBindPoint, // Always send RequestClientZoneChange_Struct to client: Gate spell or Translocate To Bind Point spell
 	SummonPC, // In-zone GMMove() always: Call of the Hero spell or some other type of in zone only summons
 	Rewind, // Summon to /rewind location.
-	EvacToSafeCoords
+	EvacToSafeCoords,
+	ZoneToShadowrest // naez: technically not sent by the client, we will act like ZoneToBindPoint except unfuck the x,y,z
 } ZoneMode;
 
 typedef enum {
