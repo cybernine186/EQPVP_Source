@@ -2166,6 +2166,9 @@ void Client::DoTracking()
 
 void Client::HandleRespawnFromHover(uint32 Option)
 {
+	if (!RuleB(Character, RespawnFromHover) || respawn_options.empty()) // naez: fix hack gates/CH and shit ???
+		return;
+
 	RespawnFromHoverTimer.Disable();
 
 	RespawnOption* chosen = nullptr;
@@ -2308,7 +2311,8 @@ void Client::HandleRespawnFromHover(uint32 Option)
 		//Pop Rez option from the respawn options list;
 		//easiest way to make sure it stays at the end and
 		//doesn't disrupt adding/removing scripted options
-		respawn_options.pop_back();
+		if (!respawn_options.empty())
+			respawn_options.pop_back();
 	}
 	else
 	{
