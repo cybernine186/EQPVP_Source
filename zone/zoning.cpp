@@ -143,6 +143,12 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 			}
 		}
 	}
+		
+	// naez: this may or may not close out a gate/die to any zone loophole
+	if (zone_mode == ZoneToBindPoint || zone_mode == GateToBindPoint) {
+		target_zone_id = m_pp.binds[0].zoneId;
+		target_instance_id = m_pp.binds[0].instance_id;
+	}
 
 	if(target_instance_id > 0)
 	{
