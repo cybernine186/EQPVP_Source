@@ -5486,7 +5486,15 @@ namespace RoF2
 			IN(Action);
 			IN(Price);
 			IN(TraderID);
-			emu->SerialNumber = std::stoi(eq->SerialNumber);	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
+			try {
+				emu->SerialNumber = std::stoi(eq->SerialNumber);	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
+			} catch (const std::invalid_argument& e) {
+				LogNetcode("Error in decoding TraderBuy_Struct.SerialNumber: {0}", e.what());
+				__packet->SetOpcode(OP_Unknown);
+				FINISH_DIRECT_DECODE();
+				return;
+			}
+
 			memcpy(emu->ItemName, eq->ItemName, sizeof(emu->ItemName));
 			memcpy(emu->BuyerName, eq->BuyerName, sizeof(emu->BuyerName));
 			memcpy(emu->SellerName, eq->SellerName, sizeof(emu->SellerName));
