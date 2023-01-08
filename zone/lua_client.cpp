@@ -1009,6 +1009,12 @@ void Lua_Client::AddPVPPoints(uint32 points) {
 	self->AddPVPPoints(points);
 }
 
+void Lua_Client::AddPVPInfamy(uint32 infamy) {
+	Lua_Safe_Call_Void();
+	self->Message(15,"You have earned %i PvP Infamy", infamy);
+	self->AddPVPInfamy(infamy);
+}
+
 void Lua_Client::AddCrystals(uint32 radiant, uint32 ebon) {
 	Lua_Safe_Call_Void();
 	self->AddCrystals(radiant, ebon);
@@ -1017,6 +1023,11 @@ void Lua_Client::AddCrystals(uint32 radiant, uint32 ebon) {
 uint32 Lua_Client::GetPVPPoints() {
 	Lua_Safe_Call_Int();
 	return self->GetPVPPoints();
+}
+
+uint32 Lua_Client::GetPVPInfamy() {
+	Lua_Safe_Call_Int();
+	return self->GetPVPInfamy();
 }
 
 uint32 Lua_Client::GetRadiantCrystals() {
@@ -2045,8 +2056,10 @@ luabind::scope lua_register_client() {
 		.def("KeyRingAdd", (void(Lua_Client::*)(uint32))&Lua_Client::KeyRingAdd)
 		.def("KeyRingCheck", (bool(Lua_Client::*)(uint32))&Lua_Client::KeyRingCheck)
 		.def("AddPVPPoints", (void(Lua_Client::*)(uint32))&Lua_Client::AddPVPPoints)
+		.def("AddPVPInfamy", (void(Lua_Client::*)(uint32))&Lua_Client::AddPVPInfamy)
 		.def("AddCrystals", (void(Lua_Client::*)(uint32,uint32))&Lua_Client::AddCrystals)
 		.def("GetPVPPoints", (uint32(Lua_Client::*)(void))&Lua_Client::GetPVPPoints)
+		.def("GetPVPInfamy", (uint32(Lua_Client::*)(void))&Lua_Client::GetPVPInfamy)
 		.def("GetRadiantCrystals", (uint32(Lua_Client::*)(void))&Lua_Client::GetRadiantCrystals)
 		.def("GetEbonCrystals", (uint32(Lua_Client::*)(void))&Lua_Client::GetEbonCrystals)
 		.def("QuestReadBook", (void(Lua_Client::*)(const char *,int))&Lua_Client::QuestReadBook)

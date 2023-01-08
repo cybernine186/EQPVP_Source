@@ -21,6 +21,7 @@ Copyright (C) 2001-2014 EQEMu Development Team (http://eqemulator.net)
 #include "../common/string_util.h"
 #include "queryserv.h"
 #include "worldserver.h"
+#include "../common/discordbot_config.h"
 
 
 extern WorldServer worldserver;
@@ -57,4 +58,16 @@ void QueryServ::SendDiscordMessage(DiscordBot::Channel Channel, const std::strin
 		pack->WriteString(Message.c_str());
 		worldserver.SendPacket(pack);
 		safe_delete(pack);
+}
+
+void QueryServ::ReportHack(std::string account, std::string character, std::string zone, std::string hacked)
+{
+	auto outapp = new ServerPacket(ServerOP_QSReportHacker, sizeof(AntiCheatReportCheaters_Struct));
+	AntiCheatReportCheaters_Struct* discord = (AntiCheatReportCheaters_Struct*)outapp->pBuffer;
+	strcpy(discord->AccountName, account.c_str());
+	strcpy(discord->CharacterName, character.c_str());
+	strcpy(discord->Zone, zone.c_str());
+	strcpy(discord->Hacked, hacked.c_str());
+	worldserver.SendPacket(outapp);
+	safe_delete(outapp);
 }

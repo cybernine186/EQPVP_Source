@@ -54,6 +54,7 @@ public:
     void GeneralQueryReceive(ServerPacket *pack);
     void LoadLogSettings(EQEmuLogSys::LogSettings* log_settings);
     std::string GetDiscordAuthorization();
+	void InsertHackerFlag(AntiCheatReportCheaters_Struct* cheat);
 
 protected:
     void HandleMysqlError(uint32 errnum);

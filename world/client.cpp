@@ -550,7 +550,7 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
             // zoning w/o sending checksum means anticheat was unloaded somehow
             if (!AntiCheatLoginInfoCheckPassed)
             {
-                database.SetHackerFlag(name, "---", "AntiCheat: Player zoned without sending OP_LoginInfo checksum! NOP'd our hooks.");
+				QSLink.ReportHack(name, "NA", "World", "AntiCheat: Player zoned without sending OP_LoginInfo checksum!NOP'd our hooks.");
                 // return false; // can return false to kick them
             }
         }
@@ -561,6 +561,20 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 	
 	LogInfo("Bad/Expired session key [{}]", name);
 	return false;
+}
+
+static bool is_valid_name(const char *name) {
+	if (name[0] == '\0' || name[0] < 'A' || name[0] > 'Z')
+		return false;
+
+	size_t i;
+	for (i = 1; name[i] != '\0'; ++i)
+	{
+		if (name[i] < 'a' || name[i] > 'z')
+			return false;
+	}
+
+	return i >= 3;
 }
 
 bool Client::HandleNameApprovalPacket(const EQApplicationPacket *app)
@@ -587,7 +601,7 @@ bool Client::HandleNameApprovalPacket(const EQApplicationPacket *app)
 		valid = false; 
 	}
 	/* Name must begin with an upper-case letter. */
-	else if (islower(char_name[0])) { 
+	else if (!is_valid_name(char_name)) {
 		valid = false; 
 	} 
 	else if (database.ReserveName(GetAccountID(), char_name)) { 
@@ -868,7 +882,7 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 			}
 			else {
 				LogInfo("[{}] is trying to go home before they're able", char_name);
-				database.SetHackerFlag(GetAccountName(), char_name, "MQGoHome: player tried to go home before they were able.");
+				QSLink.ReportHack(GetAccountName(), char_name, "World", "MQGoHome: player tried to go home before they were able.");
 				eqs->Close();
 				return true;
 			}
@@ -892,7 +906,7 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 			}
 			else {
 				LogInfo("[{}] is trying to go to tutorial but are not allowed", char_name);
-				database.SetHackerFlag(GetAccountName(), char_name, "MQTutorial: player tried to enter the tutorial without having tutorial enabled for this character.");
+				QSLink.ReportHack(GetAccountName(), char_name, "World", "MQTutorial: player tried to enter the tutorial without having tutorial enabled for this character.");
 				eqs->Close();
 				return true;
 			}
@@ -1578,6 +1592,9 @@ bool Client::OPCharCreate(char *name, CharCreate_Struct *cc)
 			return false;
 		}
 	}
+
+	if (!is_valid_name(name)) // check here too in case some weird way client can get to this state
+		return false;
 
 	/* Convert incoming cc_s to the new PlayerProfile_Struct */
 	memset(&pp, 0, sizeof(PlayerProfile_Struct));	// start building the profile

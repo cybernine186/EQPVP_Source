@@ -444,6 +444,7 @@ int main(int argc, char** argv) {
 	);
 
 	server_connection->OnConnectionRemoved("Zone", [](std::shared_ptr<EQ::Net::ServertalkServerConnection> connection) {
+		
 		LogInfo("Removed Zone Server connection from [{0}]",
 			connection->GetUUID());
 
@@ -452,36 +453,60 @@ int main(int argc, char** argv) {
 	});
 
 	server_connection->OnConnectionIdentified("Launcher", [](std::shared_ptr<EQ::Net::ServertalkServerConnection> connection) {
-		LogInfo("New Launcher connection from [{2}] at [{0}:{1}]",
+		
+		auto msg = fmt::format("New Launcher connection from [{2}] at [{0}:{1}]",
 			connection->Handle()->RemoteIP(), connection->Handle()->RemotePort(), connection->GetUUID());
+		
+		LogInfo(msg.c_str());
+
+		QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 
 		launcher_list.Add(connection);
 	});
 
 	server_connection->OnConnectionRemoved("Launcher", [](std::shared_ptr<EQ::Net::ServertalkServerConnection> connection) {
-		LogInfo("Removed Launcher connection from [{0}]",
+		
+		auto msg = fmt::format("Removed Launcher connection from [{0}]",
 			connection->GetUUID());
+		
+		LogInfo(msg.c_str());
+
+		QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 
 		launcher_list.Remove(connection);
 	});
 
 	server_connection->OnConnectionIdentified("QueryServ", [](std::shared_ptr<EQ::Net::ServertalkServerConnection> connection) {
-		LogInfo("New Query Server connection from [{2}] at [{0}:{1}]",
+		
+		auto msg = fmt::format("New Query Server connection from [{2}] at [{0}:{1}]",
 			connection->Handle()->RemoteIP(), connection->Handle()->RemotePort(), connection->GetUUID());
+
+		LogInfo(msg.c_str());
+
+		QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 
 		QSLink.AddConnection(connection);
 	});
 
 	server_connection->OnConnectionRemoved("QueryServ", [](std::shared_ptr<EQ::Net::ServertalkServerConnection> connection) {
-		LogInfo("Removed Query Server connection from [{0}]",
-			connection->GetUUID());
+		
+		auto msg = fmt::format("Removed Query Server connection from [{0}]", connection->GetUUID());
+
+		LogInfo(msg.c_str());
+
+		QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 
 		QSLink.RemoveConnection(connection);
 	});
 
 	server_connection->OnConnectionIdentified("UCS", [](std::shared_ptr<EQ::Net::ServertalkServerConnection> connection) {
-		LogInfo("New UCS Server connection from [{2}] at [{0}:{1}]",
+		
+		auto msg = fmt::format("New UCS Server connection from [{2}] at [{0}:{1}]",
 			connection->Handle()->RemoteIP(), connection->Handle()->RemotePort(), connection->GetUUID());
+
+		LogInfo(msg.c_str());
+
+		QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 
 		UCSLink.SetConnection(connection);
 
@@ -489,8 +514,12 @@ int main(int argc, char** argv) {
 	});
 
 	server_connection->OnConnectionRemoved("UCS", [](std::shared_ptr<EQ::Net::ServertalkServerConnection> connection) {
-			LogInfo("Removed UCS Server connection from [{0}]",
-			connection->GetUUID());
+		
+		auto msg = fmt::format("Removed UCS Server connection from [{0}]", connection->GetUUID());
+
+		LogInfo(msg.c_str());
+
+		QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 
 		UCSLink.SetConnection(nullptr);
 

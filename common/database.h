@@ -118,8 +118,6 @@ public:
 	bool	MoveCharacterToZone(uint32 iCharID, const char * iZonename, int32 x, int32 y, int32 z);
 	bool	ReserveName(uint32 account_id, char* name);
 	bool	SaveCharacterCreate(uint32 character_id, uint32 account_id, PlayerProfile_Struct* pp);
-	bool	SetHackerFlag(const char* accountname, const char* charactername, const char* hacked);
-	bool	SetMQDetectionFlag(const char* accountname, const char* charactername, const char* hacked, const char* zone);
 	bool	StoreCharacter(uint32 account_id, PlayerProfile_Struct* pp, EQ::InventoryProfile* inv);
 	bool	UpdateName(const char* oldname, const char* newname);
 

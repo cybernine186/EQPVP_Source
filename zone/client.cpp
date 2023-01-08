@@ -4853,7 +4853,7 @@ void Client::DiscoverItem(uint32 itemid) {
         worldserver.SendEmoteMessage(0, 0, 14, "%s has discovered %s", GetCleanName(), linker.GenerateLink().c_str());
 
         std::string discovered_message = StringFormat("%s has discovered %s", GetCleanName(), item->Name);
-        QServ->SendDiscordMessage(DiscordBot::Channel::ItemDiscovery, discovered_message); // sent to qserv background process
+        QServ->SendDiscordMessage(DiscordBot::Channel::ItemDiscovery, discovered_message);
     }
 
 	parse->EventPlayer(EVENT_DISCOVER_ITEM, this, "", itemid);
@@ -6305,6 +6305,13 @@ void Client::AddPVPPoints(uint32 Points)
 {
 	m_pp.PVPCurrentPoints += Points;
 	m_pp.PVPCareerPoints += Points;
+	SendPVPStats();
+}
+
+void Client::AddPVPInfamy(uint32 Infamy)
+{
+	m_pp.PVPInfamy += Infamy;
+	m_pp.PVPInfamy += Infamy;
 	SendPVPStats();
 }
 

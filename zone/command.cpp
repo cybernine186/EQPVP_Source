@@ -383,6 +383,7 @@ int command_init(void)
 		command_add("setlanguage", "[language ID] [value] - Set your target's language skillnum to value", 50, command_setlanguage) ||
 		command_add("setlsinfo", "[email] [password] - Set login server email address and password (if supported by login server)", 10, command_setlsinfo) ||
 		command_add("setpass", "[accountname] [password] - Set local password for accountname", 150, command_setpass) ||
+		command_add("setpvpinfamy", "[value] - Set you or your player target's PVP infamy", 100, command_setpvpinfamy) ||
 		command_add("setpvppoints", "[value] - Set your or your player target's PVP points", 100, command_setpvppoints) ||
 		command_add("setskill", "[skillnum] [value] - Set your target's skill skillnum to value", 50, command_setskill) ||
 		command_add("setskillall", "[value] - Set all of your target's skills to value", 50, command_setskillall) ||
@@ -3085,12 +3086,13 @@ void command_test(Client *c, const Seperator *sep)
 {
 	c->Message(Chat::Yellow, "Triggering test command");
 
-	if (sep->arg[1][0] == 0)
+	if (sep->arg[1][0] == 0) {
 		c->Message(Chat::White, "Usage: #test [charname]");
+	}
 	else {
 		Client* client = entity_list.GetClientByName(sep->arg[1]);
 		if (client != 0) {
-			client->LinkDeadKick();
+			QServ->ReportHack(client->AccountName(), client->GetName(), zone->GetShortName(), "GM TEST COMMAND");
 		}
 	}
 }
@@ -5629,6 +5631,29 @@ void command_setxp(Client *c, const Seperator *sep)
 	}
 	else
 		c->Message(Chat::White, "Usage: #setxp number");
+}
+
+void command_setpvpinfamy(Client *c, const Seperator *sep)
+{
+	Client *t=c;
+
+	if(c->GetTarget() && c->GetTarget()->IsClient())
+		t=c->GetTarget()->CastToClient();
+
+	if (sep->IsNumber(1)) {
+		if (atoi(sep->arg[1]) > 9999999)
+			c->Message(Chat::White, "Error: Value too high.");
+		else
+		{
+			c->Message(Chat::Yellow, "You have given %s %u PvP infamy.", t->GetCleanName(), atoi(sep->arg[1]));
+			t->SetPVPInfamy(atoi(sep->arg[1]));
+			t->Save();
+			t->SendPVPStats();
+			t->Message(Chat::Yellow, "You have received %u PvP infamy from %s", atoi(sep->arg[1]), c->GetCleanName());
+		}
+	}
+	else
+		c->Message(Chat::White, "Usage: #setpvpinfamy number");
 }
 
 void command_setpvppoints(Client *c, const Seperator *sep)
