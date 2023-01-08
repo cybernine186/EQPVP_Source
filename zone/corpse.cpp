@@ -193,19 +193,21 @@ Corpse::Corpse(NPC* in_npc, ItemList* in_itemlist, uint32 in_npctypeid, const NP
 			break;
 		}
 	}
-	if(IsEmpty()) {
+
+	if (IsEmpty()) {
 		corpse_decay_timer.SetTimer(RuleI(NPC,EmptyNPCCorpseDecayTimeMS)+1000);
 	}
 
 
-	if(in_npc->HasPrivateCorpse()) {
+	if (in_npc->HasPrivateCorpse()) {
 		corpse_delay_timer.SetTimer(corpse_decay_timer.GetRemainingTime() + 1000);
 	}
 
 	for (int i = 0; i < MAX_LOOTERS; i++){
 		allowed_looters[i] = 0;
 	}
-	this->rez_experience = 0;
+
+	rez_experience = 0;
 
 	UpdateEquipmentLight();
 	UpdateActiveLight();
@@ -275,45 +277,42 @@ Corpse::Corpse(Client* client, int32 in_rezexp) : Mob (
 	corpse_graveyard_timer(RuleI(Zone, GraveyardTimeMS)),
 	loot_cooldown_timer(10)
 {
-	int i;
-
 	PlayerProfile_Struct *pp = &client->GetPP();
 	EQ::ItemInstance *item = nullptr;
 
-	/* Check if Zone has Graveyard First */
-	if(!zone->HasGraveyard()) {
+	if (!zone->HasGraveyard()) {
 		corpse_graveyard_timer.Disable();
 	}
 
-	for (i = 0; i < MAX_LOOTERS; i++){
+	for (int i = 0; i < MAX_LOOTERS; i++){
 		allowed_looters[i] = 0;
 	}
 
 	if (client->AutoConsentGroupEnabled()) {
-		Group* grp = client->GetGroup();
-		consented_group_id = grp ? grp->GetID() : 0;
+		auto* g = client->GetGroup();
+		consented_group_id = g ? g->GetID() : 0;
 	}
 
 	if (client->AutoConsentRaidEnabled()) {
-		Raid* raid = client->GetRaid();
-		consented_raid_id = raid ? raid->GetID() : 0;
+		auto* r = client->GetRaid();
+		consented_raid_id = r ? r->GetID() : 0;
 	}
 
 	consented_guild_id = client->AutoConsentGuildEnabled() ? client->GuildID() : 0;
 
-	is_corpse_changed		= true;
-	rez_experience			= in_rezexp;
-	can_corpse_be_rezzed			= true;
-	is_player_corpse	= true;
-	is_locked			= false;
-	being_looted_by	= 0xFFFFFFFF;
-	char_id			= client->CharacterID();
-	corpse_db_id	= 0;
-	player_corpse_depop			= false;
-	copper			= 0;
-	silver			= 0;
-	gold			= 0;
-	platinum		= 0;
+	is_corpse_changed    = true;
+	rez_experience       = in_rezexp;
+	can_corpse_be_rezzed = true;
+	is_player_corpse     = true;
+	is_locked            = false;
+	being_looted_by      = 0xFFFFFFFF;
+	char_id              = client->CharacterID();
+	corpse_db_id         = 0;
+	player_corpse_depop  = false;
+	copper               = 0;
+	silver               = 0;
+	gold                 = 0;
+	platinum             = 0;
 
 	strcpy(corpse_name, pp->name);
 	strcpy(name, pp->name);
@@ -324,18 +323,27 @@ Corpse::Corpse(Client* client, int32 in_rezexp) : Mob (
 	SetPlayerKillItemID(0);
 
 	/* Check Rule to see if we can leave corpses */
-	if(!RuleB(Character, LeaveNakedCorpses) ||
+	if (
+		!RuleB(Character, LeaveNakedCorpses) ||
 		RuleB(Character, LeaveCorpses) &&
-		GetLevel() >= RuleI(Character, DeathItemLossLevel)) {
+		GetLevel() >= RuleI(Character, DeathItemLossLevel)
+	) {
 		// cash
 		// Let's not move the cash when 'RespawnFromHover = true' && 'client->GetClientVersion() < EQClientSoF' since the client doesn't.
 		// (change to first client that supports 'death hover' mode, if not SoF.)
-		if (!RuleB(Character, RespawnFromHover) || client->ClientVersion() < EQ::versions::ClientVersion::SoF) {
-			SetCash(pp->copper, pp->silver, pp->gold, pp->platinum);
-			pp->copper = 0;
-			pp->silver = 0;
-			pp->gold = 0;
-			pp->platinum = 0;
+		if (
+			!RuleB(Character, RespawnFromHover) ||
+			client->ClientVersion() < EQ::versions::ClientVersion::SoF
+		) {
+			SetCash((pp->copper + pp->copper_cursor), (pp->silver + pp->silver_cursor), (pp->gold + pp->gold_cursor), (pp->platinum + pp->platinum_cursor));
+			pp->copper			= 0;
+			pp->copper_cursor	= 0;
+			pp->silver			= 0;
+			pp->silver_cursor	= 0;
+			pp->gold			= 0;
+			pp->gold_cursor		= 0;
+			pp->platinum		= 0;
+			pp->platinum_cursor = 0;
 		}
 
 		// get their tints
@@ -349,12 +357,21 @@ Corpse::Corpse(Client* client, int32 in_rezexp) : Mob (
 		// ..then regress and process invslot::EQUIPMENT_BEGIN through invslot::EQUIPMENT_END...
 		// without additional work to database loading of player corpses, this order is not
 		// currently preserved and a re-work of this processing loop is not warranted.
-		for (i = EQ::invslot::POSSESSIONS_BEGIN; i <= EQ::invslot::POSSESSIONS_END; ++i) {
+		for (int i = EQ::invslot::POSSESSIONS_BEGIN; i <= EQ::invslot::POSSESSIONS_END; ++i) {
 			item = client->GetInv().GetItem(i);
-			if (item == nullptr) { continue; }
+			if (!item) {
+				continue;
+			}
 
-			if(!client->IsBecomeNPC() || (client->IsBecomeNPC() && !item->GetItem()->NoRent))
+			if (
+				!client->IsBecomeNPC() ||
+				(
+					client->IsBecomeNPC() &&
+					!item->GetItem()->NoRent
+				)
+			) {
 				MoveItemToCorpse(client, item, i, removed_list);
+			}
 		}
 
 		database.TransactionBegin();
@@ -396,7 +413,7 @@ Corpse::Corpse(Client* client, int32 in_rezexp) : Mob (
 		UpdateActiveLight();
 
 		return;
-	} //end "not leaving naked corpses"
+	}
 
 	UpdateEquipmentLight();
 	UpdateActiveLight();
@@ -514,11 +531,11 @@ false),
 	corpse_graveyard_timer(RuleI(Zone, GraveyardTimeMS)),
 	loot_cooldown_timer(10)
 {
-
 	LoadPlayerCorpseDecayTime(in_dbid);
 
-	if (!zone->HasGraveyard() || wasAtGraveyard)
+	if (!zone->HasGraveyard() || wasAtGraveyard) {
 		corpse_graveyard_timer.Disable();
+	}
 
 	is_corpse_changed = false;
 	is_player_corpse = true;
@@ -533,16 +550,17 @@ false),
 	strcpy(corpse_name, in_charname);
 	strcpy(name, in_charname);
 
-	this->copper = in_copper;
-	this->silver = in_silver;
-	this->gold = in_gold;
-	this->platinum = in_plat;
+	copper = in_copper;
+	silver = in_silver;
+	gold = in_gold;
+	platinum = in_plat;
 
 	rez_experience = in_rezexp;
 
 	for (int i = 0; i < MAX_LOOTERS; i++){
 		allowed_looters[i] = 0;
 	}
+
 	SetPlayerKillItemID(0);
 
 	UpdateEquipmentLight();
@@ -588,25 +606,25 @@ bool Corpse::Save() {
 	if (!is_corpse_changed)
 		return true;
 
-	uint32 tmp = this->CountItems();
+	uint32 tmp = CountItems();
 	uint32 tmpsize = sizeof(PlayerCorpse_Struct) + (tmp * sizeof(player_lootitem::ServerLootItem_Struct));
 
 	PlayerCorpse_Struct* dbpc = (PlayerCorpse_Struct*) new uchar[tmpsize];
 	memset(dbpc, 0, tmpsize);
 	dbpc->itemcount = tmp;
-	dbpc->size = this->size;
+	dbpc->size = size;
 	dbpc->locked = is_locked;
-	dbpc->copper = this->copper;
-	dbpc->silver = this->silver;
-	dbpc->gold = this->gold;
-	dbpc->plat = this->platinum;
-	dbpc->race = this->race;
+	dbpc->copper = copper;
+	dbpc->silver = silver;
+	dbpc->gold = gold;
+	dbpc->plat = platinum;
+	dbpc->race = race;
 	dbpc->class_ = class_;
 	dbpc->gender = gender;
 	dbpc->deity = deity;
 	dbpc->level = level;
-	dbpc->texture = this->texture;
-	dbpc->helmtexture = this->helmtexture;
+	dbpc->texture = texture;
+	dbpc->helmtexture = helmtexture;
 	dbpc->exp = rez_experience;
 
 	memcpy(&dbpc->item_tint.Slot, &item_tint.Slot, sizeof(dbpc->item_tint));
@@ -835,18 +853,18 @@ void Corpse::RemoveItemByID(uint32 item_id, int quantity) {
 }
 
 void Corpse::SetCash(uint32 in_copper, uint32 in_silver, uint32 in_gold, uint32 in_platinum) {
-	this->copper = in_copper;
-	this->silver = in_silver;
-	this->gold = in_gold;
-	this->platinum = in_platinum;
+	copper = in_copper;
+	silver = in_silver;
+	gold = in_gold;
+	platinum = in_platinum;
 	is_corpse_changed = true;
 }
 
 void Corpse::RemoveCash() {
-	this->copper = 0;
-	this->silver = 0;
-	this->gold = 0;
-	this->platinum = 0;
+	copper = 0;
+	silver = 0;
+	gold = 0;
+	platinum = 0;
 	is_corpse_changed = true;
 }
 
@@ -896,10 +914,10 @@ bool Corpse::Process() {
 				Save();
 				player_corpse_depop = true;
 				corpse_db_id = 0;
-				LogDebug("Tagged [{}] player corpse has buried", this->GetName());
+				LogDebug("Tagged [{}] player corpse has buried", GetName());
 			}
 			else {
-				LogError("Unable to bury [{}] player corpse", this->GetName());
+				LogError("Unable to bury [{}] player corpse", GetName());
 				return true;
 			}
 		}
@@ -945,25 +963,25 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 		return;
 
 	// Added 12/08. Started compressing loot struct on live.
-	if (player_corpse_depop) {
+	if(player_corpse_depop) {
 		SendLootReqErrorPacket(client, LootResponse::SomeoneElse);
 		return;
 	}
 
-	if (IsPlayerCorpse() && !corpse_db_id) { // really should try to resave in this case
+	if(IsPlayerCorpse() && !corpse_db_id) { // really should try to resave in this case
 		// SendLootReqErrorPacket(client, 0);
 		client->Message(Chat::Red, "Warning: Corpse's dbid = 0! Corpse will not survive zone shutdown!");
 		std::cout << "Error: PlayerCorpse::MakeLootRequestPackets: dbid = 0!" << std::endl;
 		// return;
 	}
 
-	if (is_locked && client->Admin() < AccountStatus::GMAdmin) {
+	if(is_locked && client->Admin() < AccountStatus::GMAdmin) {
 		SendLootReqErrorPacket(client, LootResponse::SomeoneElse);
 		client->Message(Chat::Red, "Error: Corpse locked by GM.");
 		return;
 	}
 
-	if (!being_looted_by || (being_looted_by != 0xFFFFFFFF && !entity_list.GetID(being_looted_by)))
+	if(!being_looted_by || (being_looted_by != 0xFFFFFFFF && !entity_list.GetID(being_looted_by)))
 		being_looted_by = 0xFFFFFFFF;
 
 	if (DistanceSquaredNoZ(client->GetPosition(), m_Position) > 625) {
@@ -1006,7 +1024,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 
 	}
 
-	LogInventory("MakeLootRequestPackets() LootRequestType [{}] for [{}]", (int)loot_request_type, client->GetName());
+	LogInventory("MakeLootRequestPackets() LootRequestType [{}] for [{}]", (int) loot_request_type, client->GetName());
 
 	if (loot_request_type == LootRequestType::Forbidden) {
 		SendLootReqErrorPacket(client, LootResponse::NotAtThisTime);
@@ -1395,21 +1413,20 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 		if (parse->EventItem(EVENT_LOOT, client, inst, this, export_string, 0) != 0) {
 			prevent_loot = true;
 		}
-		
+
 		if (prevent_loot) {
 			lootitem->auto_loot = -1;
 			client->QueuePacket(app);
 			safe_delete(inst);
 			return;
 		}
-		
+
 
 		// safe to ACK now
 		client->QueuePacket(app);
 
-		if (!IsPlayerCorpse() && RuleB(Character, EnableDiscoveredItems))
-		{
-			if (client)
+		if (!IsPlayerCorpse() && RuleB(Character, EnableDiscoveredItems)) {
+			if (client && !client->GetGM() && !client->IsDiscovered(inst->GetItem()->ID))
 				client->DiscoverItem(inst->GetItem()->ID);
 		}
 
@@ -1421,6 +1438,9 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 				}
 			}
 		}
+
+		// get count for task update before it's mutated by AutoPutLootInInventory
+		int count = inst->IsStackable() ? inst->GetCharges() : 1;
 
 		/* First add it to the looter - this will do the bag contents too */
 		if (lootitem->auto_loot > 0) {
@@ -1439,7 +1459,7 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 		if (item_data) {
 			/* Delete needs to be before RemoveItem because its deletes the pointer for
 			* item_data/bag_item_data */
-			database.DeleteItemOffCharacterCorpse(this->corpse_db_id, item_data->equip_slot,
+			database.DeleteItemOffCharacterCorpse(corpse_db_id, item_data->equip_slot,
 				item_data->item_id);
 			/* Delete Item Instance */
 			RemoveItem(item_data->lootslot);
@@ -1451,7 +1471,7 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 				if (bag_item_data[i]) {
 					/* Delete needs to be before RemoveItem because its deletes the pointer for
 					* item_data/bag_item_data */
-					database.DeleteItemOffCharacterCorpse(this->corpse_db_id,
+					database.DeleteItemOffCharacterCorpse(corpse_db_id,
 						bag_item_data[i]->equip_slot,
 						bag_item_data[i]->item_id);
 					/* Delete Item Instance */
@@ -1522,8 +1542,8 @@ void Corpse::EndLoot(Client* client, const EQApplicationPacket* app) {
 	client->QueuePacket(outapp);
 	safe_delete(outapp);
 
-	this->being_looted_by = 0xFFFFFFFF;
-	if (this->IsEmpty())
+	being_looted_by = 0xFFFFFFFF;
+	if (IsEmpty())
 		Delete();
 	else
 		Save();
@@ -1589,13 +1609,12 @@ void Corpse::QueryLoot(Client* to) {
 		}
 	}
 
-	bool has_money = (
-		platinum > 0 ||
-		gold > 0 ||
-		silver > 0 ||
-		copper > 0
-	);
-	if (has_money) {
+	if (
+		platinum ||
+		gold ||
+		silver ||
+		copper
+	) {
 		to->Message(
 			Chat::White,
 			fmt::format(
@@ -1631,7 +1650,7 @@ bool Corpse::HasItem(uint32 item_id) {
 		if (loot_item->item_id == item_id) {
 			return true;
 		}
-	}	
+	}
 	return false;
 }
 
@@ -1654,7 +1673,7 @@ uint16 Corpse::CountItem(uint32 item_id) {
 		}
 
 		if (loot_item->item_id == item_id) {
-			item_count += loot_item->charges;
+			item_count += loot_item->charges > 0 ? loot_item->charges : 1;
 		}
 	}
 	return item_count;
@@ -1683,7 +1702,7 @@ uint16 Corpse::GetFirstSlotByItemID(uint32 item_id) {
 bool Corpse::Summon(Client* client, bool spell, bool CheckDistance) {
 	uint32 dist2 = 10000; // pow(100, 2);
 	if (!spell) {
-		if (this->GetCharID() == client->CharacterID()) {
+		if (GetCharID() == client->CharacterID()) {
 			if (IsLocked() && client->Admin() < AccountStatus::GMAdmin) {
 				client->Message(Chat::Red, "That corpse is locked by a GM.");
 				return false;
@@ -1752,12 +1771,12 @@ bool Corpse::Summon(Client* client, bool spell, bool CheckDistance) {
 void Corpse::CompleteResurrection(){
 	rez_experience = 0;
 	is_corpse_changed = true;
-	this->Save();
+	Save();
 }
 
 void Corpse::Spawn() {
 	auto app = new EQApplicationPacket;
-	this->CreateSpawnPacket(app, this);
+	CreateSpawnPacket(app, this);
 	entity_list.QueueClients(this, app);
 	safe_delete(app);
 }
@@ -1917,7 +1936,7 @@ std::vector<int> Corpse::GetLootList() {
 		if (std::find(corpse_items.begin(), corpse_items.end(), loot_item->item_id) != corpse_items.end()) {
 			continue;
 		}
-		
+
 		corpse_items.push_back(loot_item->item_id);
 	}
 	return corpse_items;
