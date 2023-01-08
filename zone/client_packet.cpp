@@ -6342,7 +6342,7 @@ void Client::Handle_OP_FriendsWho(const EQApplicationPacket *app)
 {
 	if (app->size > 0) {
 		char *FriendsString = (char*)app->pBuffer;
-		FriendsString[app->size] = '\0';
+		FriendsString[app->size - 1] = '\0';
 		FriendsWho(FriendsString);
 		return;
 	}
