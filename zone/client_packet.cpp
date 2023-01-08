@@ -12651,7 +12651,7 @@ void Client::Handle_OP_RemoveBlockedBuffs(const EQApplicationPacket *app)
 
 	std::set<uint32> RemovedBuffs;
 
-	if (bbs->Count > 0)
+	if (bbs->Count > 0 && bbs->Count <= BLOCKED_BUFF_COUNT)
 	{
 		std::set<uint32>::iterator Iterator;
 
