@@ -6470,8 +6470,8 @@ void Client::Handle_OP_GMFind(const EQApplicationPacket *app)
 	auto outapp = new EQApplicationPacket(OP_GMFind, sizeof(GMSummon_Struct));
 	GMSummon_Struct* foundplayer = (GMSummon_Struct*)outapp->pBuffer;
 	//Copy the constants
-	strcpy(foundplayer->charname, request->charname);
-	strcpy(foundplayer->gmname, request->gmname);
+	strn0cpy(foundplayer->charname, request->charname, sizeof(foundplayer->charname));
+	strn0cpy(foundplayer->gmname, request->gmname, sizeof(foundplayer->gmname));
 	//Check if the NPC exits intrazone...
 	Mob* gt = entity_list.GetMob(request->charname);
 	if (gt != 0) {
