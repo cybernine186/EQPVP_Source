@@ -6554,8 +6554,8 @@ void Client::Handle_OP_GMKick(const EQApplicationPacket *app)
 		else {
 			auto pack = new ServerPacket(ServerOP_KickPlayer, sizeof(ServerKickPlayer_Struct));
 			ServerKickPlayer_Struct* skp = (ServerKickPlayer_Struct*)pack->pBuffer;
-			strcpy(skp->adminname, gmk->gmname);
-			strcpy(skp->name, gmk->name);
+			strn0cpy(skp->adminname, gmk->gmname, sizeof(skp->adminname));
+			strn0cpy(skp->name, gmk->name, sizeof(skp->name));
 			skp->adminrank = this->Admin();
 			worldserver.SendPacket(pack);
 			safe_delete(pack);
