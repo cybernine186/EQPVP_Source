@@ -1927,10 +1927,10 @@ void Client::OPGMSummon(const EQApplicationPacket *app)
 			{
 				auto pack = new ServerPacket(ServerOP_ZonePlayer, sizeof(ServerZonePlayer_Struct));
 				ServerZonePlayer_Struct* szp = (ServerZonePlayer_Struct*) pack->pBuffer;
-				strcpy(szp->adminname, this->GetName());
+				strn0cpy(szp->adminname, this->GetName(), sizeof(szp->adminname));
 				szp->adminrank = this->Admin();
-				strcpy(szp->name, gms->charname);
-				strcpy(szp->zone, zone->GetShortName());
+				strn0cpy(szp->name, gms->charname, sizeof(szp->name));
+				strn0cpy(szp->zone, zone->GetShortName(), sizeof(szp->zone));
 				szp->x_pos = (float)gms->x;
 				szp->y_pos = (float)gms->y;
 				szp->z_pos = (float)gms->z;
