@@ -6046,6 +6046,11 @@ void Client::Handle_OP_EndLootRequest(const EQApplicationPacket *app)
 
 void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 {
+	// no chance of death for misfits
+	if (zone->GetZoneID() == RuleI(PVP, ShadowrestZoneID)) {
+		return;
+	}
+
 	if (!ClientFinishedLoading())
 	{
 		SetHP(GetHP() - 1);
