@@ -50,7 +50,7 @@ void WebInterface::OnCall(uint16 opcode, EQ::Net::Packet &p)
 		params = root["params"];
 	}
 	catch (std::exception &) {
-		params = nullptr;
+		params = "";
 	}
 	
 	//optional "id" needs to be string
