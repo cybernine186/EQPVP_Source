@@ -5427,7 +5427,15 @@ namespace RoF2
 			DECODE_LENGTH_EXACT(structs::TraderUpdate_Struct);
 			SETUP_DIRECT_DECODE(TraderPriceUpdate_Struct, structs::TraderUpdate_Struct);
 			emu->Action = eq->Code;
-			emu->SerialNumber = std::stoi(eq->SerialNumber);	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
+			try {
+				emu->SerialNumber = std::stoi(eq->SerialNumber);	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
+			} catch (const std::invalid_argument& e) {
+				LogNetcode("Error in decoding TraderBuy_Struct.SerialNumber: {0}", e.what());
+				__packet->SetOpcode(OP_Unknown);
+				FINISH_DIRECT_DECODE();
+				return;
+			}
+
 			emu->NewPrice = eq->Price;
 			FINISH_DIRECT_DECODE();
 		}
