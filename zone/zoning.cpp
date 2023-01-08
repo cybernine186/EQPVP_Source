@@ -912,7 +912,7 @@ void Client::GoToDeath() {
 }
 
 void Client::GoToShadowrest() {
-	MovePC(RuleI(PVP, ShadowrestZoneID), 0, RuleR(PVP, ShadowrestZoneX), RuleR(PVP, ShadowrestZoneY), RuleR(PVP, ShadowrestZoneZ), RuleR(PVP, ShadowrestZoneHeading), 1, ZoneSolicited);
+	MovePC(RuleI(PVP, ShadowrestZoneID), 0, RuleR(PVP, ShadowrestZoneX), RuleR(PVP, ShadowrestZoneY), RuleR(PVP, ShadowrestZoneZ), RuleR(PVP, ShadowrestZoneHeading), 1, ZoneToBindPoint);
 }
 
 void Client::SetZoneFlag(uint32 zone_id) {
