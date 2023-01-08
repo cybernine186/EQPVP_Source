@@ -2803,7 +2803,7 @@ void WorldServer::UpdateLFP(uint32 LeaderID, uint8 Action, uint8 MatchFilter, ui
 	sus->FromLevel = FromLevel;
 	sus->ToLevel = ToLevel;
 	sus->Classes = Classes;
-	strcpy(sus->Comments, Comments);
+	strn0cpy(sus->Comments, Comments, sizeof(sus->Comments));
 	memcpy(sus->Members, LFPMembers, sizeof(sus->Members));
 	SendPacket(pack);
 	safe_delete(pack);
