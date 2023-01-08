@@ -5396,7 +5396,15 @@ namespace RoF2
 			// Live actually has 200 items now, but 100 is the most our internal struct supports
 			for (uint32 i = 0; i < 100; i++)
 			{
-				emu->SerialNumber[i] = std::stoi(eq->items[i].SerialNumber);	// eq->SerialNumber[i];
+				try {
+					emu->SerialNumber[i] = std::stoi(eq->items[i].SerialNumber);	// eq->SerialNumber[i];
+				} catch (const std::invalid_argument& e) {
+					LogNetcode("Error in decoding ClickTrader_Struct.SerialNumber: {0}", e.what());
+					__packet->SetOpcode(OP_Unknown);
+					FINISH_DIRECT_DECODE();
+					return;
+				}
+
 				emu->StackSize[i] = eq->items[i].StackSize;
 				emu->ItemCost[i] = eq->ItemCost[i];
 			}
@@ -5430,7 +5438,7 @@ namespace RoF2
 			try {
 				emu->SerialNumber = std::stoi(eq->SerialNumber);	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
 			} catch (const std::invalid_argument& e) {
-				LogNetcode("Error in decoding TraderBuy_Struct.SerialNumber: {0}", e.what());
+				LogNetcode("Error in decoding TraderUpdate_Struct.SerialNumber: {0}", e.what());
 				__packet->SetOpcode(OP_Unknown);
 				FINISH_DIRECT_DECODE();
 				return;
