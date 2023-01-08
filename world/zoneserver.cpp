@@ -206,8 +206,6 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		if (pack->size == sizeof(ZoneBoot_Struct)) {
 			ZoneBoot_Struct* zbs = (ZoneBoot_Struct*)pack->pBuffer;
 			SetCompile(zbs->compile_time);
-			auto msg = fmt::format("Zone bootup: [{}], Instance [{}]", zbs->zone, zbs->instance);
-			QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 		}
 		break;
 	}
