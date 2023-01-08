@@ -85,6 +85,9 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 			target_zone_id = m_pp.binds[0].zoneId;
 			target_instance_id = m_pp.binds[0].instance_id;
 			break;
+		case ZoneToShadowrest:
+			target_zone_id = RuleI(PVP, ShadowrestZoneID);
+			break;
 		case ZoneSolicited: //we told the client to zone somewhere, so we know where they are going.
 			target_zone_id = zonesummon_id;
 			break;
@@ -139,6 +142,12 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 				return;
 			}
 		}
+	}
+		
+	// naez: this may or may not close out a gate/die to any zone loophole
+	if (zone_mode == ZoneToBindPoint || zone_mode == GateToBindPoint) {
+		target_zone_id = m_pp.binds[0].zoneId;
+		target_instance_id = m_pp.binds[0].instance_id;
 	}
 
 	if(target_instance_id > 0)
@@ -228,6 +237,12 @@ void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 		target_z = m_pp.binds[0].z;
 		target_heading = m_pp.binds[0].heading;
 		ignore_restrictions = 1;	//can always get to our bind point? seems exploitable
+		break;
+	case ZoneToShadowrest:
+		target_x = RuleR(PVP, ShadowrestZoneX);
+		target_y = RuleR(PVP, ShadowrestZoneY);
+		target_z = RuleR(PVP, ShadowrestZoneZ);
+		target_heading = RuleR(PVP, ShadowrestZoneHeading);
 		break;
 	case ZoneSolicited: //we told the client to zone somewhere, so we know where they are going.
 		//recycle zonesummon variables
@@ -601,6 +616,7 @@ void Client::ProcessMovePC(uint32 zoneID, uint32 instance_id, float x, float y, 
 			Message(Chat::Yellow, "You have been summoned by a GM!");
 			ZonePC(zoneID, instance_id, x, y, z, heading, ignorerestrictions, zm);
 			break;
+		case ZoneToShadowrest:
 		case ZoneToBindPoint:
 			ZonePC(zoneID, instance_id, x, y, z, heading, ignorerestrictions, zm);
 			break;
@@ -655,6 +671,7 @@ void Client::ZonePC(uint32 zoneID, uint32 instance_id, float x, float y, float z
 			zonesummon_id = zoneID;
 			zonesummon_ignorerestrictions = 1;
 			break;
+		case ZoneToShadowrest:
 		case ZoneSolicited:
 			m_ZoneSummonLocation = glm::vec3(x,y,z);
 			SetHeading(heading);
@@ -740,6 +757,23 @@ void Client::ZonePC(uint32 zoneID, uint32 instance_id, float x, float y, float z
 			} else {
 				gmg->bind_zone_id = zoneID;
 			}
+
+			gmg->x = x;
+			gmg->y = y;
+			gmg->z = z;
+			gmg->heading = heading;
+			strcpy(gmg->zone_name, pZoneName);
+
+			outapp->priority = 6;
+			FastQueuePacket(&outapp);
+			safe_delete(outapp);
+		}
+		else if(zm == ZoneToShadowrest) {
+			auto outapp = new EQApplicationPacket(OP_ZonePlayerToBind,
+								  sizeof(ZonePlayerToBind_Struct) + iZoneNameLength);
+			ZonePlayerToBind_Struct* gmg = (ZonePlayerToBind_Struct*) outapp->pBuffer;
+
+			gmg->bind_zone_id = zoneID;
 
 			gmg->x = x;
 			gmg->y = y;
@@ -912,7 +946,7 @@ void Client::GoToDeath() {
 }
 
 void Client::GoToShadowrest() {
-	MovePC(RuleI(PVP, ShadowrestZoneID), 0, RuleR(PVP, ShadowrestZoneX), RuleR(PVP, ShadowrestZoneY), RuleR(PVP, ShadowrestZoneZ), RuleR(PVP, ShadowrestZoneHeading), 1, ZoneSolicited);
+	MovePC(RuleI(PVP, ShadowrestZoneID), 0, RuleR(PVP, ShadowrestZoneX), RuleR(PVP, ShadowrestZoneY), RuleR(PVP, ShadowrestZoneZ), RuleR(PVP, ShadowrestZoneHeading), 1, ZoneToShadowrest);
 }
 
 void Client::SetZoneFlag(uint32 zone_id) {
