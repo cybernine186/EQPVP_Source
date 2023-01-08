@@ -4824,7 +4824,7 @@ namespace RoF2
 			return;
 		}
 
-		__packet->pBuffer[__packet->size] = '\0';
+		__packet->pBuffer[__packet->size - 1] = '\0';
 
 		std::string old_message = (char *)&__eq_buffer[4]; // unknown01 offset
 		std::string new_message;
