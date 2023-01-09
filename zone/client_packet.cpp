@@ -6596,8 +6596,8 @@ void Client::Handle_OP_GMKill(const EQApplicationPacket *app)
 		else {
 			auto pack = new ServerPacket(ServerOP_KillPlayer, sizeof(ServerKillPlayer_Struct));
 			ServerKillPlayer_Struct* skp = (ServerKillPlayer_Struct*)pack->pBuffer;
-			strcpy(skp->gmname, gmk->gmname);
-			strcpy(skp->target, gmk->name);
+			strn0cpy(skp->gmname, gmk->gmname, sizeof(skp->gmname));
+			strn0cpy(skp->target, gmk->name, sizeof(skp->target));
 			skp->admin = this->Admin();
 			worldserver.SendPacket(pack);
 			safe_delete(pack);
@@ -8249,7 +8249,19 @@ void Client::Handle_OP_GuildPublicNote(const EQApplicationPacket *app)
 		printf("Error: app size of %i < size of OP_GuildPublicNote of %zu\n", app->size, sizeof(GuildUpdate_PublicNote));
 		return;
 	}
+
+	if (app->size > 100) {
+		LogNetcode("Handle_OP_GuildPublicNote ignoring note size ({0} > 100):", app->size);
+		return;
+	}
+
+	// null terminate the note
+	app->pBuffer[app->size -1] = '\0';
+
 	GuildUpdate_PublicNote* gpn = (GuildUpdate_PublicNote*)app->pBuffer;
+
+	gpn->target[63] = '\0';
+	gpn->name[63] = '\0';
 
 	CharGuildInfo gci;
 	if (!guild_mgr.GetCharInfo(gpn->target, gci)) {
