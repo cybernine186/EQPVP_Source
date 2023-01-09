@@ -2640,10 +2640,10 @@ bool WorldServer::SendEmoteMessage(const char* to, uint32 to_guilddbid, int16 to
 	ServerEmoteMessage_Struct* sem = (ServerEmoteMessage_Struct*)pack->pBuffer;
 	sem->type = type;
 	if (to != 0)
-		strcpy(sem->to, to);
+		strn0cpy(sem->to, to, sizeof(sem->to));
 	sem->guilddbid = to_guilddbid;
 	sem->minstatus = to_minstatus;
-	strcpy(sem->message, buffer);
+	strn0cpy(sem->message, buffer, sizeof(sem->message));
 
 	bool ret = SendPacket(pack);
 	safe_delete(pack);
@@ -2803,7 +2803,7 @@ void WorldServer::UpdateLFP(uint32 LeaderID, uint8 Action, uint8 MatchFilter, ui
 	sus->FromLevel = FromLevel;
 	sus->ToLevel = ToLevel;
 	sus->Classes = Classes;
-	strcpy(sus->Comments, Comments);
+	strn0cpy(sus->Comments, Comments, sizeof(sus->Comments));
 	memcpy(sus->Members, LFPMembers, sizeof(sus->Members));
 	SendPacket(pack);
 	safe_delete(pack);

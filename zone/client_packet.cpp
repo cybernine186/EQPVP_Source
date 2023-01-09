@@ -3786,7 +3786,7 @@ void Client::Handle_OP_BazaarSearch(const EQApplicationPacket *app)
 		return;
 	}
 	else {
-		LogTrading("Malformed BazaarSearch_Struct packe, Action [{}]t received, ignoring");
+		LogTrading("Malformed BazaarSearch_Struct packet received, ignoring");
 		LogError("Malformed BazaarSearch_Struct packet received, ignoring\n");
 	}
 
@@ -6345,9 +6345,12 @@ void Client::Handle_OP_Forage(const EQApplicationPacket *app)
 
 void Client::Handle_OP_FriendsWho(const EQApplicationPacket *app)
 {
-	char *FriendsString = (char*)app->pBuffer;
-	FriendsWho(FriendsString);
-	return;
+	if (app->size > 0) {
+		char *FriendsString = (char*)app->pBuffer;
+		FriendsString[app->size - 1] = '\0';
+		FriendsWho(FriendsString);
+		return;
+	}
 }
 
 void Client::Handle_OP_GetGuildMOTD(const EQApplicationPacket *app)
@@ -6472,8 +6475,8 @@ void Client::Handle_OP_GMFind(const EQApplicationPacket *app)
 	auto outapp = new EQApplicationPacket(OP_GMFind, sizeof(GMSummon_Struct));
 	GMSummon_Struct* foundplayer = (GMSummon_Struct*)outapp->pBuffer;
 	//Copy the constants
-	strcpy(foundplayer->charname, request->charname);
-	strcpy(foundplayer->gmname, request->gmname);
+	strn0cpy(foundplayer->charname, request->charname, sizeof(foundplayer->charname));
+	strn0cpy(foundplayer->gmname, request->gmname, sizeof(foundplayer->gmname));
 	//Check if the NPC exits intrazone...
 	Mob* gt = entity_list.GetMob(request->charname);
 	if (gt != 0) {
@@ -6511,8 +6514,8 @@ void Client::Handle_OP_GMGoto(const EQApplicationPacket *app)
 		auto pack = new ServerPacket(ServerOP_GMGoto, sizeof(ServerGMGoto_Struct));
 		memset(pack->pBuffer, 0, pack->size);
 		ServerGMGoto_Struct* wsgmg = (ServerGMGoto_Struct*)pack->pBuffer;
-		strcpy(wsgmg->myname, this->GetName());
-		strcpy(wsgmg->gotoname, gmg->charname);
+		strn0cpy(wsgmg->myname, this->GetName(), sizeof(wsgmg->myname));
+		strn0cpy(wsgmg->gotoname, gmg->charname, sizeof(wsgmg->gotoname));
 		wsgmg->admin = admin;
 		worldserver.SendPacket(pack);
 		safe_delete(pack);
@@ -6556,8 +6559,8 @@ void Client::Handle_OP_GMKick(const EQApplicationPacket *app)
 		else {
 			auto pack = new ServerPacket(ServerOP_KickPlayer, sizeof(ServerKickPlayer_Struct));
 			ServerKickPlayer_Struct* skp = (ServerKickPlayer_Struct*)pack->pBuffer;
-			strcpy(skp->adminname, gmk->gmname);
-			strcpy(skp->name, gmk->name);
+			strn0cpy(skp->adminname, gmk->gmname, sizeof(skp->adminname));
+			strn0cpy(skp->name, gmk->name, sizeof(skp->name));
 			skp->adminrank = this->Admin();
 			worldserver.SendPacket(pack);
 			safe_delete(pack);
@@ -6598,8 +6601,8 @@ void Client::Handle_OP_GMKill(const EQApplicationPacket *app)
 		else {
 			auto pack = new ServerPacket(ServerOP_KillPlayer, sizeof(ServerKillPlayer_Struct));
 			ServerKillPlayer_Struct* skp = (ServerKillPlayer_Struct*)pack->pBuffer;
-			strcpy(skp->gmname, gmk->gmname);
-			strcpy(skp->target, gmk->name);
+			strn0cpy(skp->gmname, gmk->gmname, sizeof(skp->gmname));
+			strn0cpy(skp->target, gmk->name, sizeof(skp->target));
 			skp->admin = this->Admin();
 			worldserver.SendPacket(pack);
 			safe_delete(pack);
@@ -7690,16 +7693,14 @@ void Client::Handle_OP_GuildCreate(const EQApplicationPacket *app)
 	// name anway.
 	//
 
+	if (app->size < 4) {
+		LogError("Received OP_GuildCreate too small, size: {0}", app->size);
+		return;
+	}
+
 	char *GuildName = (char *)app->pBuffer;
-#ifdef DARWIN
-#if __DARWIN_C_LEVEL < 200809L
-	if (strlen(GuildName) > 60)
-#else
-	if (strnlen(GuildName, 64) > 60)
-#endif // __DARWIN_C_LEVEL
-#else
-	if (strnlen(GuildName, 64) > 60)
-#endif // DARWIN
+
+	if (strnlen(GuildName, std::min(app->size, 64u)) > 60)
 	{
 		Message(Chat::Red, "Guild name too long.");
 		return;
@@ -8251,7 +8252,20 @@ void Client::Handle_OP_GuildPublicNote(const EQApplicationPacket *app)
 		printf("Error: app size of %i < size of OP_GuildPublicNote of %zu\n", app->size, sizeof(GuildUpdate_PublicNote));
 		return;
 	}
+
+	// naez: rof2 appears to be sending up a static 388
+	if (app->size > 388) {
+		LogNetcode("Handle_OP_GuildPublicNote ignoring note size ({0} > 388):", app->size);
+		return;
+	}
+
+	// null terminate the note
+	app->pBuffer[app->size -1] = '\0';
+
 	GuildUpdate_PublicNote* gpn = (GuildUpdate_PublicNote*)app->pBuffer;
+
+	gpn->target[63] = '\0';
+	gpn->name[63] = '\0';
 
 	CharGuildInfo gci;
 	if (!guild_mgr.GetCharInfo(gpn->target, gci)) {
@@ -9291,6 +9305,11 @@ void Client::Handle_OP_KeyRing(const EQApplicationPacket *app)
 
 void Client::Handle_OP_KickPlayers(const EQApplicationPacket *app)
 {
+	if (app->size < sizeof(KickPlayers_Struct)) {
+		LogError("Handle_OP_KickPlayers size mismatch.");
+		return;
+	}
+
     auto buf = reinterpret_cast<KickPlayers_Struct*>(app->pBuffer);
     if (buf->kick_expedition)
     {
@@ -9382,7 +9401,7 @@ void Client::Handle_OP_LDoNOpen(const EQApplicationPacket *app)
 void Client::Handle_OP_LDoNPickLock(const EQApplicationPacket *app)
 {
 	Mob * target = GetTarget();
-	if (target->IsNPC())
+	if (target && target->IsNPC())
 	{
 		if (HasSkill(EQ::skills::SkillPickLock))
 		{
@@ -9493,7 +9512,7 @@ void Client::Handle_OP_LFGCommand(const EQApplicationPacket *app)
 		LFGFromLevel = lfg->FromLevel;
 		LFGToLevel = lfg->ToLevel;
 		LFGMatchFilter = lfg->MatchFilter;
-		strcpy(LFGComments, lfg->Comments);
+		strn0cpy(LFGComments, lfg->Comments, sizeof(LFGComments));
 		break;
 	default:
 		Message(0, "Error: unknown LFG value %i", lfg->value);
@@ -9552,15 +9571,8 @@ void Client::Handle_OP_LFGuild(const EQApplicationPacket *app)
 		VERIFY_PACKET_LENGTH(OP_LFGuild, app, LFGuild_PlayerToggle_Struct);
 		LFGuild_PlayerToggle_Struct *pts = (LFGuild_PlayerToggle_Struct *)app->pBuffer;
 
-#ifdef DARWIN
-#if __DARWIN_C_LEVEL < 200809L
-		if (strlen(pts->Comment) > 256)
-#else
-		if (strnlen(pts->Comment, 256) > 256)
-#endif // __DARWIN_C_LEVEL
-#else
-		if (strnlen(pts->Comment, 256) > 256)
-#endif // DARWIN
+
+		if (strnlen(pts->Comment, std::min(256u, app->size)) > 256)
 			return;
 
 		auto pack = new ServerPacket(ServerOP_QueryServGeneric, strlen(GetName()) + strlen(pts->Comment) + 38);
@@ -9587,15 +9599,7 @@ void Client::Handle_OP_LFGuild(const EQApplicationPacket *app)
 		VERIFY_PACKET_LENGTH(OP_LFGuild, app, LFGuild_GuildToggle_Struct);
 		LFGuild_GuildToggle_Struct *gts = (LFGuild_GuildToggle_Struct *)app->pBuffer;
 
-#ifdef DARWIN
-#if __DARWIN_C_LEVEL < 200809L
-		if (strlen(gts->Comment) > 256)
-#else
-		if (strnlen(gts->Comment, 256) > 256)
-#endif // __DARWIN_C_LEVEL
-#else
-		if (strnlen(gts->Comment, 256) > 256)
-#endif // __DARWIN
+		if (strnlen(gts->Comment, std::min(256u, app->size)) > 256)
 			return;
 
 		auto pack =
@@ -12648,7 +12652,7 @@ void Client::Handle_OP_RemoveBlockedBuffs(const EQApplicationPacket *app)
 
 	std::set<uint32> RemovedBuffs;
 
-	if (bbs->Count > 0)
+	if (bbs->Count > 0 && bbs->Count <= BLOCKED_BUFF_COUNT)
 	{
 		std::set<uint32>::iterator Iterator;
 
@@ -14953,7 +14957,16 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 	else if (app->size == sizeof(BazaarTraderInspect_Struct))
 	{
 		BazaarTraderInspect_Struct* tis = (BazaarTraderInspect_Struct*)app->pBuffer;
-		auto serial = std::stoi(tis->SerialNumber);
+
+		int serial = 0;
+
+		try {
+			serial = std::stoi(tis->SerialNumber);	// 11 = Start Trader, 2 = End Trader, 22 = ? - Guessing
+		} catch (const std::invalid_argument& e) {
+			LogNetcode("Error in decoding TraderBuy_Struct.SerialNumber: {0}", e.what());
+			return;
+		}
+
 		auto charIdForSerial = database.GetCharIDByItemSerial(serial);
 		if (charIdForSerial > 0)
 		{

@@ -1927,10 +1927,10 @@ void Client::OPGMSummon(const EQApplicationPacket *app)
 			{
 				auto pack = new ServerPacket(ServerOP_ZonePlayer, sizeof(ServerZonePlayer_Struct));
 				ServerZonePlayer_Struct* szp = (ServerZonePlayer_Struct*) pack->pBuffer;
-				strcpy(szp->adminname, this->GetName());
+				strn0cpy(szp->adminname, this->GetName(), sizeof(szp->adminname));
 				szp->adminrank = this->Admin();
-				strcpy(szp->name, gms->charname);
-				strcpy(szp->zone, zone->GetShortName());
+				strn0cpy(szp->name, gms->charname, sizeof(szp->name));
+				strn0cpy(szp->zone, zone->GetShortName(), sizeof(szp->zone));
 				szp->x_pos = (float)gms->x;
 				szp->y_pos = (float)gms->y;
 				szp->z_pos = (float)gms->z;
@@ -2166,6 +2166,9 @@ void Client::DoTracking()
 
 void Client::HandleRespawnFromHover(uint32 Option)
 {
+	if (!RuleB(Character, RespawnFromHover) || respawn_options.empty()) // naez: fix hack gates/CH and shit ???
+		return;
+
 	RespawnFromHoverTimer.Disable();
 
 	RespawnOption* chosen = nullptr;
@@ -2308,7 +2311,8 @@ void Client::HandleRespawnFromHover(uint32 Option)
 		//Pop Rez option from the respawn options list;
 		//easiest way to make sure it stays at the end and
 		//doesn't disrupt adding/removing scripted options
-		respawn_options.pop_back();
+		if (!respawn_options.empty())
+			respawn_options.pop_back();
 	}
 	else
 	{
