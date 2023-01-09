@@ -8250,8 +8250,9 @@ void Client::Handle_OP_GuildPublicNote(const EQApplicationPacket *app)
 		return;
 	}
 
-	if (app->size > 100) {
-		LogNetcode("Handle_OP_GuildPublicNote ignoring note size ({0} > 100):", app->size);
+	// naez: rof2 appears to be sending up a static 388
+	if (app->size > 388) {
+		LogNetcode("Handle_OP_GuildPublicNote ignoring note size ({0} > 388):", app->size);
 		return;
 	}
 
