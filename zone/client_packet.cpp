@@ -4119,7 +4119,7 @@ void Client::Handle_OP_Camp(const EQApplicationPacket *app)
 		OnDisconnect(true);
 		return;
 	}
-	camp_timer.Start(29000, true);
+	camp_timer.Start(RuleI(Zone, CampTimerMS), true);
 	return;
 }
 
