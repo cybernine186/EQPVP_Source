@@ -12936,6 +12936,12 @@ void Client::Handle_OP_SafePoint(const EQApplicationPacket *app)
 void Client::Handle_OP_Save(const EQApplicationPacket *app)
 {
 	// The payload is 192 bytes - Not sure what is contained in payload
+
+	if (!p_timers.Expired(&database, pTimerSaveCharacter, false)) {
+		return;
+	}
+
+	p_timers.Start(pTimerSaveCharacter, 10);
 	Save();
 	return;
 }
@@ -12962,12 +12968,16 @@ void Client::Handle_OP_SelectTribute(const EQApplicationPacket *app)
 
 void Client::Handle_OP_SenseHeading(const EQApplicationPacket *app)
 {
-	if (!HasSkill(EQ::skills::SkillSenseHeading))
+	if (!HasSkill(EQ::skills::SkillSenseHeading)) {
 		return;
+	}
 
-	int chancemod = 0;
+	if (!p_timers.Expired(&database, pTimerSenseHeading, false)) {
+		return;
+	}
 
-	CheckIncreaseSkill(EQ::skills::SkillSenseHeading, nullptr, chancemod);
+	p_timers.Start(pTimerSenseHeading, 2);
+	CheckIncreaseSkill(EQ::skills::SkillSenseHeading, nullptr, 0);
 
 	return;
 }
