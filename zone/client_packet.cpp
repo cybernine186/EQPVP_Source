@@ -9420,6 +9420,7 @@ void Client::Handle_OP_LDoNSenseTraps(const EQApplicationPacket *app)
 void Client::Handle_OP_LeadershipExpToggle(const EQApplicationPacket *app)
 {
 	if (RuleB(World, IsRoZ)) {
+		m_pp.leadAAActive = 0;
 		return;
 	}
 
