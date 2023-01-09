@@ -9419,6 +9419,10 @@ void Client::Handle_OP_LDoNSenseTraps(const EQApplicationPacket *app)
 
 void Client::Handle_OP_LeadershipExpToggle(const EQApplicationPacket *app)
 {
+	if (RuleB(World, IsRoZ)) {
+		return;
+	}
+
 	if (app->size != 1) {
 		LogDebug("Size mismatch in OP_LeadershipExpToggle expected [{}] got [{}]", 1, app->size);
 		DumpPacket(app);
