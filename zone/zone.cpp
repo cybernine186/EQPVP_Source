@@ -2721,6 +2721,8 @@ bool PlugEntry::Check()
 {
 	if (m_timer)
 		return m_timer->Check();
+
+	return false;
 }
 
 PVPStatInterface::PVPStatInterface()
