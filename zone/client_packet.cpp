@@ -7696,7 +7696,7 @@ void Client::Handle_OP_GuildCreate(const EQApplicationPacket *app)
 	if (strnlen(GuildName, 64) > 60)
 #endif // __DARWIN_C_LEVEL
 #else
-	if (strnlen(GuildName, 64) > 60)
+	if (strnlen(GuildName, std::min(app->size, 64u)) > 60)
 #endif // DARWIN
 	{
 		Message(Chat::Red, "Guild name too long.");
