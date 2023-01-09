@@ -304,6 +304,7 @@ RULE_INT(Zone, GlobalLootMultiplier, 1, "Sets Global Loot drop multiplier for da
 RULE_BOOL(Zone, KillProcessOnDynamicShutdown, true, "When process has booted a zone and has hit its zone shut down timer, it will hard kill the process to free memory back to the OS")
 RULE_INT(Zone, SecondsBeforeIdle, 60, "Seconds before IDLE_WHEN_EMPTY define kicks in")
 RULE_BOOL(Zone, CancelUnsolicitedZoneRequests, false, "") // Enables canceling of unsolicited zone requests, appears to happen when dying while zoning
+RULE_INT(Zone, CampTimerMS, 25000, "The amount of time to check it took the client to camp, to detect cheaters. (Normally 30s, but lag)")
 
 RULE_CATEGORY(Map)
 RULE_BOOL(Map, FixPathingZOnSendTo, false, "Try to repair Z coordinates in the SendTo routine as well")

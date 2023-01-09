@@ -135,7 +135,7 @@ Client::Client(EQStreamInterface* ieqs)
 	false
 	),
 hpupdate_timer(2000),
-camp_timer(29000),
+camp_timer(RuleI(Zone, CampTimerMS)),
 process_timer(100),
 consume_food_timer(CONSUMPTION_TIMER),
 zoneinpacket_timer(1000),
@@ -580,7 +580,7 @@ Client::Client()
 		false
 	),
 	hpupdate_timer(2000),
-	camp_timer(29000),
+	camp_timer(RuleI(Zone, CampTimerMS)),
 	process_timer(100),
 	consume_food_timer(CONSUMPTION_TIMER),
 	zoneinpacket_timer(1000),
