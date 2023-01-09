@@ -7688,16 +7688,14 @@ void Client::Handle_OP_GuildCreate(const EQApplicationPacket *app)
 	// name anway.
 	//
 
+	if (app->size < 4) {
+		LogError("Received OP_GuildCreate too small, size: {0}", app->size);
+		return;
+	}
+
 	char *GuildName = (char *)app->pBuffer;
-#ifdef DARWIN
-#if __DARWIN_C_LEVEL < 200809L
-	if (strlen(GuildName) > 60)
-#else
-	if (strnlen(GuildName, 64) > 60)
-#endif // __DARWIN_C_LEVEL
-#else
+
 	if (strnlen(GuildName, std::min(app->size, 64u)) > 60)
-#endif // DARWIN
 	{
 		Message(Chat::Red, "Guild name too long.");
 		return;
@@ -9568,15 +9566,8 @@ void Client::Handle_OP_LFGuild(const EQApplicationPacket *app)
 		VERIFY_PACKET_LENGTH(OP_LFGuild, app, LFGuild_PlayerToggle_Struct);
 		LFGuild_PlayerToggle_Struct *pts = (LFGuild_PlayerToggle_Struct *)app->pBuffer;
 
-#ifdef DARWIN
-#if __DARWIN_C_LEVEL < 200809L
-		if (strlen(pts->Comment) > 256)
-#else
-		if (strnlen(pts->Comment, 256) > 256)
-#endif // __DARWIN_C_LEVEL
-#else
-		if (strnlen(pts->Comment, 256) > 256)
-#endif // DARWIN
+
+		if (strnlen(pts->Comment, std::min(256u, app->size)) > 256)
 			return;
 
 		auto pack = new ServerPacket(ServerOP_QueryServGeneric, strlen(GetName()) + strlen(pts->Comment) + 38);
@@ -9603,15 +9594,7 @@ void Client::Handle_OP_LFGuild(const EQApplicationPacket *app)
 		VERIFY_PACKET_LENGTH(OP_LFGuild, app, LFGuild_GuildToggle_Struct);
 		LFGuild_GuildToggle_Struct *gts = (LFGuild_GuildToggle_Struct *)app->pBuffer;
 
-#ifdef DARWIN
-#if __DARWIN_C_LEVEL < 200809L
-		if (strlen(gts->Comment) > 256)
-#else
-		if (strnlen(gts->Comment, 256) > 256)
-#endif // __DARWIN_C_LEVEL
-#else
-		if (strnlen(gts->Comment, 256) > 256)
-#endif // __DARWIN
+		if (strnlen(gts->Comment, std::min(256u, app->size)) > 256)
 			return;
 
 		auto pack =
