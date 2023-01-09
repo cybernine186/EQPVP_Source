@@ -4942,7 +4942,7 @@ void Client::Handle_OP_Consider(const EQApplicationPacket *app)
 		if (CanPvP(pvper))
 		{
 			// skip all the bullshit below, and display white con with meme
-			if (GuildID() == pvper->GuildID())
+			if (GuildID() != GUILD_NONE && GuildID() == pvper->GuildID())
 			{
 				Message(Chat::White, "%s regards you as an ally -- Get ready for PvP, get buffed.", tmob->GetCleanName());
 			}
@@ -4952,6 +4952,19 @@ void Client::Handle_OP_Consider(const EQApplicationPacket *app)
 			}
 			return;
 		}
+		else
+		{
+			if (GetLevel() > tmob->GetLevel()) {
+				Message(Chat::Green, "%s regards you indifferently -- You could probably win this fight.", tmob->GetCleanName());
+			}
+			else if (GetLevel() < tmob->GetLevel()) {
+				Message(Chat::Red, "%s regards you indifferently -- What would you like your tombstone to say?", tmob->GetCleanName());
+			}
+			else { // levels are equal, how can we even get here w/o CanPVP, who know
+				Message(Chat::White, "%s regards you as an ally -- Get ready for PvP, get buffed.", tmob->GetCleanName());
+			}
+		}
+		return;
 	}
 
 	if (tmob->GetClass() == LDON_TREASURE)
