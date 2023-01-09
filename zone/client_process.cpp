@@ -1226,29 +1226,24 @@ void Client::OPTGB(const EQApplicationPacket *app)
 
 void Client::OPMemorizeSpell(const EQApplicationPacket* app)
 {
-	if(app->size != sizeof(MemorizeSpell_Struct))
-	{
-		LogError("Wrong size on OP_MemorizeSpell. Got: [{}], Expected: [{}]", app->size, sizeof(MemorizeSpell_Struct));
-		DumpPacket(app);
-		return;
-	}
+
+	VERIFY_PACKET_LENGTH(OP_MemorizeSpell, app, MemorizeSpell_Struct);
 
 	const MemorizeSpell_Struct* memspell = (const MemorizeSpell_Struct*) app->pBuffer;
 
-	if(!IsValidSpell(memspell->spell_id))
-	{
+	if(!IsValidSpell(memspell->spell_id)) {
 		Message(Chat::Red, "Unexpected error: spell id out of range");
 		return;
 	}
 
 	if
 	(
-		GetClass() > 16 ||
-		GetLevel() < spells[memspell->spell_id].classes[GetClass()-1]
+		GetBaseClass() > 16 ||
+		GetLevel() < spells[memspell->spell_id].classes[GetBaseClass()-1]
 	)
 	{
 		char val1[20]={0};
-		MessageString(Chat::Red,SPELL_LEVEL_TO_LOW,ConvertArray(spells[memspell->spell_id].classes[GetClass()-1],val1),spells[memspell->spell_id].name);
+		MessageString(Chat::Red,SPELL_LEVEL_TO_LOW,ConvertArray(spells[memspell->spell_id].classes[GetBaseClass()-1],val1),spells[memspell->spell_id].name);
 		//Message(Chat::Red, "Unexpected error: Class cant use this spell at your level!");
 		return;
 	}
@@ -1262,7 +1257,7 @@ void Client::OPMemorizeSpell(const EQApplicationPacket* app)
 			{
 				const EQ::ItemData* item = inst->GetItem();
 
-				if (RuleB(Character, RestrictSpellScribing) && !item->IsEquipable(GetRace(), GetClass())) {
+				if (RuleB(Character, RestrictSpellScribing) && !item->IsEquipable(GetBaseRace(), GetBaseClass())) {
 					MessageString(Chat::Red, CANNOT_USE_ITEM);
 					break;
 				}

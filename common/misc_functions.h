@@ -45,6 +45,14 @@
 		return; \
 	}
 
+#define VERIFY_PACKET_LENGTH_LESS(OPCode, Packet, StructName) \
+	if(Packet->size < sizeof(StructName)) \
+	{ \
+		LogNetcode("Size mismatch in " #OPCode " expected [{}] got [{}]", sizeof(StructName), Packet->size); \
+		DumpPacket(Packet); \
+		return; \
+	}
+
 int32	filesize(FILE* fp);
 uint32	ResolveIP(const char* hostname, char* errbuf = 0);
 bool	ParseAddress(const char* iAddress, uint32* oIP, uint16* oPort, char* errbuf = 0);
