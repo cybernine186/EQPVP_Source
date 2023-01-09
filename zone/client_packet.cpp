@@ -6509,8 +6509,8 @@ void Client::Handle_OP_GMGoto(const EQApplicationPacket *app)
 		auto pack = new ServerPacket(ServerOP_GMGoto, sizeof(ServerGMGoto_Struct));
 		memset(pack->pBuffer, 0, pack->size);
 		ServerGMGoto_Struct* wsgmg = (ServerGMGoto_Struct*)pack->pBuffer;
-		strcpy(wsgmg->myname, this->GetName());
-		strcpy(wsgmg->gotoname, gmg->charname);
+		strn0cpy(wsgmg->myname, this->GetName(), sizeof(wsgmg->myname));
+		strn0cpy(wsgmg->gotoname, gmg->charname, sizeof(wsgmg->gotoname));
 		wsgmg->admin = admin;
 		worldserver.SendPacket(pack);
 		safe_delete(pack);
