@@ -4961,7 +4961,7 @@ void Client::Handle_OP_Consider(const EQApplicationPacket *app)
 				Message(Chat::Red, "%s regards you indifferently -- What would you like your tombstone to say?", tmob->GetCleanName());
 			}
 			else { // levels are equal, how can we even get here w/o CanPVP, who know
-				Message(Chat::White, "%s regards you as an ally -- Get ready for PvP, get buffed.", tmob->GetCleanName());
+				Message(Chat::White, "%s regards you as an ally -- looks like an even fight.", tmob->GetCleanName());
 			}
 		}
 		return;
