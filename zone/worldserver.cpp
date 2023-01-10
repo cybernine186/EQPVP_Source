@@ -2631,6 +2631,8 @@ bool WorldServer::SendEmoteMessage(const char* to, uint32 to_guilddbid, int16 to
 	vsnprintf(buffer, sizeof(buffer) - 1, message, argptr);
 	va_end(argptr);
 
+    buffer[4095] = '\0';
+
 	if (!Connected() && to == 0) {
 		entity_list.MessageStatus(to_guilddbid, to_minstatus, type, buffer);
 		return false;
@@ -2643,7 +2645,7 @@ bool WorldServer::SendEmoteMessage(const char* to, uint32 to_guilddbid, int16 to
 		strn0cpy(sem->to, to, sizeof(sem->to));
 	sem->guilddbid = to_guilddbid;
 	sem->minstatus = to_minstatus;
-	strn0cpy(sem->message, buffer, sizeof(sem->message));
+    strcpy(sem->message, buffer);
 
 	bool ret = SendPacket(pack);
 	safe_delete(pack);
