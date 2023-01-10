@@ -6148,7 +6148,7 @@ bool Mob::IsImmuneToMelee(Mob* attacker, int slot)
 			weaponID = attacker->CastToNPC()->GetEquippedItemFromTextureSlot(MaterialPrimary);
 			break;
 		case  EQ::invslot::slotSecondary:
-			attacker->CastToNPC()->GetEquippedItemFromTextureSlot(MaterialSecondary);
+			weaponID = attacker->CastToNPC()->GetEquippedItemFromTextureSlot(MaterialSecondary);
 			break;
 		}
 
