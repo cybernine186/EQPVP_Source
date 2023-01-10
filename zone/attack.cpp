@@ -6140,7 +6140,7 @@ bool Mob::IsImmuneToMelee(Mob* attacker, int slot)
 			weapon = weaponInst->GetItem();
 	}
 	else if (attacker->IsNPC())
-    {
+	{
 		uint32 weaponID = 0;
 
 		switch (slot) {
