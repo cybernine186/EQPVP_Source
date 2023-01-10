@@ -38,20 +38,26 @@
 #define VARSTRUCT_SKIP_TYPE(Type, Buffer) Buffer += sizeof(Type);
 
 #define VERIFY_PACKET_LENGTH(OPCode, Packet, StructName) \
-	if(Packet->size != sizeof(StructName)) \
-	{ \
+	if(Packet->size != sizeof(StructName)) { \
 		LogNetcode("Size mismatch in " #OPCode " expected [{}] got [{}]", sizeof(StructName), Packet->size); \
 		DumpPacket(Packet); \
 		return; \
 	}
 
 #define VERIFY_PACKET_LENGTH_LESS(OPCode, Packet, StructName) \
-	if(Packet->size < sizeof(StructName)) \
-	{ \
+	if(Packet->size < sizeof(StructName)) { \
 		LogNetcode("Size mismatch in " #OPCode " expected [{}] got [{}]", sizeof(StructName), Packet->size); \
 		DumpPacket(Packet); \
 		return; \
 	}
+
+#define VERIFY_HAS_SKILL(Skill, Packet) \
+	if (!HasSkill(Skill)) { \
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "" #Packet " was sent from a class without skill " #Skill "."); \
+		return; \
+	}
+
+
 
 int32	filesize(FILE* fp);
 uint32	ResolveIP(const char* hostname, char* errbuf = 0);
