@@ -6140,9 +6140,15 @@ bool Mob::IsImmuneToMelee(Mob* attacker, int slot)
 			weapon = weaponInst->GetItem();
 	}
 	else if (attacker->IsNPC())
-	{
-		//uint32 weaponID = attacker->CastToNPC()->GetEquipment(slot == EQ::invslot::slotSecondary ? MaterialSecondary : MaterialPrimary);
-		uint32 weaponID = 1;
+    {
+        uint32 weaponID = 0;
+
+        if (slot == EQ::invslot::slotPrimary) {
+            weaponID = attacker->CastToNPC()->GetEquippedItemFromTextureSlot(MaterialPrimary);
+        }
+        else if (slot == EQ::invslot::slotSecondary) {
+            weaponID = attacker->CastToNPC()->GetEquippedItemFromTextureSlot(MaterialSecondary);
+        }
 
 		if (weaponID > 0)
 			weapon = database.GetItem(weaponID);
