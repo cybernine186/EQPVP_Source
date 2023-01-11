@@ -2709,6 +2709,10 @@ void Client::Handle_OP_AltCurrencySell(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_AltCurrencySell, app, AltCurrencySellItem_Struct);
 
+	if (!RuleB(Merchant, EnableAltCurrencySell)) {
+		return;
+	}
+
 	EQApplicationPacket *outapp = app->Copy();
 	AltCurrencySellItem_Struct *sell = (AltCurrencySellItem_Struct*)outapp->pBuffer;
 
@@ -2728,10 +2732,6 @@ void Client::Handle_OP_AltCurrencySell(const EQApplicationPacket *app)
 
 		EQ::ItemInstance* inst = GetInv().GetItem(sell->slot_id);
 		if (!inst) {
-			return;
-		}
-
-		if (!RuleB(Merchant, EnableAltCurrencySell)) {
 			return;
 		}
 
@@ -3400,6 +3400,9 @@ void Client::Handle_OP_AutoFire(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_AutoFire, app, 1);
 
+	if (!RuleB(Character, EnableRangerAutoFire))
+		return;
+
 	if (GetClass() != RANGER) {
 		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_AutoFire was sent from a class without skill.");
 		return;
@@ -3413,9 +3416,6 @@ void Client::Handle_OP_AutoFire(const EQApplicationPacket *app)
 
 	bool *af = (bool*)app->pBuffer;
 	auto_fire = *af;
-	
-	if(!RuleB(Character, EnableRangerAutoFire))
-		auto_fire = false;
 
 	auto_attack = false;
 	SetAttackTimer();
@@ -4059,9 +4059,13 @@ void Client::Handle_OP_CancelTask(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_CancelTask, app, CancelTask_Struct);
 
+	if (!RuleB(TaskSystem, EnableTaskSystem)) {
+		return;
+	}
+
 	CancelTask_Struct *cts = (CancelTask_Struct*)app->pBuffer;
 
-	if (RuleB(TaskSystem, EnableTaskSystem) && taskstate)
+	if (taskstate)
 		taskstate->CancelTask(this, cts->SequenceNumber, static_cast<TaskType>(cts->type));
 }
 
@@ -4307,8 +4311,9 @@ void Client::Handle_OP_ClearBlockedBuffs(const EQApplicationPacket *app)
 	
 	VERIFY_PACKET_LENGTH(OP_ClearBlockedBuffs, app, 1);
 
-	if (!RuleB(Spells, EnableBlockedBuffs))
+	if (!RuleB(Spells, EnableBlockedBuffs)) {
 		return;
+	}
 
 	bool Pet = app->pBuffer[0];
 
@@ -5639,13 +5644,14 @@ void Client::Handle_OP_DoGroupLeadershipAbility(const EQApplicationPacket *app)
 	}
 }
 
-void Client::Handle_OP_DuelDecline(const EQApplicationPacket *app)
+void Client::Handle_OP_DuelDecline(const EQApplicationPacket* app)
 {
 
 	VERIFY_PACKET_LENGTH(OP_DuelDecline, app, DuelResponse_Struct);
 
-	if (!RuleB(Combat, EnableDueling))
+	if (!RuleB(Combat, EnableDueling)) {
 		return;
+	}
 
 	DuelResponse_Struct* ds = (DuelResponse_Struct*)app->pBuffer;
 	if (!ds->target_id || !ds->entity_id) {
@@ -5662,6 +5668,7 @@ void Client::Handle_OP_DuelDecline(const EQApplicationPacket *app)
 	entity->CastToClient()->SetDueling(false);
 	initiator->CastToClient()->SetDuelTarget(0);
 	initiator->CastToClient()->SetDueling(false);
+
 	if (GetID() == initiator->GetID()) {
 		entity->CastToClient()->MessageString(Chat::NPCQuestSay, DUEL_DECLINE, initiator->GetName());
 	} else {
