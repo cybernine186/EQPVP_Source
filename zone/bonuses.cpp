@@ -177,10 +177,28 @@ void Client::CalcItemBonuses(StatBonuses* newbon) {
 		}
 		else if (i == EQ::invslot::slotPrimary && (item && (item->ItemType == EQ::item::ItemType2HSlash || item->ItemType == EQ::item::ItemType2HPiercing)))
 			SetTwoHanderEquipped(true);
-		
+
 		// Fiery Avenger, Fiery Defender, Innuruuk's Curse, Radiance (Custom - RoZ 3.0)
-		if (i == EQ::invslot::slotPrimary && (m_inv.GetItem(EQ::invslot::slotPrimary)->GetID() == 11050 || m_inv.GetItem(EQ::invslot::slotPrimary)->GetID() == 10099 || m_inv.GetItem(EQ::invslot::slotPrimary)->GetID() == 14383 || m_inv.GetItem(EQ::invslot::slotPrimary)->GetID() == 300063))
-			SetBashEnablingWeapon(true);
+		if (i == EQ::invslot::slotPrimary)
+		{
+			uint32 weaponID = m_inv.GetItem(EQ::invslot::slotPrimary)->GetID();
+			uint32 bash2hWeapons[] = {
+				14383,		// Innoruuk's Curse x1
+				4014383,	// Innoruuk's Curse x2
+				5014383,	// Innoruuk's Curse x3
+				10099,		// Fiery Defender x1
+				3010099,	// Fiery Defender x2
+				4010099,	// Fiery Defender x3
+				11050,		// Fiery Avenger x1
+				4011050,	// Fiery Avenger x2
+				5011050,	// Fiery Avenger x3
+				300063		// Radiance
+			};
+			bool is2hbash = std::find(std::begin(bash2hWeapons), std::end(bash2hWeapons), weaponID) != std::end(bash2hWeapons);
+
+			if (is2hbash)
+				SetBashEnablingWeapon(true);
+		}
 
 		if (GetAA(aa2HandBash) && i == EQ::invslot::slotPrimary && (m_inv.GetItem(EQ::invslot::slotPrimary)->GetItem()->ItemType == EQ::item::ItemType2HSlash
 			|| m_inv.GetItem(EQ::invslot::slotPrimary)->GetItem()->ItemType == EQ::item::ItemType2HBlunt
