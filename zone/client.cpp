@@ -11410,7 +11410,26 @@ bool Client::IsPVPAttackTimerEnabled()
 	return false;
 }
 
-
+uint32 Client::GetEnableAA() {
+	if (m_epp.enable_aa >= 0) {
+		return m_epp.enable_aa;
+	}
+}
+void Client::SetEnableAA(int val)
+{
+	if (val) {
+		if (GetLevel() >= RuleI(Character, MinLevelForAA)) {
+			Message(Chat::Lime, "You are now able to use the AA window");
+			m_epp.enable_aa = val;
+			Save();
+			return;
+		}
+		else if (GetLevel() < RuleI(Character, MinLevelForAA)) {
+			Message(Chat::Red, "You are too low to use this. You must be level %d", RuleI(Character, MinLevelForAA));
+			return;
+		}
+	}
+}
 void Client::ReconnectUCS()
 {
 	EQApplicationPacket      *outapp         = nullptr;

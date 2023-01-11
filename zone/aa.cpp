@@ -1511,7 +1511,7 @@ bool Mob::CanUseAlternateAdvancementRank(AA::Rank *rank) {
 	}
 
 	if (IsClient()) {
-		if (rank->expansion && !(CastToClient()->GetPP().expansions & (1 << (rank->expansion - 1)))) {
+		if (GetLevel() < RuleI(Character, MinLevelForAA) || (rank->expansion && !(CastToClient()->GetPP().expansions & (1 << (rank->expansion - 1))))) {
 			return false;
 		}
 	}

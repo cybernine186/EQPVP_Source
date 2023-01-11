@@ -523,6 +523,7 @@ void Client::CompleteConnect()
 	SetDuelTarget(0);
 	SetDueling(false);
 	SendPVPStats();
+	SendAlternateAdvancementStats();
 
 	EnteringMessages(this);
 	LoadZoneFlags();
@@ -1851,7 +1852,11 @@ void Client::Handle_OP_AAAction(const EQApplicationPacket *app)
 	VERIFY_PACKET_LENGTH(OP_AAAction, app, AA_Action);
 
 	AA_Action* action = (AA_Action*)app->pBuffer;
-
+	if (GetLevel() < RuleI(Character, MinLevelForAA)) {
+		Message(Chat::Red, "You cannot perform this action");
+		m_epp.perAA = 0;
+		return;
+	}
 	if (action->action == aaActionActivate) {//AA Hotkey
 		LogAA("Activating AA [{}]", action->ability);
 		ActivateAlternateAdvancementAbility(action->ability, action->target_id);
