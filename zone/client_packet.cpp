@@ -10300,7 +10300,6 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 		}
 
 		if (RuleB(Pets, IsLoSRequired) && !CheckLosFN(target) && !mypet->CheckLosFN(target)) {
-			MessageString(Chat::Red, CANT_SEE_TARGET);
 			break;
 		}
 
