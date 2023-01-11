@@ -316,6 +316,8 @@ int32 Mob::GetActSpellHealing(uint16 spell_id, int32 value, Mob* target) {
 
 	value += int(value_BaseEffect*GetFocusEffect(focusImprovedHeal, spell_id)/100);
 
+	LogDebug("Mob::GetActSpellHealing value after imp heal focus: [{}]", value);
+
 	// Instant Heals
 	if(spells[spell_id].buffduration < 1) {
 
