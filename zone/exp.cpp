@@ -524,7 +524,7 @@ void Client::AddEXP(uint32 in_add_exp, uint8 conlevel, bool resexp) {
 	uint32 exp = 0;
 	uint32 aaexp = 0;
 
-	if (m_epp.perAA<0 || m_epp.perAA>100)
+	if (m_epp.perAA<0 || m_epp.perAA>100 || !m_epp.enable_aa)
 		m_epp.perAA=0;	// stop exploit with sanity check
 
 	// Calculate regular XP
@@ -578,6 +578,7 @@ void Client::AddEXP(uint32 in_add_exp, uint8 conlevel, bool resexp) {
 	if (GetLevel() < RuleI(Character, MinLevelForAA) && m_epp.perAA > 0) {
 		Message(Chat::Yellow, "You are below the level allowed to gain AA Experience. AA Experience set to 0%");
 		m_epp.perAA = 0;
+		aaexp = had_aaexp;
 	}
 
 	// Now update our character's normal and AA xp
