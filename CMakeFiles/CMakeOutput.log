@@ -1,0 +1,969 @@
+The system is: Linux - 5.13.0-48-generic - x86_64
+Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+Compiler: /usr/bin/cc 
+Build flags: 
+Id flags:  
+
+The output was:
+0
+
+
+Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "a.out"
+
+The C compiler identification is GNU, found in "/home/eqemu/server_source/CMakeFiles/3.18.4/CompilerIdC/a.out"
+
+Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+Compiler: /usr/bin/c++ 
+Build flags: 
+Id flags:  
+
+The output was:
+0
+
+
+Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
+
+The CXX compiler identification is GNU, found in "/home/eqemu/server_source/CMakeFiles/3.18.4/CompilerIdCXX/a.out"
+
+Detecting C compiler ABI info compiled with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_7ddc4/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_7ddc4.dir/build.make CMakeFiles/cmTC_7ddc4.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o
+/usr/bin/cc   -v -o CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.18/Modules/CMakeCCompilerABI.c
+Using built-in specs.
+COLLECT_GCC=/usr/bin/cc
+OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
+OFFLOAD_TARGET_DEFAULT=1
+Target: x86_64-linux-gnu
+Configured with: ../src/configure -v --with-pkgversion='Ubuntu 11.2.0-7ubuntu2' --with-bugurl=file:///usr/share/doc/gcc-11/README.Bugs --enable-languages=c,ada,c++,go,brig,d,fortran,objc,obj-c++,m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-11 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32,m64,mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-nvptx/usr,amdgcn-amdhsa=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-gcn/usr --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu --with-build-config=bootstrap-lto-lean --enable-link-serialization=2
+Thread model: posix
+Supported LTO compression algorithms: zlib zstd
+gcc version 11.2.0 (Ubuntu 11.2.0-7ubuntu2) 
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7ddc4.dir/'
+ /usr/lib/gcc/x86_64-linux-gnu/11/cc1 -quiet -v -imultiarch x86_64-linux-gnu /usr/share/cmake-3.18/Modules/CMakeCCompilerABI.c -quiet -dumpdir CMakeFiles/cmTC_7ddc4.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mtune=generic -march=x86-64 -version -fasynchronous-unwind-tables -fstack-protector-strong -Wformat -Wformat-security -fstack-clash-protection -fcf-protection -o /tmp/ccGZJ6nH.s
+GNU C17 (Ubuntu 11.2.0-7ubuntu2) version 11.2.0 (x86_64-linux-gnu)
+	compiled by GNU C version 11.2.0, GMP version 6.2.1, MPFR version 4.1.0, MPC version 1.2.0, isl version isl-0.24-GMP
+
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+ignoring nonexistent directory "/usr/local/include/x86_64-linux-gnu"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/11/include-fixed"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/11/../../../../x86_64-linux-gnu/include"
+#include "..." search starts here:
+#include <...> search starts here:
+ /usr/lib/gcc/x86_64-linux-gnu/11/include
+ /usr/local/include
+ /usr/include/x86_64-linux-gnu
+ /usr/include
+End of search list.
+GNU C17 (Ubuntu 11.2.0-7ubuntu2) version 11.2.0 (x86_64-linux-gnu)
+	compiled by GNU C version 11.2.0, GMP version 6.2.1, MPFR version 4.1.0, MPC version 1.2.0, isl version isl-0.24-GMP
+
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+Compiler executable checksum: f3dd7923bcb266d3f9d710c81aeb9218
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7ddc4.dir/'
+ as -v --64 -o CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o /tmp/ccGZJ6nH.s
+GNU assembler version 2.37 (x86_64-linux-gnu) using BFD version (GNU Binutils for Ubuntu) 2.37
+COMPILER_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/
+LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../:/lib/:/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.'
+Linking C executable cmTC_7ddc4
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7ddc4.dir/link.txt --verbose=1
+/usr/bin/cc  -v CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o -o cmTC_7ddc4 
+Using built-in specs.
+COLLECT_GCC=/usr/bin/cc
+COLLECT_LTO_WRAPPER=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper
+OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
+OFFLOAD_TARGET_DEFAULT=1
+Target: x86_64-linux-gnu
+Configured with: ../src/configure -v --with-pkgversion='Ubuntu 11.2.0-7ubuntu2' --with-bugurl=file:///usr/share/doc/gcc-11/README.Bugs --enable-languages=c,ada,c++,go,brig,d,fortran,objc,obj-c++,m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-11 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32,m64,mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-nvptx/usr,amdgcn-amdhsa=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-gcn/usr --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu --with-build-config=bootstrap-lto-lean --enable-link-serialization=2
+Thread model: posix
+Supported LTO compression algorithms: zlib zstd
+gcc version 11.2.0 (Ubuntu 11.2.0-7ubuntu2) 
+COMPILER_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/
+LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../:/lib/:/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_7ddc4' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_7ddc4.'
+ /usr/lib/gcc/x86_64-linux-gnu/11/collect2 -plugin /usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper -plugin-opt=-fresolution=/tmp/ccXI2K3M.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_7ddc4 /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/11 -L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/11/../../.. CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o
+COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_7ddc4' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_7ddc4.'
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Parsed C implicit include dir info from above output: rv=done
+  found start of include info
+  found start of implicit include info
+    add: [/usr/lib/gcc/x86_64-linux-gnu/11/include]
+    add: [/usr/local/include]
+    add: [/usr/include/x86_64-linux-gnu]
+    add: [/usr/include]
+  end of search list found
+  collapse include dir [/usr/lib/gcc/x86_64-linux-gnu/11/include] ==> [/usr/lib/gcc/x86_64-linux-gnu/11/include]
+  collapse include dir [/usr/local/include] ==> [/usr/local/include]
+  collapse include dir [/usr/include/x86_64-linux-gnu] ==> [/usr/include/x86_64-linux-gnu]
+  collapse include dir [/usr/include] ==> [/usr/include]
+  implicit include dirs: [/usr/lib/gcc/x86_64-linux-gnu/11/include;/usr/local/include;/usr/include/x86_64-linux-gnu;/usr/include]
+
+
+Parsed C implicit link information from above output:
+  link line regex: [^( *|.*[/\])(ld|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\]+-)?ld|collect2)[^/\]*( |$)]
+  ignore line: [Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp]
+  ignore line: []
+  ignore line: [Run Build Command(s):/usr/bin/gmake cmTC_7ddc4/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_7ddc4.dir/build.make CMakeFiles/cmTC_7ddc4.dir/build]
+  ignore line: [gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp']
+  ignore line: [Building C object CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o]
+  ignore line: [/usr/bin/cc   -v -o CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.18/Modules/CMakeCCompilerABI.c]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/usr/bin/cc]
+  ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa]
+  ignore line: [OFFLOAD_TARGET_DEFAULT=1]
+  ignore line: [Target: x86_64-linux-gnu]
+  ignore line: [Configured with: ../src/configure -v --with-pkgversion='Ubuntu 11.2.0-7ubuntu2' --with-bugurl=file:///usr/share/doc/gcc-11/README.Bugs --enable-languages=c ada c++ go brig d fortran objc obj-c++ m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-11 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32 m64 mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-nvptx/usr amdgcn-amdhsa=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-gcn/usr --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu --with-build-config=bootstrap-lto-lean --enable-link-serialization=2]
+  ignore line: [Thread model: posix]
+  ignore line: [Supported LTO compression algorithms: zlib zstd]
+  ignore line: [gcc version 11.2.0 (Ubuntu 11.2.0-7ubuntu2) ]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7ddc4.dir/']
+  ignore line: [ /usr/lib/gcc/x86_64-linux-gnu/11/cc1 -quiet -v -imultiarch x86_64-linux-gnu /usr/share/cmake-3.18/Modules/CMakeCCompilerABI.c -quiet -dumpdir CMakeFiles/cmTC_7ddc4.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mtune=generic -march=x86-64 -version -fasynchronous-unwind-tables -fstack-protector-strong -Wformat -Wformat-security -fstack-clash-protection -fcf-protection -o /tmp/ccGZJ6nH.s]
+  ignore line: [GNU C17 (Ubuntu 11.2.0-7ubuntu2) version 11.2.0 (x86_64-linux-gnu)]
+  ignore line: [	compiled by GNU C version 11.2.0  GMP version 6.2.1  MPFR version 4.1.0  MPC version 1.2.0  isl version isl-0.24-GMP]
+  ignore line: []
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [ignoring nonexistent directory "/usr/local/include/x86_64-linux-gnu"]
+  ignore line: [ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/11/include-fixed"]
+  ignore line: [ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/11/../../../../x86_64-linux-gnu/include"]
+  ignore line: [#include "..." search starts here:]
+  ignore line: [#include <...> search starts here:]
+  ignore line: [ /usr/lib/gcc/x86_64-linux-gnu/11/include]
+  ignore line: [ /usr/local/include]
+  ignore line: [ /usr/include/x86_64-linux-gnu]
+  ignore line: [ /usr/include]
+  ignore line: [End of search list.]
+  ignore line: [GNU C17 (Ubuntu 11.2.0-7ubuntu2) version 11.2.0 (x86_64-linux-gnu)]
+  ignore line: [	compiled by GNU C version 11.2.0  GMP version 6.2.1  MPFR version 4.1.0  MPC version 1.2.0  isl version isl-0.24-GMP]
+  ignore line: []
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [Compiler executable checksum: f3dd7923bcb266d3f9d710c81aeb9218]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7ddc4.dir/']
+  ignore line: [ as -v --64 -o CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o /tmp/ccGZJ6nH.s]
+  ignore line: [GNU assembler version 2.37 (x86_64-linux-gnu) using BFD version (GNU Binutils for Ubuntu) 2.37]
+  ignore line: [COMPILER_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/]
+  ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../:/lib/:/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.']
+  ignore line: [Linking C executable cmTC_7ddc4]
+  ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7ddc4.dir/link.txt --verbose=1]
+  ignore line: [/usr/bin/cc  -v CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o -o cmTC_7ddc4 ]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/usr/bin/cc]
+  ignore line: [COLLECT_LTO_WRAPPER=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper]
+  ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa]
+  ignore line: [OFFLOAD_TARGET_DEFAULT=1]
+  ignore line: [Target: x86_64-linux-gnu]
+  ignore line: [Configured with: ../src/configure -v --with-pkgversion='Ubuntu 11.2.0-7ubuntu2' --with-bugurl=file:///usr/share/doc/gcc-11/README.Bugs --enable-languages=c ada c++ go brig d fortran objc obj-c++ m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-11 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32 m64 mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-nvptx/usr amdgcn-amdhsa=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-gcn/usr --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu --with-build-config=bootstrap-lto-lean --enable-link-serialization=2]
+  ignore line: [Thread model: posix]
+  ignore line: [Supported LTO compression algorithms: zlib zstd]
+  ignore line: [gcc version 11.2.0 (Ubuntu 11.2.0-7ubuntu2) ]
+  ignore line: [COMPILER_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/]
+  ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../:/lib/:/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_7ddc4' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_7ddc4.']
+  link line: [ /usr/lib/gcc/x86_64-linux-gnu/11/collect2 -plugin /usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper -plugin-opt=-fresolution=/tmp/ccXI2K3M.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_7ddc4 /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/11 -L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/11/../../.. CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o]
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/collect2] ==> ignore
+    arg [-plugin] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so] ==> ignore
+    arg [-plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper] ==> ignore
+    arg [-plugin-opt=-fresolution=/tmp/ccXI2K3M.res] ==> ignore
+    arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+    arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+    arg [-plugin-opt=-pass-through=-lc] ==> ignore
+    arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+    arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+    arg [--build-id] ==> ignore
+    arg [--eh-frame-hdr] ==> ignore
+    arg [-m] ==> ignore
+    arg [elf_x86_64] ==> ignore
+    arg [--hash-style=gnu] ==> ignore
+    arg [--as-needed] ==> ignore
+    arg [-dynamic-linker] ==> ignore
+    arg [/lib64/ld-linux-x86-64.so.2] ==> ignore
+    arg [-pie] ==> ignore
+    arg [-znow] ==> ignore
+    arg [-zrelro] ==> ignore
+    arg [-o] ==> ignore
+    arg [cmTC_7ddc4] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o] ==> ignore
+    arg [-L/usr/lib/gcc/x86_64-linux-gnu/11] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/11]
+    arg [-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu]
+    arg [-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib]
+    arg [-L/lib/x86_64-linux-gnu] ==> dir [/lib/x86_64-linux-gnu]
+    arg [-L/lib/../lib] ==> dir [/lib/../lib]
+    arg [-L/usr/lib/x86_64-linux-gnu] ==> dir [/usr/lib/x86_64-linux-gnu]
+    arg [-L/usr/lib/../lib] ==> dir [/usr/lib/../lib]
+    arg [-L/usr/lib/gcc/x86_64-linux-gnu/11/../../..] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../..]
+    arg [CMakeFiles/cmTC_7ddc4.dir/CMakeCCompilerABI.c.o] ==> ignore
+    arg [-lgcc] ==> lib [gcc]
+    arg [--push-state] ==> ignore
+    arg [--as-needed] ==> ignore
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [--pop-state] ==> ignore
+    arg [-lc] ==> lib [c]
+    arg [-lgcc] ==> lib [gcc]
+    arg [--push-state] ==> ignore
+    arg [--as-needed] ==> ignore
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [--pop-state] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o] ==> ignore
+  collapse library dir [/usr/lib/gcc/x86_64-linux-gnu/11] ==> [/usr/lib/gcc/x86_64-linux-gnu/11]
+  collapse library dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu] ==> [/usr/lib/x86_64-linux-gnu]
+  collapse library dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib] ==> [/usr/lib]
+  collapse library dir [/lib/x86_64-linux-gnu] ==> [/lib/x86_64-linux-gnu]
+  collapse library dir [/lib/../lib] ==> [/lib]
+  collapse library dir [/usr/lib/x86_64-linux-gnu] ==> [/usr/lib/x86_64-linux-gnu]
+  collapse library dir [/usr/lib/../lib] ==> [/usr/lib]
+  collapse library dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../..] ==> [/usr/lib]
+  implicit libs: [gcc;gcc_s;c;gcc;gcc_s]
+  implicit dirs: [/usr/lib/gcc/x86_64-linux-gnu/11;/usr/lib/x86_64-linux-gnu;/usr/lib;/lib/x86_64-linux-gnu;/lib]
+  implicit fwks: []
+
+
+Detecting CXX compiler ABI info compiled with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_18862/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_18862.dir/build.make CMakeFiles/cmTC_18862.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o
+/usr/bin/c++   -v -o CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake-3.18/Modules/CMakeCXXCompilerABI.cpp
+Using built-in specs.
+COLLECT_GCC=/usr/bin/c++
+OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
+OFFLOAD_TARGET_DEFAULT=1
+Target: x86_64-linux-gnu
+Configured with: ../src/configure -v --with-pkgversion='Ubuntu 11.2.0-7ubuntu2' --with-bugurl=file:///usr/share/doc/gcc-11/README.Bugs --enable-languages=c,ada,c++,go,brig,d,fortran,objc,obj-c++,m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-11 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32,m64,mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-nvptx/usr,amdgcn-amdhsa=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-gcn/usr --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu --with-build-config=bootstrap-lto-lean --enable-link-serialization=2
+Thread model: posix
+Supported LTO compression algorithms: zlib zstd
+gcc version 11.2.0 (Ubuntu 11.2.0-7ubuntu2) 
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_18862.dir/'
+ /usr/lib/gcc/x86_64-linux-gnu/11/cc1plus -quiet -v -imultiarch x86_64-linux-gnu -D_GNU_SOURCE /usr/share/cmake-3.18/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_18862.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -version -fasynchronous-unwind-tables -fstack-protector-strong -Wformat -Wformat-security -fstack-clash-protection -fcf-protection -o /tmp/cc1diLre.s
+GNU C++17 (Ubuntu 11.2.0-7ubuntu2) version 11.2.0 (x86_64-linux-gnu)
+	compiled by GNU C version 11.2.0, GMP version 6.2.1, MPFR version 4.1.0, MPC version 1.2.0, isl version isl-0.24-GMP
+
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+ignoring duplicate directory "/usr/include/x86_64-linux-gnu/c++/11"
+ignoring nonexistent directory "/usr/local/include/x86_64-linux-gnu"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/11/include-fixed"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/11/../../../../x86_64-linux-gnu/include"
+#include "..." search starts here:
+#include <...> search starts here:
+ /usr/include/c++/11
+ /usr/include/x86_64-linux-gnu/c++/11
+ /usr/include/c++/11/backward
+ /usr/lib/gcc/x86_64-linux-gnu/11/include
+ /usr/local/include
+ /usr/include/x86_64-linux-gnu
+ /usr/include
+End of search list.
+GNU C++17 (Ubuntu 11.2.0-7ubuntu2) version 11.2.0 (x86_64-linux-gnu)
+	compiled by GNU C version 11.2.0, GMP version 6.2.1, MPFR version 4.1.0, MPC version 1.2.0, isl version isl-0.24-GMP
+
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+Compiler executable checksum: b2aa013a9bb78f98e29ce58cd37c6337
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_18862.dir/'
+ as -v --64 -o CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o /tmp/cc1diLre.s
+GNU assembler version 2.37 (x86_64-linux-gnu) using BFD version (GNU Binutils for Ubuntu) 2.37
+COMPILER_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/
+LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../:/lib/:/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.'
+Linking CXX executable cmTC_18862
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_18862.dir/link.txt --verbose=1
+/usr/bin/c++  -v CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_18862 
+Using built-in specs.
+COLLECT_GCC=/usr/bin/c++
+COLLECT_LTO_WRAPPER=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper
+OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
+OFFLOAD_TARGET_DEFAULT=1
+Target: x86_64-linux-gnu
+Configured with: ../src/configure -v --with-pkgversion='Ubuntu 11.2.0-7ubuntu2' --with-bugurl=file:///usr/share/doc/gcc-11/README.Bugs --enable-languages=c,ada,c++,go,brig,d,fortran,objc,obj-c++,m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-11 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32,m64,mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-nvptx/usr,amdgcn-amdhsa=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-gcn/usr --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu --with-build-config=bootstrap-lto-lean --enable-link-serialization=2
+Thread model: posix
+Supported LTO compression algorithms: zlib zstd
+gcc version 11.2.0 (Ubuntu 11.2.0-7ubuntu2) 
+COMPILER_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/
+LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../:/lib/:/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_18862' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_18862.'
+ /usr/lib/gcc/x86_64-linux-gnu/11/collect2 -plugin /usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper -plugin-opt=-fresolution=/tmp/cczAuIcE.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_18862 /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/11 -L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/11/../../.. CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o
+COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_18862' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_18862.'
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Parsed CXX implicit include dir info from above output: rv=done
+  found start of include info
+  found start of implicit include info
+    add: [/usr/include/c++/11]
+    add: [/usr/include/x86_64-linux-gnu/c++/11]
+    add: [/usr/include/c++/11/backward]
+    add: [/usr/lib/gcc/x86_64-linux-gnu/11/include]
+    add: [/usr/local/include]
+    add: [/usr/include/x86_64-linux-gnu]
+    add: [/usr/include]
+  end of search list found
+  collapse include dir [/usr/include/c++/11] ==> [/usr/include/c++/11]
+  collapse include dir [/usr/include/x86_64-linux-gnu/c++/11] ==> [/usr/include/x86_64-linux-gnu/c++/11]
+  collapse include dir [/usr/include/c++/11/backward] ==> [/usr/include/c++/11/backward]
+  collapse include dir [/usr/lib/gcc/x86_64-linux-gnu/11/include] ==> [/usr/lib/gcc/x86_64-linux-gnu/11/include]
+  collapse include dir [/usr/local/include] ==> [/usr/local/include]
+  collapse include dir [/usr/include/x86_64-linux-gnu] ==> [/usr/include/x86_64-linux-gnu]
+  collapse include dir [/usr/include] ==> [/usr/include]
+  implicit include dirs: [/usr/include/c++/11;/usr/include/x86_64-linux-gnu/c++/11;/usr/include/c++/11/backward;/usr/lib/gcc/x86_64-linux-gnu/11/include;/usr/local/include;/usr/include/x86_64-linux-gnu;/usr/include]
+
+
+Parsed CXX implicit link information from above output:
+  link line regex: [^( *|.*[/\])(ld|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\]+-)?ld|collect2)[^/\]*( |$)]
+  ignore line: [Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp]
+  ignore line: []
+  ignore line: [Run Build Command(s):/usr/bin/gmake cmTC_18862/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_18862.dir/build.make CMakeFiles/cmTC_18862.dir/build]
+  ignore line: [gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp']
+  ignore line: [Building CXX object CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o]
+  ignore line: [/usr/bin/c++   -v -o CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake-3.18/Modules/CMakeCXXCompilerABI.cpp]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/usr/bin/c++]
+  ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa]
+  ignore line: [OFFLOAD_TARGET_DEFAULT=1]
+  ignore line: [Target: x86_64-linux-gnu]
+  ignore line: [Configured with: ../src/configure -v --with-pkgversion='Ubuntu 11.2.0-7ubuntu2' --with-bugurl=file:///usr/share/doc/gcc-11/README.Bugs --enable-languages=c ada c++ go brig d fortran objc obj-c++ m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-11 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32 m64 mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-nvptx/usr amdgcn-amdhsa=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-gcn/usr --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu --with-build-config=bootstrap-lto-lean --enable-link-serialization=2]
+  ignore line: [Thread model: posix]
+  ignore line: [Supported LTO compression algorithms: zlib zstd]
+  ignore line: [gcc version 11.2.0 (Ubuntu 11.2.0-7ubuntu2) ]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_18862.dir/']
+  ignore line: [ /usr/lib/gcc/x86_64-linux-gnu/11/cc1plus -quiet -v -imultiarch x86_64-linux-gnu -D_GNU_SOURCE /usr/share/cmake-3.18/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_18862.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -version -fasynchronous-unwind-tables -fstack-protector-strong -Wformat -Wformat-security -fstack-clash-protection -fcf-protection -o /tmp/cc1diLre.s]
+  ignore line: [GNU C++17 (Ubuntu 11.2.0-7ubuntu2) version 11.2.0 (x86_64-linux-gnu)]
+  ignore line: [	compiled by GNU C version 11.2.0  GMP version 6.2.1  MPFR version 4.1.0  MPC version 1.2.0  isl version isl-0.24-GMP]
+  ignore line: []
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [ignoring duplicate directory "/usr/include/x86_64-linux-gnu/c++/11"]
+  ignore line: [ignoring nonexistent directory "/usr/local/include/x86_64-linux-gnu"]
+  ignore line: [ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/11/include-fixed"]
+  ignore line: [ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/11/../../../../x86_64-linux-gnu/include"]
+  ignore line: [#include "..." search starts here:]
+  ignore line: [#include <...> search starts here:]
+  ignore line: [ /usr/include/c++/11]
+  ignore line: [ /usr/include/x86_64-linux-gnu/c++/11]
+  ignore line: [ /usr/include/c++/11/backward]
+  ignore line: [ /usr/lib/gcc/x86_64-linux-gnu/11/include]
+  ignore line: [ /usr/local/include]
+  ignore line: [ /usr/include/x86_64-linux-gnu]
+  ignore line: [ /usr/include]
+  ignore line: [End of search list.]
+  ignore line: [GNU C++17 (Ubuntu 11.2.0-7ubuntu2) version 11.2.0 (x86_64-linux-gnu)]
+  ignore line: [	compiled by GNU C version 11.2.0  GMP version 6.2.1  MPFR version 4.1.0  MPC version 1.2.0  isl version isl-0.24-GMP]
+  ignore line: []
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [Compiler executable checksum: b2aa013a9bb78f98e29ce58cd37c6337]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_18862.dir/']
+  ignore line: [ as -v --64 -o CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o /tmp/cc1diLre.s]
+  ignore line: [GNU assembler version 2.37 (x86_64-linux-gnu) using BFD version (GNU Binutils for Ubuntu) 2.37]
+  ignore line: [COMPILER_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/]
+  ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../:/lib/:/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.']
+  ignore line: [Linking CXX executable cmTC_18862]
+  ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_18862.dir/link.txt --verbose=1]
+  ignore line: [/usr/bin/c++  -v CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_18862 ]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/usr/bin/c++]
+  ignore line: [COLLECT_LTO_WRAPPER=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper]
+  ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa]
+  ignore line: [OFFLOAD_TARGET_DEFAULT=1]
+  ignore line: [Target: x86_64-linux-gnu]
+  ignore line: [Configured with: ../src/configure -v --with-pkgversion='Ubuntu 11.2.0-7ubuntu2' --with-bugurl=file:///usr/share/doc/gcc-11/README.Bugs --enable-languages=c ada c++ go brig d fortran objc obj-c++ m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-11 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32 m64 mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-nvptx/usr amdgcn-amdhsa=/build/gcc-11-ZPT0kp/gcc-11-11.2.0/debian/tmp-gcn/usr --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu --with-build-config=bootstrap-lto-lean --enable-link-serialization=2]
+  ignore line: [Thread model: posix]
+  ignore line: [Supported LTO compression algorithms: zlib zstd]
+  ignore line: [gcc version 11.2.0 (Ubuntu 11.2.0-7ubuntu2) ]
+  ignore line: [COMPILER_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/]
+  ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/11/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/11/../../../:/lib/:/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_18862' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_18862.']
+  link line: [ /usr/lib/gcc/x86_64-linux-gnu/11/collect2 -plugin /usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper -plugin-opt=-fresolution=/tmp/cczAuIcE.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_18862 /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/11 -L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/11/../../.. CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o]
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/collect2] ==> ignore
+    arg [-plugin] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so] ==> ignore
+    arg [-plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper] ==> ignore
+    arg [-plugin-opt=-fresolution=/tmp/cczAuIcE.res] ==> ignore
+    arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+    arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+    arg [-plugin-opt=-pass-through=-lc] ==> ignore
+    arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+    arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+    arg [--build-id] ==> ignore
+    arg [--eh-frame-hdr] ==> ignore
+    arg [-m] ==> ignore
+    arg [elf_x86_64] ==> ignore
+    arg [--hash-style=gnu] ==> ignore
+    arg [--as-needed] ==> ignore
+    arg [-dynamic-linker] ==> ignore
+    arg [/lib64/ld-linux-x86-64.so.2] ==> ignore
+    arg [-pie] ==> ignore
+    arg [-znow] ==> ignore
+    arg [-zrelro] ==> ignore
+    arg [-o] ==> ignore
+    arg [cmTC_18862] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o] ==> ignore
+    arg [-L/usr/lib/gcc/x86_64-linux-gnu/11] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/11]
+    arg [-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu]
+    arg [-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib]
+    arg [-L/lib/x86_64-linux-gnu] ==> dir [/lib/x86_64-linux-gnu]
+    arg [-L/lib/../lib] ==> dir [/lib/../lib]
+    arg [-L/usr/lib/x86_64-linux-gnu] ==> dir [/usr/lib/x86_64-linux-gnu]
+    arg [-L/usr/lib/../lib] ==> dir [/usr/lib/../lib]
+    arg [-L/usr/lib/gcc/x86_64-linux-gnu/11/../../..] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../..]
+    arg [CMakeFiles/cmTC_18862.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+    arg [-lstdc++] ==> lib [stdc++]
+    arg [-lm] ==> lib [m]
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [-lgcc] ==> lib [gcc]
+    arg [-lc] ==> lib [c]
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [-lgcc] ==> lib [gcc]
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o] ==> ignore
+  collapse library dir [/usr/lib/gcc/x86_64-linux-gnu/11] ==> [/usr/lib/gcc/x86_64-linux-gnu/11]
+  collapse library dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu] ==> [/usr/lib/x86_64-linux-gnu]
+  collapse library dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib] ==> [/usr/lib]
+  collapse library dir [/lib/x86_64-linux-gnu] ==> [/lib/x86_64-linux-gnu]
+  collapse library dir [/lib/../lib] ==> [/lib]
+  collapse library dir [/usr/lib/x86_64-linux-gnu] ==> [/usr/lib/x86_64-linux-gnu]
+  collapse library dir [/usr/lib/../lib] ==> [/usr/lib]
+  collapse library dir [/usr/lib/gcc/x86_64-linux-gnu/11/../../..] ==> [/usr/lib]
+  implicit libs: [stdc++;m;gcc_s;gcc;c;gcc_s;gcc]
+  implicit dirs: [/usr/lib/gcc/x86_64-linux-gnu/11;/usr/lib/x86_64-linux-gnu;/usr/lib;/lib/x86_64-linux-gnu;/lib]
+  implicit fwks: []
+
+
+Performing C++ SOURCE FILE Test has_std_14_flag succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_a5b20/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_a5b20.dir/build.make CMakeFiles/cmTC_a5b20.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_a5b20.dir/src.cxx.o
+/usr/bin/c++   -Dhas_std_14_flag   -std=c++14 -std=c++14 -o CMakeFiles/cmTC_a5b20.dir/src.cxx.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_a5b20
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a5b20.dir/link.txt --verbose=1
+/usr/bin/c++  -Dhas_std_14_flag CMakeFiles/cmTC_a5b20.dir/src.cxx.o -o cmTC_a5b20 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test has_std_1y_flag succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_63495/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_63495.dir/build.make CMakeFiles/cmTC_63495.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_63495.dir/src.cxx.o
+/usr/bin/c++   -Dhas_std_1y_flag   -std=c++1y -std=c++14 -o CMakeFiles/cmTC_63495.dir/src.cxx.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_63495
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_63495.dir/link.txt --verbose=1
+/usr/bin/c++  -Dhas_std_1y_flag CMakeFiles/cmTC_63495.dir/src.cxx.o -o cmTC_63495 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test SUPPORTS_VARIADIC_TEMPLATES succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_8b182/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_8b182.dir/build.make CMakeFiles/cmTC_8b182.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_8b182.dir/src.cxx.o
+/usr/bin/c++   -DSUPPORTS_VARIADIC_TEMPLATES -std=c++14 -std=c++14 -o CMakeFiles/cmTC_8b182.dir/src.cxx.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_8b182
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_8b182.dir/link.txt --verbose=1
+/usr/bin/c++  -DSUPPORTS_VARIADIC_TEMPLATES -std=c++14 CMakeFiles/cmTC_8b182.dir/src.cxx.o -o cmTC_8b182 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+
+  template <class T, class ...Types>
+  struct S { typedef typename S<Types...>::type type; };
+  int main() {}
+Performing C++ SOURCE FILE Test SUPPORTS_INITIALIZER_LIST succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_98676/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_98676.dir/build.make CMakeFiles/cmTC_98676.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_98676.dir/src.cxx.o
+/usr/bin/c++   -DSUPPORTS_INITIALIZER_LIST -std=c++14 -std=c++14 -o CMakeFiles/cmTC_98676.dir/src.cxx.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_98676
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_98676.dir/link.txt --verbose=1
+/usr/bin/c++  -DSUPPORTS_INITIALIZER_LIST -std=c++14 CMakeFiles/cmTC_98676.dir/src.cxx.o -o cmTC_98676 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+
+  #include <initializer_list>
+  int main() {}
+Performing C++ SOURCE FILE Test SUPPORTS_ENUM_BASE succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_72d70/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_72d70.dir/build.make CMakeFiles/cmTC_72d70.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_72d70.dir/src.cxx.o
+/usr/bin/c++   -DSUPPORTS_ENUM_BASE -std=c++14 -std=c++14 -o CMakeFiles/cmTC_72d70.dir/src.cxx.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_72d70
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_72d70.dir/link.txt --verbose=1
+/usr/bin/c++  -DSUPPORTS_ENUM_BASE -std=c++14 CMakeFiles/cmTC_72d70.dir/src.cxx.o -o cmTC_72d70 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+
+  enum C : char {A};
+  int main() {}
+Performing C++ SOURCE FILE Test SUPPORTS_TYPE_TRAITS succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_338f0/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_338f0.dir/build.make CMakeFiles/cmTC_338f0.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_338f0.dir/src.cxx.o
+/usr/bin/c++   -DSUPPORTS_TYPE_TRAITS -std=c++14 -std=c++14 -o CMakeFiles/cmTC_338f0.dir/src.cxx.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_338f0
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_338f0.dir/link.txt --verbose=1
+/usr/bin/c++  -DSUPPORTS_TYPE_TRAITS -std=c++14 CMakeFiles/cmTC_338f0.dir/src.cxx.o -o cmTC_338f0 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+
+  #include <type_traits>
+  class C { void operator=(const C&); };
+  int main() { static_assert(!std::is_copy_assignable<C>::value, ""); }
+Performing C++ SOURCE FILE Test SUPPORTS_USER_DEFINED_LITERALS succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_e13b8/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_e13b8.dir/build.make CMakeFiles/cmTC_e13b8.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_e13b8.dir/src.cxx.o
+/usr/bin/c++   -DSUPPORTS_USER_DEFINED_LITERALS -std=c++14 -std=c++14 -o CMakeFiles/cmTC_e13b8.dir/src.cxx.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_e13b8
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e13b8.dir/link.txt --verbose=1
+/usr/bin/c++  -DSUPPORTS_USER_DEFINED_LITERALS -std=c++14 CMakeFiles/cmTC_e13b8.dir/src.cxx.o -o cmTC_e13b8 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+
+  void operator"" _udl(long double);
+  int main() {}
+Determining if the open exist passed with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_82699/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_82699.dir/build.make CMakeFiles/cmTC_82699.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_82699.dir/CheckSymbolExists.c.o
+/usr/bin/cc    -o CMakeFiles/cmTC_82699.dir/CheckSymbolExists.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_82699
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_82699.dir/link.txt --verbose=1
+/usr/bin/cc CMakeFiles/cmTC_82699.dir/CheckSymbolExists.c.o -o cmTC_82699 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+File /home/eqemu/server_source/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <fcntl.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef open
+  return ((int*)(&open))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+Determining if the include file sys/types.h exists passed with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_55e7c/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_55e7c.dir/build.make CMakeFiles/cmTC_55e7c.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_55e7c.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough  -std=c99 -o CMakeFiles/cmTC_55e7c.dir/CheckIncludeFile.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_55e7c
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_55e7c.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough  CMakeFiles/cmTC_55e7c.dir/CheckIncludeFile.c.o -o cmTC_55e7c 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Determining if the include file stdarg.h exists passed with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_6e6be/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_6e6be.dir/build.make CMakeFiles/cmTC_6e6be.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_6e6be.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough  -std=c99 -o CMakeFiles/cmTC_6e6be.dir/CheckIncludeFile.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_6e6be
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_6e6be.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough  CMakeFiles/cmTC_6e6be.dir/CheckIncludeFile.c.o -o cmTC_6e6be 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Determining if the include file stdint.h exists passed with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_7afdf/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_7afdf.dir/build.make CMakeFiles/cmTC_7afdf.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_7afdf.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough  -std=c99 -o CMakeFiles/cmTC_7afdf.dir/CheckIncludeFile.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_7afdf
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7afdf.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough  CMakeFiles/cmTC_7afdf.dir/CheckIncludeFile.c.o -o cmTC_7afdf 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Determining if the include file stddef.h exists passed with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_9e653/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_9e653.dir/build.make CMakeFiles/cmTC_9e653.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_9e653.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough  -std=c99 -o CMakeFiles/cmTC_9e653.dir/CheckIncludeFile.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_9e653
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_9e653.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough  CMakeFiles/cmTC_9e653.dir/CheckIncludeFile.c.o -o cmTC_9e653 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Determining if the include file unistd.h exists passed with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_17630/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_17630.dir/build.make CMakeFiles/cmTC_17630.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_17630.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough  -std=c99 -o CMakeFiles/cmTC_17630.dir/CheckIncludeFile.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_17630
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_17630.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough  CMakeFiles/cmTC_17630.dir/CheckIncludeFile.c.o -o cmTC_17630 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Determining size of off64_t passed with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_09c08/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_09c08.dir/build.make CMakeFiles/cmTC_09c08.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_09c08.dir/OFF64_T.c.o
+/usr/bin/cc -D_LARGEFILE64_SOURCE=1 -D__USE_LARGEFILE64  -Wall -Wno-implicit-fallthrough  -std=c99 -o CMakeFiles/cmTC_09c08.dir/OFF64_T.c.o -c /home/eqemu/server_source/CMakeFiles/CheckTypeSize/OFF64_T.c
+Linking C executable cmTC_09c08
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_09c08.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough  CMakeFiles/cmTC_09c08.dir/OFF64_T.c.o -o cmTC_09c08 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Determining if the function fseeko exists passed with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_d6e7b/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_d6e7b.dir/build.make CMakeFiles/cmTC_d6e7b.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_d6e7b.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DCHECK_FUNCTION_EXISTS=fseeko -std=c99 -o CMakeFiles/cmTC_d6e7b.dir/CheckFunctionExists.c.o -c /usr/share/cmake-3.18/Modules/CheckFunctionExists.c
+Linking C executable cmTC_d6e7b
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_d6e7b.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DCHECK_FUNCTION_EXISTS=fseeko CMakeFiles/cmTC_d6e7b.dir/CheckFunctionExists.c.o -o cmTC_d6e7b 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Determining if the function strerror exists passed with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_1f9ff/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_1f9ff.dir/build.make CMakeFiles/cmTC_1f9ff.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_1f9ff.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DCHECK_FUNCTION_EXISTS=strerror -std=c99 -o CMakeFiles/cmTC_1f9ff.dir/CheckFunctionExists.c.o -c /usr/share/cmake-3.18/Modules/CheckFunctionExists.c
+Linking C executable cmTC_1f9ff
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_1f9ff.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DCHECK_FUNCTION_EXISTS=strerror CMakeFiles/cmTC_1f9ff.dir/CheckFunctionExists.c.o -o cmTC_1f9ff 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+
+Performing C SOURCE FILE Test HAVE_NO_INTERPOSITION succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_454fe/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_454fe.dir/build.make CMakeFiles/cmTC_454fe.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_454fe.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_NO_INTERPOSITION -fno-semantic-interposition -std=c99 -o CMakeFiles/cmTC_454fe.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_454fe
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_454fe.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_NO_INTERPOSITION -fno-semantic-interposition CMakeFiles/cmTC_454fe.dir/src.c.o -o cmTC_454fe 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+int main() { return 0; }
+Performing C SOURCE FILE Test HAVE_ATTRIBUTE_VISIBILITY_HIDDEN succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_a68e3/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_a68e3.dir/build.make CMakeFiles/cmTC_a68e3.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_a68e3.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_ATTRIBUTE_VISIBILITY_HIDDEN -std=c99 -o CMakeFiles/cmTC_a68e3.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_a68e3
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a68e3.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_ATTRIBUTE_VISIBILITY_HIDDEN CMakeFiles/cmTC_a68e3.dir/src.c.o -o cmTC_a68e3 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+#define Z_INTERNAL __attribute__((visibility ("hidden")))
+    int Z_INTERNAL foo;
+    int main() {
+        return 0;
+    }
+Performing C SOURCE FILE Test HAVE_ATTRIBUTE_VISIBILITY_INTERNAL succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_59087/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_59087.dir/build.make CMakeFiles/cmTC_59087.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_59087.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_ATTRIBUTE_VISIBILITY_INTERNAL -std=c99 -o CMakeFiles/cmTC_59087.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_59087
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_59087.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_ATTRIBUTE_VISIBILITY_INTERNAL CMakeFiles/cmTC_59087.dir/src.c.o -o cmTC_59087 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+#define Z_INTERNAL __attribute__((visibility ("internal")))
+    int Z_INTERNAL foo;
+    int main() {
+        return 0;
+    }
+Performing C SOURCE FILE Test HAVE_BUILTIN_CTZ succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_3d1a9/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_3d1a9.dir/build.make CMakeFiles/cmTC_3d1a9.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_3d1a9.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_BUILTIN_CTZ -std=c99 -o CMakeFiles/cmTC_3d1a9.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_3d1a9
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_3d1a9.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_BUILTIN_CTZ CMakeFiles/cmTC_3d1a9.dir/src.c.o -o cmTC_3d1a9 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+int main(void) {
+        unsigned int zero = 0;
+        long test = __builtin_ctz(zero);
+        (void)test;
+        return 0;
+    }
+Performing C SOURCE FILE Test HAVE_BUILTIN_CTZLL succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_a2ff5/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_a2ff5.dir/build.make CMakeFiles/cmTC_a2ff5.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_a2ff5.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_BUILTIN_CTZLL -std=c99 -o CMakeFiles/cmTC_a2ff5.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_a2ff5
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a2ff5.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_BUILTIN_CTZLL CMakeFiles/cmTC_a2ff5.dir/src.c.o -o cmTC_a2ff5 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+int main(void) {
+        unsigned int zero = 0;
+        long test = __builtin_ctzll(zero);
+        (void)test;
+        return 0;
+    }
+Performing C SOURCE FILE Test HAVE_PTRDIFF_T succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_3a01e/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_3a01e.dir/build.make CMakeFiles/cmTC_3a01e.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_3a01e.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_PTRDIFF_T -std=c99 -o CMakeFiles/cmTC_3a01e.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_3a01e
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_3a01e.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_PTRDIFF_T CMakeFiles/cmTC_3a01e.dir/src.c.o -o cmTC_3a01e 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+#include <stddef.h>
+     int main() {
+         ptrdiff_t *a;
+         (void)a;
+         return 0;
+    }
+Performing C SOURCE FILE Test HAVE_SSE2_INTRIN succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_0b2cb/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_0b2cb.dir/build.make CMakeFiles/cmTC_0b2cb.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_0b2cb.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_SSE2_INTRIN -msse2 -std=c99 -o CMakeFiles/cmTC_0b2cb.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_0b2cb
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_0b2cb.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_SSE2_INTRIN -msse2 CMakeFiles/cmTC_0b2cb.dir/src.c.o -o cmTC_0b2cb 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+#include <immintrin.h>
+        int main(void) {
+            __m128i zero = _mm_setzero_si128();
+            (void)zero;
+            return 0;
+        }
+Performing C SOURCE FILE Test HAVE_SSSE3_INTRIN succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_07131/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_07131.dir/build.make CMakeFiles/cmTC_07131.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_07131.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_SSSE3_INTRIN -mssse3 -std=c99 -o CMakeFiles/cmTC_07131.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_07131
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_07131.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_SSSE3_INTRIN -mssse3 CMakeFiles/cmTC_07131.dir/src.c.o -o cmTC_07131 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+#include <immintrin.h>
+        int main(void) {
+            __m128i u, v, w;
+            u = _mm_set1_epi32(1);
+            v = _mm_set1_epi32(2);
+            w = _mm_hadd_epi32(u, v);
+            (void)w;
+            return 0;
+        }
+Performing C SOURCE FILE Test HAVE_SSE42CRC_INLINE_ASM succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_97e29/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_97e29.dir/build.make CMakeFiles/cmTC_97e29.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_97e29.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_SSE42CRC_INLINE_ASM -msse4 -std=c99 -o CMakeFiles/cmTC_97e29.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_97e29
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_97e29.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_SSE42CRC_INLINE_ASM -msse4 CMakeFiles/cmTC_97e29.dir/src.c.o -o cmTC_97e29 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+int main(void) {
+            unsigned val = 0, h = 0;
+        #if defined(_MSC_VER)
+            { __asm mov edx, h __asm mov eax, val __asm crc32 eax, edx __asm mov val, eax }
+        #else
+            __asm__ __volatile__ ( "crc32 %1,%0" : "+r" (h) : "r" (val) );
+        #endif
+            return (int)h;
+        }
+Performing C SOURCE FILE Test HAVE_SSE42CRC_INTRIN succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_dce34/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_dce34.dir/build.make CMakeFiles/cmTC_dce34.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_dce34.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_SSE42CRC_INTRIN -msse4 -std=c99 -o CMakeFiles/cmTC_dce34.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_dce34
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_dce34.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_SSE42CRC_INTRIN -msse4 CMakeFiles/cmTC_dce34.dir/src.c.o -o cmTC_dce34 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+#include <immintrin.h>
+        int main(void) {
+            unsigned crc = 0;
+            char c = 'c';
+        #if defined(_MSC_VER)
+            crc = _mm_crc32_u32(crc, c);
+        #else
+            crc = __builtin_ia32_crc32qi(crc, c);
+        #endif
+            (void)crc;
+            return 0;
+        }
+Performing C SOURCE FILE Test HAVE_SSE42CMPSTR_INTRIN succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_c4959/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_c4959.dir/build.make CMakeFiles/cmTC_c4959.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_c4959.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_SSE42CMPSTR_INTRIN -msse4 -std=c99 -o CMakeFiles/cmTC_c4959.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_c4959
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c4959.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_SSE42CMPSTR_INTRIN -msse4 CMakeFiles/cmTC_c4959.dir/src.c.o -o cmTC_c4959 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+#include <immintrin.h>
+        int main(void) {
+            unsigned char a[64] = { 0 };
+            unsigned char b[64] = { 0 };
+            __m128i xmm_src0, xmm_src1;
+            xmm_src0 = _mm_loadu_si128((__m128i *)(char *)a);
+            xmm_src1 = _mm_loadu_si128((__m128i *)(char *)b);
+            return _mm_cmpestri(xmm_src0, 16, xmm_src1, 16, 0);
+        }
+Performing C SOURCE FILE Test HAVE_PCLMULQDQ_INTRIN succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_72e49/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_72e49.dir/build.make CMakeFiles/cmTC_72e49.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_72e49.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_PCLMULQDQ_INTRIN -mpclmul -std=c99 -o CMakeFiles/cmTC_72e49.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_72e49
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_72e49.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_PCLMULQDQ_INTRIN -mpclmul CMakeFiles/cmTC_72e49.dir/src.c.o -o cmTC_72e49 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+#include <immintrin.h>
+            int main(void) {
+                __m128i a = _mm_setzero_si128();
+                __m128i b = _mm_setzero_si128();
+                __m128i c = _mm_clmulepi64_si128(a, b, 0x10);
+                (void)c;
+                return 0;
+            }
+Performing C SOURCE FILE Test HAVE_AVX2_INTRIN succeeded with the following output:
+Change Dir: /home/eqemu/server_source/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_413ab/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_413ab.dir/build.make CMakeFiles/cmTC_413ab.dir/build
+gmake[1]: Entering directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_413ab.dir/src.c.o
+/usr/bin/cc   -Wall -Wno-implicit-fallthrough -DHAVE_AVX2_INTRIN -mavx2 -std=c99 -o CMakeFiles/cmTC_413ab.dir/src.c.o -c /home/eqemu/server_source/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_413ab
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_413ab.dir/link.txt --verbose=1
+/usr/bin/cc  -Wall -Wno-implicit-fallthrough -DHAVE_AVX2_INTRIN -mavx2 CMakeFiles/cmTC_413ab.dir/src.c.o -o cmTC_413ab 
+gmake[1]: Leaving directory '/home/eqemu/server_source/CMakeFiles/CMakeTmp'
+
+
+Source file was:
+#include <immintrin.h>
+        int main(void) {
+            __m256i x = _mm256_set1_epi16(2);
+            const __m256i y = _mm256_set1_epi16(1);
+            x = _mm256_subs_epu16(x, y);
+            (void)x;
+            return 0;
+        }
