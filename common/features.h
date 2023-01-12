@@ -150,7 +150,8 @@ enum {	//reuse times
 	DisarmTrapsReuseTime = 9,
 	HarmTouchReuseTime = 4300,
 	LayOnHandsReuseTime = 4300,
-	FrenzyReuseTime = 10
+	FrenzyReuseTime = 10,
+	SenseHeadingTime = 2
 };
 
 enum {	//timer settings, all in milliseconds

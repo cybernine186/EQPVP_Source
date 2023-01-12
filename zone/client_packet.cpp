@@ -12615,7 +12615,7 @@ void Client::Handle_OP_SenseHeading(const EQApplicationPacket *app)
 		return;
 	}
 
-	p_timers.Start(pTimerSenseHeading, 2);
+	p_timers.Start(pTimerSenseHeading, SenseHeadingTime);
 	CheckIncreaseSkill(EQ::skills::SkillSenseHeading, nullptr, 0);
 
 	return;

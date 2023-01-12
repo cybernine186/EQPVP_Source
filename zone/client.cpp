@@ -143,7 +143,7 @@ linkdead_timer(RuleI(Zone,ClientLinkdeadMS)),
 dead_timer(2000),
 global_channel_timer(1000),
 pvp_attacked_timer(RuleI(PVP, AttackTimer)),
-anticheat_report_timer(90000),
+anticheat_report_timer(9000),
 fishing_timer(8000),
 who_timer(RuleI(RoZ, WhoCommandTimer) * 1000),
 endupkeep_timer(1000),
@@ -504,6 +504,8 @@ Client::~Client() {
 	safe_delete_array(adv_requested_data);
 	safe_delete_array(adv_data);
 
+	anticheat_report_timer.Disable();
+
 	ClearRespawnOptions();
 
 	numclients--;
@@ -589,7 +591,7 @@ Client::Client()
 	global_channel_timer(1000),
 	shield_timer(500),
 	pvp_attacked_timer(RuleI(PVP, AttackTimer)),
-	anticheat_report_timer(90000),
+	anticheat_report_timer(9000),
 	fishing_timer(8000),
 	endupkeep_timer(1000),
 	forget_timer(0),
