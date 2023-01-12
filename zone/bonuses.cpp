@@ -184,14 +184,14 @@ void Client::CalcItemBonuses(StatBonuses* newbon) {
 			uint32 weaponID = m_inv.GetItem(EQ::invslot::slotPrimary)->GetID();
 			uint32 bash2hWeapons[] = {
 				14383,		// Innoruuk's Curse x1
-				4014383,	// Innoruuk's Curse x2
-				5014383,	// Innoruuk's Curse x3
+				414383,	// Innoruuk's Curse x2
+				514383,	// Innoruuk's Curse x3
 				10099,		// Fiery Defender x1
-				3010099,	// Fiery Defender x2
-				4010099,	// Fiery Defender x3
+				310099,	// Fiery Defender x2
+				410099,	// Fiery Defender x3
 				11050,		// Fiery Avenger x1
-				4011050,	// Fiery Avenger x2
-				5011050,	// Fiery Avenger x3
+				411050,	// Fiery Avenger x2
+				511050,	// Fiery Avenger x3
 				300063		// Radiance
 			};
 			bool is2hbash = std::find(std::begin(bash2hWeapons), std::end(bash2hWeapons), weaponID) != std::end(bash2hWeapons);
