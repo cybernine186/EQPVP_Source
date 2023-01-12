@@ -12051,6 +12051,7 @@ void command_distance(Client *c, const Seperator *sep) {
 		Mob* target = c->GetTarget();
 
 		c->Message(Chat::White, "Your target, %s, is %1.1f units from you.",  c->GetTarget()->GetName(), Distance(c->GetPosition(), target->GetPosition()));
+		c->Message(Chat::White, "Your target, %s, is %1.1f units from you, No Z.",  c->GetTarget()->GetName(), DistanceNoZ(c->GetPosition(), target->GetPosition()));
 	}
 }
 

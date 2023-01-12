@@ -179,6 +179,7 @@ RULE_INT(Character, FFAMessageFrequency, 30, "How often to inform client they ar
 RULE_INT(Character, FFADuration, 300000, "The duration of FFA (in milliseconds)")
 RULE_REAL(Character, GroupExpBonusPerMember, 0.10, "")
 RULE_INT(Character, PVPAppearanceResends, 3, "")
+RULE_INT(Character, GroupExpMaximumDistance, 0, "Maximum distance any group member can obtain exp from the position the mob died. 0 = Disabled, 1000 - 1500 = Recommended")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(Mercs)
