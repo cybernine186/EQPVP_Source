@@ -1777,10 +1777,10 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 							duration = 1000;
 
 						Stun(duration);
-
-						Spin();
-						spun_timer.Start(100); // spins alittle every 100 ms
 					}
+
+					Spin();
+					spun_timer.Start(100); // spins alittle every 100 ms
 				}
 				break;
 			}
