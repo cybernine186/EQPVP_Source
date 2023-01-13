@@ -306,7 +306,7 @@ bool Client::Process() {
 			pvp_attacked_timer.Disable();
 		}
 
-		if (anticheat_report_timer.Check())
+		if (Connected() && anticheat_report_timer.Check()) // parent block L#72 was: if (Connected() || IsLD())
 		{
 			std::string info = StringFormat("Anti-Cheat System Failed to report in for [%s].", GetCleanName());
 			QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
