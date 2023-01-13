@@ -280,7 +280,7 @@ void MapOpcodes()
 	ConnectedOpcodes[OP_ItemViewUnknown] = &Client::Handle_OP_Ignore;
 	ConnectedOpcodes[OP_Jump] = &Client::Handle_OP_Jump;
 	ConnectedOpcodes[OP_KeyRing] = &Client::Handle_OP_KeyRing;
-    ConnectedOpcodes[OP_KickPlayers] = &Client::Handle_OP_KickPlayers;
+	ConnectedOpcodes[OP_KickPlayers] = &Client::Handle_OP_KickPlayers;
 	ConnectedOpcodes[OP_LDoNButton] = &Client::Handle_OP_LDoNButton;
 	ConnectedOpcodes[OP_LDoNDisarmTraps] = &Client::Handle_OP_LDoNDisarmTraps;
 	ConnectedOpcodes[OP_LDoNInspect] = &Client::Handle_OP_LDoNInspect;
@@ -618,7 +618,7 @@ void Client::CompleteConnect()
 	}
 	else {
 		Group *group = nullptr;
-		group = this->GetGroup();
+		group = GetGroup();
 		if (group)
 			group->SendHPManaEndPacketsTo(this);
 	}
@@ -834,8 +834,8 @@ void Client::CompleteConnect()
 		parse->EventPlayer(EVENT_CONNECT, this, "", 0);
 		/* QS: PlayerLogConnectDisconnect */
 		if (RuleB(QueryServ, PlayerLogConnectDisconnect)) {
-			std::string event_desc = StringFormat("Connect :: Logged into zoneid:%i instid:%i", this->GetZoneID(), this->GetInstanceID());
-			QServ->PlayerLogEvent(Player_Log_Connect_State, this->CharacterID(), event_desc);
+			std::string event_desc = StringFormat("Connect :: Logged into zoneid:%i instid:%i", GetZoneID(), GetInstanceID());
+			QServ->PlayerLogEvent(Player_Log_Connect_State, CharacterID(), event_desc);
 		}
 
 		/**
@@ -907,7 +907,7 @@ void Client::CompleteConnect()
 	if (IsInAGuild()) {
 		SendGuildRanks();
 		guild_mgr.SendGuildMemberUpdateToWorld(GetName(), GuildID(), zone->GetZoneID(), time(nullptr));
-		guild_mgr.RequestOnlineGuildMembers(this->CharacterID(), this->GuildID());
+		guild_mgr.RequestOnlineGuildMembers(CharacterID(), GuildID());
 	}
 
     UpdateExpeditionInfoAndLockouts();
@@ -1261,7 +1261,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	database.LoadCharacterFactionValues(cid, factionvalues);
 
 	/* Load Character Account Data: Temp until I move */
-	query = StringFormat("SELECT `status`, `name`, `ls_id`, `lsaccount_id`, `gmspeed`, `revoked`, `hideme`, `time_creation` FROM `account` WHERE `id` = %u", this->AccountID());
+	query = StringFormat("SELECT `status`, `name`, `ls_id`, `lsaccount_id`, `gmspeed`, `revoked`, `hideme`, `time_creation` FROM `account` WHERE `id` = %u", AccountID());
 	auto results = database.QueryDatabase(query);
 	for (auto row = results.begin(); row != results.end(); ++row) {
 		admin = atoi(row[0]);
@@ -1291,7 +1291,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	}
 
 	if (RuleB(Character, SharedBankPlat))
-		m_pp.platinum_shared = database.GetSharedPlatinum(this->AccountID());
+		m_pp.platinum_shared = database.GetSharedPlatinum(AccountID());
 
 	database.ClearOldRecastTimestamps(cid); /* Clear out our old recast timestamps to keep the DB clean */
 	// set to full support in case they're a gm with items in disabled expansion slots..but, have their gm flag off...
@@ -2634,8 +2634,8 @@ void Client::Handle_OP_AltCurrencyPurchase(const EQApplicationPacket *app)
 
 		/* QS: PlayerLogAlternateCurrencyTransactions :: Merchant Purchase */
 		if (RuleB(QueryServ, PlayerLogAlternateCurrencyTransactions)) {
-			std::string event_desc = StringFormat("Merchant Purchase :: Spent alt_currency_id:%i cost:%i for itemid:%i in zoneid:%i instid:%i", alt_cur_id, cost, item->ID, this->GetZoneID(), this->GetInstanceID());
-			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, this->CharacterID(), event_desc);
+			std::string event_desc = StringFormat("Merchant Purchase :: Spent alt_currency_id:%i cost:%i for itemid:%i in zoneid:%i instid:%i", alt_cur_id, cost, item->ID, GetZoneID(), GetInstanceID());
+			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, CharacterID(), event_desc);
 		}
 
 		AddAlternateCurrencyValue(alt_cur_id, -((int32)cost));
@@ -2680,8 +2680,8 @@ void Client::Handle_OP_AltCurrencyReclaim(const EQApplicationPacket *app)
 
 			/* QS: PlayerLogAlternateCurrencyTransactions :: Item to Currency */
 			if (RuleB(QueryServ, PlayerLogAlternateCurrencyTransactions)) {
-				std::string event_desc = StringFormat("Reclaim :: Item to Currency :: alt_currency_id:%i amount:%i to currency tab in zoneid:%i instid:%i", reclaim->currency_id, removed, this->GetZoneID(), this->GetInstanceID());
-				QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, this->CharacterID(), event_desc);
+				std::string event_desc = StringFormat("Reclaim :: Item to Currency :: alt_currency_id:%i amount:%i to currency tab in zoneid:%i instid:%i", reclaim->currency_id, removed, GetZoneID(), GetInstanceID());
+				QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, CharacterID(), event_desc);
 			}
 		}
 	}
@@ -2703,8 +2703,8 @@ void Client::Handle_OP_AltCurrencyReclaim(const EQApplicationPacket *app)
 		}
 		/* QS: PlayerLogAlternateCurrencyTransactions :: Cursor to Item Storage */
 		if (RuleB(QueryServ, PlayerLogAlternateCurrencyTransactions)) {
-			std::string event_desc = StringFormat("Reclaim :: Cursor to Item :: alt_currency_id:%i amount:-%i in zoneid:%i instid:%i", reclaim->currency_id, reclaim->count, this->GetZoneID(), this->GetInstanceID());
-			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, this->CharacterID(), event_desc);
+			std::string event_desc = StringFormat("Reclaim :: Cursor to Item :: alt_currency_id:%i amount:-%i in zoneid:%i instid:%i", reclaim->currency_id, reclaim->count, GetZoneID(), GetInstanceID());
+			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, CharacterID(), event_desc);
 		}
 	}
 }
@@ -2713,6 +2713,10 @@ void Client::Handle_OP_AltCurrencySell(const EQApplicationPacket *app)
 {
 
 	VERIFY_PACKET_LENGTH(OP_AltCurrencySell, app, AltCurrencySellItem_Struct);
+
+	if (!RuleB(Merchant, EnableAltCurrencySell)) {
+		return;
+	}
 
 	EQApplicationPacket *outapp = app->Copy();
 	AltCurrencySellItem_Struct *sell = (AltCurrencySellItem_Struct*)outapp->pBuffer;
@@ -2733,10 +2737,6 @@ void Client::Handle_OP_AltCurrencySell(const EQApplicationPacket *app)
 
 		EQ::ItemInstance* inst = GetInv().GetItem(sell->slot_id);
 		if (!inst) {
-			return;
-		}
-
-		if (!RuleB(Merchant, EnableAltCurrencySell)) {
 			return;
 		}
 
@@ -2799,8 +2799,8 @@ void Client::Handle_OP_AltCurrencySell(const EQApplicationPacket *app)
 
 		/* QS: PlayerLogAlternateCurrencyTransactions :: Sold to Merchant*/
 		if (RuleB(QueryServ, PlayerLogAlternateCurrencyTransactions)) {
-			std::string event_desc = StringFormat("Sold to Merchant :: itemid:%u npcid:%u alt_currency_id:%u cost:%u in zoneid:%u instid:%i", item->ID, npc_id, alt_cur_id, cost, this->GetZoneID(), this->GetInstanceID());
-			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, this->CharacterID(), event_desc);
+			std::string event_desc = StringFormat("Sold to Merchant :: itemid:%u npcid:%u alt_currency_id:%u cost:%u in zoneid:%u instid:%i", item->ID, npc_id, alt_cur_id, cost, GetZoneID(), GetInstanceID());
+			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, CharacterID(), event_desc);
 		}
 
 		FastQueuePacket(&outapp);
@@ -2903,6 +2903,8 @@ void Client::Handle_OP_ApplyPoison(const EQApplicationPacket *app)
 {
 
 	VERIFY_PACKET_LENGTH(OP_ApplyPoison, app, ApplyPoison_Struct);
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillApplyPoison, OP_ApplyPoison);
 
 	ApplyPoison_Struct* ApplyPoisonData = (ApplyPoison_Struct*)app->pBuffer;
 
@@ -3403,6 +3405,14 @@ void Client::Handle_OP_AutoFire(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_AutoFire, app, 1);
 
+	if (!RuleB(Character, EnableRangerAutoFire))
+		return;
+
+	if (GetClass() != RANGER) {
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_AutoFire was sent from a class without skill.");
+		return;
+	}
+
 	if (GetTarget() == this) {
 		MessageString(Chat::TooFarAway, TRY_ATTACKING_SOMEONE);
 		auto_fire = false;
@@ -3411,9 +3421,6 @@ void Client::Handle_OP_AutoFire(const EQApplicationPacket *app)
 
 	bool *af = (bool*)app->pBuffer;
 	auto_fire = *af;
-	
-	if(!RuleB(Character, EnableRangerAutoFire))
-		auto_fire = false;
 
 	auto_attack = false;
 	SetAttackTimer();
@@ -3454,10 +3461,8 @@ void Client::Handle_OP_BankerChange(const EQApplicationPacket *app)
 	uint32 distance = 0;
 	NPC *banker = entity_list.GetClosestBanker(this, distance);
 
-	if (!banker || distance > USE_NPC_RANGE2)
-	{
-		auto hacked_string = fmt::format(
-		    "Player tried to make use of a banker(money) but {} is non-existant or too far away ({} units).",
+	if (!banker || distance > USE_NPC_RANGE2) {
+		auto hacked_string = fmt::format( "Player tried to make use of a banker(money) but {} is non-existant or too far away ({} units).",
 		    banker ? banker->GetName() : "UNKNOWN NPC", distance);
 		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), hacked_string.c_str());
 		return;
@@ -3606,7 +3611,7 @@ void Client::Handle_OP_Barter(const EQApplicationPacket *app)
 		BuyerInspectRequest_Struct* bir = (BuyerInspectRequest_Struct*)app->pBuffer;
 		Client *Buyer = entity_list.GetClientByID(bir->BuyerID);
 		if (Buyer)
-			Buyer->WithCustomer(this->GetID(), 0);
+			Buyer->WithCustomer(GetID(), 0);
 
 		break;
 	}
@@ -3707,7 +3712,7 @@ void Client::Handle_OP_BazaarSearch(const EQApplicationPacket *app)
 	{
 
 		BazaarSearch_Struct* bss = (BazaarSearch_Struct*)app->pBuffer;
-		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinLevel, bss->MaxLevel, bss->MinPrice * 1000, bss->MaxPrice * 1000);
+		SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinLevel, bss->MaxLevel, bss->MinPrice * 1000, bss->MaxPrice * 1000);
 	}
 	else if (app->size == sizeof(BazaarWelcome_Struct))
 	{
@@ -3740,8 +3745,10 @@ void Client::Handle_OP_BazaarSearch(const EQApplicationPacket *app)
 
 void Client::Handle_OP_Begging(const EQApplicationPacket *app)
 {
-	if (!p_timers.Expired(&database, pTimerBeggingPickPocket, false))
-	{
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillBegging, OP_Begging);
+
+	if (!p_timers.Expired(&database, pTimerBeggingPickPocket, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
 
 		auto outapp = new EQApplicationPacket(OP_Begging, sizeof(BeggingResponse_Struct));
@@ -3751,10 +3758,7 @@ void Client::Handle_OP_Begging(const EQApplicationPacket *app)
 		return;
 	}
 
-	if (!HasSkill(EQ::skills::SkillBegging) || !GetTarget())
-		return;
-
-	if (GetTarget()->GetClass() == LDON_TREASURE)
+	if (!GetTarget() && GetTarget()->GetClass() == LDON_TREASURE)
 		return;
 
 	p_timers.Start(pTimerBeggingPickPocket, 8);
@@ -3763,8 +3767,7 @@ void Client::Handle_OP_Begging(const EQApplicationPacket *app)
 	BeggingResponse_Struct *brs = (BeggingResponse_Struct*)outapp->pBuffer;
 
 	brs->Result = 0; // Default, Fail.
-	if (GetTarget() == this)
-	{
+	if (GetTarget() == this) {
 		FastQueuePacket(&outapp);
 		return;
 	}
@@ -3776,7 +3779,7 @@ void Client::Handle_OP_Begging(const EQApplicationPacket *app)
 	if (GetLevel() > GetTarget()->GetLevel())
 		ChanceToAttack = zone->random.Int(0, 15);
 	else
-		ChanceToAttack = zone->random.Int(((this->GetTarget()->GetLevel() - this->GetLevel()) * 10) - 5, ((this->GetTarget()->GetLevel() - this->GetLevel()) * 10));
+		ChanceToAttack = zone->random.Int(((GetTarget()->GetLevel() - GetLevel()) * 10) - 5, ((GetTarget()->GetLevel() - GetLevel()) * 10));
 
 	if (ChanceToAttack < 0)
 		ChanceToAttack = -ChanceToAttack;
@@ -3822,10 +3825,12 @@ void Client::Handle_OP_Bind_Wound(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_Bind_Wound, app, BindWound_Struct);
 
+	VERIFY_HAS_SKILL(EQ::skills::SkillBindWound, OP_Bind_Wound);
+
 	BindWound_Struct* bind_in = (BindWound_Struct*)app->pBuffer;
 	Mob* bindmob = entity_list.GetMob(bind_in->to);
 	if (!bindmob) {
-		LogError("Bindwound on non-exsistant mob from [{}]", this->GetName());
+		LogError("Bindwound on non-exsistant mob from [{}]", GetName());
 	}
 	else {
 		LogDebug("BindWound in: to:\'[{}]\' from=\'[{}]\'", bindmob->GetName(), GetName());
@@ -3948,7 +3953,7 @@ void Client::Handle_OP_BoardBoat(const EQApplicationPacket *app)
 	boat_entity_id = boat->GetID();
 	boat_type_id = boat->GetNPCTypeID();
 
-	Message(0, "Board boat: %s", boatname);
+	Message(Chat::White, "Board boat: %s", boatname);
 
 	return;
 }
@@ -4017,7 +4022,7 @@ void Client::Handle_OP_Bug(const EQApplicationPacket *app)
 	VERIFY_PACKET_LENGTH(OP_Bug, app, BugReport_Struct);
 
 	if (!RuleB(Bugs, ReportingSystemActive)) {
-		Message(0, "Bug reporting is disabled on this server.");
+		Message(Chat::Red, "Bug reporting is disabled on this server.");
 		return;
 	}
 
@@ -4059,9 +4064,13 @@ void Client::Handle_OP_CancelTask(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_CancelTask, app, CancelTask_Struct);
 
+	if (!RuleB(TaskSystem, EnableTaskSystem)) {
+		return;
+	}
+
 	CancelTask_Struct *cts = (CancelTask_Struct*)app->pBuffer;
 
-	if (RuleB(TaskSystem, EnableTaskSystem) && taskstate)
+	if (taskstate)
 		taskstate->CancelTask(this, cts->SequenceNumber, static_cast<TaskType>(cts->type));
 }
 
@@ -4106,7 +4115,7 @@ void Client::Handle_OP_CastSpell(const EQApplicationPacket *app)
 
 	using EQ::spells::CastingSlot;
 	if (IsAIControlled()) {
-		this->MessageString(Chat::Red, NOT_IN_CONTROL);
+		MessageString(Chat::Red, NOT_IN_CONTROL);
 		//Message(Chat::Red, "You cant cast right now, you arent in control of yourself!");
 		return;
 	}
@@ -4190,7 +4199,7 @@ void Client::Handle_OP_CastSpell(const EQApplicationPacket *app)
 						else
 						{
 							QServ->ReportHack(account_name, name, zone->GetShortName(), "OP_CastSpell with item, did not meet req level.");
-							Message(0, "Error: level not high enough.", castspell->inventoryslot);
+							Message(Chat::Red, "Error: level not high enough.", castspell->inventoryslot);
 							InterruptSpell(castspell->spell_id);
 						}
 					}
@@ -4213,18 +4222,18 @@ void Client::Handle_OP_CastSpell(const EQApplicationPacket *app)
 				}
 				else
 				{
-					Message(0, "Error: unknown item->Click.Type (0x%02x)", item->Click.Type);
+					Message(Chat::Red, "Error: unknown item->Click.Type (0x%02x)", item->Click.Type);
 				}
 			}
 			else
 			{
-				Message(0, "Error: item not found in inventory slot #%i", castspell->inventoryslot);
+				Message(Chat::Red, "Error: item not found in inventory slot #%i", castspell->inventoryslot);
 				InterruptSpell(castspell->spell_id);
 			}
 		}
 		else
 		{
-			Message(0, "Error: castspell->inventoryslot >= %i (0x%04x)", EQ::invslot::slotCursor, castspell->inventoryslot);
+			Message(Chat::Red, "Error: castspell->inventoryslot >= %i (0x%04x)", EQ::invslot::slotCursor, castspell->inventoryslot);
 			InterruptSpell(castspell->spell_id);
 		}
 	}
@@ -4307,8 +4316,9 @@ void Client::Handle_OP_ClearBlockedBuffs(const EQApplicationPacket *app)
 	
 	VERIFY_PACKET_LENGTH(OP_ClearBlockedBuffs, app, 1);
 
-	if (!RuleB(Spells, EnableBlockedBuffs))
+	if (!RuleB(Spells, EnableBlockedBuffs)) {
 		return;
+	}
 
 	bool Pet = app->pBuffer[0];
 
@@ -4351,7 +4361,7 @@ void Client::Handle_OP_ClickDoor(const EQApplicationPacket *app)
 	Doors* currentdoor = entity_list.FindDoor(cd->doorid);
 	if (!currentdoor)
 	{
-		Message(0, "Unable to find door, please notify a GM (DoorID: %i).", cd->doorid);
+		Message(Chat::Red, "Unable to find door, please notify a GM (DoorID: %i).", cd->doorid);
 		return;
 	}
 
@@ -4476,10 +4486,7 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_ClientUpdate, app, PlayerPositionUpdateClient_Struct);
 
-	if (IsAIControlled())
-		return;
-
-	if (dead)
+	if (dead || IsAIControlled())
 		return;
 	
 	if (pvp_display)
@@ -4721,8 +4728,8 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 
 	/* Update internal server position from what the client has sent */
 	/* Update internal server position from what the client has sent */
-	if ((Timer::GetTimeMilliSeconds() - this->GetPacketTime()) <= RuleR(Character, PacketTime)) {
-		Log(Logs::Detail, Logs::Normal, "Updating server position: %f", this->GetPacketTime());
+	if ((Timer::GetTimeMilliSeconds() - GetPacketTime()) <= RuleR(Character, PacketTime)) {
+		Log(Logs::Detail, Logs::Normal, "Updating server position: %f", GetPacketTime());
 		Log(Logs::Detail, Logs::Normal, "ClientUpdate: ppu x: %f y: %f z: %f h: %u", ppu->x_pos, ppu->y_pos, ppu->z_pos,
 			ppu->heading);	
 		m_Position.x = cx;
@@ -4735,8 +4742,8 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 	/* Visual Debugging */
 	if (RuleB(Character, OPClientUpdateVisualDebug)) {
 		LogDebug("ClientUpdate: ppu x: [{}] y: [{}] z: [{}] h: [{}]", cx, cy, cz, new_heading);
-		this->SendAppearanceEffect(78, 0, 0, 0, 0);
-		this->SendAppearanceEffect(41, 0, 0, 0, 0);
+		SendAppearanceEffect(78, 0, 0, 0, 0);
+		SendAppearanceEffect(41, 0, 0, 0, 0);
 	}
 	if (updateServerPosition)
 	{
@@ -4760,8 +4767,8 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 
 
 			/* Always send position updates to group - send when beyond normal ClientPositionUpdate range */
-			Group *group = this->GetGroup();
-			Raid *raid = this->GetRaid();
+			Group *group = GetGroup();
+			Raid *raid = GetRaid();
 
 			if (raid) {
 				raid->QueueClients(this, outapp, true, true, (RuleI(Range, ClientPositionUpdates) * -1));
@@ -5013,13 +5020,13 @@ void Client::Handle_OP_ConsiderCorpse(const EQApplicationPacket *app)
 			hour = (ttime / 3600000) % 24; // Total hours
 			day = ttime / 86400000; // Total Days
 			if (day)
-				Message(0, "This corpse will decay in %i days, %i hours, %i minutes and %i seconds.", day, hour, min, sec);
+				Message(Chat::NPCQuestSay, "This corpse will decay in %i days, %i hours, %i minutes and %i seconds.", day, hour, min, sec);
 			else if (hour)
-				Message(0, "This corpse will decay in %i hours, %i minutes and %i seconds.", hour, min, sec);
+				Message(Chat::NPCQuestSay, "This corpse will decay in %i hours, %i minutes and %i seconds.", hour, min, sec);
 			else
-				Message(0, "This corpse will decay in %i minutes and %i seconds.", min, sec);
+				Message(Chat::NPCQuestSay, "This corpse will decay in %i minutes and %i seconds.", min, sec);
 
-			Message(0, "This corpse %s be resurrected.", tcorpse->IsRezzed() ? "cannot" : "can");
+			Message(Chat::NPCQuestSay, "This corpse %s be resurrected.", tcorpse->IsRezzed() ? "cannot" : "can");
 			/*
 			hour = 0;
 
@@ -5028,9 +5035,9 @@ void Client::Handle_OP_ConsiderCorpse(const EQApplicationPacket *app)
 			min = (ttime/60000)%60; // Total seconds
 			hour = (ttime/3600000)%24; // Total hours
 			if(hour)
-			Message(0, "This corpse can be resurrected for %i hours, %i minutes and %i seconds.", hour, min, sec);
+			Message(Chat::NPCQuestSay, "This corpse can be resurrected for %i hours, %i minutes and %i seconds.", hour, min, sec);
 			else
-			Message(0, "This corpse can be resurrected for %i minutes and %i seconds.", min, sec);
+			Message(Chat::NPCQuestSay, "This corpse can be resurrected for %i minutes and %i seconds.", min, sec);
 			}
 			else {
 			MessageString(Chat::White, CORPSE_TOO_OLD);
@@ -5413,7 +5420,7 @@ void Client::Handle_OP_DeleteSpawn(const EQApplicationPacket *app)
 	entity_list.QueueClients(this, outapp, false);
 	safe_delete(outapp);
 
-	hate_list.RemoveEntFromHateList(this->CastToMob());
+	hate_list.RemoveEntFromHateList(CastToMob());
 
 	Disconnect();
 	return;
@@ -5423,10 +5430,9 @@ void Client::Handle_OP_Disarm(const EQApplicationPacket *app) {
 
 	VERIFY_PACKET_LENGTH(OP_Disarm, app, Disarm_Struct);
 
-	if (dead || bZoning)
-		return;
+	VERIFY_HAS_SKILL(EQ::skills::SkillDisarm, OP_Disarm);
 
-	if (!HasSkill(EQ::skills::SkillDisarm))
+	if (dead || bZoning)
 		return;
 
 	Disarm_Struct *disarm = (Disarm_Struct *)app->pBuffer;
@@ -5472,7 +5478,7 @@ void Client::Handle_OP_Disarm(const EQApplicationPacket *app) {
 	// We can't disarm someone who is feigned.
 	if (tmob->IsClient() && tmob->CastToClient()->GetFeigned())
 		return;
-	if (GetTarget() == tmob && pmob == this->CastToMob() &&
+	if (GetTarget() == tmob && pmob == CastToMob() &&
 		disarm->skill == GetSkill(EQ::skills::SkillDisarm) && IsAttackAllowed(tmob)) {
 		int p_level = pmob->GetLevel() ? pmob->GetLevel() : 1;
 		int t_level = tmob->GetLevel() ? tmob->GetLevel() : 1;
@@ -5521,7 +5527,7 @@ void Client::Handle_OP_DeleteSpell(const EQApplicationPacket *app)
 
 	if (m_pp.spell_book[dss->spell_slot] != SPELLBOOK_UNKNOWN) {
 		m_pp.spell_book[dss->spell_slot] = SPELLBOOK_UNKNOWN;
-		database.DeleteCharacterSpell(this->CharacterID(), m_pp.spell_book[dss->spell_slot], dss->spell_slot);
+		database.DeleteCharacterSpell(CharacterID(), m_pp.spell_book[dss->spell_slot], dss->spell_slot);
 		dss->success = 1;
 	}
 	else
@@ -5533,8 +5539,8 @@ void Client::Handle_OP_DeleteSpell(const EQApplicationPacket *app)
 
 void Client::Handle_OP_DisarmTraps(const EQApplicationPacket *app)
 {
-	if (!HasSkill(EQ::skills::SkillDisarmTraps))
-		return;
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillDisarmTraps, OP_DisarmTraps);
 
 	if (!p_timers.Expired(&database, pTimerDisarmTraps, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
@@ -5643,13 +5649,14 @@ void Client::Handle_OP_DoGroupLeadershipAbility(const EQApplicationPacket *app)
 	}
 }
 
-void Client::Handle_OP_DuelDecline(const EQApplicationPacket *app)
+void Client::Handle_OP_DuelDecline(const EQApplicationPacket* app)
 {
 
 	VERIFY_PACKET_LENGTH(OP_DuelDecline, app, DuelResponse_Struct);
 
-	if (!RuleB(Combat, EnableDueling))
+	if (!RuleB(Combat, EnableDueling)) {
 		return;
+	}
 
 	DuelResponse_Struct* ds = (DuelResponse_Struct*)app->pBuffer;
 	if (!ds->target_id || !ds->entity_id) {
@@ -5666,6 +5673,7 @@ void Client::Handle_OP_DuelDecline(const EQApplicationPacket *app)
 	entity->CastToClient()->SetDueling(false);
 	initiator->CastToClient()->SetDuelTarget(0);
 	initiator->CastToClient()->SetDueling(false);
+
 	if (GetID() == initiator->GetID()) {
 		entity->CastToClient()->MessageString(Chat::NPCQuestSay, DUEL_DECLINE, initiator->GetName());
 	} else {
@@ -6054,11 +6062,8 @@ void Client::Handle_OP_FaceChange(const EQApplicationPacket *app)
 
 void Client::Handle_OP_FeignDeath(const EQApplicationPacket *app)
 {
-	if (!HasSkill(EQ::skills::SkillFeignDeath))
-	{
-		QServ->ReportHack(this->AccountName(), this->GetName(), zone->GetShortName(), "Handle_OP_FeignDeath was sent from a class without skill.");
-		return;
-	}
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillFeignDeath, OP_FeignDeath);
 
 	if (!p_timers.Expired(&database, pTimerFeignDeath, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
@@ -6208,6 +6213,9 @@ void Client::Handle_OP_FindPersonRequest(const EQApplicationPacket *app)
 
 void Client::Handle_OP_Fishing(const EQApplicationPacket *app)
 {
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillFishing, OP_Fishing);
+
 	if (!p_timers.Expired(&database, pTimerFishing, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
 		return;
@@ -6228,10 +6236,13 @@ void Client::Handle_OP_Fishing(const EQApplicationPacket *app)
 void Client::Handle_OP_Forage(const EQApplicationPacket *app)
 {
 
+	VERIFY_HAS_SKILL(EQ::skills::SkillForage, OP_Forage);
+
 	if (!p_timers.Expired(&database, pTimerForaging, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
 		return;
 	}
+
 	p_timers.Start(pTimerForaging, ForagingReuseTime - 1);
 
 	ForageItem();
@@ -6275,7 +6286,7 @@ void Client::Handle_OP_GMBecomeNPC(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMBecomeNPC, app, BecomeNPC_Struct);
 
-	if (this->Admin() < minStatusToUseGMCommands) {
+	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/becomenpc");
 		return;
@@ -6304,7 +6315,7 @@ void Client::Handle_OP_GMDelCorpse(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMDelCorpse, app, GMDelCorpse_Struct);
 	
-	if (this->Admin() < commandEditPlayerCorpses) {
+	if (Admin() < commandEditPlayerCorpses) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/delcorpse");
 		return;
@@ -6332,7 +6343,7 @@ void Client::Handle_OP_GMEmoteZone(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMEmoteZone, app, GMEmoteZone_Struct);
 
-	if (this->Admin() < minStatusToUseGMCommands) {
+	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/emote");
 		return;
@@ -6341,10 +6352,10 @@ void Client::Handle_OP_GMEmoteZone(const EQApplicationPacket *app)
 	GMEmoteZone_Struct* gmez = (GMEmoteZone_Struct*)app->pBuffer;
 	char* newmessage = nullptr;
 	if (strstr(gmez->text, "^") == 0)
-		entity_list.Message(0, 15, gmez->text);
+		entity_list.Message(Chat::White, 15, gmez->text);
 	else {
 		for (newmessage = strtok((char*)gmez->text, "^"); newmessage != nullptr; newmessage = strtok(nullptr, "^"))
-			entity_list.Message(0, 15, newmessage);
+			entity_list.Message(Chat::White, 15, newmessage);
 	}
 	return;
 }
@@ -6363,7 +6374,7 @@ void Client::Handle_OP_GMFind(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMFind, app, GMSummon_Struct);
 
-	if (this->Admin() < minStatusToUseGMCommands) {
+	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/find");
 		return;
@@ -6397,7 +6408,7 @@ void Client::Handle_OP_GMGoto(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMGoto, app, GMSummon_Struct);
 
-	if (this->Admin() < minStatusToUseGMCommands) {
+	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/goto");
 		return;
@@ -6406,15 +6417,15 @@ void Client::Handle_OP_GMGoto(const EQApplicationPacket *app)
 	GMSummon_Struct* gmg = (GMSummon_Struct*)app->pBuffer;
 	Mob* gt = entity_list.GetMob(gmg->charname);
 	if (gt != nullptr) {
-		this->MovePC(zone->GetZoneID(), zone->GetInstanceID(), gt->GetX(), gt->GetY(), gt->GetZ(), gt->GetHeading());
+		MovePC(zone->GetZoneID(), zone->GetInstanceID(), gt->GetX(), gt->GetY(), gt->GetZ(), gt->GetHeading());
 	}
 	else if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected.");
+		Message(Chat::Red, "Error: World server disconnected.");
 	else {
 		auto pack = new ServerPacket(ServerOP_GMGoto, sizeof(ServerGMGoto_Struct));
 		memset(pack->pBuffer, 0, pack->size);
 		ServerGMGoto_Struct* wsgmg = (ServerGMGoto_Struct*)pack->pBuffer;
-		strn0cpy(wsgmg->myname, this->GetName(), sizeof(wsgmg->myname));
+		strn0cpy(wsgmg->myname, GetName(), sizeof(wsgmg->myname));
 		strn0cpy(wsgmg->gotoname, gmg->charname, sizeof(wsgmg->gotoname));
 		wsgmg->admin = admin;
 		worldserver.SendPacket(pack);
@@ -6429,7 +6440,7 @@ void Client::Handle_OP_GMHideMe(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMHideMe, app, SpawnAppearance_Struct);
 
-	if (this->Admin() < minStatusToUseGMCommands) {
+	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/hideme");
 		return;
@@ -6447,7 +6458,7 @@ void Client::Handle_OP_GMKick(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMKick, app, GMKick_Struct);
 
-	if (this->Admin() < minStatusToKick) {
+	if (Admin() < minStatusToKick) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/kick");
 		return;
@@ -6458,13 +6469,13 @@ void Client::Handle_OP_GMKick(const EQApplicationPacket *app)
 	Client* client = entity_list.GetClientByName(gmk->name);
 	if (client == 0) {
 		if (!worldserver.Connected())
-			Message(0, "Error: World server disconnected");
+			Message(Chat::Red, "Error: World server disconnected");
 		else {
 			auto pack = new ServerPacket(ServerOP_KickPlayer, sizeof(ServerKickPlayer_Struct));
 			ServerKickPlayer_Struct* skp = (ServerKickPlayer_Struct*)pack->pBuffer;
 			strn0cpy(skp->adminname, gmk->gmname, sizeof(skp->adminname));
 			strn0cpy(skp->name, gmk->name, sizeof(skp->name));
-			skp->adminrank = this->Admin();
+			skp->adminrank = Admin();
 			worldserver.SendPacket(pack);
 			safe_delete(pack);
 		}
@@ -6482,7 +6493,7 @@ void Client::Handle_OP_GMKill(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMKill, app, GMKill_Struct);
 
-	if (this->Admin() < minStatusToUseGMCommands) {
+	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/kill");
 		return;
@@ -6501,13 +6512,13 @@ void Client::Handle_OP_GMKill(const EQApplicationPacket *app)
 	}
 	else {
 		if (!worldserver.Connected())
-			Message(0, "Error: World server disconnected");
+			Message(Chat::Red, "Error: World server disconnected");
 		else {
 			auto pack = new ServerPacket(ServerOP_KillPlayer, sizeof(ServerKillPlayer_Struct));
 			ServerKillPlayer_Struct* skp = (ServerKillPlayer_Struct*)pack->pBuffer;
 			strn0cpy(skp->gmname, gmk->gmname, sizeof(skp->gmname));
 			strn0cpy(skp->target, gmk->name, sizeof(skp->target));
-			skp->admin = this->Admin();
+			skp->admin = Admin();
 			worldserver.SendPacket(pack);
 			safe_delete(pack);
 		}
@@ -6520,7 +6531,7 @@ void Client::Handle_OP_GMLastName(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMLastName, app, GMLastName_Struct);
 
-	if (this->Admin() < minStatusToUseGMCommands) {
+	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/lastname");
 		return;
@@ -6552,7 +6563,7 @@ void Client::Handle_OP_GMNameChange(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMNameChange, app, GMName_Struct);
 
-	if (this->Admin() < minStatusToUseGMCommands) {
+	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/name");
 		return;
@@ -6671,11 +6682,11 @@ void Client::Handle_OP_GMServers(const EQApplicationPacket *app)
 {
 
 	if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
-		auto pack = new ServerPacket(ServerOP_ZoneStatus, strlen(this->GetName()) + 2);
+		auto pack = new ServerPacket(ServerOP_ZoneStatus, strlen(GetName()) + 2);
 		memset(pack->pBuffer, (uint8)admin, 1);
-		strcpy((char *)&pack->pBuffer[1], this->GetName());
+		strcpy((char *)&pack->pBuffer[1], GetName());
 		worldserver.SendPacket(pack);
 		safe_delete(pack);
 	}
@@ -6697,7 +6708,7 @@ void Client::Handle_OP_GMToggle(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMToggle, app, GMToggle_Struct);
 
-	if (this->Admin() < minStatusToUseGMCommands) {
+	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/toggle");
 		return;
@@ -6705,17 +6716,15 @@ void Client::Handle_OP_GMToggle(const EQApplicationPacket *app)
 
 	GMToggle_Struct *ts = (GMToggle_Struct *)app->pBuffer;
 	if (ts->toggle == 0) {
-		this->MessageString(Chat::White, TOGGLE_OFF);
-		//Message(0, "Turning tells OFF");
+		MessageString(Chat::White, TOGGLE_OFF);
 		tellsoff = true;
 	}
 	else if (ts->toggle == 1) {
-		//Message(0, "Turning tells ON");
-		this->MessageString(Chat::White, TOGGLE_ON);
+		MessageString(Chat::White, TOGGLE_ON);
 		tellsoff = false;
 	}
 	else {
-		Message(0, "Unkown value in /toggle packet");
+		Message(Chat::White, "Unkown value in /toggle packet");
 	}
 
 	UpdateWho();
@@ -6745,7 +6754,7 @@ void Client::Handle_OP_GMZoneRequest(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMZoneRequest, app, GMZoneRequest_Struct);
 
-	if (this->Admin() < minStatusToBeGM) {
+	if (Admin() < minStatusToBeGM) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/zone");
 		return;
@@ -6773,7 +6782,7 @@ void Client::Handle_OP_GMZoneRequest(const EQApplicationPacket *app)
 
 	auto outapp = new EQApplicationPacket(OP_GMZoneRequest, sizeof(GMZoneRequest_Struct));
 	GMZoneRequest_Struct* gmzr2 = (GMZoneRequest_Struct*)outapp->pBuffer;
-	strcpy(gmzr2->charname, this->GetName());
+	strcpy(gmzr2->charname, GetName());
 	gmzr2->zone_id = gmzr->zone_id;
 	gmzr2->x = tarx;
 	gmzr2->y = tary;
@@ -6795,7 +6804,7 @@ void Client::Handle_OP_GMZoneRequest2(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_GMZoneRequest2, app, uint32);
 
-	if (this->Admin() < minStatusToBeGM) {
+	if (Admin() < minStatusToBeGM) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
 		QServ->ReportHack(AccountName(), GetCleanName(), zone->GetShortName(), "/zone");
 		return;
@@ -7092,7 +7101,7 @@ void Client::Handle_OP_GroupInvite2(const EQApplicationPacket *app)
 	{
 		if (Invitee->IsGrouped())
 		{
-			Message(0, "This player is already in a group.");
+			Message(Chat::LightGray, "This player is already in a group.");
 			return;
 		}
 		if (Invitee->IsClient())
@@ -7242,7 +7251,7 @@ void Client::Handle_OP_GroupUpdate(const EQApplicationPacket *app)
 	case groupActMakeLeader:
 	{
 		Mob* newleader = entity_list.GetClientByName(gu->membername[0]);
-		Group* group = this->GetGroup();
+		Group* group = GetGroup();
 
 		if (newleader && group) {
 			// the client only sends this if it's the group leader, but check anyway
@@ -7492,7 +7501,7 @@ void Client::Handle_OP_GuildBank(const EQApplicationPacket *app)
 		}
 		else
 		{
-			Message(0, "Unable to withdraw 0 quantity of %s", inst->GetItem()->Name);
+			Message(Chat::Red, "Unable to withdraw 0 quantity of %s", inst->GetItem()->Name);
 		}
 
 		safe_delete(inst);
@@ -7625,13 +7634,13 @@ void Client::Handle_OP_GuildDelete(const EQApplicationPacket *app)
 	LogGuilds("Received OP_GuildDelete");
 
 	if (!IsInAGuild() || !guild_mgr.IsGuildLeader(GuildID(), CharacterID()))
-		Message(0, "You are not a guild leader or not in a guild.");
+		Message(Chat::Red, "You are not a guild leader or not in a guild.");
 	else {
 		LogGuilds("Deleting guild [{}] ([{}])", guild_mgr.GetGuildName(GuildID()), GuildID());
 		if (!guild_mgr.DeleteGuild(GuildID()))
-			Message(0, "Guild delete failed.");
+			Message(Chat::Red, "Guild delete failed.");
 		else {
-			Message(0, "Guild successfully deleted.");
+			Message(Chat::White, "Guild successfully deleted.");
 		}
 	}
 }
@@ -7643,26 +7652,26 @@ void Client::Handle_OP_GuildDemote(const EQApplicationPacket *app)
 	VERIFY_PACKET_LENGTH(OP_GuildDemote, app, GuildDemoteStruct);
 
 	if (!IsInAGuild())
-		Message(0, "Error: You arent in a guild!");
+		Message(Chat::Red, "Error: You aren't in a guild!");
 	else if (!guild_mgr.CheckPermission(GuildID(), GuildRank(), GUILD_DEMOTE))
-		Message(0, "You dont have permission to invite.");
+		Message(Chat::Red, "You don't have permission to demote.");
 	else if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 		GuildDemoteStruct* demote = (GuildDemoteStruct*)app->pBuffer;
 
 		CharGuildInfo gci;
 		if (!guild_mgr.GetCharInfo(demote->target, gci)) {
-			Message(0, "Unable to find '%s'", demote->target);
+			Message(Chat::Red, "Unable to find '%s'", demote->target);
 			return;
 		}
 		if (gci.guild_id != GuildID()) {
-			Message(0, "You aren't in the same guild, what do you think you are doing?");
+			Message(Chat::Red, "You aren't in the same guild, what do you think you are doing?");
 			return;
 		}
 
 		if (gci.rank < 1) {
-			Message(0, "%s cannot be demoted any further!", demote->target);
+			Message(Chat::Red, "%s cannot be demoted any further!", demote->target);
 			return;
 		}
 		uint8 rank = gci.rank - 1;
@@ -7678,7 +7687,7 @@ void Client::Handle_OP_GuildDemote(const EQApplicationPacket *app)
 			Message(Chat::Red, "Error while setting rank %d on '%s'.", rank, demote->target);
 			return;
 		}
-		Message(0, "Successfully demoted %s to rank %d", demote->target, rank);
+		Message(Chat::White, "Successfully demoted %s to rank %d", demote->target, rank);
 	}
 	//	SendGuildMembers(GuildID(), true);
 	return;
@@ -7693,11 +7702,11 @@ void Client::Handle_OP_GuildInvite(const EQApplicationPacket *app)
 	GuildCommand_Struct* gc = (GuildCommand_Struct*)app->pBuffer;
 
 	if (!IsInAGuild())
-		Message(0, "Error: You are not in a guild!");
+		Message(Chat::Red, "Error: You are not in a guild!");
 	else if (gc->officer > GUILD_MAX_RANK)
 		Message(Chat::Red, "Invalid rank.");
 	else if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 
 		//ok, the invite is also used for changing rank as well.
@@ -7837,7 +7846,7 @@ void Client::Handle_OP_GuildInviteAccept(const EQApplicationPacket *app)
 		{
 			//dont care if the check fails (since we dont know the rank), just want to clear the entry.
 			guild_mgr.VerifyAndClearInvite(CharacterID(), gj->guildeqid, gj->response);
-			worldserver.SendEmoteMessage(gj->inviter, 0, 0, "%s has declined to join the guild.", this->GetName());
+			worldserver.SendEmoteMessage(gj->inviter, 0, 0, "%s has declined to join the guild.", GetName());
 			return;
 		}
 	}
@@ -7845,16 +7854,16 @@ void Client::Handle_OP_GuildInviteAccept(const EQApplicationPacket *app)
 		//dont care if the check fails (since we dont know the rank), just want to clear the entry.
 		guild_mgr.VerifyAndClearInvite(CharacterID(), gj->guildeqid, gj->response);
 
-		worldserver.SendEmoteMessage(gj->inviter, 0, 0, "%s has declined to join the guild.", this->GetName());
+		worldserver.SendEmoteMessage(gj->inviter, 0, 0, "%s has declined to join the guild.", GetName());
 
 		return;
 	}
 
 	//uint32 tmpeq = gj->guildeqid;
 	if (IsInAGuild() && gj->response == GuildRank())
-		Message(0, "Error: You're already in a guild!");
+		Message(Chat::Red, "Error: You're already in a guild!");
 	else if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 		LogGuilds("Guild Invite Accept: guild [{}], response [{}], inviter [{}], person [{}]",
 			gj->guildeqid, gj->response, gj->inviter, gj->newmember);
@@ -7934,11 +7943,11 @@ void Client::Handle_OP_GuildLeader(const EQApplicationPacket *app)
 	app->pBuffer[app->size - 1] = 0;
 	GuildMakeLeader* gml = (GuildMakeLeader*)app->pBuffer;
 	if (!IsInAGuild())
-		Message(0, "Error: You arent in a guild!");
+		Message(Chat::Red, "Error: You aren't in a guild!");
 	else if (GuildRank() != GUILD_LEADER)
-		Message(0, "Error: You arent the guild leader!");
+		Message(Chat::Red, "Error: You aren't the guild leader!");
 	else if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 
 		//NOTE: we could do cross-zone lookups here...
@@ -7951,14 +7960,14 @@ void Client::Handle_OP_GuildLeader(const EQApplicationPacket *app)
 				newleader->GetName(), newleader->CharacterID());
 
 			if (guild_mgr.SetGuildLeader(GuildID(), newleader->CharacterID())) {
-				Message(0, "Successfully Transfered Leadership to %s.", gml->target);
+				Message(Chat::White, "Successfully Transfered Leadership to %s.", gml->target);
 				newleader->Message(Chat::Yellow, "%s has transfered the guild leadership into your hands.", GetName());
 			}
 			else
-				Message(0, "Could not change leadership at this time.");
+				Message(Chat::Red, "Could not change leadership at this time.");
 		}
 		else
-			Message(0, "Failed to change leader, could not find target.");
+			Message(Chat::Red, "Failed to change leader, could not find target.");
 	}
 	//	SendGuildMembers(GuildID(), true);
 	return;
@@ -7980,7 +7989,7 @@ void Client::Handle_OP_GuildManageBanker(const EQApplicationPacket *app)
 
 	if (!guild_mgr.GetCharInfo(gmb->member, gci))
 	{
-		Message(0, "Unable to find '%s'", gmb->member);
+		Message(Chat::Red, "Unable to find '%s'", gmb->member);
 		return;
 	}
 	bool IsCurrentlyABanker = guild_mgr.GetBankerFlag(gci.char_id);
@@ -8009,7 +8018,7 @@ void Client::Handle_OP_GuildManageBanker(const EQApplicationPacket *app)
 	}
 
 	if (gci.guild_id != GuildID()) {
-		Message(0, "You aren't in the same guild, what do you think you are doing?");
+		Message(Chat::Red, "You aren't in the same guild, what do you think you are doing?");
 		return;
 	}
 
@@ -8021,9 +8030,9 @@ void Client::Handle_OP_GuildManageBanker(const EQApplicationPacket *app)
 		}
 
 		if (NewBankerStatus)
-			Message(0, "%s has been made a guild banker.", gmb->member);
+			Message(Chat::White, "%s has been made a guild banker.", gmb->member);
 		else
-			Message(0, "%s is no longer a guild banker.", gmb->member);
+			Message(Chat::White, "%s is no longer a guild banker.", gmb->member);
 	}
 	if (IsCurrentlyAnAlt != NewAltStatus)
 	{
@@ -8033,9 +8042,9 @@ void Client::Handle_OP_GuildManageBanker(const EQApplicationPacket *app)
 		}
 
 		if (NewAltStatus)
-			Message(0, "%s has been marked as an alt.", gmb->member);
+			Message(Chat::White, "%s has been marked as an alt.", gmb->member);
 		else
-			Message(0, "%s is no longer marked as an alt.", gmb->member);
+			Message(Chat::White, "%s is no longer marked as an alt.", gmb->member);
 	}
 }
 
@@ -8054,21 +8063,21 @@ void Client::Handle_OP_GuildPromote(const EQApplicationPacket *app)
 	VERIFY_PACKET_LENGTH(OP_GuildPromote, app, GuildPromoteStruct);
 
 	if (!IsInAGuild())
-		Message(0, "Error: You arent in a guild!");
+		Message(Chat::Red, "Error: You aren't in a guild!");
 	else if (!guild_mgr.CheckPermission(GuildID(), GuildRank(), GUILD_PROMOTE))
-		Message(0, "You dont have permission to invite.");
+		Message(Chat::Red, "You don't have permission to promote.");
 	else if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 		GuildPromoteStruct* promote = (GuildPromoteStruct*)app->pBuffer;
 
 		CharGuildInfo gci;
 		if (!guild_mgr.GetCharInfo(promote->target, gci)) {
-			Message(0, "Unable to find '%s'", promote->target);
+			Message(Chat::Red, "Unable to find '%s'", promote->target);
 			return;
 		}
 		if (gci.guild_id != GuildID()) {
-			Message(0, "You aren't in the same guild, what do you think you are doing?");
+			Message(Chat::Red, "You aren't in the same guild, what do you think you are doing?");
 			return;
 		}
 
@@ -8076,7 +8085,7 @@ void Client::Handle_OP_GuildPromote(const EQApplicationPacket *app)
 
 		if (rank > GUILD_OFFICER)
 		{
-			Message(0, "You cannot promote someone to be guild leader. You must use /guildleader.");
+			Message(Chat::Red, "You cannot promote someone to be guild leader. You must use /guildleader.");
 			return;
 		}
 
@@ -8091,7 +8100,7 @@ void Client::Handle_OP_GuildPromote(const EQApplicationPacket *app)
 			Message(Chat::Red, "Error while setting rank %d on '%s'.", rank, promote->target);
 			return;
 		}
-		Message(0, "Successfully promoted %s to rank %d", promote->target, rank);
+		Message(Chat::White, "Successfully promoted %s to rank %d", promote->target, rank);
 	}
 	return;
 }
@@ -8119,11 +8128,11 @@ void Client::Handle_OP_GuildPublicNote(const EQApplicationPacket *app)
 
 	CharGuildInfo gci;
 	if (!guild_mgr.GetCharInfo(gpn->target, gci)) {
-		Message(0, "Unable to find '%s'", gpn->target);
+		Message(Chat::Red, "Unable to find '%s'", gpn->target);
 		return;
 	}
 	if (gci.guild_id != GuildID()) {
-		Message(0, "You aren't in the same guild, what do you think you are doing?");
+		Message(Chat::Red, "You aren't in the same guild, what do you think you are doing?");
 		return;
 	}
 
@@ -8136,7 +8145,7 @@ void Client::Handle_OP_GuildPublicNote(const EQApplicationPacket *app)
 		Message(Chat::Red, "Failed to set public note on %s", gpn->target);
 	}
 	else {
-		Message(0, "Successfully changed public note on %s", gpn->target);
+		Message(Chat::White, "Successfully changed public note on %s", gpn->target);
 	}
 	//	SendGuildMembers(GuildID(), true);
 	return;
@@ -8150,13 +8159,13 @@ void Client::Handle_OP_GuildRemove(const EQApplicationPacket *app)
 
 	GuildCommand_Struct* gc = (GuildCommand_Struct*)app->pBuffer;
 	if (!IsInAGuild())
-		Message(0, "Error: You arent in a guild!");
+		Message(Chat::Red, "Error: You aren't in a guild!");
 	// we can always remove ourself, otherwise, our rank needs remove permissions
 	else if (strcasecmp(gc->othername, GetName()) != 0 &&
 		!guild_mgr.CheckPermission(GuildID(), GuildRank(), GUILD_REMOVE))
-		Message(0, "You dont have permission to remove guild members.");
+		Message(Chat::Red, "You don't have permission to remove guild members.");
 	else if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 #ifdef BOTS
 		if (Bot::ProcessGuildRemoval(this, gc->othername))
@@ -8167,7 +8176,7 @@ void Client::Handle_OP_GuildRemove(const EQApplicationPacket *app)
 
 		if (client) {
 			if (!client->IsInGuild(GuildID())) {
-				Message(0, "You aren't in the same guild, what do you think you are doing?");
+				Message(Chat::Red, "You aren't in the same guild, what do you think you are doing?");
 				return;
 			}
 			char_id = client->CharacterID();
@@ -8179,11 +8188,11 @@ void Client::Handle_OP_GuildRemove(const EQApplicationPacket *app)
 		else {
 			CharGuildInfo gci;
 			if (!guild_mgr.GetCharInfo(gc->othername, gci)) {
-				Message(0, "Unable to find '%s'", gc->othername);
+				Message(Chat::Red, "Unable to find '%s'", gc->othername);
 				return;
 			}
 			if (gci.guild_id != GuildID()) {
-				Message(0, "You aren't in the same guild, what do you think you are doing?");
+				Message(Chat::Red, "You aren't in the same guild, what do you think you are doing?");
 				return;
 			}
 			char_id = gci.char_id;
@@ -8198,12 +8207,12 @@ void Client::Handle_OP_GuildRemove(const EQApplicationPacket *app)
 			GuildManageRemove_Struct* gm = (GuildManageRemove_Struct*)outapp->pBuffer;
 			gm->guildeqid = GuildID();
 			strcpy(gm->member, gc->othername);
-			Message(0, "%s successfully removed from your guild.", gc->othername);
+			Message(Chat::White, "%s successfully removed from your guild.", gc->othername);
 			entity_list.QueueClientsGuild(this, outapp, false, GuildID());
 			safe_delete(outapp);
 		}
 		else
-			Message(0, "Unable to remove %s from your guild.", gc->othername);
+			Message(Chat::Red, "Unable to remove %s from your guild.", gc->othername);
 	}
 	//	SendGuildMembers(GuildID(), true);
 	return;
@@ -8296,24 +8305,21 @@ void Client::Handle_OP_Heartbeat(const EQApplicationPacket *app)
 
 void Client::Handle_OP_Hide(const EQApplicationPacket *app)
 {
-	// newer client respond to OP_CancelSneakHide with OP_Hide with a size of 4 and 0 data
-	if (app->size == 4)
-	{
-		auto data = app->ReadUInt32(0);
-		if (data)
-			LogDebug("Got OP_Hide with unexpected data [{}]", data);
+
+	VERIFY_PACKET_LENGTH(OP_Hide, app, 4);
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillHide, OP_Hide);
+
+	if (IsCasting()) {
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_Hide was sent while casting a spell.");
 		return;
 	}
 
-	//Can not be able to train hide but still have it from racial though
-	if (!HasSkill(EQ::skills::SkillHide) && GetSkill(EQ::skills::SkillHide) == 0 || IsCasting())
-		return; //You cannot hide if you do not have hide
-
-	if (!p_timers.Expired(&database, pTimerHide, false))
-	{
+	if (!p_timers.Expired(&database, pTimerHide, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
 		return;
 	}
+
 	int reuse = HideReuseTime - GetSkillReuseTime(EQ::skills::SkillHide);
 
 	if (reuse < 1)
@@ -8324,8 +8330,7 @@ void Client::Handle_OP_Hide(const EQApplicationPacket *app)
 	float random = zone->random.Real(0, 100);
 	CheckIncreaseSkill(EQ::skills::SkillHide, nullptr, 5);
 
-    if (random < hidechance)
-	{
+    if (random < hidechance) {
         auto outapp = new EQApplicationPacket(OP_SpawnAppearance, sizeof(SpawnAppearance_Struct));
         SpawnAppearance_Struct *sa_out = (SpawnAppearance_Struct *) outapp->pBuffer;
         sa_out->spawn_id = GetID();
@@ -8339,17 +8344,15 @@ void Client::Handle_OP_Hide(const EQApplicationPacket *app)
             SetInvisible(1, 3);
         tmHidden = Timer::GetCurrentTime();
     }
-    if (GetClass() == ROGUE)
-	{
+
+    if (GetClass() == ROGUE) {
         auto outapp = new EQApplicationPacket(OP_SimpleMessage, sizeof(SimpleMessage_Struct));
         SimpleMessage_Struct *msg = (SimpleMessage_Struct *)outapp->pBuffer;
         msg->color = 0x010E;
         Mob *evadetar = GetTarget();
 
-        if (!auto_attack && (evadetar && evadetar->CheckAggro(this) && evadetar->IsNPC()))
-		{
-            if (zone->random.Int(0, 260) < (int)GetSkill(EQ::skills::SkillHide))
-			{
+        if (!auto_attack && (evadetar && evadetar->CheckAggro(this) && evadetar->IsNPC())) {
+            if (zone->random.Int(0, 260) < (int)GetSkill(EQ::skills::SkillHide)) {
                 msg->string_id = EVADE_SUCCESS;
                 RogueEvade(evadetar);
             }
@@ -8364,6 +8367,7 @@ void Client::Handle_OP_Hide(const EQApplicationPacket *app)
         }
         FastQueuePacket(&outapp);
     }
+
     return;
 }
 
@@ -8448,9 +8452,9 @@ void Client::Handle_OP_InspectAnswer(const EQApplicationPacket *app)
 	}
 
 	InspectMessage_Struct* newmessage = (InspectMessage_Struct*)insr->text;
-	InspectMessage_Struct& playermessage = this->GetInspectMessage();
+	InspectMessage_Struct& playermessage = GetInspectMessage();
 	memcpy(&playermessage, newmessage, sizeof(InspectMessage_Struct));
-	database.SaveCharacterInspectMessage(this->CharacterID(), &playermessage);
+	database.SaveCharacterInspectMessage(CharacterID(), &playermessage);
 
 	if (tmp != 0 && tmp->IsClient()) { tmp->CastToClient()->QueuePacket(outapp); } // Send answer to requester
 
@@ -8463,9 +8467,9 @@ void Client::Handle_OP_InspectMessageUpdate(const EQApplicationPacket *app)
 	VERIFY_PACKET_LENGTH(OP_InspectMessageUpdate, app, InspectMessage_Struct);
 
 	InspectMessage_Struct* newmessage = (InspectMessage_Struct*)app->pBuffer;
-	InspectMessage_Struct& playermessage = this->GetInspectMessage();
+	InspectMessage_Struct& playermessage = GetInspectMessage();
 	memcpy(&playermessage, newmessage, sizeof(InspectMessage_Struct));
-	database.SaveCharacterInspectMessage(this->CharacterID(), &playermessage);
+	database.SaveCharacterInspectMessage(CharacterID(), &playermessage);
 }
 
 void Client::Handle_OP_InspectRequest(const EQApplicationPacket *app)
@@ -8491,12 +8495,14 @@ void Client::Handle_OP_InspectRequest(const EQApplicationPacket *app)
 
 void Client::Handle_OP_InstillDoubt(const EQApplicationPacket *app)
 {
-	//packet is empty as of 12/14/04
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillIntimidation, OP_InstillDoubt);
 
 	if (!p_timers.Expired(&database, pTimerInstillDoubt, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
 		return;
 	}
+
 	p_timers.Start(pTimerInstillDoubt, InstillDoubtReuseTime - 1);
 
 	InstillDoubt(GetTarget());
@@ -8843,7 +8849,7 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket* app)
 
 
 	if (IsAIControlled()) {
-		this->MessageString(Chat::Red, NOT_IN_CONTROL);
+		MessageString(Chat::Red, NOT_IN_CONTROL);
 		return;
 	}
 
@@ -8854,14 +8860,14 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket* app)
 
 	const EQ::ItemInstance* inst = m_inv[slot_id];
 	if (!inst) {
-		Message(0, "Error: item not found in inventory slot #%i", slot_id);
+		Message(Chat::Red, "Error: item not found in inventory slot #%i", slot_id);
 		DeleteItemInInventory(slot_id, 0, true);
 		return;
 	}
 
 	const EQ::ItemData* item = inst->GetItem();
 	if (!item) {
-		Message(0, "Error: item not found in inventory slot #%i", slot_id);
+		Message(Chat::Red, "Error: item not found in inventory slot #%i", slot_id);
 		DeleteItemInInventory(slot_id, 0, true);
 		return;
 	}
@@ -8971,7 +8977,6 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket* app)
 			{
 				if (inst->GetCharges() == 0)
 				{
-					//Message(0, "This item is out of charges.");
 					MessageString(Chat::Red, ITEM_OUT_OF_CHARGES);
 					return;
 				}
@@ -9003,7 +9008,6 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket* app)
 			{
 				if (clickaug->GetCharges() == 0)
 				{
-					//Message(0, "This item is out of charges.");
 					MessageString(Chat::Red, ITEM_OUT_OF_CHARGES);
 					return;
 				}
@@ -9090,12 +9094,12 @@ void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket* app)
 		}
 		else
 		{
-			Message(0, "Error: item not found in inventory slot #%i", slot_id);
+			Message(Chat::Red, "Error: item not found in inventory slot #%i", slot_id);
 		}
 	}
 	else
 	{
-		Message(0, "Error: Invalid inventory slot for using effects (inventory slot #%i)", slot_id);
+		Message(Chat::Red, "Error: Invalid inventory slot for using effects (inventory slot #%i)", slot_id);
 	}
 
 	return;
@@ -9150,8 +9154,7 @@ void Client::Handle_OP_LDoNButton(const EQApplicationPacket *app)
 	}
 
 	bool* p = (bool*)app->pBuffer;
-	if (*p == true)
-	{
+	if (*p == true) {
 		auto pack =
 			new ServerPacket(ServerOP_AdventureRequestCreate,
 				sizeof(ServerAdventureRequestCreate_Struct) + (64 * adv_requested_member_count));
@@ -9166,28 +9169,25 @@ void Client::Handle_OP_LDoNButton(const EQApplicationPacket *app)
 		PendingAdventureCreate();
 		ClearPendingAdventureData();
 	}
-	else
-	{
+	else {
 		ClearPendingAdventureData();
 	}
 }
 
 void Client::Handle_OP_LDoNDisarmTraps(const EQApplicationPacket *app)
 {
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillDisarmTraps, OP_LDoNDisarmTraps);
+
 	Mob * target = GetTarget();
-	if (target->IsNPC())
-	{
-		if (HasSkill(EQ::skills::SkillDisarmTraps))
-		{
-			if (DistanceSquaredNoZ(m_Position, target->GetPosition()) > RuleI(Adventure, LDoNTrapDistanceUse))
-			{
-				Message(Chat::Red, "%s is too far away.", target->GetCleanName());
-				return;
-			}
-			HandleLDoNDisarm(target->CastToNPC(), GetSkill(EQ::skills::SkillDisarmTraps), LDoNTypeMechanical);
+	if (target->IsNPC()) {
+
+		if (DistanceSquaredNoZ(m_Position, target->GetPosition()) > RuleI(Adventure, LDoNTrapDistanceUse)) {
+			Message(Chat::Red, "%s is too far away.", target->GetCleanName());
+			return;
 		}
-		else
-			Message(Chat::Red, "You do not have the disarm trap skill.");
+
+		HandleLDoNDisarm(target->CastToNPC(), GetSkill(EQ::skills::SkillDisarmTraps), LDoNTypeMechanical);
 	}
 }
 
@@ -9207,39 +9207,35 @@ void Client::Handle_OP_LDoNOpen(const EQApplicationPacket *app)
 
 void Client::Handle_OP_LDoNPickLock(const EQApplicationPacket *app)
 {
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillPickLock, OP_LDoNDisarmTraps);
+
 	Mob * target = GetTarget();
-	if (target && target->IsNPC())
-	{
-		if (HasSkill(EQ::skills::SkillPickLock))
-		{
-			if (DistanceSquaredNoZ(m_Position, target->GetPosition()) > RuleI(Adventure, LDoNTrapDistanceUse))
-			{
-				Message(Chat::Red, "%s is too far away.", target->GetCleanName());
-				return;
-			}
-			HandleLDoNPickLock(target->CastToNPC(), GetSkill(EQ::skills::SkillPickLock), LDoNTypeMechanical);
+	if (target && target->IsNPC()) {
+
+		if (DistanceSquaredNoZ(m_Position, target->GetPosition()) > RuleI(Adventure, LDoNTrapDistanceUse)) {
+			Message(Chat::Red, "%s is too far away.", target->GetCleanName());
+			return;
 		}
-		else
-			Message(Chat::Red, "You do not have the pick locks skill.");
+
+		HandleLDoNPickLock(target->CastToNPC(), GetSkill(EQ::skills::SkillPickLock), LDoNTypeMechanical);
 	}
 }
 
 void Client::Handle_OP_LDoNSenseTraps(const EQApplicationPacket *app)
 {
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillSenseTraps, OP_LDoNSenseTraps);
+
 	Mob * target = GetTarget();
-	if (target->IsNPC())
-	{
-		if (HasSkill(EQ::skills::SkillSenseTraps))
-		{
-			if (DistanceSquaredNoZ(m_Position, target->GetPosition()) > RuleI(Adventure, LDoNTrapDistanceUse))
-			{
-				Message(Chat::Red, "%s is too far away.", target->GetCleanName());
-				return;
-			}
-			HandleLDoNSenseTraps(target->CastToNPC(), GetSkill(EQ::skills::SkillSenseTraps), LDoNTypeMechanical);
+	if (target->IsNPC()) {
+
+		if (DistanceSquaredNoZ(m_Position, target->GetPosition()) > RuleI(Adventure, LDoNTrapDistanceUse)) {
+			Message(Chat::Red, "%s is too far away.", target->GetCleanName());
+			return;
 		}
-		else
-			Message(Chat::Red, "You do not have the sense traps skill.");
+
+		HandleLDoNSenseTraps(target->CastToNPC(), GetSkill(EQ::skills::SkillSenseTraps), LDoNTypeMechanical);
 	}
 }
 
@@ -9282,7 +9278,7 @@ void Client::Handle_OP_LeaveBoat(const EQApplicationPacket *app)
 	if (!boat_entity_id)
 		return;
 
-	Mob* boat = entity_list.GetMob(this->boat_entity_id);	// find the mob corresponding to the boat id
+	Mob* boat = entity_list.GetMob(boat_entity_id);	// find the mob corresponding to the boat id
 	if (boat)
 	{
 		if ((boat->GetTarget() == this) && boat->GetHateAmount(this) == 0) { // if the client somehow left while still controlling the boat (and the boat isn't attacking them)
@@ -9324,7 +9320,7 @@ void Client::Handle_OP_LFGCommand(const EQApplicationPacket *app)
 		strn0cpy(LFGComments, lfg->Comments, sizeof(LFGComments));
 		break;
 	default:
-		Message(0, "Error: unknown LFG value %i", lfg->value);
+		Message(Chat::Red, "Error: unknown LFG value %i", lfg->value);
 	}
 
 	UpdateWho();
@@ -9332,7 +9328,7 @@ void Client::Handle_OP_LFGCommand(const EQApplicationPacket *app)
 	// Issue outgoing packet to notify other clients
 	auto outapp = new EQApplicationPacket(OP_LFGAppearance, sizeof(LFG_Appearance_Struct));
 	LFG_Appearance_Struct* lfga = (LFG_Appearance_Struct*)outapp->pBuffer;
-	lfga->spawn_id = this->GetID();
+	lfga->spawn_id = GetID();
 	lfga->lfg = (uint8)LFG;
 
 	entity_list.QueueClients(this, outapp, true);
@@ -9348,7 +9344,7 @@ void Client::Handle_OP_LFGGetMatchesRequest(const EQApplicationPacket *app)
 	LFGGetMatchesRequest_Struct* gmrs = (LFGGetMatchesRequest_Struct*)app->pBuffer;
 
 	if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 		auto pack = new ServerPacket(ServerOP_LFGMatches, sizeof(ServerLFGMatchesRequest_Struct));
 		ServerLFGMatchesRequest_Struct* smrs = (ServerLFGMatchesRequest_Struct*)pack->pBuffer;
@@ -9549,7 +9545,7 @@ void Client::Handle_OP_LFPGetMatchesRequest(const EQApplicationPacket *app)
 	LFPGetMatchesRequest_Struct* gmrs = (LFPGetMatchesRequest_Struct*)app->pBuffer;
 
 	if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 		auto pack = new ServerPacket(ServerOP_LFPMatches, sizeof(ServerLFPMatchesRequest_Struct));
 		ServerLFPMatchesRequest_Struct* smrs = (ServerLFPMatchesRequest_Struct*)pack->pBuffer;
@@ -9701,8 +9697,8 @@ void Client::Handle_OP_MemorizeSpell(const EQApplicationPacket *app)
 
 void Client::Handle_OP_Mend(const EQApplicationPacket *app)
 {
-	if (!HasSkill(EQ::skills::SkillMend))
-		return;
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillMend, OP_Mend);
 
 	if (!p_timers.Expired(&database, pTimerMend, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
@@ -10248,7 +10244,7 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 
 	char val1[20] = { 0 };
 	PetCommand_Struct* pet = (PetCommand_Struct*)app->pBuffer;
-	Mob* mypet = this->GetPet();
+	Mob* mypet = GetPet();
 	Mob *target = entity_list.GetMob(pet->target);
 
 	if (!mypet || pet->command == PET_LEADER) {
@@ -10910,30 +10906,26 @@ void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 
 void Client::Handle_OP_Petition(const EQApplicationPacket *app)
 {
-	if (app->size <= 1)
-		return;
+	
+	VERIFY_PACKET_LENGTH_LESS(OP_Petition, app, 1);
+
 	if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
-	/*else if(petition_list.FindPetitionByAccountName(this->AccountName()))
-	{
-	Message(0,"You already have a petition in queue, you cannot petition again until this one has been responded to or you have deleted the petition.");
-	return;
-	}*/
+		Message(Chat::Red, "Error: World server disconnected");
 	else
 	{
 		if (petition_list.FindPetitionByAccountName(AccountName()))
 		{
-			Message(0, "You already have a petition in the queue, you must wait for it to be answered or use /deletepetition to delete it.");
+			Message(Chat::White, "You already have a petition in the queue, you must wait for it to be answered or use /deletepetition to delete it.");
 			return;
 		}
 		auto pet = new Petition(CharacterID());
-		pet->SetAName(this->AccountName());
-		pet->SetClass(this->GetClass());
-		pet->SetLevel(this->GetLevel());
-		pet->SetCName(this->GetName());
-		pet->SetRace(this->GetRace());
+		pet->SetAName(AccountName());
+		pet->SetClass(GetClass());
+		pet->SetLevel(GetLevel());
+		pet->SetCName(GetName());
+		pet->SetRace(GetRace());
 		pet->SetLastGM("");
-		pet->SetCName(this->GetName());
+		pet->SetCName(GetName());
 		pet->SetPetitionText((char*)app->pBuffer);
 		pet->SetZone(zone->GetZoneID());
 		pet->SetUrgency(0);
@@ -10941,14 +10933,24 @@ void Client::Handle_OP_Petition(const EQApplicationPacket *app)
 		database.InsertPetitionToDB(pet);
 		petition_list.UpdateGMQueue();
 		petition_list.UpdateZoneListQueue();
-		worldserver.SendEmoteMessage(0, 0, 80, 15, "%s has made a petition. #%i", GetName(), pet->GetID());
+		worldserver.SendEmoteMessage(
+			0,
+			0,
+			AccountStatus::QuestTroupe,
+			Chat::Yellow,
+			fmt::format(
+				"{} has made a petition. ID: {}",
+				GetCleanName(),
+				pet->GetID()
+			).c_str()
+		);
 	}
 	return;
 }
 
 void Client::Handle_OP_PetitionBug(const EQApplicationPacket *app)
 {
-	Message(0, "Petition Bugs are not supported, please use /bug.");
+	Message(Chat::White, "Petition Bugs are not supported, please use /bug.");
 
 	return;
 }
@@ -10963,7 +10965,7 @@ void Client::Handle_OP_PetitionCheckIn(const EQApplicationPacket *app)
 	Petition* pet = petition_list.GetPetitionByID(inpet->petnumber);
 	//if (inpet->urgency != pet->GetUrgency())
 	pet->SetUrgency(inpet->urgency);
-	pet->SetLastGM(this->GetName());
+	pet->SetLastGM(GetName());
 	pet->SetGMText(inpet->gmtext);
 
 	pet->SetCheckedOut(false);
@@ -10979,14 +10981,14 @@ void Client::Handle_OP_PetitionCheckout(const EQApplicationPacket *app)
 	VERIFY_PACKET_LENGTH(OP_PetitionCheckout, app, uint32);
 
 	if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 		uint32 getpetnum = *((uint32*)app->pBuffer);
 		Petition* getpet = petition_list.GetPetitionByID(getpetnum);
 		if (getpet != 0) {
 			getpet->AddCheckout();
 			getpet->SetCheckedOut(true);
-			getpet->SendPetitionToPlayer(this->CastToClient());
+			getpet->SendPetitionToPlayer(CastToClient());
 			petition_list.UpdatePetition(getpet);
 			petition_list.UpdateGMQueue();
 			petition_list.UpdateZoneListQueue();
@@ -10998,16 +11000,18 @@ void Client::Handle_OP_PetitionCheckout(const EQApplicationPacket *app)
 void Client::Handle_OP_PetitionDelete(const EQApplicationPacket *app)
 {
 	
+	VERIFY_PACKET_LENGTH(OP_PetitionDelete, app, PetitionUpdate_Struct);
+
 	if(petition_list.DeletePetitionByCharName(GetName()))
-		Message(0, "Petition deleted.");
+		Message(Chat::Red, "Petition deleted.");
 	else
-		Message(0, "No petition in queue.");
+		Message(Chat::Red, "No petition in queue.");
 }
 
 void Client::Handle_OP_PetitionQue(const EQApplicationPacket *app)
 {
 #ifdef _EQDEBUG
-	printf("%s looking at petitions..\n", this->GetName());
+	printf("%s looking at petitions..\n", GetName());
 #endif
 	return;
 }
@@ -11031,7 +11035,7 @@ void Client::Handle_OP_PetitionUnCheckout(const EQApplicationPacket *app)
 	VERIFY_PACKET_LENGTH(OP_PetitionUnCheckout, app, uint32);
 
 	if (!worldserver.Connected())
-		Message(0, "Error: World server disconnected");
+		Message(Chat::Red, "Error: World server disconnected");
 	else {
 		uint32 getpetnum = *((uint32*)app->pBuffer);
 		Petition* getpet = petition_list.GetPetitionByID(getpetnum);
@@ -11072,13 +11076,9 @@ void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_PickPocket, app, PickPocket_Struct);
 
-	if (!HasSkill(EQ::skills::SkillPickPockets))
-	{
-		return;
-	}
+	VERIFY_HAS_SKILL(EQ::skills::SkillPickPockets, OP_PickPocket);
 
-	if (!p_timers.Expired(&database, pTimerBeggingPickPocket, false))
-	{
+	if (!p_timers.Expired(&database, pTimerBeggingPickPocket, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
 		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_PickPocket was sent again too quickly.");
 		return;
@@ -11090,35 +11090,30 @@ void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 		return;
 
 	p_timers.Start(pTimerBeggingPickPocket, 8);
-	auto outapp = new EQApplicationPacket(OP_PickPocket, sizeof(sPickPocket_Struct));
-	sPickPocket_Struct* pick_out = (sPickPocket_Struct*)outapp->pBuffer;
-	pick_out->coin = 0;
-	pick_out->from = victim->GetID();
-	pick_out->to = GetID();
-	pick_out->myskill = GetSkill(EQ::skills::SkillPickPockets);
-	pick_out->type = 0;
-	//if we do not send this packet the client will lock up and require the player to relog.
-	
+
 	if (victim == this) {
-		Message(0, "You catch yourself red-handed.");
+		Message(Chat::White, "You catch yourself red-handed.");
 	}
 	else if (victim->GetOwnerID()) {
-		Message(0, "You cannot steal from pets!");
+		Message(Chat::White, "You cannot steal from pets!");
+	}
+	else if (victim->IsClient()) {
+		Message(Chat::White, "Stealing from clients not yet supported.");
 	}
 	else if (Distance(GetPosition(), victim->GetPosition()) > 200) {
 		Message(Chat::Red, "Attempt to pickpocket out of range detected.");
 		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_PickPocket was sent from outside combat range.");
 	}
 	else if (victim->IsNPC()) {
-		safe_delete(outapp);
-		victim->CastToNPC()->PickPocket(this);
-		return;
+		auto body = victim->GetBodyType();
+		if (body == BT_Humanoid || body == BT_Monster || body == BT_Giant ||
+			body == BT_Lycanthrope) {
+			victim->CastToNPC()->PickPocket(this);
+			return;
+		}
 	}
-	else {
-		Message(0, "Stealing from clients not yet supported.");
-	}
-	QueuePacket(outapp);
-	safe_delete(outapp);
+
+	SendPickPocketResponse(victim, 0, PickPocketFailed);
 }
 
 void Client::Handle_OP_PopupResponse(const EQApplicationPacket *app)
@@ -11143,8 +11138,8 @@ void Client::Handle_OP_PopupResponse(const EQApplicationPacket *app)
 			break;
 
 		case EQ::popupresponse::MOB_INFO_DISMISS:
-			this->SetDisplayMobInfoWindow(false);
-			this->Message(Chat::Yellow, "[DevTools] Window snoozed in this zone...");
+			SetDisplayMobInfoWindow(false);
+			Message(Chat::Yellow, "[DevTools] Window snoozed in this zone...");
 			break;
 		default:
 			break;
@@ -11178,7 +11173,7 @@ void Client::Handle_OP_PotionBelt(const EQApplicationPacket *app)
 			m_pp.potionbelt.Items[mptbs->SlotNumber].ID = BaseItem->ID;
 			m_pp.potionbelt.Items[mptbs->SlotNumber].Icon = BaseItem->Icon;
 			strn0cpy(m_pp.potionbelt.Items[mptbs->SlotNumber].Name, BaseItem->Name, sizeof(BaseItem->Name));
-			database.SaveCharacterPotionBelt(this->CharacterID(), mptbs->SlotNumber, m_pp.potionbelt.Items[mptbs->SlotNumber].ID, m_pp.potionbelt.Items[mptbs->SlotNumber].Icon);
+			database.SaveCharacterPotionBelt(CharacterID(), mptbs->SlotNumber, m_pp.potionbelt.Items[mptbs->SlotNumber].ID, m_pp.potionbelt.Items[mptbs->SlotNumber].Icon);
 		}
 	}
 	else {
@@ -11223,7 +11218,7 @@ void Client::Handle_OP_PurchaseLeadershipAA(const EQApplicationPacket *app)
 		m_pp.raid_leadership_points -= cost;
 		m_pp.leader_abilities.ranks[aaid]++;
 
-		database.SaveCharacterLeadershipAA(this->CharacterID(), &m_pp);
+		database.SaveCharacterLeadershipAA(CharacterID(), &m_pp);
 	}
 	else {
 		//it is a group ability.
@@ -11236,7 +11231,7 @@ void Client::Handle_OP_PurchaseLeadershipAA(const EQApplicationPacket *app)
 		m_pp.group_leadership_points -= cost;
 		m_pp.leader_abilities.ranks[aaid]++;
 
-		database.SaveCharacterLeadershipAA(this->CharacterID(), &m_pp);
+		database.SaveCharacterLeadershipAA(CharacterID(), &m_pp);
 	}
 
 	//success, send them an update
@@ -12365,6 +12360,8 @@ void Client::Handle_OP_RemoveTrap(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_RemoveTrap, app, uint32);
 
+	VERIFY_HAS_SKILL(EQ::skills::SkillRemoveTraps, OP_RemoveTrap);
+
 	auto id = app->ReadUInt32(0);
 	bool good = false;
 	for (int i = 0; i < trap_mgr.count; ++i) {
@@ -12564,8 +12561,10 @@ void Client::Handle_OP_Sacrifice(const EQApplicationPacket *app)
 
 void Client::Handle_OP_SafeFallSuccess(const EQApplicationPacket *app)	// bit of a misnomer, sent whenever safe fall is used (success of fail)
 {
-	if (HasSkill(EQ::skills::SkillSafeFall)) //this should only get called if the client has safe fall, but just in case...
-		CheckIncreaseSkill(EQ::skills::SkillSafeFall, nullptr); //check for skill up
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillSafeFall, OP_SafeFallSuccess);
+
+	CheckIncreaseSkill(EQ::skills::SkillSafeFall, nullptr);
 }
 
 void Client::Handle_OP_SafePoint(const EQApplicationPacket *app)
@@ -12607,9 +12606,8 @@ void Client::Handle_OP_SelectTribute(const EQApplicationPacket *app)
 
 void Client::Handle_OP_SenseHeading(const EQApplicationPacket *app)
 {
-	if (!HasSkill(EQ::skills::SkillSenseHeading)) {
-		return;
-	}
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillSenseHeading, OP_SenseHeading);
 
 	if (!p_timers.Expired(&database, pTimerSenseHeading, false)) {
 		return;
@@ -12623,8 +12621,8 @@ void Client::Handle_OP_SenseHeading(const EQApplicationPacket *app)
 
 void Client::Handle_OP_SenseTraps(const EQApplicationPacket *app)
 {
-	if (!HasSkill(EQ::skills::SkillSenseTraps))
-		return;
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillSenseTraps, OP_SenseTraps);
 
 	if (!p_timers.Expired(&database, pTimerSenseTraps, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
@@ -12704,7 +12702,7 @@ void Client::Handle_OP_SetGuildMOTD(const EQApplicationPacket *app)
 		guild_mgr.GetGuildName(GuildID()), GuildID(), GetName(), gmotd->motd);
 
 	if (!guild_mgr.SetGuildMOTD(GuildID(), gmotd->motd, GetName())) {
-		Message(0, "Motd update failed.");
+		Message(Chat::Red, "Motd update failed.");
 	}
 
 	return;
@@ -13286,23 +13284,23 @@ void Client::Handle_OP_ShopPlayerSell(const EQApplicationPacket *app)
 
 	// Now remove the item from the player, this happens regardless of outcome
 	if (!inst->IsStackable())
-		this->DeleteItemInInventory(mp->itemslot, 0, false);
+		DeleteItemInInventory(mp->itemslot, 0, false);
 	else {
 		// HACK: DeleteItemInInventory uses int8 for quantity type. There is no consistent use of types in code in this path so for now iteratively delete from inventory.
 		if (mp->quantity > 255) {
 			uint32 temp = mp->quantity;
 			while (temp > 255 && temp != 0) {
 				// Delete chunks of 255
-				this->DeleteItemInInventory(mp->itemslot, 255, false);
+				DeleteItemInInventory(mp->itemslot, 255, false);
 				temp -= 255;
 			}
 			if (temp != 0) {
 				// Delete remaining
-				this->DeleteItemInInventory(mp->itemslot, temp, false);
+				DeleteItemInInventory(mp->itemslot, temp, false);
 			}
 		}
 		else {
-			this->DeleteItemInInventory(mp->itemslot, mp->quantity, false);
+			DeleteItemInInventory(mp->itemslot, mp->quantity, false);
 		}
 	}
 
@@ -13359,12 +13357,12 @@ void Client::Handle_OP_ShopRequest(const EQApplicationPacket *app)
 		return;
 	}
 	if (tmp->IsEngaged()) {
-		this->MessageString(Chat::White, MERCHANT_BUSY);
+		MessageString(Chat::White, MERCHANT_BUSY);
 		action = 0;
 	}
 	if (GetFeigned() || IsInvisible())
 	{
-		Message(0, "You cannot use a merchant right now.");
+		Message(Chat::White, "You cannot use a merchant right now.");
 		action = 0;
 	}
 	int primaryfaction = tmp->CastToNPC()->GetPrimaryFaction();
@@ -13407,9 +13405,8 @@ void Client::Handle_OP_ShopRequest(const EQApplicationPacket *app)
 
 void Client::Handle_OP_Sneak(const EQApplicationPacket *app)
 {
-	if (!HasSkill(EQ::skills::SkillSneak) && GetSkill(EQ::skills::SkillSneak) == 0) {
-		return; //You cannot sneak if you do not have sneak
-	}
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillSneak, OP_Sneak);
 
 	if (!p_timers.Expired(&database, pTimerSneak, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
@@ -13473,14 +13470,7 @@ void Client::Handle_OP_SpawnAppearance(const EQApplicationPacket *app)
 	if (sa->type == AT_Invis) {
 		if (sa->parameter != 0)
 		{
-			if (!HasSkill(EQ::skills::SkillHide) && GetSkill(EQ::skills::SkillHide) == 0)
-			{
-				if (ClientVersion() < EQ::versions::ClientVersion::SoF)
-				{
-					auto hack_str = fmt::format("Player sent OP_SpawnAppearance with AT_Invis: {}", sa->parameter);
-					QServ->ReportHack(account_name, name, zone->GetShortName(), hack_str.c_str());
-				}
-			}
+			VERIFY_HAS_SKILL(EQ::skills::SkillHide, OP_SpawnAppearance);
 			return;
 		}
 		invisible = false;
@@ -13575,11 +13565,7 @@ void Client::Handle_OP_SpawnAppearance(const EQApplicationPacket *app)
 
 		if (sa->parameter != 0)
 		{
-			if (!HasSkill(EQ::skills::SkillSneak))
-			{
-				auto hack_str = fmt::format("Player sent OP_SpawnAppearance with AT_Sneak: {}", sa->parameter);
-				QServ->ReportHack(account_name, name, zone->GetShortName(), hack_str.c_str());
-			}
+			VERIFY_HAS_SKILL(EQ::skills::SkillSneak, OP_SpawnAppearance);
 			return;
 		}
 		sneaking = 0;
@@ -13755,11 +13741,11 @@ void Client::Handle_OP_SwapSpell(const EQApplicationPacket *app)
 	m_pp.spell_book[swapspell->to_slot] = swapspelltemp;
 
 	/* Save Spell Swaps */
-	if (!database.SaveCharacterSpell(this->CharacterID(), m_pp.spell_book[swapspell->from_slot], swapspell->from_slot)) {
-		database.DeleteCharacterSpell(this->CharacterID(), m_pp.spell_book[swapspell->from_slot], swapspell->from_slot);
+	if (!database.SaveCharacterSpell(CharacterID(), m_pp.spell_book[swapspell->from_slot], swapspell->from_slot)) {
+		database.DeleteCharacterSpell(CharacterID(), m_pp.spell_book[swapspell->from_slot], swapspell->from_slot);
 	}
-	if (!database.SaveCharacterSpell(this->CharacterID(), swapspelltemp, swapspell->to_slot)) {
-		database.DeleteCharacterSpell(this->CharacterID(), swapspelltemp, swapspell->to_slot);
+	if (!database.SaveCharacterSpell(CharacterID(), swapspelltemp, swapspell->to_slot)) {
+		database.DeleteCharacterSpell(CharacterID(), swapspelltemp, swapspell->to_slot);
 	}
 
 	QueuePacket(app);
@@ -14007,11 +13993,7 @@ void Client::Handle_OP_Taunt(const EQApplicationPacket* app)
 
 	VERIFY_PACKET_LENGTH(OP_Taunt, app, ClientTarget_Struct);
 
-	if (!HasSkill(EQ::skills::SkillTaunt))
-	{
-		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "Handle_OP_Taunt was sent from a class without skill.");
-		return;
-	}
+	VERIFY_HAS_SKILL(EQ::skills::SkillTaunt, OP_Taunt);
 
 	if (!p_timers.Expired(&database, pTimerTaunt, false)) {
 		Message(Chat::Red, "Ability recovery time not yet met.");
@@ -14051,8 +14033,8 @@ void Client::Handle_OP_TGB(const EQApplicationPacket *app)
 
 void Client::Handle_OP_Track(const EQApplicationPacket *app)
 {
-	if (GetClass() != RANGER && GetClass() != DRUID && GetClass() != BARD)
-		return;
+
+	VERIFY_HAS_SKILL(EQ::skills::SkillTracking, OP_Track);
 
 	if (GetSkill(EQ::skills::SkillTracking) == 0)
 		SetSkill(EQ::skills::SkillTracking, 1);
@@ -14070,10 +14052,7 @@ void Client::Handle_OP_TrackTarget(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_TrackTarget, app, TrackTarget_Struct);
 
-	int PlayerClass = GetClass();
-
-	if ((PlayerClass != RANGER) && (PlayerClass != DRUID) && (PlayerClass != BARD))
-		return;
+	VERIFY_HAS_SKILL(EQ::skills::SkillTracking, OP_TrackTarget);
 
 	TrackTarget_Struct *tts = (TrackTarget_Struct*)app->pBuffer;
 
@@ -14104,7 +14083,7 @@ void Client::Handle_OP_TradeAcceptClick(const EQApplicationPacket *app)
 			if (CheckTradeLoreConflict(other) || other->CheckTradeLoreConflict(this)) {
 				MessageString(Chat::Red, TRADE_CANCEL_LORE);
 				other->MessageString(Chat::Red, TRADE_CANCEL_LORE);
-				this->FinishTrade(this);
+				FinishTrade(this);
 				other->FinishTrade(other);
 				other->trade->Reset();
 				trade->Reset();
@@ -14112,7 +14091,7 @@ void Client::Handle_OP_TradeAcceptClick(const EQApplicationPacket *app)
 			else if (CheckTradeNonDroppable()) {
 				MessageString(Chat::Red, TRADE_HAS_BEEN_CANCELLED);
 				other->MessageString(Chat::Red, TRADE_HAS_BEEN_CANCELLED);
-				this->FinishTrade(this);
+				FinishTrade(this);
 				other->FinishTrade(other);
 				other->trade->Reset();
 				trade->Reset();
@@ -14122,7 +14101,7 @@ void Client::Handle_OP_TradeAcceptClick(const EQApplicationPacket *app)
 			else if (other->CheckTradeNonDroppable()) {
 				MessageString(Chat::Red, TRADE_HAS_BEEN_CANCELLED);
 				other->MessageString(Chat::Red, TRADE_HAS_BEEN_CANCELLED);
-				this->FinishTrade(this);
+				FinishTrade(this);
 				other->FinishTrade(other);
 				other->trade->Reset();
 				trade->Reset();
@@ -14142,7 +14121,7 @@ void Client::Handle_OP_TradeAcceptClick(const EQApplicationPacket *app)
 					memset(&event_entry, 0, sizeof(QSPlayerLogTrade_Struct));
 
 					// Perform actual trade
-					this->FinishTrade(other, true, &event_entry, &event_details);
+					FinishTrade(other, true, &event_entry, &event_details);
 					other->FinishTrade(this, false, &event_entry, &event_details);
 
 					event_entry._detail_count = event_details.size();
@@ -14173,7 +14152,7 @@ void Client::Handle_OP_TradeAcceptClick(const EQApplicationPacket *app)
 					// end QS code
 				}
 				else {
-					this->FinishTrade(other);
+					FinishTrade(other);
 					other->FinishTrade(this);
 				}
 
@@ -14183,7 +14162,7 @@ void Client::Handle_OP_TradeAcceptClick(const EQApplicationPacket *app)
 			// All done
 			auto outapp = new EQApplicationPacket(OP_FinishTrade, 0);
 			other->QueuePacket(outapp);
-			this->FastQueuePacket(&outapp);
+			FastQueuePacket(&outapp);
 		}
 	}
 	// Trading with a Mob object that is not a Client.
@@ -14291,7 +14270,7 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 			Client* c = entity_list.GetClientByID(sis->TraderID);
 			if (c)
 			{
-				c->WithCustomer(this->GetID(), 0);
+				c->WithCustomer(GetID(), 0);
 				LogTrading("Client::Handle_OP_Trader: End Transaction");
 			}
 			else
@@ -14368,7 +14347,7 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 			{
 				if (database.GetItem(gis->Items[i]))
 				{
-					database.SaveTraderItem(this->CharacterID(), gis->Items[i], gis->SerialNumber[i], gis->Charges[i], ints->ItemCost[i], i);
+					database.SaveTraderItem(CharacterID(), gis->Items[i], gis->SerialNumber[i], gis->Charges[i], ints->ItemCost[i], i);
 
 					auto inst = FindTraderItemBySerialNumber(gis->SerialNumber[i]);
 					if (inst)
@@ -14382,7 +14361,7 @@ void Client::Handle_OP_Trader(const EQApplicationPacket *app)
 			}
 			safe_delete(gis);
 
-			this->Trader_StartTrader();
+			Trader_StartTrader();
 
 			// This refreshes the Trader window to display the End Trader button
 			if (ClientVersion() >= EQ::versions::ClientVersion::RoF)
@@ -14566,7 +14545,7 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 
 			if (outtcs->Approval)
 			{
-				this->BulkSendTraderInventory(Trader->CharacterID());
+				BulkSendTraderInventory(Trader->CharacterID());
 				Trader->Trader_CustomerBrowsing(this);
 				TraderID = tcs->TraderID;
 				LogTrading("Client::Handle_OP_TraderShop: Trader Inventory Sent");
@@ -14633,7 +14612,7 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 		// RoF+
 		// Customer has requested a search
 		BazaarSearch_Struct *bss = (BazaarSearch_Struct *) app->pBuffer;
-		this->SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinLevel, bss->MaxLevel, bss->MinPrice * 1000, bss->MaxPrice * 1000);
+		SendBazaarResults(bss->TraderID, bss->Class_, bss->Race, bss->ItemStat, bss->Slot, bss->Type, bss->Name, bss->MinLevel, bss->MaxLevel, bss->MinPrice * 1000, bss->MaxPrice * 1000);
 	} 
 	else if (app->size == 4)
 	{
@@ -14647,7 +14626,7 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 			TraderID = 0;
 			if (c)
 			{
-				c->WithCustomer(this->GetID(), 0);
+				c->WithCustomer(GetID(), 0);
 				LogTrading("Client::Handle_OP_Trader: End Transaction - Code [{}]", Command);
 			}
 			else
@@ -14903,10 +14882,12 @@ void Client::Handle_OP_WhoAllRequest(const EQApplicationPacket *app)
 		Message(Chat::Red, "That is not a valid command. Please use /help.");
 		return;
 	}
+	
 	if (GetLevel() < RuleI(RoZ, MinLevelWho)) {
 		Message(Chat::Red, "You are not high enough level to use /who.");
 		return;
 	}
+	
 	if (!who_timer.Check(false)) {
 		Message(
 			Chat::Red, "Slow down! You may not use /who for another %u seconds.",
@@ -14914,6 +14895,7 @@ void Client::Handle_OP_WhoAllRequest(const EQApplicationPacket *app)
 		);
 		return;
 	}
+	
 	if (whoall->type == 0) // SoF only, for regular /who
 	{
 		entity_list.ZoneWho(this, whoall);
@@ -14921,6 +14903,7 @@ void Client::Handle_OP_WhoAllRequest(const EQApplicationPacket *app)
 	}
 	else
 		WhoAll(whoall);
+	
 	return;
 }
 
@@ -15186,8 +15169,8 @@ void Client::Handle_OP_YellForHelp(const EQApplicationPacket *app)
 
 void Client::Handle_OP_ResetAA(const EQApplicationPacket *app)
 {
-	if (Admin() >= 50) {
-		Message(0, "Resetting AA points.");
+	if (Admin() >= AccountStatus::Guide) {
+		Message(Chat::White, "Resetting AA points.");
 		ResetAA();
 	}
 	return;
