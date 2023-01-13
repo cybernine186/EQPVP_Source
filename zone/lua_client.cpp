@@ -28,6 +28,7 @@ void Lua_Client::Save() {
 	self->Save();
 }
 
+
 void Lua_Client::SaveBackup() {
 	Lua_Safe_Call_Void();
 	self->SaveBackup();
@@ -186,6 +187,10 @@ uint32 Lua_Client::GetEXP() {
 uint32 Lua_Client::GetAAExp() {
 	Lua_Safe_Call_Int();
 	return self->GetAAXP();
+}
+uint32 Lua_Client::GetEnableAA() {
+	Lua_Safe_Call_Int();
+	return self->GetEnableAA();
 }
 
 uint32 Lua_Client::GetAAPercent() {
@@ -1002,6 +1007,12 @@ bool Lua_Client::KeyRingCheck(uint32 item) {
 	Lua_Safe_Call_Bool();
 	return self->KeyRingCheck(item);
 }
+
+void Lua_Client::SetEnableAA(int val) {
+	Lua_Safe_Call_Void();
+	self->SetEnableAA(val);
+}
+
 
 void Lua_Client::AddPVPPoints(uint32 points) {
 	Lua_Safe_Call_Void();
@@ -2060,6 +2071,7 @@ luabind::scope lua_register_client() {
 		.def("AddCrystals", (void(Lua_Client::*)(uint32,uint32))&Lua_Client::AddCrystals)
 		.def("GetPVPPoints", (uint32(Lua_Client::*)(void))&Lua_Client::GetPVPPoints)
 		.def("GetPVPInfamy", (uint32(Lua_Client::*)(void))&Lua_Client::GetPVPInfamy)
+		.def("GetEnableAA", (uint32(Lua_Client::*)(void))& Lua_Client::GetEnableAA)
 		.def("GetRadiantCrystals", (uint32(Lua_Client::*)(void))&Lua_Client::GetRadiantCrystals)
 		.def("GetEbonCrystals", (uint32(Lua_Client::*)(void))&Lua_Client::GetEbonCrystals)
 		.def("QuestReadBook", (void(Lua_Client::*)(const char *,int))&Lua_Client::QuestReadBook)
@@ -2071,6 +2083,7 @@ luabind::scope lua_register_client() {
 		.def("GetMaxEndurance", (int(Lua_Client::*)(void))&Lua_Client::GetMaxEndurance)
 		.def("GetEndurancePercent", (int(Lua_Client::*)(void))&Lua_Client::GetEndurancePercent)
 		.def("SetEndurance", (void(Lua_Client::*)(int))&Lua_Client::SetEndurance)
+		.def("SetEnableAA", (void(Lua_Client::*)(int))& Lua_Client::SetEnableAA)
 		.def("SendOPTranslocateConfirm", (void(Lua_Client::*)(Lua_Mob,int))&Lua_Client::SendOPTranslocateConfirm)
 		.def("GetIP", (uint32(Lua_Client::*)(void))&Lua_Client::GetIP)
 		.def("AddLevelBasedExp", (void(Lua_Client::*)(int))&Lua_Client::AddLevelBasedExp)
@@ -2102,6 +2115,7 @@ luabind::scope lua_register_client() {
 		.def("GetCarriedMoney", (uint64(Lua_Client::*)(void))&Lua_Client::GetCarriedMoney)
 		.def("GetAllMoney", (uint64(Lua_Client::*)(void))&Lua_Client::GetAllMoney)
 		.def("GetMoney", (uint32(Lua_Client::*)(uint8, uint8))&Lua_Client::GetMoney)
+
 		.def("OpenLFGuildWindow", (void(Lua_Client::*)(void))&Lua_Client::OpenLFGuildWindow)
 		.def("NotifyNewTitlesAvailable", (void(Lua_Client::*)(void))&Lua_Client::NotifyNewTitlesAvailable)
 		.def("Signal", (void(Lua_Client::*)(uint32))&Lua_Client::Signal)

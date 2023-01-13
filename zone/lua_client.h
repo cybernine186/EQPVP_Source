@@ -32,6 +32,7 @@ public:
 
 	void SendSound();
 	void Save();
+	void SetEnableAA();
 	void SaveBackup();
 	bool Connected();
 	bool InZone();
@@ -68,6 +69,7 @@ public:
 	void SetAAEXPModifier(uint32 zone_id, double aa_modifier);
 	void SetEXPModifier(uint32 zone_id, double exp_modifier);
 	uint32 GetAAExp();
+	uint32 GetEnableAA();
 	uint32 GetAAPercent();
 	uint32 GetTotalSecondsPlayed();
 	void UpdateLDoNPoints(int points, uint32 theme);
@@ -235,6 +237,7 @@ public:
 	void SetStartZone(int zone_id, float x, float y, float z);
 	void KeyRingAdd(uint32 item);
 	bool KeyRingCheck(uint32 item);
+	void SetEnableAA(int val);
 	void AddPVPPoints(uint32 points);
 	void AddPVPInfamy(uint32 infamy);
 	void AddCrystals(uint32 radiant, uint32 ebon);

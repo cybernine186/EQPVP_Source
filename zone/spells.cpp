@@ -6086,7 +6086,8 @@ float Mob::ResistSpell(uint8 resist_type, uint16 spell_id, Mob *caster, bool use
 		
 		target_resist += std::min(roz_pve_resist_check, roz_pvp_resist_check);
 		
-		if (target_resist <= 0)
+		// 1 is the computed minimum value for a given resist stat
+		if (target_resist <= 1)
 			return 100.0;
 		
 		float damage_reduction_percent = 0.0;

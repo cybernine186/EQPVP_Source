@@ -524,7 +524,7 @@ void Client::AddEXP(uint32 in_add_exp, uint8 conlevel, bool resexp) {
 	uint32 exp = 0;
 	uint32 aaexp = 0;
 
-	if (m_epp.perAA<0 || m_epp.perAA>100)
+	if (m_epp.perAA<0 || m_epp.perAA>100 || !m_epp.enable_aa)
 		m_epp.perAA=0;	// stop exploit with sanity check
 
 	// Calculate regular XP
@@ -575,10 +575,10 @@ void Client::AddEXP(uint32 in_add_exp, uint8 conlevel, bool resexp) {
 	}
 
 	// AA Sanity Checking for players who set aa exp and deleveled below allowed aa level.
-	if (GetLevel() <= RuleI(Character, MinLevelForAA) && m_epp.perAA > 0) {
+	if (GetLevel() < RuleI(Character, MinLevelForAA) && m_epp.perAA > 0) {
 		Message(Chat::Yellow, "You are below the level allowed to gain AA Experience. AA Experience set to 0%");
-		aaexp = 0;
 		m_epp.perAA = 0;
+		aaexp = had_aaexp;
 	}
 
 	// Now update our character's normal and AA xp
@@ -809,8 +809,8 @@ void Client::SetEXP(uint32 set_exp, uint32 set_aaxp, bool isrezzexp) {
 	m_pp.exp = set_exp;
 	m_pp.expAA = set_aaxp;
 
-	if (GetLevel() < 51) {
-		m_epp.perAA = 0;	// turn off aa exp if they drop below 51
+	if (GetLevel() < RuleI(Character, MinLevelForAA)) {
+		m_epp.perAA = 0;
 	} else
 		SendAlternateAdvancementStats();	//otherwise, send them an AA update
 
@@ -1064,58 +1064,76 @@ void Client::AddLevelBasedExp(uint8 exp_percentage, uint8 max_level, bool ignore
 }
 
 void Group::SplitExp(uint32 exp, Mob* other) {
-	if( other->CastToNPC()->MerchantType != 0 ) // Ensure NPC isn't a merchant
+
+	// Ensure NPC isn't a merchant
+	if( other->CastToNPC()->MerchantType != 0 )
 		return;
 
-	if(other->GetOwner() && other->GetOwner()->IsClient()) // Ensure owner isn't pc
+	// Ensure owner isn't pc
+	if(other->GetOwner() && other->GetOwner()->IsClient())
 		return;
 
 	unsigned int i;
 	uint32 groupexp = exp;
 	uint8 membercount = 0;
 	uint8 maxlevel = 1;
+	std::vector<uint16> member_ids;
 
+	
 	for (i = 0; i < MAX_GROUP_MEMBERS; i++) {
-		if (members[i] != nullptr) {
+		if (members[i] != nullptr && members[i]->IsClient()) {
+
+			// Determine if everyone is within range of receiving the exp
+			if (RuleI(Character, GroupExpMaximumDistance) > 0 && DistanceNoZ(members[i]->GetPosition(), other->GetPosition()) > RuleI(Character, GroupExpMaximumDistance)) {
+				continue;
+			}
+
+			// Store the group member id to assign exp later
+			member_ids.push_back(i);
+
+			// Get the maximum level of any client in the group
 			if(members[i]->GetLevel() > maxlevel)
 				maxlevel = members[i]->GetLevel();
 
+			// Increment the number of members in the group
 			membercount++;
 		}
 	}
 
-	float groupmod = 1.00;
-	if (membercount > 1 && membercount <= 6)
-		groupmod += RuleR(Character, GroupExpBonusPerMember) * static_cast<float>(membercount - 1);
-
-	if(membercount > 1 &&  membercount <= 6)
-		groupexp = (uint32)((float)exp * groupmod * (RuleR(Character, GroupExpMultiplier)));
-	
-	Log(Logs::General, Logs::Debug, "EXP - Base Exp: %d - Group Mod: %f - Group Exp: %d", exp, groupmod, groupexp);
-
-	int conlevel = Mob::GetLevelCon(maxlevel, other->GetLevel());
-	if(conlevel == CON_GRAY)
-		return;	//no exp for greenies...
-
 	if (membercount == 0)
 		return;
 
-	for (i = 0; i < MAX_GROUP_MEMBERS; i++) {
-		if (members[i] != nullptr && members[i]->IsClient()) // If Group Member is Client
-		{
-			Client *cmember = members[i]->CastToClient();
-			// add exp + exp cap
-			int16 diff = cmember->GetLevel() - maxlevel;
-			int16 maxdiff = -(cmember->GetLevel()*15/10 - cmember->GetLevel());
-				if(maxdiff > -5)
-					maxdiff = -5;
-			if (diff >= (maxdiff)) { /*Instead of person who killed the mob, the person who has the highest level in the group*/
-				uint32 tmp = (cmember->GetLevel()+3) * (cmember->GetLevel()+3) * 75 * 35 / 10;
-				uint32 tmp2 = groupexp / membercount;
-				cmember->AddEXP( tmp < tmp2 ? tmp : tmp2, conlevel );
-			}
+	// No exp for green mobs
+	int conlevel = Mob::GetLevelCon(maxlevel, other->GetLevel());
+	if (conlevel == CON_GRAY)
+		return;
+
+	float groupmod = 1.00;
+	if (membercount > 1 && membercount <= 6) {
+		groupmod += RuleR(Character, GroupExpBonusPerMember) * static_cast<float>(membercount - 1);
+		groupexp = (uint32)((float)exp * groupmod * (RuleR(Character, GroupExpMultiplier)));
+	}
+	
+	LogDebug("EXP - Base Exp: %d - Group Mod: %f - Group Exp: %d", exp, groupmod, groupexp);
+
+	for (auto &id : member_ids) {
+		Client* cmember = members[id]->CastToClient();
+
+		// add exp + exp cap
+		int16 diff = cmember->GetLevel() - maxlevel;
+		int16 maxdiff = -(cmember->GetLevel() * 15 / 10 - cmember->GetLevel());
+
+		if (maxdiff > -5)
+			maxdiff = -5;
+
+		// Instead of person who killed the mob, the person who has the highest level in the group
+		if (diff >= (maxdiff)) {
+			uint32 tmp = (cmember->GetLevel() + 3) * (cmember->GetLevel() + 3) * 75 * 35 / 10;
+			uint32 tmp2 = groupexp / membercount;
+			cmember->AddEXP(tmp < tmp2 ? tmp : tmp2, conlevel);
 		}
 	}
+	member_ids.clear();
 }
 
 void Raid::SplitExp(uint32 exp, Mob* other) {

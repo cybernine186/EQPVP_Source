@@ -1159,6 +1159,7 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		"RestTimer,                 "
 		"`e_aa_effects`,			"
 		"`e_percent_to_aa`,			"
+		"`enable_aa`,				"
 		"`e_expended_aa_spent`,		"
 		"`e_last_invsnapshot`		"
 		"FROM                       "
@@ -1273,6 +1274,7 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		pp->RestTimer = atoi(row[r]); r++;										 // "RestTimer,                 "
 		m_epp->aa_effects = atoi(row[r]); r++;									 // "`e_aa_effects`,			"
 		m_epp->perAA = atoi(row[r]); r++;										 // "`e_percent_to_aa`,			"
+		m_epp->enable_aa = atoi(row[r]); r++;									// "`enable_aa`,			"
 		m_epp->expended_aa = atoi(row[r]); r++;									 // "`e_expended_aa_spent`,		"
 		m_epp->last_invsnapshot_time = atoul(row[r]); r++;						 // "`e_last_invsnapshot`		"
 		m_epp->next_invsnapshot_time = m_epp->last_invsnapshot_time + (RuleI(Character, InvSnapshotMinIntervalM) * 60);
@@ -1800,6 +1802,7 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		" RestTimer,				 "
 		" e_aa_effects,				 "
 		" e_percent_to_aa,			 "
+		" enable_aa,			 "
 		" e_expended_aa_spent,		 "
 		" e_last_invsnapshot,		 "
 		" mailkey					 "
@@ -1914,6 +1917,7 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		"%u,"  // RestTimer					  pp->RestTimer,						" RestTimer)                 "
 		"%u,"  // e_aa_effects
 		"%u,"  // e_percent_to_aa
+		"%u,"  // enable_aa
 		"%u,"  // e_expended_aa_spent
 		"%u,"  // e_last_invsnapshot
 		"'%s'" // mailkey					  mail_key
@@ -2027,6 +2031,7 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		pp->RestTimer,					  // " RestTimer)                 "
 		m_epp->aa_effects,
 		m_epp->perAA,
+		m_epp->enable_aa,
 		m_epp->expended_aa,
 		m_epp->last_invsnapshot_time,
 		mail_key.c_str()
