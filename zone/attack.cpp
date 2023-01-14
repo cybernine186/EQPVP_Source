@@ -5364,6 +5364,7 @@ void Client::SetAttackTimer()
 			}
 			// Check to see if skill is valid
 			else if ((ItemToUse->ItemType > EQ::item::ItemTypeLargeThrowing) &&
+				(ItemToUse->ItemType != EQ::item::ItemTypeSmallThrowing) &&
 				(ItemToUse->ItemType != EQ::item::ItemTypeMartial) &&
 				(ItemToUse->ItemType != EQ::item::ItemType2HPiercing)) {
 				//no weapon
