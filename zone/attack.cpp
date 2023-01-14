@@ -6474,12 +6474,16 @@ bool Mob::AvoidanceCheck(Mob* attacker, EQ::skills::SkillType skillinuse)
 
 	if (ispvp && (classbit & meleehybridbitmask))
 	{
-		// flat 10% increased hit chance for pure melees
-		if (classbit & puremeleebitmask)
-			hitChance += RuleR(Combat, PureMeleeHitBoost);
-		// flat 5% increased hit chance for hybrids
-		else if (classbit & hybridbitmask)
-			hitChance += RuleR(Combat, HybridHitBoost);
+		// only apply hitrate boosts to ranged attacks if you're a Ranger
+		if (!(skillinuse == EQ::skills::SkillArchery || skillinuse == EQ::skills::SkillThrowing) || attacker->GetClass() == RANGER)
+		{
+			// flat 10% increased hit chance for pure melees
+			if (classbit & puremeleebitmask)
+				hitChance += RuleR(Combat, PureMeleeHitBoost);
+			// flat 5% increased hit chance for hybrids
+			else if (classbit & hybridbitmask)
+				hitChance += RuleR(Combat, HybridHitBoost);
+		}
 
 		// flat 5% increase hit chance for off > def
 		if (attoff > targdef)
