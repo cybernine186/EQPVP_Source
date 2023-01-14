@@ -3758,7 +3758,10 @@ void Client::Handle_OP_Begging(const EQApplicationPacket *app)
 		return;
 	}
 
-	if (!GetTarget() && GetTarget()->GetClass() == LDON_TREASURE)
+	if (!GetTarget())
+		return;
+
+	if (GetTarget()->GetClass() == LDON_TREASURE)
 		return;
 
 	p_timers.Start(pTimerBeggingPickPocket, 8);
