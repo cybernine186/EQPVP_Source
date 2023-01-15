@@ -9245,7 +9245,7 @@ int Client::GetQuiverHaste(int delay)
 			// we will get here if we don't find a valid quiver
 			return 0;
 	}
-	return (pi->GetItem()->BagWR * 0.0025f * delay) + 1;
+	return static_cast<float>(pi->GetItem()->BagWR) / 100 / RuleI(Combat, QuiverHasteWeightReductionDivisor) * delay;
 }
 
 void Client::SendColoredText(uint32 color, std::string message)

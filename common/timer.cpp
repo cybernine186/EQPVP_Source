@@ -79,9 +79,9 @@ int gettimeofday (timeval *tp, ...)
 #endif
 
 /* This function checks if the timer triggered */
-bool Timer::Check(bool iReset)
+bool Timer::Check(bool iReset, uint32 tolerance_ms)
 {
-	if (enabled && current_time-start_time > timer_time) {
+	if (enabled && current_time - start_time + tolerance_ms > timer_time) {
 		if (iReset) {
 			if (pUseAcurateTiming)
 				start_time += timer_time;

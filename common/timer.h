@@ -35,7 +35,7 @@ public:
 	Timer(uint32 start, uint32 timer, bool iUseAcurateTiming);
 	~Timer() { }
 
-	bool Check(bool iReset = true);
+	bool Check(bool iReset = true, uint32 tolerance_ms = 0);
 	void Enable();
 	void Disable();
 	void Start(uint32 set_timer_time=0, bool ChangeResetTimer = true);
