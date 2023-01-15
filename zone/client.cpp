@@ -1109,6 +1109,11 @@ bool Client::Save() {
 	if (m_pp.thirst_level < 0)
 		m_pp.thirst_level = 0;
 
+	if (pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false) && last_attack_character_id > 0 && !dead)
+		m_epp.last_attack_character_id = last_attack_character_id;
+	else
+		m_epp.last_attack_character_id = 0;
+
 	p_timers.Store(&database);
 
 	database.SaveCharacterTribute(this->CharacterID(), &m_pp);
@@ -1132,8 +1137,6 @@ bool Client::Save() {
 		ffa_time = 0;
 
 	database.SaveCharacterFFA(this->CharacterID(), ffa_time);
-
-
 	database.SaveCharacterData(this->CharacterID(), this->AccountID(), &m_pp, &m_epp); /* Save Character Data */
 
 	return true;
@@ -9886,17 +9889,32 @@ bool Client::CanPvP(Client *c) {
 	return true;
 }
 
+void Client::PlayerDmg(uint32 char_id)
+{
+	last_attack_character_id = char_id;
+	SetAttackedRecentlySideEffects();
+	rez_timer.Start(RuleI(PVP, RezBoxTimer));
+	coth_timer.Start(RuleI(PVP, CotHTimer));
+	pvp_attacked_timer.Start(RuleI(PVP, AttackTimer));
+}
+
 void Client::PlayerDmg(Client* in_mob)
+{
+	PlayerDmg(in_mob->CharacterID());
+}
+
+void Client::SetAttackedRecentlySideEffects()
 {
 	can_rez = false;
 	can_coth = false;
 	have_stats = true;
+}
 
-	last_attack_character_id = in_mob->CharacterID();
-
+void Client::SetAttackedRecentlyZoneInTimers()
+{
 	rez_timer.Start(RuleI(PVP, RezBoxTimer));
 	coth_timer.Start(RuleI(PVP, CotHTimer));
-	pvp_attacked_timer.Start(RuleI(PVP, AttackTimer));
+	pvp_attacked_timer.Start(RuleI(PVP, AttackTimerAfterZoning));
 }
 
 static const char *ffa_suffix = "_*FFA*";

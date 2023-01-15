@@ -1161,7 +1161,8 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		"`e_percent_to_aa`,			"
 		"`enable_aa`,				"
 		"`e_expended_aa_spent`,		"
-		"`e_last_invsnapshot`		"
+		"`e_last_invsnapshot`,		"
+		"`last_attack_character_id` "
 		"FROM                       "
 		"character_data             "
 		"WHERE `id` = %i         ", character_id);
@@ -1274,9 +1275,10 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		pp->RestTimer = atoi(row[r]); r++;										 // "RestTimer,                 "
 		m_epp->aa_effects = atoi(row[r]); r++;									 // "`e_aa_effects`,			"
 		m_epp->perAA = atoi(row[r]); r++;										 // "`e_percent_to_aa`,			"
-		m_epp->enable_aa = atoi(row[r]); r++;									// "`enable_aa`,			"
+		m_epp->enable_aa = atoi(row[r]); r++;									 // "`enable_aa`,				"
 		m_epp->expended_aa = atoi(row[r]); r++;									 // "`e_expended_aa_spent`,		"
-		m_epp->last_invsnapshot_time = atoul(row[r]); r++;						 // "`e_last_invsnapshot`		"
+		m_epp->last_invsnapshot_time = atoul(row[r]); r++;						 // "`e_last_invsnapshot`,		"
+		m_epp->last_attack_character_id = atoi(row[r]); r++;					 // "`last_attack_character_id` "
 		m_epp->next_invsnapshot_time = m_epp->last_invsnapshot_time + (RuleI(Character, InvSnapshotMinIntervalM) * 60);
 	}
 	return true;
@@ -1805,7 +1807,8 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		" enable_aa,			 "
 		" e_expended_aa_spent,		 "
 		" e_last_invsnapshot,		 "
-		" mailkey					 "
+		" mailkey,					 "
+		" last_attack_character_id   "
 		")							 "
 		"VALUES ("
 		"%u,"  // id																" id,                        "
@@ -1920,7 +1923,8 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		"%u,"  // enable_aa
 		"%u,"  // e_expended_aa_spent
 		"%u,"  // e_last_invsnapshot
-		"'%s'" // mailkey					  mail_key
+		"'%s'," // mailkey					  mail_key
+		"%u"   // last_attack_character_id
 		")",
 		character_id,					  // " id,                        "
 		account_id,						  // " account_id,                "
@@ -2034,7 +2038,8 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		m_epp->enable_aa,
 		m_epp->expended_aa,
 		m_epp->last_invsnapshot_time,
-		mail_key.c_str()
+		mail_key.c_str(),
+		m_epp->last_attack_character_id
 	);
 	auto results = database.QueryDatabase(query);
 	LogDebug("ZoneDatabase::SaveCharacterData [{}], done Took [{}] seconds", character_id, ((float)(std::clock() - t)) / CLOCKS_PER_SEC);
