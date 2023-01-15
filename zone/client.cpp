@@ -1042,10 +1042,16 @@ bool Client::Save() {
 	m_pp.heading = m_Position.w;
 
 	/* Mana and HP */
-	if (GetHP() <= 0) {
+	if (dead) {
+		LogDebug("Client::Save(): dead, setting HP to max");
 		m_pp.cur_hp = GetMaxHP();
 	}
+	else if (GetHP() < 0) {
+		LogDebug("Client::Save(): HP is less than 0, setting HP to 0");
+		m_pp.cur_hp = 0;
+	}
 	else {
+		LogDebug("Client::Save(): setting HP to current HP");
 		m_pp.cur_hp = GetHP();
 	}
 
@@ -1135,6 +1141,8 @@ bool Client::Save() {
 
 	if (ffa_time == 0xFFFFFFFF)
 		ffa_time = 0;
+
+	LogDebug("Client::Save(): dead [{}], current HP [{}]", m_epp.dead, m_pp.cur_hp);
 
 	database.SaveCharacterFFA(this->CharacterID(), ffa_time);
 	database.SaveCharacterData(this->CharacterID(), this->AccountID(), &m_pp, &m_epp); /* Save Character Data */

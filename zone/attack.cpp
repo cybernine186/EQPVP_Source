@@ -1757,6 +1757,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	SetPet(0);
 	SetHorseId(0);
 	dead = true;
+	m_epp.dead = true;
 
 	if (m_pet && m_pet->IsCharmed()) {
 		m_pet->BuffFadeByEffect(SE_Charm);
