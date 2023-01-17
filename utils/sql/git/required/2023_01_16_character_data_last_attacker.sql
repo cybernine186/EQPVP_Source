@@ -1,0 +1,1 @@
+ALTER TABLE `character_data` ADD COLUMN `last_attack_character_id` int(11) unsigned NOT NULL DEFAULT 0;
