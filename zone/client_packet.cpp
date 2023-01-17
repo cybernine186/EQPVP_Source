@@ -976,7 +976,7 @@ return;
 void Client::Handle_Connect_OP_ApproveZone(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ApproveZone, app, ApproveZone_Struct);
+	VERIFY_PACKET_LENGTH(OP_ApproveZone, app, sizeof(ApproveZone_Struct));
 
 	ApproveZone_Struct* azone = (ApproveZone_Struct*)app->pBuffer;
 	azone->approve = 1;
@@ -987,7 +987,7 @@ void Client::Handle_Connect_OP_ApproveZone(const EQApplicationPacket *app)
 void Client::Handle_Connect_OP_ClientError(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ClientError, app, ClientError_Struct);
+	VERIFY_PACKET_LENGTH(OP_ClientError, app, sizeof(ClientError_Struct));
 
 	// Client reporting error to server
 	ClientError_Struct* error = (ClientError_Struct*)app->pBuffer;
@@ -1126,7 +1126,7 @@ void Client::Handle_Connect_OP_SendTributes(const EQApplicationPacket *app)
 void Client::Handle_Connect_OP_SetServerFilter(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_SetServerFilter, app, SetServerFilter_Struct);
+	VERIFY_PACKET_LENGTH(OP_SetServerFilter, app, sizeof(SetServerFilter_Struct));
 
 	SetServerFilter_Struct* filter = (SetServerFilter_Struct*)app->pBuffer;
 	ServerFilter(filter);
@@ -1141,7 +1141,7 @@ void Client::Handle_Connect_OP_SpawnAppearance(const EQApplicationPacket *app)
 void Client::Handle_Connect_OP_TGB(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_TGB, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_TGB, app, sizeof(uint32));
 
 	OPTGB(app);
 	return;
@@ -1187,7 +1187,7 @@ void Client::Handle_Connect_OP_ZoneComplete(const EQApplicationPacket *app)
 void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ZoneEntry, app, ClientZoneEntry_Struct);
+	VERIFY_PACKET_LENGTH(OP_ZoneEntry, app, sizeof(ClientZoneEntry_Struct));
 
 	ClientZoneEntry_Struct *cze = (ClientZoneEntry_Struct *)app->pBuffer;
 
@@ -1849,7 +1849,7 @@ void Client::Handle_OP_AAAction(const EQApplicationPacket *app)
 {
 	LogAA("Received OP_AAAction");
 
-	VERIFY_PACKET_LENGTH(OP_AAAction, app, AA_Action);
+	VERIFY_PACKET_LENGTH(OP_AAAction, app, sizeof(AA_Action));
 
 	AA_Action* action = (AA_Action*)app->pBuffer;
 	if (GetLevel() < RuleI(Character, MinLevelForAA)) {
@@ -1890,7 +1890,7 @@ void Client::Handle_OP_AAAction(const EQApplicationPacket *app)
 void Client::Handle_OP_AcceptNewTask(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AcceptNewTask, app, AcceptNewTask_Struct);
+	VERIFY_PACKET_LENGTH(OP_AcceptNewTask, app, sizeof(AcceptNewTask_Struct));
 
 	AcceptNewTask_Struct *ant = (AcceptNewTask_Struct*)app->pBuffer;
 
@@ -1901,7 +1901,7 @@ void Client::Handle_OP_AcceptNewTask(const EQApplicationPacket *app)
 void Client::Handle_OP_AdventureInfoRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AdventureInfoRequest, app, EntityId_Struct);
+	VERIFY_PACKET_LENGTH(OP_AdventureInfoRequest, app, sizeof(EntityId_Struct));
 
 	EntityId_Struct* ent = (EntityId_Struct*)app->pBuffer;
 	Mob * m = entity_list.GetMob(ent->entity_id);
@@ -1931,7 +1931,7 @@ void Client::Handle_OP_AdventureInfoRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_AdventureLeaderboardRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH_LESS(OP_AdventureLeaderboardRequest, app, AdventureLeaderboardRequest_Struct);
+	VERIFY_PACKET_LENGTH_LESS(OP_AdventureLeaderboardRequest, app, sizeof(AdventureLeaderboardRequest_Struct));
 
 	if (adventure_leaderboard_timer)
 	{
@@ -1952,7 +1952,7 @@ void Client::Handle_OP_AdventureLeaderboardRequest(const EQApplicationPacket *ap
 void Client::Handle_OP_AdventureMerchantPurchase(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AdventureMerchantPurchase, app, Adventure_Purchase_Struct);
+	VERIFY_PACKET_LENGTH(OP_AdventureMerchantPurchase, app, sizeof(Adventure_Purchase_Struct));
 
 
 	Adventure_Purchase_Struct* aps = (Adventure_Purchase_Struct*)app->pBuffer;
@@ -2130,7 +2130,7 @@ void Client::Handle_OP_AdventureMerchantPurchase(const EQApplicationPacket *app)
 void Client::Handle_OP_AdventureMerchantRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AdventureMerchantRequest, app, AdventureMerchant_Struct);
+	VERIFY_PACKET_LENGTH(OP_AdventureMerchantRequest, app, sizeof(AdventureMerchant_Struct));
 
 	std::stringstream ss(std::stringstream::in | std::stringstream::out);
 
@@ -2216,7 +2216,7 @@ void Client::Handle_OP_AdventureMerchantRequest(const EQApplicationPacket *app)
 
 void Client::Handle_OP_AdventureMerchantSell(const EQApplicationPacket *app)
 {
-	VERIFY_PACKET_LENGTH(OP_AdventureMerchantSell, app, Adventure_Sell_Struct);
+	VERIFY_PACKET_LENGTH(OP_AdventureMerchantSell, app, sizeof(Adventure_Sell_Struct));
 
 	Adventure_Sell_Struct *ams_in = (Adventure_Sell_Struct*)app->pBuffer;
 
@@ -2344,7 +2344,7 @@ void Client::Handle_OP_AdventureMerchantSell(const EQApplicationPacket *app)
 void Client::Handle_OP_AdventureRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH_LESS(OP_AdventureRequest, app, AdventureRequest_Struct);
+	VERIFY_PACKET_LENGTH_LESS(OP_AdventureRequest, app, sizeof(AdventureRequest_Struct));
 
 	if (IsOnAdventure())
 	{
@@ -2481,7 +2481,7 @@ void Client::Handle_OP_AdventureStatsRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_AggroMeterLockTarget(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH_LESS(OP_AggroMeterLockTarget, app, uint32);
+	VERIFY_PACKET_LENGTH_LESS(OP_AggroMeterLockTarget, app, sizeof(uint32));
 
 	SetAggroMeterLock(app->ReadUInt32(0));
 	ProcessAggroMeter();
@@ -2490,7 +2490,7 @@ void Client::Handle_OP_AggroMeterLockTarget(const EQApplicationPacket *app)
 void Client::Handle_OP_AltCurrencyMerchantRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AltCurrencyMerchantRequest, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_AltCurrencyMerchantRequest, app, sizeof(uint32));
 
 	NPC* tar = entity_list.GetNPCByID(*((uint32*)app->pBuffer));
 	if (tar) {
@@ -2570,7 +2570,7 @@ void Client::Handle_OP_AltCurrencyMerchantRequest(const EQApplicationPacket *app
 void Client::Handle_OP_AltCurrencyPurchase(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AltCurrencyPurchase, app, AltCurrencyPurchaseItem_Struct);
+	VERIFY_PACKET_LENGTH(OP_AltCurrencyPurchase, app, sizeof(AltCurrencyPurchaseItem_Struct));
 
 	AltCurrencyPurchaseItem_Struct *purchase = (AltCurrencyPurchaseItem_Struct*)app->pBuffer;
 	NPC* tar = entity_list.GetNPCByID(purchase->merchant_entity_id);
@@ -2656,7 +2656,7 @@ void Client::Handle_OP_AltCurrencyPurchase(const EQApplicationPacket *app)
 void Client::Handle_OP_AltCurrencyReclaim(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AltCurrencyReclaim, app, AltCurrencyReclaim_Struct);
+	VERIFY_PACKET_LENGTH(OP_AltCurrencyReclaim, app, sizeof(AltCurrencyReclaim_Struct));
 
 	AltCurrencyReclaim_Struct *reclaim = (AltCurrencyReclaim_Struct*)app->pBuffer;
 	uint32 item_id = 0;
@@ -2712,7 +2712,7 @@ void Client::Handle_OP_AltCurrencyReclaim(const EQApplicationPacket *app)
 void Client::Handle_OP_AltCurrencySell(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AltCurrencySell, app, AltCurrencySellItem_Struct);
+	VERIFY_PACKET_LENGTH(OP_AltCurrencySell, app, sizeof(AltCurrencySellItem_Struct));
 
 	if (!RuleB(Merchant, EnableAltCurrencySell)) {
 		return;
@@ -2812,7 +2812,7 @@ void Client::Handle_OP_AltCurrencySell(const EQApplicationPacket *app)
 void Client::Handle_OP_AltCurrencySellSelection(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AltCurrencySellSelection, app, AltCurrencySelectItem_Struct);
+	VERIFY_PACKET_LENGTH(OP_AltCurrencySellSelection, app, sizeof(AltCurrencySelectItem_Struct));
 
 	AltCurrencySelectItem_Struct *select = (AltCurrencySelectItem_Struct*)app->pBuffer;
 	NPC* tar = entity_list.GetNPCByID(select->merchant_entity_id);
@@ -2889,7 +2889,7 @@ void Client::Handle_OP_AltCurrencySellSelection(const EQApplicationPacket *app)
 void Client::Handle_OP_Animation(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Animation, app, Animation_Struct);
+	VERIFY_PACKET_LENGTH(OP_Animation, app, sizeof(Animation_Struct));
 
 	Animation_Struct *s = (Animation_Struct *)app->pBuffer;
 
@@ -2902,7 +2902,7 @@ void Client::Handle_OP_Animation(const EQApplicationPacket *app)
 void Client::Handle_OP_ApplyPoison(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ApplyPoison, app, ApplyPoison_Struct);
+	VERIFY_PACKET_LENGTH(OP_ApplyPoison, app, sizeof(ApplyPoison_Struct));
 
 	VERIFY_HAS_SKILL(EQ::skills::SkillApplyPoison, OP_ApplyPoison);
 
@@ -2966,7 +2966,7 @@ void Client::Handle_OP_ApplyPoison(const EQApplicationPacket *app)
 void Client::Handle_OP_Assist(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Assist, app, EntityId_Struct);
+	VERIFY_PACKET_LENGTH(OP_Assist, app, sizeof(EntityId_Struct));
 
 	EntityId_Struct* eid = (EntityId_Struct*)app->pBuffer;
 	Entity* entity = entity_list.GetID(eid->entity_id);
@@ -2997,7 +2997,7 @@ void Client::Handle_OP_Assist(const EQApplicationPacket *app)
 void Client::Handle_OP_AssistGroup(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AssistGroup, app, EntityId_Struct);
+	VERIFY_PACKET_LENGTH(OP_AssistGroup, app, sizeof(EntityId_Struct));
 
 	QueuePacket(app);
 	return;
@@ -3008,7 +3008,7 @@ void Client::Handle_OP_AugmentInfo(const EQApplicationPacket *app)
 
 	// This packet is sent by the client when an Augment item information window is opened.
 	// Some clients this seems to nuke the charm text (ex. Adventurer's Stone)
-	VERIFY_PACKET_LENGTH(OP_AugmentInfo, app, AugmentInfo_Struct);
+	VERIFY_PACKET_LENGTH(OP_AugmentInfo, app, sizeof(AugmentInfo_Struct));
 
 	AugmentInfo_Struct* AugInfo = (AugmentInfo_Struct*)app->pBuffer;
 	const EQ::ItemData * item = database.GetItem(AugInfo->itemid);
@@ -3023,7 +3023,7 @@ void Client::Handle_OP_AugmentInfo(const EQApplicationPacket *app)
 void Client::Handle_OP_AugmentItem(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AugmentItem, app, AugmentItem_Struct);
+	VERIFY_PACKET_LENGTH(OP_AugmentItem, app, sizeof(AugmentItem_Struct));
 
 	if (!zone->CanAugment())
 	{
@@ -3343,7 +3343,7 @@ void Client::Handle_OP_AugmentItem(const EQApplicationPacket *app)
 void Client::Handle_OP_AutoAttack(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AutoAttack, app, 4);
+	VERIFY_PACKET_LENGTH(OP_AutoAttack, app, sizeof(4));
 
 	if (app->pBuffer[0] == 0) {
 		auto_attack = false;
@@ -3403,7 +3403,7 @@ void Client::Handle_OP_AutoAttack2(const EQApplicationPacket *app)
 void Client::Handle_OP_AutoFire(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_AutoFire, app, 1);
+	VERIFY_PACKET_LENGTH(OP_AutoFire, app, sizeof(bool));
 
 	if (!RuleB(Character, EnableRangerAutoFire))
 		return;
@@ -3429,7 +3429,7 @@ void Client::Handle_OP_AutoFire(const EQApplicationPacket *app)
 void Client::Handle_OP_Bandolier(const EQApplicationPacket *app)
 {
 	// Although there are three different structs for OP_Bandolier, they are all the same size.
-	VERIFY_PACKET_LENGTH(OP_Bandolier, app, BandolierCreate_Struct);
+	VERIFY_PACKET_LENGTH(OP_Bandolier, app, sizeof(BandolierCreate_Struct));
 
 	if (RuleB(World, IsRoZ))
 		return;
@@ -3456,7 +3456,7 @@ void Client::Handle_OP_Bandolier(const EQApplicationPacket *app)
 void Client::Handle_OP_BankerChange(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_BankerChange, app, BankerChange_Struct);
+	VERIFY_PACKET_LENGTH(OP_BankerChange, app, sizeof(BankerChange_Struct));
 
 	uint32 distance = 0;
 	NPC *banker = entity_list.GetClosestBanker(this, distance);
@@ -3685,7 +3685,7 @@ void Client::Handle_OP_Barter(const EQApplicationPacket *app)
 void Client::Handle_OP_BazaarInspect(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_BazaarInspect, app, BazaarInspect_Struct);
+	VERIFY_PACKET_LENGTH(OP_BazaarInspect, app, sizeof(BazaarInspect_Struct));
 
 	BazaarInspect_Struct* bis = (BazaarInspect_Struct*)app->pBuffer;
 
@@ -3826,7 +3826,7 @@ void Client::Handle_OP_Begging(const EQApplicationPacket *app)
 void Client::Handle_OP_Bind_Wound(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Bind_Wound, app, BindWound_Struct);
+	VERIFY_PACKET_LENGTH(OP_Bind_Wound, app, sizeof(BindWound_Struct));
 
 	VERIFY_HAS_SKILL(EQ::skills::SkillBindWound, OP_Bind_Wound);
 
@@ -3845,7 +3845,7 @@ void Client::Handle_OP_Bind_Wound(const EQApplicationPacket *app)
 void Client::Handle_OP_BlockedBuffs(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_BlockedBuffs, app, BlockedBuffs_Struct);
+	VERIFY_PACKET_LENGTH(OP_BlockedBuffs, app, sizeof(BlockedBuffs_Struct));
 
 	if (!RuleB(Spells, EnableBlockedBuffs))
 		return;
@@ -3964,7 +3964,7 @@ void Client::Handle_OP_BoardBoat(const EQApplicationPacket *app)
 void Client::Handle_OP_Buff(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Buff, app, SpellBuffPacket_Struct);
+	VERIFY_PACKET_LENGTH(OP_Buff, app, sizeof(SpellBuffPacket_Struct));
 
 	SpellBuffPacket_Struct* sbf = (SpellBuffPacket_Struct*)app->pBuffer;
 	uint32 spid = sbf->buff.spellid;
@@ -3986,7 +3986,7 @@ void Client::Handle_OP_BuffRemoveRequest(const EQApplicationPacket *app)
 	// In SoD, this is used for clicking off Pet Buffs only. In Underfoot, it is used both for Client and Pets
 	// The payload contains buffslot and EntityID only, so we must check if the EntityID is ours or our pets.
 	//
-	VERIFY_PACKET_LENGTH(OP_BuffRemoveRequest, app, BuffRemoveRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_BuffRemoveRequest, app, sizeof(BuffRemoveRequest_Struct));
 
 	BuffRemoveRequest_Struct *brrs = (BuffRemoveRequest_Struct*)app->pBuffer;
 
@@ -4022,7 +4022,7 @@ void Client::Handle_OP_BuffRemoveRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_Bug(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Bug, app, BugReport_Struct);
+	VERIFY_PACKET_LENGTH(OP_Bug, app, sizeof(BugReport_Struct));
 
 	if (!RuleB(Bugs, ReportingSystemActive)) {
 		Message(Chat::Red, "Bug reporting is disabled on this server.");
@@ -4065,7 +4065,7 @@ void Client::Handle_OP_Camp(const EQApplicationPacket *app)
 void Client::Handle_OP_CancelTask(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_CancelTask, app, CancelTask_Struct);
+	VERIFY_PACKET_LENGTH(OP_CancelTask, app, sizeof(CancelTask_Struct));
 
 	if (!RuleB(TaskSystem, EnableTaskSystem)) {
 		return;
@@ -4080,7 +4080,7 @@ void Client::Handle_OP_CancelTask(const EQApplicationPacket *app)
 void Client::Handle_OP_CancelTrade(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_CancelTrade, app, CancelTrade_Struct);
+	VERIFY_PACKET_LENGTH(OP_CancelTrade, app, sizeof(CancelTrade_Struct));
 
 	Mob* with = trade->With();
 	if (with && with->IsClient()) {
@@ -4114,7 +4114,7 @@ void Client::Handle_OP_CancelTrade(const EQApplicationPacket *app)
 void Client::Handle_OP_CastSpell(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_CastSpell, app, CastSpell_Struct);
+	VERIFY_PACKET_LENGTH(OP_CastSpell, app, sizeof(CastSpell_Struct));
 
 	using EQ::spells::CastingSlot;
 	if (IsAIControlled()) {
@@ -4296,7 +4296,7 @@ void Client::Handle_OP_CastSpell(const EQApplicationPacket *app)
 void Client::Handle_OP_ChannelMessage(const EQApplicationPacket *app)
 {
 	
-	VERIFY_PACKET_LENGTH_LESS(Handle_OP_ChannelMessage, app, ChannelMessage_Struct);
+	VERIFY_PACKET_LENGTH_LESS(Handle_OP_ChannelMessage, app, sizeof(ChannelMessage_Struct));
 	
 	ChannelMessage_Struct* cm = (ChannelMessage_Struct*)app->pBuffer;
 
@@ -4358,7 +4358,7 @@ void Client::Handle_OP_ClearSurname(const EQApplicationPacket *app)
 void Client::Handle_OP_ClickDoor(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ClickDoor, app, ClickDoor_Struct);
+	VERIFY_PACKET_LENGTH(OP_ClickDoor, app, sizeof(ClickDoor_Struct));
 
 	ClickDoor_Struct* cd = (ClickDoor_Struct*)app->pBuffer;
 	Doors* currentdoor = entity_list.FindDoor(cd->doorid);
@@ -4382,7 +4382,7 @@ void Client::Handle_OP_ClickDoor(const EQApplicationPacket *app)
 void Client::Handle_OP_ClickObject(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ClickObject, app, ClickObject_Struct);
+	VERIFY_PACKET_LENGTH(OP_ClickObject, app, sizeof(ClickObject_Struct));
 
 	ClickObject_Struct* click_object = (ClickObject_Struct*)app->pBuffer;
 	Entity* entity = entity_list.GetID(click_object->drop_id);
@@ -4425,7 +4425,7 @@ void Client::Handle_OP_ClickObjectAction(const EQApplicationPacket *app)
 	}
 	else
 	{
-		VERIFY_PACKET_LENGTH(OP_ClickObjectAction, app, ClickObjectAction_Struct);
+		VERIFY_PACKET_LENGTH(OP_ClickObjectAction, app, sizeof(ClickObjectAction_Struct));
 
 		ClickObjectAction_Struct* oos = (ClickObjectAction_Struct*)app->pBuffer;
 		Entity* entity = entity_list.GetEntityObject(oos->drop_id);
@@ -4456,7 +4456,7 @@ void Client::Handle_OP_ClickObjectAction(const EQApplicationPacket *app)
 void Client::Handle_OP_ClientError(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ClientError, app, ClientError_Struct);
+	VERIFY_PACKET_LENGTH(OP_ClientError, app, sizeof(ClientError_Struct));
 
 	ClientError_Struct* error = (ClientError_Struct*)app->pBuffer;
 	LogError("Client error: [{}]", error->character_name);
@@ -4487,7 +4487,7 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 	if (Anticheat_Reporting(app))
 		return;
 
-	VERIFY_PACKET_LENGTH(OP_ClientUpdate, app, PlayerPositionUpdateClient_Struct);
+	VERIFY_PACKET_LENGTH(OP_ClientUpdate, app, sizeof(PlayerPositionUpdateClient_Struct));
 
 	if (dead || IsAIControlled())
 		return;
@@ -4801,7 +4801,7 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 void Client::Handle_OP_CombatAbility(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_CombatAbility, app, CombatAbility_Struct);
+	VERIFY_PACKET_LENGTH(OP_CombatAbility, app, sizeof(CombatAbility_Struct));
 
 	auto ca_atk = (CombatAbility_Struct *)app->pBuffer;
 	OPCombatAbility2(ca_atk);
@@ -4838,7 +4838,7 @@ void Client::Handle_OP_ConsentDeny(const EQApplicationPacket *app)
 void Client::Handle_OP_Consider(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Consider, app, Consider_Struct);
+	VERIFY_PACKET_LENGTH(OP_Consider, app, sizeof(Consider_Struct));
 
 	Consider_Struct* conin = (Consider_Struct*)app->pBuffer;
 	Mob* tmob = entity_list.GetMob(conin->targetid);
@@ -4998,7 +4998,7 @@ void Client::Handle_OP_Consider(const EQApplicationPacket *app)
 void Client::Handle_OP_ConsiderCorpse(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ConsiderCorpse, app, Consider_Struct);
+	VERIFY_PACKET_LENGTH(OP_ConsiderCorpse, app, sizeof(Consider_Struct));
 
 	Consider_Struct* conin = (Consider_Struct*)app->pBuffer;
 	Corpse* tcorpse = entity_list.GetCorpseByID(conin->targetid);
@@ -5056,7 +5056,7 @@ void Client::Handle_OP_ConsiderCorpse(const EQApplicationPacket *app)
 void Client::Handle_OP_Consume(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Consume, app, Consume_Struct);
+	VERIFY_PACKET_LENGTH(OP_Consume, app, sizeof(Consume_Struct));
 
 	Consume_Struct* pcs = (Consume_Struct*)app->pBuffer;
 	if (pcs->type == 0x01)
@@ -5125,7 +5125,7 @@ void Client::Handle_OP_Consume(const EQApplicationPacket *app)
 void Client::Handle_OP_ControlBoat(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ControlBoat, app, ControlBoat_Struct);
+	VERIFY_PACKET_LENGTH(OP_ControlBoat, app, sizeof(ControlBoat_Struct));
 
 	ControlBoat_Struct* cbs = (ControlBoat_Struct*)app->pBuffer;
 	Mob* boat = entity_list.GetMob(cbs->boatId);
@@ -5169,7 +5169,7 @@ void Client::Handle_OP_ControlBoat(const EQApplicationPacket *app)
 void Client::Handle_OP_CorpseDrag(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_CorpseDrag, app, CorpseDrag_Struct);
+	VERIFY_PACKET_LENGTH(OP_CorpseDrag, app, sizeof(CorpseDrag_Struct));
 
 	if (DraggedCorpses.size() >= (unsigned int)RuleI(Character, MaxDraggedCorpses))
 	{
@@ -5241,7 +5241,7 @@ void Client::Handle_OP_CreateObject(const EQApplicationPacket *app)
 void Client::Handle_OP_CrystalCreate(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_CrystalCreate, app, CrystalReclaim_Struct);
+	VERIFY_PACKET_LENGTH(OP_CrystalCreate, app, sizeof(CrystalReclaim_Struct));
 
 	CrystalReclaim_Struct *cr = (CrystalReclaim_Struct*)app->pBuffer;
 
@@ -5302,7 +5302,7 @@ void Client::Handle_OP_CrystalReclaim(const EQApplicationPacket *app)
 void Client::Handle_OP_Damage(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Damage, app, CombatDamage_Struct);
+	VERIFY_PACKET_LENGTH(OP_Damage, app, sizeof(CombatDamage_Struct));
 
 	// Broadcast to other clients
 	CombatDamage_Struct* damage = (CombatDamage_Struct*)app->pBuffer;
@@ -5315,7 +5315,7 @@ void Client::Handle_OP_Damage(const EQApplicationPacket *app)
 void Client::Handle_OP_Death(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Death, app, Death_Struct);
+	VERIFY_PACKET_LENGTH(OP_Death, app, sizeof(Death_Struct));
 
 	Death_Struct* ds = (Death_Struct*)app->pBuffer;
 
@@ -5338,7 +5338,7 @@ void Client::Handle_OP_DelegateAbility(const EQApplicationPacket *app)
 {
 	return;
 
-	VERIFY_PACKET_LENGTH(OP_DelegateAbility, app, DelegateAbility_Struct);
+	VERIFY_PACKET_LENGTH(OP_DelegateAbility, app, sizeof(DelegateAbility_Struct));
 
 	DelegateAbility_Struct* das = (DelegateAbility_Struct*)app->pBuffer;
 
@@ -5376,7 +5376,7 @@ void Client::Handle_OP_DelegateAbility(const EQApplicationPacket *app)
 void Client::Handle_OP_DeleteItem(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DeleteItem, app, DeleteItem_Struct);
+	VERIFY_PACKET_LENGTH(OP_DeleteItem, app, sizeof(DeleteItem_Struct));
 
 	DeleteItem_Struct* alc = (DeleteItem_Struct*)app->pBuffer;
 	const EQ::ItemInstance *inst = GetInv().GetItem(alc->from_slot);
@@ -5431,7 +5431,7 @@ void Client::Handle_OP_DeleteSpawn(const EQApplicationPacket *app)
 
 void Client::Handle_OP_Disarm(const EQApplicationPacket *app) {
 
-	VERIFY_PACKET_LENGTH(OP_Disarm, app, Disarm_Struct);
+	VERIFY_PACKET_LENGTH(OP_Disarm, app, sizeof(Disarm_Struct));
 
 	VERIFY_HAS_SKILL(EQ::skills::SkillDisarm, OP_Disarm);
 
@@ -5520,7 +5520,7 @@ void Client::Handle_OP_Disarm(const EQApplicationPacket *app) {
 void Client::Handle_OP_DeleteSpell(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DeleteSpell, app, DeleteSpell_Struct);
+	VERIFY_PACKET_LENGTH(OP_DeleteSpell, app, sizeof(DeleteSpell_Struct));
 
 	EQApplicationPacket* outapp = app->Copy();
 	DeleteSpell_Struct* dss = (DeleteSpell_Struct*)outapp->pBuffer;
@@ -5601,7 +5601,7 @@ void Client::Handle_OP_DisarmTraps(const EQApplicationPacket *app)
 void Client::Handle_OP_DoGroupLeadershipAbility(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DoGroupLeadershipAbility, app, DoGroupLeadershipAbility_Struct);
+	VERIFY_PACKET_LENGTH(OP_DoGroupLeadershipAbility, app, sizeof(DoGroupLeadershipAbility_Struct));
 
 	DoGroupLeadershipAbility_Struct* dglas = (DoGroupLeadershipAbility_Struct*)app->pBuffer;
 
@@ -5655,7 +5655,7 @@ void Client::Handle_OP_DoGroupLeadershipAbility(const EQApplicationPacket *app)
 void Client::Handle_OP_DuelDecline(const EQApplicationPacket* app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DuelDecline, app, DuelResponse_Struct);
+	VERIFY_PACKET_LENGTH(OP_DuelDecline, app, sizeof(DuelResponse_Struct));
 
 	if (!RuleB(Combat, EnableDueling)) {
 		return;
@@ -5688,7 +5688,7 @@ void Client::Handle_OP_DuelDecline(const EQApplicationPacket* app)
 void Client::Handle_OP_DuelAccept(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DuelAccept, app, Duel_Struct);
+	VERIFY_PACKET_LENGTH(OP_DuelAccept, app, sizeof(Duel_Struct));
 
 	if (!RuleB(Combat, EnableDueling))
 		return;
@@ -5746,7 +5746,7 @@ void Client::Handle_OP_DumpName(const EQApplicationPacket *app)
 void Client::Handle_OP_Dye(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Dye, app, EQ::TintProfile);
+	VERIFY_PACKET_LENGTH(OP_Dye, app, sizeof(EQ::TintProfile));
 
 	EQ::TintProfile* dye = (EQ::TintProfile*)app->pBuffer;
 	DyeArmor(dye);
@@ -5757,7 +5757,7 @@ void Client::Handle_OP_Dye(const EQApplicationPacket *app)
 void Client::Handle_OP_DzAddPlayer(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DzAddPlayer, app, ExpeditionCommand_Struct);
+	VERIFY_PACKET_LENGTH(OP_DzAddPlayer, app, sizeof(ExpeditionCommand_Struct));
 
     auto expedition = GetExpedition();
     if (expedition)
@@ -5775,7 +5775,7 @@ void Client::Handle_OP_DzAddPlayer(const EQApplicationPacket *app)
 void Client::Handle_OP_DzChooseZoneReply(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DzChooseZoneReply, app, DynamicZoneChooseZoneReply_Struct);
+	VERIFY_PACKET_LENGTH(OP_DzChooseZoneReply, app, sizeof(DynamicZoneChooseZoneReply_Struct));
 
     auto dzmsg = reinterpret_cast<DynamicZoneChooseZoneReply_Struct*>(app->pBuffer);
     LogDynamicZones(
@@ -5806,7 +5806,7 @@ void Client::Handle_OP_DzChooseZoneReply(const EQApplicationPacket *app)
 void Client::Handle_OP_DzExpeditionInviteResponse(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DzExpeditionInviteResponse, app, ExpeditionInviteResponse_Struct);
+	VERIFY_PACKET_LENGTH(OP_DzExpeditionInviteResponse, app, sizeof(ExpeditionInviteResponse_Struct));
 
     auto expedition = Expedition::FindCachedExpeditionByID(m_pending_expedition_invite.expedition_id);
     std::string swap_remove_name = m_pending_expedition_invite.swap_remove_name;
@@ -5827,7 +5827,7 @@ void Client::Handle_OP_DzListTimers(const EQApplicationPacket *app)
 void Client::Handle_OP_DzMakeLeader(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DzMakeLeader, app, ExpeditionCommand_Struct);
+	VERIFY_PACKET_LENGTH(OP_DzMakeLeader, app, sizeof(ExpeditionCommand_Struct));
 
     auto expedition = GetExpedition();
     if (expedition)
@@ -5848,7 +5848,7 @@ void Client::Handle_OP_DzPlayerList(const EQApplicationPacket *app)
 void Client::Handle_OP_DzRemovePlayer(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DzRemovePlayer, app, ExpeditionCommand_Struct);
+	VERIFY_PACKET_LENGTH(OP_DzRemovePlayer, app, sizeof(ExpeditionCommand_Struct));
 
     auto expedition = GetExpedition();
     if (expedition)
@@ -5861,7 +5861,7 @@ void Client::Handle_OP_DzRemovePlayer(const EQApplicationPacket *app)
 void Client::Handle_OP_DzSwapPlayer(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_DzSwapPlayer, app, ExpeditionCommandSwap_Struct);
+	VERIFY_PACKET_LENGTH(OP_DzSwapPlayer, app, sizeof(ExpeditionCommandSwap_Struct));
 
     auto expedition = GetExpedition();
     if (expedition)
@@ -5882,7 +5882,7 @@ void Client::Handle_OP_DzQuit(const EQApplicationPacket *app)
 void Client::Handle_OP_Emote(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Emote, app, Emote_Struct);
+	VERIFY_PACKET_LENGTH(OP_Emote, app, sizeof(Emote_Struct));
 
 	// Calculate new packet dimensions
 	Emote_Struct* in = (Emote_Struct*)app->pBuffer;
@@ -5933,7 +5933,7 @@ void Client::Handle_OP_Emote(const EQApplicationPacket *app)
 void Client::Handle_OP_EndLootRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_EndLootRequest, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_EndLootRequest, app, sizeof(uint32));
 
 	SetLooting(0);
 
@@ -5960,7 +5960,7 @@ void Client::Handle_OP_EndLootRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_EnvDamage, app, EnvDamage2_Struct);
+	VERIFY_PACKET_LENGTH(OP_EnvDamage, app, sizeof(EnvDamage2_Struct));
 
 	// no chance of death for misfits
 	if (zone->GetZoneID() == RuleI(PVP, ShadowrestZoneID)) {
@@ -6042,7 +6042,7 @@ void Client::Handle_OP_EnvDamage(const EQApplicationPacket *app)
 void Client::Handle_OP_FaceChange(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_FaceChange, app, FaceChange_Struct);
+	VERIFY_PACKET_LENGTH(OP_FaceChange, app, sizeof(FaceChange_Struct));
 
 	// Notify other clients in zone
 	entity_list.QueueClients(this, app, false);
@@ -6109,7 +6109,7 @@ void Client::Handle_OP_FeignDeath(const EQApplicationPacket *app)
 void Client::Handle_OP_FindPersonRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_FindPersonRequest, app, FindPersonRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_FindPersonRequest, app, sizeof(FindPersonRequest_Struct));
 
 	FindPersonRequest_Struct* t = (FindPersonRequest_Struct*)app->pBuffer;
 
@@ -6287,7 +6287,7 @@ void Client::Handle_OP_GetGuildsList(const EQApplicationPacket *app)
 void Client::Handle_OP_GMBecomeNPC(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMBecomeNPC, app, BecomeNPC_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMBecomeNPC, app, sizeof(BecomeNPC_Struct));
 
 	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6316,7 +6316,7 @@ void Client::Handle_OP_GMBecomeNPC(const EQApplicationPacket *app)
 void Client::Handle_OP_GMDelCorpse(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMDelCorpse, app, GMDelCorpse_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMDelCorpse, app, sizeof(GMDelCorpse_Struct));
 	
 	if (Admin() < commandEditPlayerCorpses) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6344,7 +6344,7 @@ void Client::Handle_OP_GMDelCorpse(const EQApplicationPacket *app)
 void Client::Handle_OP_GMEmoteZone(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMEmoteZone, app, GMEmoteZone_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMEmoteZone, app, sizeof(GMEmoteZone_Struct));
 
 	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6366,7 +6366,7 @@ void Client::Handle_OP_GMEmoteZone(const EQApplicationPacket *app)
 void Client::Handle_OP_GMEndTraining(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMEndTraining, app, GMTrainEnd_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMEndTraining, app, sizeof(GMTrainEnd_Struct));
 
 	OPGMEndTraining(app);
 	return;
@@ -6375,7 +6375,7 @@ void Client::Handle_OP_GMEndTraining(const EQApplicationPacket *app)
 void Client::Handle_OP_GMFind(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMFind, app, GMSummon_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMFind, app, sizeof(GMSummon_Struct));
 
 	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6409,7 +6409,7 @@ void Client::Handle_OP_GMFind(const EQApplicationPacket *app)
 void Client::Handle_OP_GMGoto(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMGoto, app, GMSummon_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMGoto, app, sizeof(GMSummon_Struct));
 
 	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6441,7 +6441,7 @@ void Client::Handle_OP_GMGoto(const EQApplicationPacket *app)
 void Client::Handle_OP_GMHideMe(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMHideMe, app, SpawnAppearance_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMHideMe, app, sizeof(SpawnAppearance_Struct));
 
 	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6459,7 +6459,7 @@ void Client::Handle_OP_GMHideMe(const EQApplicationPacket *app)
 void Client::Handle_OP_GMKick(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMKick, app, GMKick_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMKick, app, sizeof(GMKick_Struct));
 
 	if (Admin() < minStatusToKick) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6494,7 +6494,7 @@ void Client::Handle_OP_GMKick(const EQApplicationPacket *app)
 void Client::Handle_OP_GMKill(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMKill, app, GMKill_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMKill, app, sizeof(GMKill_Struct));
 
 	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6532,7 +6532,7 @@ void Client::Handle_OP_GMKill(const EQApplicationPacket *app)
 void Client::Handle_OP_GMLastName(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMLastName, app, GMLastName_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMLastName, app, sizeof(GMLastName_Struct));
 
 	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6564,7 +6564,7 @@ void Client::Handle_OP_GMLastName(const EQApplicationPacket *app)
 void Client::Handle_OP_GMNameChange(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMNameChange, app, GMName_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMNameChange, app, sizeof(GMName_Struct));
 
 	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6615,7 +6615,7 @@ void Client::Handle_OP_GMNameChange(const EQApplicationPacket *app)
 void Client::Handle_OP_GMSearchCorpse(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMSearchCorpse, app, GMSearchCorpse_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMSearchCorpse, app, sizeof(GMSearchCorpse_Struct));
 
 	// Could make this into a rule, although there is a hard limit since we are using a popup, of 4096 bytes that can
 	// be displayed in the window, including all the HTML formatting tags.
@@ -6700,7 +6700,7 @@ void Client::Handle_OP_GMServers(const EQApplicationPacket *app)
 void Client::Handle_OP_GMSummon(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMSummon, app, GMSummon_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMSummon, app, sizeof(GMSummon_Struct));
 
 	OPGMSummon(app);
 	return;
@@ -6709,7 +6709,7 @@ void Client::Handle_OP_GMSummon(const EQApplicationPacket *app)
 void Client::Handle_OP_GMToggle(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMToggle, app, GMToggle_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMToggle, app, sizeof(GMToggle_Struct));
 
 	if (Admin() < minStatusToUseGMCommands) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6737,7 +6737,7 @@ void Client::Handle_OP_GMToggle(const EQApplicationPacket *app)
 void Client::Handle_OP_GMTraining(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMTraining, app, GMTrainee_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMTraining, app, sizeof(GMTrainee_Struct));
 
 	OPGMTraining(app);
 	return;
@@ -6746,7 +6746,7 @@ void Client::Handle_OP_GMTraining(const EQApplicationPacket *app)
 void Client::Handle_OP_GMTrainSkill(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMTrainSkill, app, GMSkillChange_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMTrainSkill, app, sizeof(GMSkillChange_Struct));
 
 	OPGMTrainSkill(app);
 	return;
@@ -6755,7 +6755,7 @@ void Client::Handle_OP_GMTrainSkill(const EQApplicationPacket *app)
 void Client::Handle_OP_GMZoneRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMZoneRequest, app, GMZoneRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_GMZoneRequest, app, sizeof(GMZoneRequest_Struct));
 
 	if (Admin() < minStatusToBeGM) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6805,7 +6805,7 @@ void Client::Handle_OP_GMZoneRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_GMZoneRequest2(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GMZoneRequest2, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_GMZoneRequest2, app, sizeof(uint32));
 
 	if (Admin() < minStatusToBeGM) {
 		Message(Chat::Red, "Your account has been reported for hacking.");
@@ -6826,7 +6826,7 @@ void Client::Handle_OP_GroupAcknowledge(const EQApplicationPacket *app)
 void Client::Handle_OP_GroupCancelInvite(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GroupCancelInvite, app, GroupCancel_Struct);
+	VERIFY_PACKET_LENGTH(OP_GroupCancelInvite, app, sizeof(GroupCancel_Struct));
 
 	GroupCancel_Struct* gf = (GroupCancel_Struct*)app->pBuffer;
 	Mob* inviter = entity_list.GetClientByName(gf->name1);
@@ -6864,7 +6864,7 @@ void Client::Handle_OP_GroupDelete(const EQApplicationPacket *app)
 void Client::Handle_OP_GroupDisband(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GroupDisband, app, GroupGeneric_Struct);
+	VERIFY_PACKET_LENGTH(OP_GroupDisband, app, sizeof(GroupGeneric_Struct));
 
 	LogDebug("Member Disband Request from [{}]\n", GetName());
 
@@ -7042,7 +7042,7 @@ void Client::Handle_OP_GroupFollow(const EQApplicationPacket *app)
 void Client::Handle_OP_GroupFollow2(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GroupFollow2, app, GroupGeneric_Struct);
+	VERIFY_PACKET_LENGTH(OP_GroupFollow2, app, sizeof(GroupGeneric_Struct));
 
 	if (LFP) {
 		// If we were looking for players to start our own group, but we accept an invitation to another
@@ -7088,7 +7088,7 @@ void Client::Handle_OP_GroupInvite(const EQApplicationPacket *app)
 void Client::Handle_OP_GroupInvite2(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GroupInvite2, app, GroupInvite_Struct);
+	VERIFY_PACKET_LENGTH(OP_GroupInvite2, app, sizeof(GroupInvite_Struct));
 
 	GroupInvite_Struct* gis = (GroupInvite_Struct*)app->pBuffer;
 
@@ -7147,7 +7147,7 @@ void Client::Handle_OP_GroupInvite2(const EQApplicationPacket *app)
 
 void Client::Handle_OP_GroupMakeLeader(const EQApplicationPacket *app)
 {
-	VERIFY_PACKET_LENGTH(OP_GroupMakeLeader, app, GroupMakeLeader_Struct);
+	VERIFY_PACKET_LENGTH(OP_GroupMakeLeader, app, sizeof(GroupMakeLeader_Struct));
 
 	GroupMakeLeader_Struct *gmls = (GroupMakeLeader_Struct *)app->pBuffer;
 
@@ -7169,7 +7169,7 @@ void Client::Handle_OP_GroupMakeLeader(const EQApplicationPacket *app)
 void Client::Handle_OP_GroupMentor(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GroupMentor, app, GroupMentor_Struct);
+	VERIFY_PACKET_LENGTH(OP_GroupMentor, app, sizeof(GroupMentor_Struct));
 
 	GroupMentor_Struct *gms = (GroupMentor_Struct *)app->pBuffer;
 	gms->name[63] = '\0';
@@ -7203,7 +7203,7 @@ void Client::Handle_OP_GroupMentor(const EQApplicationPacket *app)
 void Client::Handle_OP_GroupRoles(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GroupRoles, app, GroupRole_Struct);
+	VERIFY_PACKET_LENGTH(OP_GroupRoles, app, sizeof(GroupRole_Struct));
 
 	GroupRole_Struct *grs = (GroupRole_Struct*)app->pBuffer;
 
@@ -7246,7 +7246,7 @@ void Client::Handle_OP_GroupRoles(const EQApplicationPacket *app)
 void Client::Handle_OP_GroupUpdate(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GroupUpdate, app, GroupUpdate_Struct);
+	VERIFY_PACKET_LENGTH(OP_GroupUpdate, app, sizeof(GroupUpdate_Struct));
 
 	GroupUpdate_Struct* gu = (GroupUpdate_Struct*)app->pBuffer;
 
@@ -7280,7 +7280,7 @@ void Client::Handle_OP_GroupUpdate(const EQApplicationPacket *app)
 void Client::Handle_OP_GuildBank(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GuildBank, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_GuildBank, app, sizeof(uint32));
 
 	if (!GuildBanks)
 		return;
@@ -7553,7 +7553,7 @@ void Client::Handle_OP_GuildBank(const EQApplicationPacket *app)
 void Client::Handle_OP_GuildCreate(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GuildCreate, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_GuildCreate, app, sizeof(uint32));
 
 	if (IsInAGuild())
 	{
@@ -7652,7 +7652,7 @@ void Client::Handle_OP_GuildDemote(const EQApplicationPacket *app)
 {
 	LogGuilds("Received OP_GuildDemote");
 
-	VERIFY_PACKET_LENGTH(OP_GuildDemote, app, GuildDemoteStruct);
+	VERIFY_PACKET_LENGTH(OP_GuildDemote, app, sizeof(GuildDemoteStruct));
 
 	if (!IsInAGuild())
 		Message(Chat::Red, "Error: You aren't in a guild!");
@@ -7700,7 +7700,7 @@ void Client::Handle_OP_GuildInvite(const EQApplicationPacket *app)
 {
 	LogGuilds("Received OP_GuildInvite");
 
-	VERIFY_PACKET_LENGTH(OP_GuildInvite, app, GuildCommand_Struct);
+	VERIFY_PACKET_LENGTH(OP_GuildInvite, app, sizeof(GuildCommand_Struct));
 
 	GuildCommand_Struct* gc = (GuildCommand_Struct*)app->pBuffer;
 
@@ -7835,7 +7835,7 @@ void Client::Handle_OP_GuildInviteAccept(const EQApplicationPacket *app)
 {
 	LogGuilds("Received OP_GuildInviteAccept");
 
-	VERIFY_PACKET_LENGTH(OP_GuildInviteAccept, app, GuildInviteAccept_Struct);
+	VERIFY_PACKET_LENGTH(OP_GuildInviteAccept, app, sizeof(GuildInviteAccept_Struct));
 
 	SetPendingGuildInvitation(false);
 
@@ -7941,7 +7941,7 @@ void Client::Handle_OP_GuildLeader(const EQApplicationPacket *app)
 {
 	LogGuilds("Received OP_GuildLeader");
 
-	VERIFY_PACKET_LENGTH(OP_GuildLeader, app, 2);
+	VERIFY_PACKET_LENGTH_LESS(OP_GuildLeader, app, 2);
 
 	app->pBuffer[app->size - 1] = 0;
 	GuildMakeLeader* gml = (GuildMakeLeader*)app->pBuffer;
@@ -7979,7 +7979,7 @@ void Client::Handle_OP_GuildLeader(const EQApplicationPacket *app)
 void Client::Handle_OP_GuildManageBanker(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GuildManageBanker, app, GuildManageBanker_Struct);
+	VERIFY_PACKET_LENGTH(OP_GuildManageBanker, app, sizeof(GuildManageBanker_Struct));
 
 	GuildManageBanker_Struct* gmb = (GuildManageBanker_Struct*)app->pBuffer;
 
@@ -8063,7 +8063,7 @@ void Client::Handle_OP_GuildPromote(const EQApplicationPacket *app)
 
 	LogGuilds("Received OP_GuildPromote");
 
-	VERIFY_PACKET_LENGTH(OP_GuildPromote, app, GuildPromoteStruct);
+	VERIFY_PACKET_LENGTH(OP_GuildPromote, app, sizeof(GuildPromoteStruct));
 
 	if (!IsInAGuild())
 		Message(Chat::Red, "Error: You aren't in a guild!");
@@ -8113,7 +8113,7 @@ void Client::Handle_OP_GuildPublicNote(const EQApplicationPacket *app)
 
 	LogGuilds("Received OP_GuildPublicNote");
 
-	VERIFY_PACKET_LENGTH(OP_GuildPublicNote, app, GuildUpdate_PublicNote);
+	VERIFY_PACKET_LENGTH(OP_GuildPublicNote, app, sizeof(GuildUpdate_PublicNote));
 
 	// naez: rof2 appears to be sending up a static 388
 	if (app->size > 388) {
@@ -8158,7 +8158,7 @@ void Client::Handle_OP_GuildRemove(const EQApplicationPacket *app)
 {
 	LogGuilds("Received OP_GuildRemove");
 
-	VERIFY_PACKET_LENGTH(OP_GuildRemove, app, GuildCommand_Struct);
+	VERIFY_PACKET_LENGTH(OP_GuildRemove, app, sizeof(GuildCommand_Struct));
 
 	GuildCommand_Struct* gc = (GuildCommand_Struct*)app->pBuffer;
 	if (!IsInAGuild())
@@ -8224,7 +8224,7 @@ void Client::Handle_OP_GuildRemove(const EQApplicationPacket *app)
 void Client::Handle_OP_GuildStatus(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GuildStatus, app, GuildStatus_Struct);
+	VERIFY_PACKET_LENGTH(OP_GuildStatus, app, sizeof(GuildStatus_Struct));
 
 	GuildStatus_Struct *gss = (GuildStatus_Struct*)app->pBuffer;
 
@@ -8275,7 +8275,7 @@ void Client::Handle_OP_GuildStatus(const EQApplicationPacket *app)
 void Client::Handle_OP_GuildUpdateURLAndChannel(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_GuildUpdateURLAndChannel, app, GuildUpdateURLAndChannel_Struct);
+	VERIFY_PACKET_LENGTH(OP_GuildUpdateURLAndChannel, app, sizeof(GuildUpdateURLAndChannel_Struct));
 
 	GuildUpdateURLAndChannel_Struct *guuacs = (GuildUpdateURLAndChannel_Struct*)app->pBuffer;
 
@@ -8309,7 +8309,7 @@ void Client::Handle_OP_Heartbeat(const EQApplicationPacket *app)
 void Client::Handle_OP_Hide(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Hide, app, 4);
+	VERIFY_PACKET_LENGTH(OP_Hide, app, 0);
 
 	VERIFY_HAS_SKILL(EQ::skills::SkillHide, OP_Hide);
 
@@ -8378,7 +8378,7 @@ void Client::Handle_OP_HideCorpse(const EQApplicationPacket *app)
 {
 	// New OPCode for SOD+ as /hidecorpse is handled serverside now.
 
-	VERIFY_PACKET_LENGTH(OP_HideCorpse, app, HideCorpse_Struct);
+	VERIFY_PACKET_LENGTH(OP_HideCorpse, app, sizeof(HideCorpse_Struct));
 
 	HideCorpse_Struct *hcs = (HideCorpse_Struct*)app->pBuffer;
 
@@ -8401,7 +8401,7 @@ void Client::Handle_OP_Ignore(const EQApplicationPacket *app)
 void Client::Handle_OP_Illusion(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Illusion, app, Illusion_Struct);
+	VERIFY_PACKET_LENGTH(OP_Illusion, app, sizeof(Illusion_Struct));
 
 	if (!GetGM()) {
 		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "OP_Illusion sent by non Game Master.");
@@ -8425,7 +8425,7 @@ void Client::Handle_OP_Illusion(const EQApplicationPacket *app)
 void Client::Handle_OP_InspectAnswer(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_InspectAnswer, app, InspectResponse_Struct);
+	VERIFY_PACKET_LENGTH(OP_InspectAnswer, app, sizeof(InspectResponse_Struct));
 
 	//Fills the app sent from client.
 	EQApplicationPacket* outapp = app->Copy();
@@ -8467,7 +8467,7 @@ void Client::Handle_OP_InspectAnswer(const EQApplicationPacket *app)
 void Client::Handle_OP_InspectMessageUpdate(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_InspectMessageUpdate, app, InspectMessage_Struct);
+	VERIFY_PACKET_LENGTH(OP_InspectMessageUpdate, app, sizeof(InspectMessage_Struct));
 
 	InspectMessage_Struct* newmessage = (InspectMessage_Struct*)app->pBuffer;
 	InspectMessage_Struct& playermessage = GetInspectMessage();
@@ -8478,7 +8478,7 @@ void Client::Handle_OP_InspectMessageUpdate(const EQApplicationPacket *app)
 void Client::Handle_OP_InspectRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_InspectRequest, app, Inspect_Struct);
+	VERIFY_PACKET_LENGTH(OP_InspectRequest, app, sizeof(Inspect_Struct));
 
 	Inspect_Struct* ins = (Inspect_Struct*)app->pBuffer;
 	Mob* tmp = entity_list.GetMob(ins->TargetID);
@@ -8515,7 +8515,7 @@ void Client::Handle_OP_InstillDoubt(const EQApplicationPacket *app)
 void Client::Handle_OP_ItemLinkClick(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ItemLinkClick, app, ItemViewRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_ItemLinkClick, app, sizeof(ItemViewRequest_Struct));
 
 	ItemViewRequest_Struct *ivrs = (ItemViewRequest_Struct *)app->pBuffer;
 
@@ -8618,7 +8618,7 @@ void Client::Handle_OP_ItemLinkClick(const EQApplicationPacket *app)
 void Client::Handle_OP_ItemLinkResponse(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ItemLinkResponse, app, LDONItemViewRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_ItemLinkResponse, app, sizeof(LDONItemViewRequest_Struct));
 
 	LDONItemViewRequest_Struct* item = (LDONItemViewRequest_Struct*)app->pBuffer;
 	EQ::ItemInstance* inst = database.CreateItem(item->item_id);
@@ -8632,7 +8632,7 @@ void Client::Handle_OP_ItemLinkResponse(const EQApplicationPacket *app)
 void Client::Handle_OP_ItemName(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ItemName, app, ItemNamePacket_Struct);
+	VERIFY_PACKET_LENGTH(OP_ItemName, app, sizeof(ItemNamePacket_Struct));
 
 	ItemNamePacket_Struct *p = (ItemNamePacket_Struct*)app->pBuffer;
 	const EQ::ItemData *item = nullptr;
@@ -8649,7 +8649,7 @@ void Client::Handle_OP_ItemName(const EQApplicationPacket *app)
 void Client::Handle_OP_ItemPreview(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ItemPreview, app, ItemPreview_Struct);
+	VERIFY_PACKET_LENGTH(OP_ItemPreview, app, sizeof(ItemPreview_Struct));
 
 	ItemPreview_Struct *ips = (ItemPreview_Struct *)app->pBuffer;
 
@@ -8830,7 +8830,7 @@ void Client::Handle_OP_ItemPreview(const EQApplicationPacket *app)
 void Client::Handle_OP_ItemVerifyRequest(const EQApplicationPacket* app)
 {
 	
-	VERIFY_PACKET_LENGTH(OP_ItemVerifyRequest, app, ItemVerifyRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_ItemVerifyRequest, app, sizeof(ItemVerifyRequest_Struct));
 
 	using EQ::spells::CastingSlot;
 	ItemVerifyRequest_Struct* request = (ItemVerifyRequest_Struct*)app->pBuffer;
@@ -9122,7 +9122,7 @@ void Client::Handle_OP_KeyRing(const EQApplicationPacket *app)
 void Client::Handle_OP_KickPlayers(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_KickPlayers, app, KickPlayers_Struct);
+	VERIFY_PACKET_LENGTH(OP_KickPlayers, app, sizeof(KickPlayers_Struct));
 
     auto buf = reinterpret_cast<KickPlayers_Struct*>(app->pBuffer);
     if (buf->kick_expedition)
@@ -9299,7 +9299,7 @@ void Client::Handle_OP_LeaveBoat(const EQApplicationPacket *app)
 void Client::Handle_OP_LFGCommand(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_LFGCommand, app, LFG_Struct);
+	VERIFY_PACKET_LENGTH(OP_LFGCommand, app, sizeof(LFG_Struct));
 
 	// Process incoming packet
 	LFG_Struct* lfg = (LFG_Struct*)app->pBuffer;
@@ -9342,7 +9342,7 @@ void Client::Handle_OP_LFGCommand(const EQApplicationPacket *app)
 void Client::Handle_OP_LFGGetMatchesRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_LFGGetMatchesRequest, app, LFGGetMatchesRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_LFGGetMatchesRequest, app, sizeof(LFGGetMatchesRequest_Struct));
 
 	LFGGetMatchesRequest_Struct* gmrs = (LFGGetMatchesRequest_Struct*)app->pBuffer;
 
@@ -9373,7 +9373,7 @@ void Client::Handle_OP_LFGuild(const EQApplicationPacket *app)
 	{
 	case 0:
 	{
-		VERIFY_PACKET_LENGTH(OP_LFGuild, app, LFGuild_PlayerToggle_Struct);
+		VERIFY_PACKET_LENGTH(OP_LFGuild, app, sizeof(LFGuild_PlayerToggle_Struct));
 		LFGuild_PlayerToggle_Struct *pts = (LFGuild_PlayerToggle_Struct *)app->pBuffer;
 
 
@@ -9401,7 +9401,7 @@ void Client::Handle_OP_LFGuild(const EQApplicationPacket *app)
 	}
 	case 1:
 	{
-		VERIFY_PACKET_LENGTH(OP_LFGuild, app, LFGuild_GuildToggle_Struct);
+		VERIFY_PACKET_LENGTH(OP_LFGuild, app, sizeof(LFGuild_GuildToggle_Struct));
 		LFGuild_GuildToggle_Struct *gts = (LFGuild_GuildToggle_Struct *)app->pBuffer;
 
 		if (strnlen(gts->Comment, std::min(256u, app->size)) > 256)
@@ -9432,7 +9432,7 @@ void Client::Handle_OP_LFGuild(const EQApplicationPacket *app)
 	}
 	case 3:
 	{
-		VERIFY_PACKET_LENGTH(OP_LFGuild, app, LFGuild_SearchPlayer_Struct);
+		VERIFY_PACKET_LENGTH(OP_LFGuild, app, sizeof(LFGuild_SearchPlayer_Struct));
 
 		auto pack = new ServerPacket(ServerOP_QueryServGeneric, strlen(GetName()) + 37);
 
@@ -9456,7 +9456,7 @@ void Client::Handle_OP_LFGuild(const EQApplicationPacket *app)
 	}
 	case 4:
 	{
-		VERIFY_PACKET_LENGTH(OP_LFGuild, app, LFGuild_SearchGuild_Struct);
+		VERIFY_PACKET_LENGTH(OP_LFGuild, app, sizeof(LFGuild_SearchGuild_Struct));
 
 		auto pack = new ServerPacket(ServerOP_QueryServGeneric, strlen(GetName()) + 33);
 
@@ -9486,7 +9486,7 @@ void Client::Handle_OP_LFGuild(const EQApplicationPacket *app)
 void Client::Handle_OP_LFPCommand(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_LFPCommand, app, LFP_Struct);
+	VERIFY_PACKET_LENGTH(OP_LFPCommand, app, sizeof(LFP_Struct));
 
 	LFP_Struct *lfp = (LFP_Struct*)app->pBuffer;
 
@@ -9543,7 +9543,7 @@ void Client::Handle_OP_LFPCommand(const EQApplicationPacket *app)
 void Client::Handle_OP_LFPGetMatchesRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_LFPGetMatchesRequest, app, LFPGetMatchesRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_LFPGetMatchesRequest, app, sizeof(LFPGetMatchesRequest_Struct));
 
 	LFPGetMatchesRequest_Struct* gmrs = (LFPGetMatchesRequest_Struct*)app->pBuffer;
 
@@ -9568,7 +9568,7 @@ void Client::Handle_OP_LFPGetMatchesRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_LoadSpellSet(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_LoadSpellSet, app, LoadSpellSet_Struct);
+	VERIFY_PACKET_LENGTH(OP_LoadSpellSet, app, sizeof(LoadSpellSet_Struct));
 
 	if (!RuleB(Character, EnableSpellSets))
 		return;
@@ -9596,7 +9596,7 @@ void Client::Handle_OP_Logout(const EQApplicationPacket *app)
 void Client::Handle_OP_LootItem(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_LootItem, app, LootingItem_Struct);
+	VERIFY_PACKET_LENGTH(OP_LootItem, app, sizeof(LootingItem_Struct));
 
 	EQApplicationPacket* outapp = nullptr;
 	Entity* entity = entity_list.GetID(*((uint16*)app->pBuffer));
@@ -9624,7 +9624,7 @@ void Client::Handle_OP_LootRequest(const EQApplicationPacket *app)
 {
 	LogInventory("Handle_OP_LootRequest begin");
 
-	VERIFY_PACKET_LENGTH(OP_LootRequest, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_LootRequest, app, sizeof(uint32));
 
 	Entity* ent = entity_list.GetID(*((uint32*)app->pBuffer));
 
@@ -9747,7 +9747,7 @@ void Client::Handle_OP_Mend(const EQApplicationPacket *app)
 void Client::Handle_OP_MercenaryCommand(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_MercenaryCommand, app, MercenaryCommand_Struct);
+	VERIFY_PACKET_LENGTH(OP_MercenaryCommand, app, sizeof(MercenaryCommand_Struct));
 
 	MercenaryCommand_Struct* mc = (MercenaryCommand_Struct*)app->pBuffer;
 	uint32 merc_command = mc->MercCommand;	// Seen 0 (zone in with no merc or suspended), 1 (dismiss merc), 5 (normal state), 20 (unknown), 36 (zone in with merc)
@@ -9797,7 +9797,7 @@ void Client::Handle_OP_MercenaryCommand(const EQApplicationPacket *app)
 void Client::Handle_OP_MercenaryDataRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_MercenaryDataRequest, app, MercenaryMerchantShopRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_MercenaryDataRequest, app, sizeof(MercenaryMerchantShopRequest_Struct));
 
 	MercenaryMerchantShopRequest_Struct* mmsr = (MercenaryMerchantShopRequest_Struct*)app->pBuffer;
 	uint32 merchant_id = mmsr->MercMerchantID;
@@ -9960,7 +9960,7 @@ void Client::Handle_OP_MercenaryDismiss(const EQApplicationPacket *app)
 void Client::Handle_OP_MercenaryHire(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_MercenaryHire, app, MercenaryMerchantRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_MercenaryHire, app, sizeof(MercenaryMerchantRequest_Struct));
 
 	MercenaryMerchantRequest_Struct* mmrq = (MercenaryMerchantRequest_Struct*)app->pBuffer;
 	uint32 merc_template_id = mmrq->MercID;
@@ -10024,7 +10024,7 @@ void Client::Handle_OP_MercenaryHire(const EQApplicationPacket *app)
 void Client::Handle_OP_MercenarySuspendRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_MercenarySuspendRequest, app, SuspendMercenary_Struct);
+	VERIFY_PACKET_LENGTH(OP_MercenarySuspendRequest, app, sizeof(SuspendMercenary_Struct));
 
 	SuspendMercenary_Struct* sm = (SuspendMercenary_Struct*)app->pBuffer;
 	uint32 merc_suspend = sm->SuspendMerc;	// Seen 30 for suspending or unsuspending
@@ -10075,7 +10075,7 @@ void Client::Handle_OP_MercenaryTimerRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_MoveCoin(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_MoveCoin, app, MoveCoin_Struct);
+	VERIFY_PACKET_LENGTH(OP_MoveCoin, app, sizeof(MoveCoin_Struct));
 
 	OPMoveCoin(app);
 	return;
@@ -10084,7 +10084,7 @@ void Client::Handle_OP_MoveCoin(const EQApplicationPacket *app)
 void Client::Handle_OP_MoveItem(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_MoveItem, app, MoveItem_Struct);
+	VERIFY_PACKET_LENGTH(OP_MoveItem, app, sizeof(MoveItem_Struct));
 
 	if (!CharacterID())
 	{
@@ -10176,7 +10176,7 @@ void Client::Handle_OP_OpenGuildTributeMaster(const EQApplicationPacket *app)
 {
 	LogTribute("Received OP_OpenGuildTributeMaster of length [{}]", app->size);
 
-	VERIFY_PACKET_LENGTH(OP_OpenGuildTributeMaster, app, StartTribute_Struct);
+	VERIFY_PACKET_LENGTH(OP_OpenGuildTributeMaster, app, sizeof(StartTribute_Struct));
 
 	//Opens the guild tribute master window
 	StartTribute_Struct* st = (StartTribute_Struct*)app->pBuffer;
@@ -10207,7 +10207,7 @@ void Client::Handle_OP_OpenTributeMaster(const EQApplicationPacket *app)
 
 	LogTribute("Received OP_OpenTributeMaster of length [{}]", app->size);
 
-	VERIFY_PACKET_LENGTH(OP_OpenTributeMaster, app, StartTribute_Struct);
+	VERIFY_PACKET_LENGTH(OP_OpenTributeMaster, app, sizeof(StartTribute_Struct));
 
 	//Opens the tribute master window
 	StartTribute_Struct* st = (StartTribute_Struct*)app->pBuffer;
@@ -10243,7 +10243,7 @@ void Client::Handle_OP_PDeletePetition(const EQApplicationPacket *app)
 void Client::Handle_OP_PetCommands(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PetCommands, app, PetCommand_Struct);
+	VERIFY_PACKET_LENGTH(OP_PetCommands, app, sizeof(PetCommand_Struct));
 
 	char val1[20] = { 0 };
 	PetCommand_Struct* pet = (PetCommand_Struct*)app->pBuffer;
@@ -10961,7 +10961,7 @@ void Client::Handle_OP_PetitionBug(const EQApplicationPacket *app)
 void Client::Handle_OP_PetitionCheckIn(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PetitionCheckIn, app, Petition_Struct);
+	VERIFY_PACKET_LENGTH(OP_PetitionCheckIn, app, sizeof(Petition_Struct));
 
 	Petition_Struct* inpet = (Petition_Struct*)app->pBuffer;
 
@@ -10981,7 +10981,7 @@ void Client::Handle_OP_PetitionCheckIn(const EQApplicationPacket *app)
 void Client::Handle_OP_PetitionCheckout(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PetitionCheckout, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_PetitionCheckout, app, sizeof(uint32));
 
 	if (!worldserver.Connected())
 		Message(Chat::Red, "Error: World server disconnected");
@@ -11003,7 +11003,7 @@ void Client::Handle_OP_PetitionCheckout(const EQApplicationPacket *app)
 void Client::Handle_OP_PetitionDelete(const EQApplicationPacket *app)
 {
 	
-	VERIFY_PACKET_LENGTH(OP_PetitionDelete, app, PetitionUpdate_Struct);
+	VERIFY_PACKET_LENGTH(OP_PetitionDelete, app, sizeof(PetitionUpdate_Struct));
 
 	if(petition_list.DeletePetitionByCharName(GetName()))
 		Message(Chat::Red, "Petition deleted.");
@@ -11035,7 +11035,7 @@ void Client::Handle_OP_PetitionResolve(const EQApplicationPacket *app)
 void Client::Handle_OP_PetitionUnCheckout(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PetitionUnCheckout, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_PetitionUnCheckout, app, sizeof(uint32));
 
 	if (!worldserver.Connected())
 		Message(Chat::Red, "Error: World server disconnected");
@@ -11055,7 +11055,7 @@ void Client::Handle_OP_PetitionUnCheckout(const EQApplicationPacket *app)
 void Client::Handle_OP_PlayerStateAdd(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PlayerStateAdd, app, PlayerState_Struct);
+	VERIFY_PACKET_LENGTH(OP_PlayerStateAdd, app, sizeof(PlayerState_Struct));
 
 	PlayerState_Struct *ps = (PlayerState_Struct *)app->pBuffer;
 	AddPlayerState(ps->state);
@@ -11066,7 +11066,7 @@ void Client::Handle_OP_PlayerStateAdd(const EQApplicationPacket *app)
 void Client::Handle_OP_PlayerStateRemove(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PlayerStateRemove, app, PlayerState_Struct);
+	VERIFY_PACKET_LENGTH(OP_PlayerStateRemove, app, sizeof(PlayerState_Struct));
 
 	PlayerState_Struct *ps = (PlayerState_Struct *)app->pBuffer;
 	RemovePlayerState(ps->state);
@@ -11077,7 +11077,7 @@ void Client::Handle_OP_PlayerStateRemove(const EQApplicationPacket *app)
 void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PickPocket, app, PickPocket_Struct);
+	VERIFY_PACKET_LENGTH(OP_PickPocket, app, sizeof(PickPocket_Struct));
 
 	VERIFY_HAS_SKILL(EQ::skills::SkillPickPockets, OP_PickPocket);
 
@@ -11122,7 +11122,7 @@ void Client::Handle_OP_PickPocket(const EQApplicationPacket *app)
 void Client::Handle_OP_PopupResponse(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PopupResponse, app, PopupResponse_Struct);
+	VERIFY_PACKET_LENGTH(OP_PopupResponse, app, sizeof(PopupResponse_Struct));
 
 	PopupResponse_Struct *popup_response = (PopupResponse_Struct *) app->pBuffer;
 
@@ -11162,7 +11162,7 @@ void Client::Handle_OP_PopupResponse(const EQApplicationPacket *app)
 void Client::Handle_OP_PotionBelt(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PotionBelt, app, MovePotionToBelt_Struct);
+	VERIFY_PACKET_LENGTH(OP_PotionBelt, app, sizeof(MovePotionToBelt_Struct));
 
 	MovePotionToBelt_Struct *mptbs = (MovePotionToBelt_Struct*)app->pBuffer;
 	if (!EQ::ValueWithin(mptbs->SlotNumber, 0U, 3U)) {
@@ -11189,7 +11189,7 @@ void Client::Handle_OP_PotionBelt(const EQApplicationPacket *app)
 void Client::Handle_OP_PurchaseLeadershipAA(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_PurchaseLeadershipAA, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_PurchaseLeadershipAA, app, sizeof(uint32));
 
 	uint32 aaid = *((uint32 *)app->pBuffer);
 
@@ -11278,7 +11278,7 @@ void Client::Handle_OP_PVPLeaderBoardDetailsRequest(const EQApplicationPacket *a
 	// This opcode is sent by the client when the player right clicks a name on the PVP leaderboard and sends
 	// further details about the selected player, e.g. Race/Class/AAs/Guild etc.
 	//
-	VERIFY_PACKET_LENGTH(OP_PVPLeaderBoardDetailsRequest, app, PVPLeaderBoardDetailsRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_PVPLeaderBoardDetailsRequest, app, sizeof(PVPLeaderBoardDetailsRequest_Struct));
 
 	PVPLeaderBoardDetailsRequest_Struct* pvplbdr = (PVPLeaderBoardDetailsRequest_Struct*)app->pBuffer;
 
@@ -11299,7 +11299,7 @@ void Client::Handle_OP_PVPLeaderBoardRequest(const EQApplicationPacket *app)
 	//
 	// PVPSortByKills = 0, PVPSortByPoints = 1, PVPSortByInfamy = 2
 	//
-	VERIFY_PACKET_LENGTH(OP_PVPLeaderBoardRequest, app, PVPLeaderBoardRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_PVPLeaderBoardRequest, app, sizeof(PVPLeaderBoardRequest_Struct));
 
 	PVPLeaderBoardRequest_Struct* pvplbrs = (PVPLeaderBoardRequest_Struct*)app->pBuffer;
 
@@ -12030,7 +12030,7 @@ void Client::Handle_OP_RaidCommand(const EQApplicationPacket *app)
 void Client::Handle_OP_RandomReq(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_RandomReq, app, RandomReq_Struct);
+	VERIFY_PACKET_LENGTH(OP_RandomReq, app, sizeof(RandomReq_Struct));
 
 	const RandomReq_Struct* rndq = (const RandomReq_Struct*)app->pBuffer;
 	uint32 randLow = rndq->low > rndq->high ? rndq->high : rndq->low;
@@ -12058,7 +12058,7 @@ void Client::Handle_OP_RandomReq(const EQApplicationPacket *app)
 void Client::Handle_OP_ReadBook(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ReadBook, app, BookRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_ReadBook, app, sizeof(BookRequest_Struct));
 
 	BookRequest_Struct* book = (BookRequest_Struct*)app->pBuffer;
 	ReadBook(book);
@@ -12073,7 +12073,7 @@ void Client::Handle_OP_ReadBook(const EQApplicationPacket *app)
 void Client::Handle_OP_RecipeAutoCombine(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_RecipeAutoCombine, app, RecipeAutoCombine_Struct);
+	VERIFY_PACKET_LENGTH(OP_RecipeAutoCombine, app, sizeof(RecipeAutoCombine_Struct));
 
 	RecipeAutoCombine_Struct* rac = (RecipeAutoCombine_Struct*)app->pBuffer;
 
@@ -12098,7 +12098,7 @@ void Client::Handle_OP_RecipeDetails(const EQApplicationPacket *app)
 void Client::Handle_OP_RecipesFavorite(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_RecipesFavorite, app, TradeskillFavorites_Struct);
+	VERIFY_PACKET_LENGTH(OP_RecipesFavorite, app, sizeof(TradeskillFavorites_Struct));
 
 	TradeskillFavorites_Struct* tsf = (TradeskillFavorites_Struct*)app->pBuffer;
 
@@ -12198,7 +12198,7 @@ void Client::Handle_OP_RecipesFavorite(const EQApplicationPacket *app)
 void Client::Handle_OP_RecipesSearch(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_RecipesSearch, app, RecipesSearch_Struct);
+	VERIFY_PACKET_LENGTH(OP_RecipesSearch, app, sizeof(RecipesSearch_Struct));
 
 	auto* p_recipes_search_struct = (RecipesSearch_Struct*)app->pBuffer;
 	p_recipes_search_struct->query[55] = '\0';	//just to be sure.
@@ -12305,7 +12305,7 @@ void Client::Handle_OP_ReloadUI(const EQApplicationPacket *app)
 void Client::Handle_OP_RemoveBlockedBuffs(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_RemoveBlockedBuffs, app, BlockedBuffs_Struct);
+	VERIFY_PACKET_LENGTH(OP_RemoveBlockedBuffs, app, sizeof(BlockedBuffs_Struct));
 
 	if (!RuleB(Spells, EnableBlockedBuffs))
 		return;
@@ -12361,7 +12361,7 @@ void Client::Handle_OP_RemoveBlockedBuffs(const EQApplicationPacket *app)
 void Client::Handle_OP_RemoveTrap(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_RemoveTrap, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_RemoveTrap, app, sizeof(uint32));
 
 	VERIFY_HAS_SKILL(EQ::skills::SkillRemoveTraps, OP_RemoveTrap);
 
@@ -12441,7 +12441,7 @@ void Client::Handle_OP_Report(const EQApplicationPacket *app)
 void Client::Handle_OP_RequestDuel(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_RequestDuel, app, Duel_Struct);
+	VERIFY_PACKET_LENGTH(OP_RequestDuel, app, sizeof(Duel_Struct));
 
 	if (!RuleB(Combat, EnableDueling))
 		return;
@@ -12511,7 +12511,7 @@ void Client::Handle_OP_Rewind(const EQApplicationPacket *app)
 void Client::Handle_OP_RezzAnswer(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_RezzAnswer, app, Resurrect_Struct);
+	VERIFY_PACKET_LENGTH(OP_RezzAnswer, app, sizeof(Resurrect_Struct));
 
 	const Resurrect_Struct* ra = (const Resurrect_Struct*)app->pBuffer;
 
@@ -12544,7 +12544,7 @@ void Client::Handle_OP_RezzAnswer(const EQApplicationPacket *app)
 void Client::Handle_OP_Sacrifice(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Sacrifice, app, Sacrifice_Struct);
+	VERIFY_PACKET_LENGTH(OP_Sacrifice, app, sizeof(Sacrifice_Struct));
 
 	Sacrifice_Struct *ss = (Sacrifice_Struct*)app->pBuffer;
 
@@ -12597,7 +12597,7 @@ void Client::Handle_OP_SelectTribute(const EQApplicationPacket *app)
 {
 	LogTribute("Received OP_SelectTribute of length [{}]", app->size);
 
-	VERIFY_PACKET_LENGTH(OP_SelectTribute, app, SelectTributeReq_Struct);
+	VERIFY_PACKET_LENGTH(OP_SelectTribute, app, sizeof(SelectTributeReq_Struct));
 
 	//we should enforce being near a real tribute master to change this
 	//but im not sure how I wanna do that right now.
@@ -12688,7 +12688,7 @@ void Client::Handle_OP_SetGuildMOTD(const EQApplicationPacket *app)
 {
 	LogGuilds("Received OP_SetGuildMOTD");
 
-	VERIFY_PACKET_LENGTH(OP_SetGuildMOTD, app, GuildMOTD_Struct);
+	VERIFY_PACKET_LENGTH(OP_SetGuildMOTD, app, sizeof(GuildMOTD_Struct));
 
 	if (!IsInAGuild()) {
 		Message(Chat::Red, "You are not in a guild!");
@@ -12714,7 +12714,7 @@ void Client::Handle_OP_SetGuildMOTD(const EQApplicationPacket *app)
 void Client::Handle_OP_SetRunMode(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_SetRunMode, app, SetRunMode_Struct);
+	VERIFY_PACKET_LENGTH(OP_SetRunMode, app, sizeof(SetRunMode_Struct));
 
 	SetRunMode_Struct* rms = (SetRunMode_Struct*)app->pBuffer;
 	if (rms->mode)
@@ -12727,7 +12727,7 @@ void Client::Handle_OP_SetRunMode(const EQApplicationPacket *app)
 void Client::Handle_OP_SetServerFilter(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_SetServerFilter, app, SetServerFilter_Struct);
+	VERIFY_PACKET_LENGTH(OP_SetServerFilter, app, sizeof(SetServerFilter_Struct));
 
 	SetServerFilter_Struct* filter = (SetServerFilter_Struct*)app->pBuffer;
 	ServerFilter(filter);
@@ -12836,7 +12836,7 @@ void Client::Handle_OP_SetStartCity(const EQApplicationPacket *app)
 void Client::Handle_OP_SetTitle(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_SetTitle, app, SetTitle_Struct);
+	VERIFY_PACKET_LENGTH(OP_SetTitle, app, sizeof(SetTitle_Struct));
 
 	SetTitle_Struct *sts = (SetTitle_Struct *)app->pBuffer;
 
@@ -12857,7 +12857,7 @@ void Client::Handle_OP_SetTitle(const EQApplicationPacket *app)
 void Client::Handle_OP_Shielding(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Shielding, app, Shielding_Struct);
+	VERIFY_PACKET_LENGTH(OP_Shielding, app, sizeof(Shielding_Struct));
 
     // set new shield target
     Shielding_Struct* shield = (Shielding_Struct*)app->pBuffer;
@@ -12876,7 +12876,7 @@ void Client::Handle_OP_ShopEnd(const EQApplicationPacket *app)
 void Client::Handle_OP_ShopPlayerBuy(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ShopPlayerBuy, app, Merchant_Sell_Struct);
+	VERIFY_PACKET_LENGTH(OP_ShopPlayerBuy, app, sizeof(Merchant_Sell_Struct));
 
 	RDTSC_Timer t1;
 	t1.start();
@@ -13140,7 +13140,7 @@ void Client::Handle_OP_ShopPlayerBuy(const EQApplicationPacket *app)
 void Client::Handle_OP_ShopPlayerSell(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ShopPlayerSell, app, Merchant_Purchase_Struct);
+	VERIFY_PACKET_LENGTH(OP_ShopPlayerSell, app, sizeof(Merchant_Purchase_Struct));
 
 	RDTSC_Timer t1(true);
 	Merchant_Purchase_Struct* mp = (Merchant_Purchase_Struct*)app->pBuffer;
@@ -13328,7 +13328,7 @@ void Client::Handle_OP_ShopPlayerSell(const EQApplicationPacket *app)
 void Client::Handle_OP_ShopRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_ShopRequest, app, Merchant_Click_Struct);
+	VERIFY_PACKET_LENGTH(OP_ShopRequest, app, sizeof(Merchant_Click_Struct));
 
 	Merchant_Click_Struct* mc = (Merchant_Click_Struct*)app->pBuffer;
 
@@ -13463,7 +13463,7 @@ void Client::Handle_OP_Sneak(const EQApplicationPacket *app)
 void Client::Handle_OP_SpawnAppearance(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_SpawnAppearance, app, SpawnAppearance_Struct);
+	VERIFY_PACKET_LENGTH(OP_SpawnAppearance, app, sizeof(SpawnAppearance_Struct));
 
 	SpawnAppearance_Struct* sa = (SpawnAppearance_Struct*)app->pBuffer;
 
@@ -13620,7 +13620,7 @@ void Client::Handle_OP_SpawnAppearance(const EQApplicationPacket *app)
 void Client::Handle_OP_Split(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Split, app, Split_Struct);
+	VERIFY_PACKET_LENGTH(OP_Split, app, sizeof(Split_Struct));
 
 	// The client removes the money on its own, but we have to
 	// update our state anyway, and make sure they had enough to begin
@@ -13663,7 +13663,7 @@ void Client::Handle_OP_Split(const EQApplicationPacket *app)
 void Client::Handle_OP_Surname(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Surname, app, Surname_Struct);
+	VERIFY_PACKET_LENGTH(OP_Surname, app, sizeof(Surname_Struct));
 	
 	if (GetFFA())
 	{		
@@ -13725,7 +13725,7 @@ void Client::Handle_OP_Surname(const EQApplicationPacket *app)
 void Client::Handle_OP_SwapSpell(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_SwapSpell, app, SwapSpell_Struct);
+	VERIFY_PACKET_LENGTH(OP_SwapSpell, app, sizeof(SwapSpell_Struct));
 
 	const SwapSpell_Struct* swapspell = (const SwapSpell_Struct*)app->pBuffer;
 	int swapspelltemp;
@@ -13758,7 +13758,7 @@ void Client::Handle_OP_SwapSpell(const EQApplicationPacket *app)
 void Client::Handle_OP_TargetCommand(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_TargetCommand, app, ClientTarget_Struct);
+	VERIFY_PACKET_LENGTH(OP_TargetCommand, app, sizeof(ClientTarget_Struct));
 
 	if (GetTarget())
 	{
@@ -13983,7 +13983,7 @@ void Client::Handle_OP_TargetMouse(const EQApplicationPacket *app)
 void Client::Handle_OP_TaskHistoryRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_TaskHistoryRequest, app, TaskHistoryRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_TaskHistoryRequest, app, sizeof(TaskHistoryRequest_Struct));
 
 	TaskHistoryRequest_Struct *ths = (TaskHistoryRequest_Struct*)app->pBuffer;
 
@@ -13994,7 +13994,7 @@ void Client::Handle_OP_TaskHistoryRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_Taunt(const EQApplicationPacket* app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Taunt, app, ClientTarget_Struct);
+	VERIFY_PACKET_LENGTH(OP_Taunt, app, sizeof(ClientTarget_Struct));
 
 	VERIFY_HAS_SKILL(EQ::skills::SkillTaunt, OP_Taunt);
 
@@ -14028,7 +14028,7 @@ void Client::Handle_OP_TestBuff(const EQApplicationPacket *app)
 void Client::Handle_OP_TGB(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_TGB, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_TGB, app, sizeof(uint32));
 
 	OPTGB(app);
 	return;
@@ -14053,7 +14053,7 @@ void Client::Handle_OP_Track(const EQApplicationPacket *app)
 void Client::Handle_OP_TrackTarget(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_TrackTarget, app, TrackTarget_Struct);
+	VERIFY_PACKET_LENGTH(OP_TrackTarget, app, sizeof(TrackTarget_Struct));
 
 	VERIFY_HAS_SKILL(EQ::skills::SkillTracking, OP_TrackTarget);
 
@@ -14227,7 +14227,7 @@ void Client::Handle_OP_TradeAcceptClick(const EQApplicationPacket *app)
 void Client::Handle_OP_TradeBusy(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_TradeBusy, app, TradeBusy_Struct);
+	VERIFY_PACKET_LENGTH(OP_TradeBusy, app, sizeof(TradeBusy_Struct));
 
 	// Trade request recipient is cancelling the trade due to being busy
 	// Trade requester gets message "I'm busy right now"
@@ -14432,7 +14432,7 @@ void Client::Handle_OP_TraderBuy(const EQApplicationPacket *app)
 	//
 	// Client has elected to buy an item from a Trader
 	//
-	VERIFY_PACKET_LENGTH(OP_TraderBuy, app, TraderBuy_Struct);
+	VERIFY_PACKET_LENGTH(OP_TraderBuy, app, sizeof(TraderBuy_Struct));
 
 	TraderBuy_Struct* tbs = (TraderBuy_Struct*)app->pBuffer;
 
@@ -14451,7 +14451,7 @@ void Client::Handle_OP_TraderBuy(const EQApplicationPacket *app)
 void Client::Handle_OP_TradeRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_TradeRequest, app, TradeRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_TradeRequest, app, sizeof(TradeRequest_Struct));
 
 	// Client requesting a trade session from an npc/client
 	// Trade session not started until OP_TradeRequestAck is sent
@@ -14493,7 +14493,7 @@ void Client::Handle_OP_TradeRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_TradeRequestAck(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_TradeRequestAck, app, TradeRequest_Struct);
+	VERIFY_PACKET_LENGTH(OP_TradeRequestAck, app, sizeof(TradeRequest_Struct));
 
 	// Trade request recipient is acknowledging they are able to trade
 	// After this, the trade session has officially started
@@ -14656,7 +14656,7 @@ void Client::Handle_OP_TraderShop(const EQApplicationPacket *app)
 void Client::Handle_OP_TradeSkillCombine(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_TradeSkillCombine, app, NewCombine_Struct);
+	VERIFY_PACKET_LENGTH(OP_TradeSkillCombine, app, sizeof(NewCombine_Struct));
 
 	/*if (m_tradeskill_object == nullptr) {
 	Message(Chat::Red, "Error: Server is not aware of the tradeskill container you are attempting to use");
@@ -14674,7 +14674,7 @@ void Client::Handle_OP_TradeSkillCombine(const EQApplicationPacket *app)
 void Client::Handle_OP_Translocate(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_Translocate, app, Translocate_Struct);
+	VERIFY_PACKET_LENGTH(OP_Translocate, app, sizeof(Translocate_Struct));
 
 	Translocate_Struct *its = (Translocate_Struct*)app->pBuffer;
 
@@ -14722,7 +14722,7 @@ void Client::Handle_OP_TributeItem(const EQApplicationPacket *app)
 {
 	LogTribute("Received OP_TributeItem of length [{}]", app->size);
 
-	VERIFY_PACKET_LENGTH(OP_TributeItem, app, TributeItem_Struct);
+	VERIFY_PACKET_LENGTH(OP_TributeItem, app, sizeof(TributeItem_Struct));
 
 	//player donates an item...
 	TributeItem_Struct* t = (TributeItem_Struct*)app->pBuffer;
@@ -14748,7 +14748,7 @@ void Client::Handle_OP_TributeMoney(const EQApplicationPacket *app)
 {
 	LogTribute("Received OP_TributeMoney of length [{}]", app->size);
 
-	VERIFY_PACKET_LENGTH(OP_TributeMoney, app, TributeMoney_Struct);
+	VERIFY_PACKET_LENGTH(OP_TributeMoney, app, sizeof(TributeMoney_Struct));
 
 	//player donates money
 	TributeMoney_Struct* t = (TributeMoney_Struct*)app->pBuffer;
@@ -14781,7 +14781,7 @@ void Client::Handle_OP_TributeToggle(const EQApplicationPacket *app)
 {
 	LogTribute("Received OP_TributeToggle of length [{}]", app->size);
 
-	VERIFY_PACKET_LENGTH(OP_TributeToggle, app, uint32);
+	VERIFY_PACKET_LENGTH(OP_TributeToggle, app, sizeof(uint32));
 
 	uint32 *val = (uint32 *)app->pBuffer;
 	ToggleTribute(*val ? true : false);
@@ -14793,7 +14793,7 @@ void Client::Handle_OP_TributeUpdate(const EQApplicationPacket *app)
 {
 	LogTribute("Received OP_TributeUpdate of length [{}]", app->size);
 
-	VERIFY_PACKET_LENGTH(OP_TributeUpdate, app, TributeInfo_Struct);
+	VERIFY_PACKET_LENGTH(OP_TributeUpdate, app, sizeof(TributeInfo_Struct));
 
 	//sent when the client changes their tribute settings...
 	TributeInfo_Struct *t = (TributeInfo_Struct *)app->pBuffer;
@@ -14833,7 +14833,7 @@ void Client::Handle_OP_VetClaimRequest(const EQApplicationPacket *app)
 void Client::Handle_OP_VoiceMacroIn(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_VoiceMacroIn, app, VoiceMacroIn_Struct);
+	VERIFY_PACKET_LENGTH(OP_VoiceMacroIn, app, sizeof(VoiceMacroIn_Struct));
 
 	if (!RuleB(Chat, EnableVoiceMacros)) return;
 
@@ -14846,7 +14846,7 @@ void Client::Handle_OP_VoiceMacroIn(const EQApplicationPacket *app)
 void Client::Handle_OP_UpdateAura(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_UpdateAura, app, AuraDestory_Struct);
+	VERIFY_PACKET_LENGTH(OP_UpdateAura, app, sizeof(AuraDestory_Struct));
 
 	// client only sends this for removing
 	auto aura = (AuraDestory_Struct *)app->pBuffer;
@@ -14861,7 +14861,7 @@ void Client::Handle_OP_UpdateAura(const EQApplicationPacket *app)
 void Client::Handle_OP_WearChange(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_WearChange, app, WearChange_Struct);
+	VERIFY_PACKET_LENGTH(OP_WearChange, app, sizeof(WearChange_Struct));
 
 	WearChange_Struct* wc = (WearChange_Struct*)app->pBuffer;
 	if (wc->spawn_id != GetID())
@@ -14878,7 +14878,7 @@ void Client::Handle_OP_WearChange(const EQApplicationPacket *app)
 void Client::Handle_OP_WhoAllRequest(const EQApplicationPacket *app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_WhoAllRequest, app, Who_All_Struct);
+	VERIFY_PACKET_LENGTH(OP_WhoAllRequest, app, sizeof(Who_All_Struct));
 
 	Who_All_Struct* whoall = (Who_All_Struct*)app->pBuffer;
 	if (RuleB(RoZ, NoWho) == true) {

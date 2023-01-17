@@ -1226,7 +1226,7 @@ void Client::OPTGB(const EQApplicationPacket *app)
 void Client::OPMemorizeSpell(const EQApplicationPacket* app)
 {
 
-	VERIFY_PACKET_LENGTH(OP_MemorizeSpell, app, MemorizeSpell_Struct);
+	VERIFY_PACKET_LENGTH(OP_MemorizeSpell, app, sizeof(MemorizeSpell_Struct));
 
 	const MemorizeSpell_Struct* memspell = (const MemorizeSpell_Struct*) app->pBuffer;
 

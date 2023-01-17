@@ -37,9 +37,9 @@
 #define VARSTRUCT_ENCODE_TYPE(Type, Buffer, Value) { *(Type *)Buffer = Value; Buffer += sizeof(Type); }
 #define VARSTRUCT_SKIP_TYPE(Type, Buffer) Buffer += sizeof(Type);
 
-#define VERIFY_PACKET_LENGTH(OPCode, Packet, StructName) \
-	if(Packet->size != sizeof(StructName)) { \
-		LogNetcode("Size mismatch in " #OPCode " expected [{}] got [{}]", sizeof(StructName), Packet->size); \
+#define VERIFY_PACKET_LENGTH(OPCode, Packet, ExpectedSize) \
+	if(Packet->size != ExpectedSize) { \
+		LogNetcode("Size mismatch in " #OPCode " expected [{}] got [{}]", ExpectedSize, Packet->size); \
 		DumpPacket(Packet); \
 		return; \
 	}
@@ -51,15 +51,15 @@
 		return false; \
 	}
 
-#define VERIFY_PACKET_LENGTH_LESS(OPCode, Packet, StructName) \
-	if(Packet->size < sizeof(StructName)) { \
-		LogNetcode("Size mismatch in " #OPCode " expected [{}] got [{}]", sizeof(StructName), Packet->size); \
+#define VERIFY_PACKET_LENGTH_LESS(OPCode, Packet, ExpectedSize) \
+	if(Packet->size < ExpectedSize) { \
+		LogNetcode("Size mismatch in " #OPCode " expected [{}] got [{}]", ExpectedSize, Packet->size); \
 		DumpPacket(Packet); \
 		return; \
 	}
 
 #define VERIFY_HAS_SKILL(Skill, Packet) \
-	if (!HasSkill(Skill)) { \
+	if (!HasSkill(Skill) && GetSkill(Skill) == 0) { \
 		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), "" #Packet " was sent from a class without skill " #Skill "."); \
 		return; \
 	}
