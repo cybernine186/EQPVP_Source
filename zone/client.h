@@ -1666,7 +1666,10 @@ private:
 	void StartFFA(uint32 durationMS = 0);
 	void StopFFA();
 
+	void PlayerDmg(uint32 char_id);
 	void PlayerDmg(Client* in_mob);
+	void SetAttackedRecentlySideEffects();
+	void SetAttackedRecentlyZoneInTimers();
 
 	uint8 shadowstep_update;
 

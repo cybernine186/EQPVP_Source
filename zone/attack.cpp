@@ -1552,19 +1552,33 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 	if (spell_id == 0)
 		spell_id = SPELL_UNKNOWN;
 
-	//handle EVENT_PVP. Resets after we have not been attacked for 12 seconds
-	//if (!pvp_attacked_timer.Check() && other && other->IsClient())
-	//	pvp_attacked_timer.Start(60000);
-
-	if ((other && other->IsClient() || (other && other->IsPet() && other->GetOwner()->IsClient())) && other != this)
+	// PvP last player attacker and PvP timer handling
+	if (other && other == this && iBuffTic && buffslot >= 0 && buffs[buffslot].caster_charid > 0 && buffs[buffslot].caster_charid != CharacterID())
 	{
+		// Cross zone DoT
+		Character_PVP_Death caster = database.GetCharacterData(buffs[buffslot].caster_charid);
+		bool shares_guild = caster.guild_id != GUILD_NONE && GuildID() != GUILD_NONE && caster.guild_id == GuildID();
+		Group* group = entity_list.GetGroupByClient(this);
+		bool shares_group = group != 0 && group->IsGroupMember(caster.Name);
+		if (!shares_guild && !shares_group)
+			PlayerDmg(buffs[buffslot].caster_charid);
+	}
+	else if ((other && other->IsClient() || (other && other->IsPet() && other->GetOwner()->IsClient())) && other != this)
+	{
+		// In-zone
 		Client* other_client = other->IsPet() && other->GetOwner()->IsClient() ? other->GetOwner()->CastToClient() : ((other->IsClient() ? other->CastToClient() : nullptr));
 
-		if(other_client)
-			other_client->PlayerDmg(this);
-
-		if(other_client)
-			CastToClient()->PlayerDmg(other_client->CastToClient());
+		if (other_client)
+		{
+			Group* group = entity_list.GetGroupByClient(other_client);
+			bool shares_group = group != 0 && group->IsGroupMember(this);
+			bool shares_guild = other_client->GuildID() != GUILD_NONE && GuildID() != GUILD_NONE && other_client->GuildID() == GuildID();
+			if (!shares_guild && !shares_group)
+			{
+				other_client->PlayerDmg(this);
+				PlayerDmg(other_client);
+			}
+		}
 	}
 	
 	int PvPMitigation = RuleI(World, PVPMeleeMitigation);
@@ -1752,19 +1766,31 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		GetMerc()->Suspend();
 	}
 
-	if (RuleB(PVP, AttackTimerEnabled) && killerMob && (killerMob->IsNPC() || killerMob == this) && pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
+	bool killer_shares_group = false;
+	bool killer_shares_guild = false;
+
+	if (killerMob && killerMob->IsClient() && killerMob != this)
+	{
+		Group* group = entity_list.GetGroupByClient(killerMob->CastToClient());
+		killer_shares_group = group != 0 && group->IsGroupMember(this);
+		killer_shares_guild = killerMob->CastToClient()->GuildID() != GUILD_NONE && GuildID() != GUILD_NONE && killerMob->CastToClient()->GuildID() == GuildID();
+	}
+
+	uint32 cross_zone_killer_char_id = 0;
+
+	if (RuleB(PVP, AttackTimerEnabled) && killerMob && (killerMob->IsNPC() || killerMob == this || killer_shares_group || killer_shares_guild) && pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
 	{
 		Client* mob = entity_list.GetClientByCharID(last_attack_character_id);
 
 		if (mob)
-		{
 			killerMob = mob;
-		}
+		else if (last_attack_character_id > 0)
+			cross_zone_killer_char_id = last_attack_character_id;
 	}
 
-	// PVP Death out of Zone (Died to DoT)
-	if (iBuffTic && buffslot >= 0 && buffs[buffslot].client)
-		ProcessPVPDeathCrossZone(caster_charid);
+	// PVP Death cross Zone
+	if (cross_zone_killer_char_id > 0)
+		ProcessPVPDeathCrossZone(cross_zone_killer_char_id);
 	// PVP Death in Zone
 	else if (killerMob != nullptr)
 		ProcessPVPDeath(killerMob, spell);
