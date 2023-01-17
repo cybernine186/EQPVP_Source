@@ -44,6 +44,13 @@
 		return; \
 	}
 
+#define VERIFY_PACKET_LENGTH_FALSE(OPCode, Packet, ExpectedSize) \
+	if(Packet->size != ExpectedSize) { \
+		LogNetcode("Size mismatch in " #OPCode " expected [{}] got [{}]", ExpectedSize, Packet->size); \
+		DumpPacket(Packet); \
+		return false; \
+	}
+
 #define VERIFY_PACKET_LENGTH_LESS(OPCode, Packet, StructName) \
 	if(Packet->size < sizeof(StructName)) { \
 		LogNetcode("Size mismatch in " #OPCode " expected [{}] got [{}]", sizeof(StructName), Packet->size); \

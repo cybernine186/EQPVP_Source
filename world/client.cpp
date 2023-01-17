@@ -36,6 +36,7 @@
 #include "../common/random.h"
 #include "../common/shareddb.h"
 #include "../common/anticheat.h"
+#include "../common/misc_functions.h"
 
 #include "client.h"
 #include "worlddb.h"
@@ -458,9 +459,8 @@ void Client::SendAnticheatPatches()
 
 bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 {
-	if (app->size != sizeof(LoginInfo_Struct)) {
-		return false;
-    }
+
+	VERIFY_PACKET_LENGTH_FALSE(OP_SendLoginInfo, app, sizeof(LoginInfo_Struct));
 
 	auto *login_info = (LoginInfo_Struct *) app->pBuffer;
 
@@ -579,16 +579,21 @@ static bool is_valid_name(const char *name) {
 
 bool Client::HandleNameApprovalPacket(const EQApplicationPacket *app)
 {
+
+	VERIFY_PACKET_LENGTH_FALSE(OP_ApproveName, app, sizeof(NameApproval_Struct));
+
 	if (GetAccountID() == 0) {
 		LogInfo("Name approval request with no logged in account");
 		return false;
 	}
 
-	snprintf(char_name, 64, "%s", (char*)app->pBuffer);
-	uchar race = app->pBuffer[64];
-	uchar clas = app->pBuffer[68];
+	NameApproval_Struct* nameapp = (NameApproval_Struct*)app->pBuffer;
+	strn0cpy(char_name, nameapp->name, sizeof(nameapp->name));
+	uint32 race = nameapp->race;
+	uint32 clas = nameapp->class_;
+	uint32 unk1 = nameapp->unk1;
 
-	LogInfo("Name approval request. Name=[{}], race=[{}], class=[{}]", char_name, GetRaceIDName(race), GetClassIDName(clas));
+	LogInfo("Name approval request. Name=[{}], race=[{}], class=[{}] unk1 [{}]", char_name, GetRaceIDName(race), GetClassIDName(clas), unk1);
 
 	EQApplicationPacket *outapp;
 	outapp = new EQApplicationPacket;
@@ -622,6 +627,9 @@ bool Client::HandleNameApprovalPacket(const EQApplicationPacket *app)
 }
 
 bool Client::HandleGenerateRandomNamePacket(const EQApplicationPacket *app) {
+
+	VERIFY_PACKET_LENGTH_FALSE(OP_RandomNameGenerator, app, sizeof(NameGeneration_Struct));
+
 	// creates up to a 10 char name
 	char vowels[18]="aeiouyaeiouaeioe";
 	char cons[48]="bcdfghjklmnpqrstvwxzybcdgklmnprstvwbcdgkpstrkd";
@@ -702,6 +710,8 @@ bool Client::HandleGenerateRandomNamePacket(const EQApplicationPacket *app) {
 
 bool Client::HandleCharacterCreateRequestPacket(const EQApplicationPacket *app) {
 
+	VERIFY_PACKET_LENGTH_FALSE(OP_CharacterCreateRequest, app, 0);
+
     if (!AntiCheatLoginInfoCheckPassed) {
         LogInfo("Missing Patch Files; unable to create character");
         return false;
@@ -755,6 +765,8 @@ bool Client::HandleCharacterCreateRequestPacket(const EQApplicationPacket *app) 
 
 bool Client::HandleCharacterCreatePacket(const EQApplicationPacket *app) {
 
+	VERIFY_PACKET_LENGTH_FALSE(OP_CharacterCreate, app, sizeof(CharCreate_Struct));
+
     if (!AntiCheatLoginInfoCheckPassed) {
         LogInfo("Missing Patch Files; unable to create character");
         return false;
@@ -763,13 +775,6 @@ bool Client::HandleCharacterCreatePacket(const EQApplicationPacket *app) {
     if (GetAccountID() == 0) {
 		LogInfo("Account ID not set; unable to create character");
 		return false;
-	}
-	else if (app->size != sizeof(CharCreate_Struct)) {
-		LogInfo("Wrong size on OP_CharacterCreate. Got: [{}], Expected: [{}]", app->size, sizeof(CharCreate_Struct));
-		DumpPacket(app);
-		// the previous behavior was essentially returning true here
-		// but that seems a bit odd to me.
-		return true;
 	}
 
 	CharCreate_Struct *cc = (CharCreate_Struct*)app->pBuffer;
@@ -791,6 +796,8 @@ bool Client::HandleCharacterCreatePacket(const EQApplicationPacket *app) {
 }
 
 bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
+
+	VERIFY_PACKET_LENGTH_FALSE(OP_EnterWorld, app, sizeof(EnterWorld_Struct));
 
 	if(RuleB(AntiCheat, EnableAntiCheatVerification))
 	{
@@ -1077,9 +1084,11 @@ bool Client::HandleDeleteCharacterPacket(const EQApplicationPacket *app) {
 }
 
 bool Client::HandleZoneChangePacket(const EQApplicationPacket *app) {
+
+	VERIFY_PACKET_LENGTH_FALSE(OP_ZoneChange, app, sizeof(ZoneChange_Struct));
+
 	// HoT sends this to world while zoning and wants it echoed back.
-	if (m_ClientVersionBit & EQ::versions::maskRoFAndLater)
-	{
+	if (m_ClientVersionBit & EQ::versions::maskRoFAndLater) {
 		QueuePacket(app);
 	}
 	return true;
@@ -1089,7 +1098,7 @@ bool Client::HandlePacket(const EQApplicationPacket *app) {
 
 	EmuOpcode opcode = app->GetOpcode();
 
-	LogNetcode("Received EQApplicationPacket [{:#04x}]", opcode);
+	LogNetcodeDetail("Received EQApplicationPacket [{:#04x}]", opcode);
 
 	if (!eqs->CheckState(ESTABLISHED)) {
 		LogInfo("Client disconnected (net inactive on send)");
@@ -1480,7 +1489,7 @@ bool Client::GenPassKey(char* key) {
 }
 
 void Client::QueuePacket(const EQApplicationPacket* app, bool ack_req) {
-	LogNetcode("Sending EQApplicationPacket OpCode {:#04x}", app->GetOpcode());
+	LogNetcodeDetail("Sending EQApplicationPacket OpCode {:#04x}", app->GetOpcode());
 
 	ack_req = true;	// It's broke right now, dont delete this line till fix it. =P
 	eqs->QueuePacket(app, ack_req);

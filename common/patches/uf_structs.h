@@ -55,7 +55,7 @@ struct WorldObjectsSent_Struct {
 /* Name Approval Struct */
 /* Len: */
 /* Opcode: 0x8B20*/
-struct NameApproval
+struct NameApproval_Struct
 {
 	char name[64];
 	uint32 race;
