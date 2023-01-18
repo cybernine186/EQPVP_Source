@@ -211,7 +211,10 @@ bool Client::Process() {
 		}
 
 		if (IsStunned() && stunned_timer.Check())
+		{
+			LogDebug("Client::Process(): Removing stun");
 			Mob::UnStun();
+		}
 
 		if (bardsong_timer.Check() && bardsong != 0) {
 			//NOTE: this is kinda a heavy-handed check to make sure the mob still exists before
