@@ -6647,6 +6647,8 @@ void Mob::SendSpellBarEnable(uint16 spell_id)
 
 void Mob::Stun(int duration)
 {
+	LogDebug("Mob::Stun(): stunned [{}], remaining time [{}], duration [{}]", stunned, stunned_timer.GetRemainingTime(), duration);
+
 	//make sure a shorter stun does not overwrite a longer one.
 	if(stunned && stunned_timer.GetRemainingTime() > uint32(duration))
 		return;
