@@ -1162,7 +1162,8 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		"`enable_aa`,				"
 		"`e_expended_aa_spent`,		"
 		"`e_last_invsnapshot`,		"
-		"`last_attack_character_id` "
+		"`last_attack_character_id`,"
+		"`dead`						"
 		"FROM                       "
 		"character_data             "
 		"WHERE `id` = %i         ", character_id);
@@ -1279,6 +1280,7 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		m_epp->expended_aa = atoi(row[r]); r++;									 // "`e_expended_aa_spent`,		"
 		m_epp->last_invsnapshot_time = atoul(row[r]); r++;						 // "`e_last_invsnapshot`,		"
 		m_epp->last_attack_character_id = atoi(row[r]); r++;					 // "`last_attack_character_id` "
+		m_epp->dead = atoi(row[r]); r++;										 // "`dead`						"
 		m_epp->next_invsnapshot_time = m_epp->last_invsnapshot_time + (RuleI(Character, InvSnapshotMinIntervalM) * 60);
 	}
 	return true;
@@ -1804,11 +1806,12 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		" RestTimer,				 "
 		" e_aa_effects,				 "
 		" e_percent_to_aa,			 "
-		" enable_aa,			 "
+		" enable_aa,			 	 "
 		" e_expended_aa_spent,		 "
 		" e_last_invsnapshot,		 "
 		" mailkey,					 "
-		" last_attack_character_id   "
+		" last_attack_character_id,  "
+		" dead						 "
 		")							 "
 		"VALUES ("
 		"%u,"  // id																" id,                        "
@@ -1924,7 +1927,8 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		"%u,"  // e_expended_aa_spent
 		"%u,"  // e_last_invsnapshot
 		"'%s'," // mailkey					  mail_key
-		"%u"   // last_attack_character_id
+		"%u,"  // last_attack_character_id
+		"%u"   // dead
 		")",
 		character_id,					  // " id,                        "
 		account_id,						  // " account_id,                "
@@ -2039,7 +2043,8 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		m_epp->expended_aa,
 		m_epp->last_invsnapshot_time,
 		mail_key.c_str(),
-		m_epp->last_attack_character_id
+		m_epp->last_attack_character_id,
+		m_epp->dead
 	);
 	auto results = database.QueryDatabase(query);
 	LogDebug("ZoneDatabase::SaveCharacterData [{}], done Took [{}] seconds", character_id, ((float)(std::clock() - t)) / CLOCKS_PER_SEC);

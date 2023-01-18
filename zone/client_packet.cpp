@@ -1611,12 +1611,25 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 		m_pp.endurance = GetMaxEndurance();
 	}
 
-	if (m_pp.cur_hp <= 0)
+	if (m_epp.dead)
+	{
+		LogDebug("Client::ZoneEntry: was dead, setting HP to max HP");
 		m_pp.cur_hp = GetMaxHP();
+	}
+	else if (m_pp.cur_hp < 0)
+	{
+		LogDebug("Client::ZoneEntry: HP was less than 0, setting to 0");
+		m_pp.cur_hp = 0;
+	}
+	
+	m_epp.dead = false;
+	dead = false;
 
 	SetHP(m_pp.cur_hp);
 	Mob::SetMana(m_pp.mana); // mob function doesn't send the packet
 	SetEndurance(m_pp.endurance);
+
+	LogDebug("Client::ZoneEntry: current HP: [{}]", GetHP());
 
 	/* Update LFP in case any (or all) of our group disbanded while we were zoning. */
 	if (IsLFP()) { UpdateLFP(); }
