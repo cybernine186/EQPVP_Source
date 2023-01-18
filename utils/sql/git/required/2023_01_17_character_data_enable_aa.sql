@@ -1,0 +1,1 @@
+ALTER TABLE character_data ADD COLUMN enable_aa tinyint(1) unsigned NOT NULL DEFAULT 0;
