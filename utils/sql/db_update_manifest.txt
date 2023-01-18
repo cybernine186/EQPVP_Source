@@ -411,6 +411,8 @@
 9161|2022_03_28_trader_audit.sql
 9162|2022_12_29_anticheat.sql
 9163|2023_01_16_character_data_last_attacker.sql
+9164|2023_01_17_character_data_dead.sql
+9165|2023_01_17_character_data_enable_aa.sql
 
 
 # Upgrade conditions:
