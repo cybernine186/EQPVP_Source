@@ -6687,12 +6687,32 @@ void Client::Stun(int duration)
 {
 	Mob::Stun(duration);
 
-	auto outapp = new EQApplicationPacket(OP_Stun, sizeof(Stun_Struct));
-	Stun_Struct* stunon = (Stun_Struct*) outapp->pBuffer;
-	stunon->duration = duration;
-	outapp->priority = 5;
-	QueuePacket(outapp);
-	safe_delete(outapp);
+	if (stunned && uint32(duration) > stunned_timer.GetRemainingTime())
+	{
+		// Clear current stun, client auto-unstuns when duration ends
+		auto outapp = new EQApplicationPacket(OP_Stun, sizeof(Stun_Struct));
+		Stun_Struct* stunon = (Stun_Struct*) outapp->pBuffer;
+		stunon->duration = 0;
+		outapp->priority = 5;
+		QueuePacket(outapp);
+		safe_delete(outapp);
+
+		auto outapp = new EQApplicationPacket(OP_Stun, sizeof(Stun_Struct));
+		Stun_Struct* stunon = (Stun_Struct*) outapp->pBuffer;
+		stunon->duration = duration;
+		outapp->priority = 5;
+		QueuePacket(outapp);
+		safe_delete(outapp);
+	}
+	else if (!stunned)
+	{
+		auto outapp = new EQApplicationPacket(OP_Stun, sizeof(Stun_Struct));
+		Stun_Struct* stunon = (Stun_Struct*) outapp->pBuffer;
+		stunon->duration = duration;
+		outapp->priority = 5;
+		QueuePacket(outapp);
+		safe_delete(outapp);
+	}
 }
 
 void Client::UnStun() {
