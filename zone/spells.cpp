@@ -6668,7 +6668,7 @@ void Mob::Stun(int duration)
 	if(duration > 0)
 	{
 		stunned = true;
-		stunned_timer.Start(duration);
+		stunned_timer.Start(duration, true);
 		SendAddPlayerState(PlayerState::Stunned);
 	}
 }
