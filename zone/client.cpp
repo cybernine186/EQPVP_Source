@@ -11104,14 +11104,12 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 	}
 }
 
-void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
+void Client::ProcessPVPDeathCrossZone(Character_PVP_Death killer)
 {
 	bool worth_points = false;
 
 	SetMana(RuleI(PVP, RespawnManaPercent));
 
-	// Get current character data from database
-	Character_PVP_Death killer = database.GetCharacterData(killer_charid);
 	bool shares_guild = killer.guild_id != GUILD_NONE && GuildID() != GUILD_NONE && killer.guild_id == GuildID();
 
 	LogDebug("Client::ProcessPVPDeathCrossZone - killer guild id: [{}] - victim guild id: [{}]", killer.guild_id, GuildID());

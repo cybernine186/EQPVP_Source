@@ -1777,7 +1777,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		killer_shares_guild = killerMob->CastToClient()->GuildID() != GUILD_NONE && GuildID() != GUILD_NONE && killerMob->CastToClient()->GuildID() == GuildID();
 	}
 
-	uint32 cross_zone_killer_char_id = 0;
+	Character_PVP_Death cross_zone_killer;
 
 	if (RuleB(PVP, AttackTimerEnabled) && killerMob && (killerMob->IsNPC() || killerMob == this || killer_shares_group || killer_shares_guild) && pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
 	{
@@ -1786,12 +1786,15 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 		if (mob)
 			killerMob = mob;
 		else if (last_attack_character_id > 0)
-			cross_zone_killer_char_id = last_attack_character_id;
+		{
+	 		cross_zone_killer = database.GetCharacterData(last_attack_character_id);
+			killer_shares_guild = cross_zone_killer.guild_id != GUILD_NONE && GuildID() != GUILD_NONE && cross_zone_killer.guild_id == GuildID();
+		}
 	}
 
 	// PVP Death cross Zone
-	if (cross_zone_killer_char_id > 0)
-		ProcessPVPDeathCrossZone(cross_zone_killer_char_id);
+	if (cross_zone_killer.char_id > 0)
+		ProcessPVPDeathCrossZone(cross_zone_killer);
 	// PVP Death in Zone
 	else if (killerMob != nullptr)
 		ProcessPVPDeath(killerMob, spell);
@@ -1917,7 +1920,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 			if (killerMob && killerMob->IsPet() && killerMob->GetOwner()->IsClient())
 				killerMob = killerMob->GetOwner();
 
-			if (RuleI(PVP, Settings) >= 1 && ((killerMob != nullptr && killerMob->IsClient() && !killer_shares_group && !killer_shares_guild) || cross_zone_killer_char_id > 0))
+			if (RuleI(PVP, Settings) >= 1 && ((killerMob != nullptr && killerMob->IsClient() && !killer_shares_group && !killer_shares_guild) || cross_zone_killer.char_id > 0))
 			{
 
 				switch (RuleI(PVP, LootRequest))
