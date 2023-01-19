@@ -1141,7 +1141,7 @@ public:
 	uint32 CalculatePVPPoints(uint8 killer_level, uint32 killer_PVPInfamy, uint8 victim_level, uint32 infamy_stolen, uint32 total_infamy_stolen, uint8 group_player_count, uint32 minimum_points_overflow_spent = 0);
 
 	void ProcessPVPDeath(Mob* killer, uint16 spell);
-	void ProcessPVPDeathCrossZone(Character_PVP_Death killer);
+	void ProcessPVPDeathCrossZone(uint32 killer_charid);
 	void SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer_name, const char* zone_name, bool worth_points);
 	uint32 GetInfamyStealAmount(Client* victim);
 	void HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 killer_race, uint8 killer_class, uint32 killer_zone_id, uint32 infamy_lost = 0, uint32 points = 0, bool is_victim_naked = false);
