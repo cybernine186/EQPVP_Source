@@ -6690,19 +6690,19 @@ void Client::Stun(int duration)
 	if (stunned && uint32(duration) > stunned_timer.GetRemainingTime())
 	{
 		// Clear current stun, client auto-unstuns when duration ends
-		auto outapp = new EQApplicationPacket(OP_Stun, sizeof(Stun_Struct));
-		Stun_Struct* stunon = (Stun_Struct*) outapp->pBuffer;
-		stunon->duration = 0;
-		outapp->priority = 5;
-		QueuePacket(outapp);
-		safe_delete(outapp);
+		auto outapp1 = new EQApplicationPacket(OP_Stun, sizeof(Stun_Struct));
+		Stun_Struct* stunon1 = (Stun_Struct*) outapp1->pBuffer;
+		stunon1->duration = 0;
+		outapp1->priority = 5;
+		QueuePacket(outapp1);
+		safe_delete(outapp1);
 
-		auto outapp = new EQApplicationPacket(OP_Stun, sizeof(Stun_Struct));
-		Stun_Struct* stunon = (Stun_Struct*) outapp->pBuffer;
-		stunon->duration = duration;
-		outapp->priority = 5;
-		QueuePacket(outapp);
-		safe_delete(outapp);
+		auto outapp2 = new EQApplicationPacket(OP_Stun, sizeof(Stun_Struct));
+		Stun_Struct* stunon2 = (Stun_Struct*) outapp2->pBuffer;
+		stunon2->duration = duration;
+		outapp2->priority = 5;
+		QueuePacket(outapp2);
+		safe_delete(outapp2);
 	}
 	else if (!stunned)
 	{
