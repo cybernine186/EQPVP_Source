@@ -34,9 +34,6 @@ namespace DiscordBot
     std::string path;
     switch (channel)
     {
-    case Channel::YellowText:
-      path = YellowTextChannel;
-      break;
     case Channel::ItemDiscovery:
       path = ItemDiscoveryChannel;
       break;

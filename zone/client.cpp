@@ -1489,46 +1489,47 @@ void Client::ChannelMessageReceived(uint8 chan_num, uint8 language, uint8 lang_s
 	case ChatChannel_OOC: { /* OOC */
 		if(RuleB(Chat, ServerWideOOC))
 		{
-			if(!global_channel_timer.Check())
-			{
+
+			if(!global_channel_timer.Check()) {
 				if(strlen(targetname) == 0)
 					ChannelMessageReceived(chan_num, language, lang_skill, message, "discard"); //Fast typer or spammer??
 				else
 					return;
 			}
-			if(worldserver.IsOOCMuted() && admin < 100)
-			{
+			if(worldserver.IsOOCMuted() && admin < 100) {
 				Message(0,"OOC has been muted. Try again later.");
 				return;
 			}
 
-			if(GetRevoked())
-			{
+			if(GetRevoked()) {
 				Message(0, "You have been revoked. You may not talk on OOC.");
 				return;
 			}
 
-			if(TotalKarma < RuleI(Chat, KarmaGlobalChatLimit))
-			{
-				if(GetLevel() < RuleI(Chat, GlobalChatLevelLimit))
-				{
+			if(TotalKarma < RuleI(Chat, KarmaGlobalChatLimit)) {
+				if(GetLevel() < RuleI(Chat, GlobalChatLevelLimit)) {
 					Message(0, "You do not have permission to talk in OOC at this time.");
 					return;
 				}
 			}
+
 			char zone_message[4096];
 			sprintf(zone_message, "[%s] %s", zone->GetLongName(), message);
-			if (!worldserver.SendChannelMessage(this, 0, chan_num, 0, language, lang_skill, zone_message))
-			{
+
+			if (!worldserver.SendChannelMessage(this, 0, chan_num, 0, language, lang_skill, zone_message)) {
 				Message(0, "Error: World server disconnected");
 			}
+
+			sprintf(zone_message, "%s says out of character, '[%s] %s'", GetCleanName(), zone->GetLongName(), message);
+			QServ->SendDiscordMessage(DiscordBot::Channel::OOC, zone_message);
 		}
-		else if(!RuleB(Chat, ServerWideOOC))
-		{
+		else {
+
 			Mob *sender = this;
 
-			if (GetPet() && GetTarget() == GetPet() && GetPet()->FindType(SE_VoiceGraft))
+			if (GetPet() && GetTarget() == GetPet() && GetPet()->FindType(SE_VoiceGraft)) {
 				sender = GetPet();
+			}
 
 			entity_list.ChannelMessage(sender, chan_num, language, lang_skill, message);
 		}
@@ -11100,7 +11101,7 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 			killer->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points for killing recently killed players.");
 		}
 
-		SendGlobalPVPKillMessage(killer->CastToClient()->GuildID(), killer->GetCleanName(), zone->GetLongName(), worth_points);
+		SendGlobalPVPKillMessage(killer->CastToClient()->GuildID(), killer->GetCleanName(), GetPlayerClassName(killer->GetClass(), killer->GetLevel()), zone->GetLongName(), worth_points);
 	}
 }
 
@@ -11160,37 +11161,38 @@ void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 			Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points for killing recently killed players.");
 		}
 
-		SendGlobalPVPKillMessage(killer.guild_id, killer.Name, zone->GetLongName(), worth_points);
+		SendGlobalPVPKillMessage(killer.guild_id, killer.Name, GetPlayerClassName(killer.Class, killer.Level), zone->GetLongName(), worth_points);
 	}
 }
 
-void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer_name, const char* zone_name, bool worth_points) {
+void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer_name, const char* killer_class, const char* zone_name, bool worth_points) {
 	std::string victimMessage;
 	std::string killerMessage;
 	std::string pvpmsg;
 
 	// Victim Message
-	if (IsInAGuild())
-	{
-		victimMessage = StringFormat("%s <%s>", GetCleanName(), guild_mgr.GetGuildName(GuildID()));
+	if (IsInAGuild()) {
+		victimMessage = StringFormat("%s (%s) <%s>", GetCleanName(), GetPlayerClassName(GetClass(), GetLevel()), guild_mgr.GetGuildName(GuildID()));
 	}
-	else
-		victimMessage = StringFormat("%s", GetCleanName());
+	else {
+		victimMessage = StringFormat("%s (%s)", GetCleanName(), GetPlayerClassName(GetClass(), GetLevel()));
+	}
 
 	// Killer Message
-	if (killer_guild_id > 0 && killer_guild_id != 0xFFFFFFFF)
-	{
-		killerMessage = StringFormat("%s <%s>", killer_name, guild_mgr.GetGuildName(killer_guild_id));
+	if (killer_guild_id > 0 && killer_guild_id != 0xFFFFFFFF) {
+		killerMessage = StringFormat("%s (%s) <%s>", killer_name, killer_class, guild_mgr.GetGuildName(killer_guild_id));
 	}
-	else
-		killerMessage = StringFormat("%s", killer_name);
+	else {
+		killerMessage = StringFormat("%s (%s)", killer_name, killer_class);
+	}	
 
 	if (worth_points)
-		pvpmsg = StringFormat("[%s] %s has been slain by %s.", zone_name, victimMessage.c_str(), killerMessage.c_str());
+		pvpmsg = StringFormat("[%s] %s has been slain by %s", zone_name, victimMessage.c_str(), killerMessage.c_str());
 	else
-		pvpmsg = StringFormat("[%s] %s has been slain by %s. (No reward)", zone_name, victimMessage.c_str(), killerMessage.c_str());
+		pvpmsg = StringFormat("[%s] %s has been slain by %s (No reward)", zone_name, victimMessage.c_str(), killerMessage.c_str());
+
 	worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
-	QServ->SendDiscordMessage(DiscordBot::Channel::YellowText, pvpmsg);
+	QServ->SendDiscordMessage(DiscordBot::Channel::OOC, pvpmsg);
 }
 
 uint32 Client::GetInfamyStealAmount(Client* victim)

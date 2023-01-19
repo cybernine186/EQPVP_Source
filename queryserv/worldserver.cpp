@@ -47,7 +47,6 @@ extern LFGuildManager lfguildmanager;
 WorldServer::WorldServer()
 {
     DiscordToken = database.GetDiscordAuthorization();
-    //DiscordBot::SendDiscordMessage(DiscordToken, DiscordBot::Channel::YellowText, "Testing DB");
 }
 
 WorldServer::~WorldServer()

@@ -1142,7 +1142,7 @@ public:
 
 	void ProcessPVPDeath(Mob* killer, uint16 spell);
 	void ProcessPVPDeathCrossZone(uint32 killer_charid);
-	void SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer_name, const char* zone_name, bool worth_points);
+	void SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer_name, const char* killer_class, const char* zone_name, bool worth_points);
 	uint32 GetInfamyStealAmount(Client* victim);
 	void HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 killer_race, uint8 killer_class, uint32 killer_zone_id, uint32 infamy_lost = 0, uint32 points = 0, bool is_victim_naked = false);
 	void HandlePVPKill(const char* victim_name, uint8 victim_level, uint16 victim_race, uint8 victim_class, uint32 victim_zone_id, uint32 infamy_gained = 0, uint32 points = 0);
