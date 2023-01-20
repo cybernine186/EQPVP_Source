@@ -1225,18 +1225,24 @@ void Mob::CastedSpellFinished(uint16 spell_id, uint32 target_id, CastingSlot slo
 
 			if(IsClient())
 			{
-				float channelbonuses = 0.0f;
-				//AA that effect Spell channel chance are no longer on live. http://everquest.allakhazam.com/history/patches-2006-2.html
-				//No harm in maintaining the effects regardless, since we do check for channel chance.
-				if (IsFromItem)
-					channelbonuses += spellbonuses.ChannelChanceItems + itembonuses.ChannelChanceItems + aabonuses.ChannelChanceItems;
+				if (GetSkill(EQ::skills::SkillChanneling) == 0)
+					channelchance = 0;
 				else
-					channelbonuses += spellbonuses.ChannelChanceSpells + itembonuses.ChannelChanceSpells + aabonuses.ChannelChanceSpells;
+				{
+					float channelbonuses = 0.0f;
+					//AA that effect Spell channel chance are no longer on live. http://everquest.allakhazam.com/history/patches-2006-2.html
+					//No harm in maintaining the effects regardless, since we do check for channel chance.
+					if (IsFromItem)
+						channelbonuses += spellbonuses.ChannelChanceItems + itembonuses.ChannelChanceItems + aabonuses.ChannelChanceItems;
+					else
+						channelbonuses += spellbonuses.ChannelChanceSpells + itembonuses.ChannelChanceSpells + aabonuses.ChannelChanceSpells;
 
-				// max 93% chance at 252 skill
-				channelchance = 30 + GetSkill(EQ::skills::SkillChanneling) / 400.0f * 100;
-				channelchance -= attacked_count * 2;
-				channelchance += channelchance * channelbonuses / 100.0f;
+					// max 93% chance at 252 skill
+					channelchance = 30 + GetSkill(EQ::skills::SkillChanneling) / 400.0f * 100;
+					channelchance -= attacked_count * 2;
+					channelchance += channelchance * channelbonuses / 100.0f;
+				}
+
 			}
 #ifdef BOTS
 			else if(IsBot()) {
