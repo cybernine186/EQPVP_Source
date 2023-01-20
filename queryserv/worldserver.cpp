@@ -103,18 +103,11 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		break;
 	}
 	case ServerOP_QSSendDiscordMessage: {
-        if (DiscordToken != "")
-        {
-            ServerPacket pack;
-            pack.pBuffer = (uchar*)p.Data();
-            pack.opcode = opcode;
-            pack.size = (uint32)p.Length();
-            DiscordBot::Channel channel = static_cast<DiscordBot::Channel>(pack.ReadUInt32());
-            auto strBuffer    = new char[pack.ReadUInt32() + 1];
-            pack.ReadString(strBuffer);
-            DiscordBot::SendDiscordMessage(DiscordToken, channel, strBuffer);
-            safe_delete_array(strBuffer);
-            pack.pBuffer = nullptr;
+        if (DiscordToken != "") {
+			Discord_Struct* Discord = (Discord_Struct*)p.Data();
+			DiscordBot::Channel channel = static_cast<DiscordBot::Channel>(Discord->Channel);
+			DiscordBot::Color color = static_cast<DiscordBot::Color>(Discord->Color);
+			DiscordBot::SendDiscordMessage(DiscordToken, channel, Discord->Message, color);
         }
 		break;
 	}

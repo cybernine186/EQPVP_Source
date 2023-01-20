@@ -1525,7 +1525,7 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 			worldserver.SendEmoteMessage(0, 0, 14, "%s has looted a %s from %s's corpse!", client->GetCleanName(), linker.GenerateLink().c_str(), GetOwnerName());
 
 			std::string loot_message = StringFormat("%s has looted a %s from %s's corpse!", client->GetCleanName(), item->Name, GetOwnerName());
-			QServ->SendDiscordMessage(DiscordBot::Channel::OOC, loot_message);
+			QServ->SendDiscordMessage(DiscordBot::Channel::OOC, loot_message, DiscordBot::Color::Red);
 		}
 	}
 	else {

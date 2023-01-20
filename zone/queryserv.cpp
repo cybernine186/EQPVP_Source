@@ -50,18 +50,21 @@ void QueryServ::PlayerLogEvent(int Event_Type, int Character_ID, std::string Eve
 	SendQuery(query);
 }
 
-void QueryServ::SendDiscordMessage(DiscordBot::Channel Channel, const std::string &Message)
+void QueryServ::SendDiscordMessage(DiscordBot::Channel Channel, const std::string &Message, DiscordBot::Color Color)
 {
-		auto pack = new ServerPacket(ServerOP_QSSendDiscordMessage, Message.length() + 10);
-		pack->WriteUInt32((uint32)Channel);
-		pack->WriteUInt32(Message.length());
-		pack->WriteString(Message.c_str());
-		worldserver.SendPacket(pack);
-		safe_delete(pack);
+
+	auto pack = new ServerPacket(ServerOP_QSSendDiscordMessage, sizeof(Discord_Struct) + Message.size() + 1);
+	Discord_Struct* discord = (Discord_Struct*)pack->pBuffer;
+	discord->Channel = (uint32)Channel;
+	discord->Color = (uint32)Color;
+	strcpy(discord->Message, Message.c_str());
+	worldserver.SendPacket(pack);
+	safe_delete(pack);
 }
 
 void QueryServ::ReportHack(std::string account, std::string character, std::string zone, std::string hacked)
 {
+
 	auto outapp = new ServerPacket(ServerOP_QSReportHacker, sizeof(AntiCheatReportCheaters_Struct));
 	AntiCheatReportCheaters_Struct* discord = (AntiCheatReportCheaters_Struct*)outapp->pBuffer;
 	strcpy(discord->AccountName, account.c_str());

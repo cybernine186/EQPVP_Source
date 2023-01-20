@@ -1877,6 +1877,12 @@ struct AntiCheatReportCheaters_Struct {
 	char Hacked[500];
 };
 
+struct Discord_Struct {
+	uint32 Channel;
+	uint32 Color;
+	char Message[0];
+};
+
 #pragma pack()
 
 #endif

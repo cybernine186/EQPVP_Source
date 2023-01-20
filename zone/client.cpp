@@ -1521,7 +1521,7 @@ void Client::ChannelMessageReceived(uint8 chan_num, uint8 language, uint8 lang_s
 			}
 
 			sprintf(zone_message, "%s says out of character, '[%s] %s'", GetCleanName(), zone->GetLongName(), message);
-			QServ->SendDiscordMessage(DiscordBot::Channel::OOC, zone_message);
+			QServ->SendDiscordMessage(DiscordBot::Channel::OOC, zone_message, DiscordBot::Color::Green);
 		}
 		else {
 
@@ -4867,7 +4867,7 @@ void Client::DiscoverItem(uint32 itemid) {
         worldserver.SendEmoteMessage(0, 0, 14, "%s has discovered %s", GetCleanName(), linker.GenerateLink().c_str());
 
         std::string discovered_message = StringFormat("%s has discovered %s", GetCleanName(), item->Name);
-        QServ->SendDiscordMessage(DiscordBot::Channel::ItemDiscovery, discovered_message);
+        QServ->SendDiscordMessage(DiscordBot::Channel::OOC, discovered_message, DiscordBot::Color::Blue);
     }
 
 	parse->EventPlayer(EVENT_DISCOVER_ITEM, this, "", itemid);
@@ -11216,7 +11216,7 @@ void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer
 		pvpmsg = StringFormat("[%s] %s has been slain by %s (No reward)", zone_name, victimMessage.c_str(), killerMessage.c_str());
 
 	worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
-	QServ->SendDiscordMessage(DiscordBot::Channel::OOC, pvpmsg);
+	QServ->SendDiscordMessage(DiscordBot::Channel::OOC, pvpmsg, DiscordBot::Color::Red);
 }
 
 uint32 Client::GetInfamyStealAmount(Client* victim)

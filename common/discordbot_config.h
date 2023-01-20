@@ -22,5 +22,15 @@ namespace DiscordBot
 	  Cheat,
 	  ServerInfo
   };
+
+  enum class Color : uint32
+  {
+	  Default,
+	  Grey,
+	  Green,
+	  Red,
+	  Blue,
+	  Box
+  };
 }
 #endif

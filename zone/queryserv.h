@@ -30,7 +30,7 @@ class QueryServ{
 		~QueryServ();
 		void SendQuery(std::string Query);
 		void PlayerLogEvent(int Event_Type, int Character_ID, std::string Event_Desc);
-		void SendDiscordMessage(DiscordBot::Channel Channel, const std::string &Message);
+		void SendDiscordMessage(DiscordBot::Channel Channel, const std::string &Message, DiscordBot::Color Color = DiscordBot::Color::Default);
 		void ReportHack(std::string account, std::string character, std::string zone, std::string hacked);
 };
 
