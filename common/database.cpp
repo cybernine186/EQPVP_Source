@@ -24,6 +24,7 @@
 #include <iostream>
 #include <map>
 #include <algorithm>
+#include <vector>
 #include <mysqld_error.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -2452,6 +2453,30 @@ void Database::SetIPExemption(std::string account_ip, int exemption_amount) {
 int Database::SharedAccountCount(int account, int account2)
 {
 	std::string query = StringFormat("SELECT COUNT(*) as `count` FROM `account_ip` WHERE `accid` = %i AND `ip` IN (SELECT `ip` FROM `account_ip` WHERE `accid` = %i)", account2, account);
+
+	auto results = QueryDatabase(query);
+
+	if (results.Success() && results.RowCount() > 0) {
+		auto row = results.begin();
+		return atoi(row[0]);
+	}
+
+	return 0;
+}
+
+int Database::SharedAccountCount(std::vector<int> account_list, int account)
+{
+	std::string id_list = "";
+
+	for (int account : account_list)
+	{
+		if (id_list == "")
+			id_list += std::to_string(account);
+		else
+			id_list += ", " + std::to_string(account);
+	}
+
+	std::string query = StringFormat("SELECT COUNT(*) as `count` FROM `account_ip` WHERE `accid` = %i AND `ip` IN (SELECT `ip` FROM `account_ip` WHERE `accid` in (%s))", account, id_list.c_str());
 
 	auto results = QueryDatabase(query);
 

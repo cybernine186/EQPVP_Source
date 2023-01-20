@@ -10977,11 +10977,31 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 	Client* victim = this;
 	bool shares_group = group != 0 && group->IsGroupMember(victim);
 	bool shares_guild = killer->CastToClient()->GuildID() != GUILD_NONE && victim->GuildID() != GUILD_NONE && killer->CastToClient()->GuildID() == victim->GuildID();
+	int accountcount = 0;
+
+	if (group != 0)
+	{
+		std::vector<int> account_list;
+		for (int i = 0; i < 6; i++)
+		{
+			if (group->members[i] != nullptr)
+			{
+				account_list.push_back(group->members[i]->CastToClient()->AccountID());
+			}
+		}
+
+		accountcount = database.SharedAccountCount(account_list, victim->AccountID());
+	} 
+	else {
+		accountcount = database.SharedAccountCount(killer->CastToClient()->AccountID(), victim->AccountID());
+	}
 
 	// Check for PVP Kill
 	if (((killer->IsClient() && killer != victim) || (killer->IsPet() && killer->GetOwner()->IsClient())) && !shares_group && !shares_guild)
 	{
 		bool worth_points = false;
+		uint32 total_infamy_stolen = 0;
+		uint8 num_players_rewarded = 0;
 
 		SetMana(RuleI(PVP, RespawnManaPercent));
 
@@ -10996,11 +11016,9 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 		// Determine if victim can be killed for points/kills
 		if ((GetCanPoints() && Admin() <= AccountStatus::Guide) || killer->CastToClient()->Admin() >= AccountStatus::Guide)
 		{
-			int accountcount = database.SharedAccountCount(killer->CastToClient()->AccountID(), victim->AccountID());
-
 			if (accountcount == 0 || killer->CastToClient()->Admin() >= AccountStatus::Guide) // Allows Admins to bypass for testing purposes
 			{
-				uint32 total_infamy_stolen = GetInfamyStealAmount(victim);
+				total_infamy_stolen = GetInfamyStealAmount(victim);
 				uint32 last_death_points = 0;
 				worth_points = true;
 
@@ -11058,6 +11076,7 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 									infamy_gained,
 									pvp_points);
 								query_values_string += database.GetPVPKillQueryStringValue(group->members[i]->CastToClient(), victim, pvp_points, infamy_gained);
+								num_players_rewarded++;
 
 								// Since group client lists can have nullptr at a given index and Client instances following it, use processed_count instead of i
 								if (processed_count < gcount - 1)
@@ -11080,6 +11099,7 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 							total_infamy_stolen,
 							1);
 						last_death_points = pvp_points;
+						num_players_rewarded = 1;
 
 						killer->CastToClient()->Message(Chat::Yellow, "You have earned %d PvP Point(s) and %d PvP Infamy.", pvp_points, total_infamy_stolen);
 					}
@@ -11101,13 +11121,14 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 			killer->CastToClient()->Message(Chat::Yellow, "You may not earn PVP points for killing recently killed players.");
 		}
 
-		SendGlobalPVPKillMessage(killer->CastToClient()->GuildID(), killer->GetCleanName(), GetPlayerClassName(killer->GetClass(), killer->GetLevel()), zone->GetLongName(), worth_points);
+		SendGlobalPVPKillMessage(killer->CastToClient()->GuildID(), killer->GetCleanName(), GetPlayerClassName(killer->GetClass(), killer->GetLevel()), zone->GetLongName(), worth_points, total_infamy_stolen, num_players_rewarded);
 	}
 }
 
 void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 {
 	bool worth_points = false;
+	uint32 infamy_stolen = 0;
 
 	SetMana(RuleI(PVP, RespawnManaPercent));
 
@@ -11132,7 +11153,7 @@ void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 
 			if (accountcount == 0)
 			{
-				uint32 infamy_stolen = 0;
+				infamy_stolen = 0;
 				uint32 pvp_points = 0;
 				std::string killer_point_msg = "";
 				worth_points = true;
@@ -11161,11 +11182,11 @@ void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 			Client::SendCrossZoneMessage(nullptr, killer.Name, Chat::Yellow, "You may not earn PVP points for killing recently killed players.");
 		}
 
-		SendGlobalPVPKillMessage(killer.guild_id, killer.Name, GetPlayerClassName(killer.Class, killer.Level), zone->GetLongName(), worth_points);
+		SendGlobalPVPKillMessage(killer.guild_id, killer.Name, GetPlayerClassName(killer.Class, killer.Level), zone->GetLongName(), worth_points, infamy_stolen, 1);
 	}
 }
 
-void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer_name, const char* killer_class, const char* zone_name, bool worth_points) {
+void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer_name, const char* killer_class, const char* zone_name, bool worth_points, uint32 infamy_stolen, uint8 num_killers) {
 	std::string victimMessage;
 	std::string killerMessage;
 	std::string pvpmsg;
@@ -11187,7 +11208,10 @@ void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer
 	}	
 
 	if (worth_points)
-		pvpmsg = StringFormat("[%s] %s has been slain by %s", zone_name, victimMessage.c_str(), killerMessage.c_str());
+	{
+		std::string infamy_split_message = StringFormat("[+%u infamy split %u way%s]", infamy_stolen, num_killers, num_killers > 1 ? "s" : "");
+		pvpmsg = StringFormat("[%s] %s has been slain by %s %s", zone_name, victimMessage.c_str(), killerMessage.c_str(), infamy_split_message.c_str());
+	}
 	else
 		pvpmsg = StringFormat("[%s] %s has been slain by %s (No reward)", zone_name, victimMessage.c_str(), killerMessage.c_str());
 
