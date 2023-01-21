@@ -2145,6 +2145,13 @@ static void UpdateTraderCustomerPriceChanged(uint32 CustomerID, TraderCharges_St
 void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 {
 
+	// Check if in trader mode
+	if (!Trader) {
+		LogTrading("HandleTraderPriceUpdate: Client sent ]TraderPriceUpdate_Struct] but trader not enabled!");
+		Message(Chat::Red, "You are currently not in trader mode!");
+		return;
+	}
+
 	// Handle price updates from the Trader and update a customer browsing our stuff if necessary
 	// This method also handles removing items from sale and adding them back up whilst still in
 	// Trader mode.
@@ -2155,9 +2162,8 @@ void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 	// Pull the items this Trader currently has for sale from the trader table.
 	TraderCharges_Struct* gis = database.LoadTraderItemWithCharges(CharacterID());
 
-	if(!gis)
-	{
-		LogDebug("[CLIENT] Error retrieving Trader items details to update price");
+	if(!gis) {
+		LogDebug("[CLIENT] Error retrieving Trader items details to update price.");
 		return;
 	}
 
@@ -2171,12 +2177,11 @@ void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 	uint32 OldPrice = 0;
 	uint32 SlotOfItem = 0;
 
-	for (int i = 0; i < 100; i++)
-	{
-		if ((gis->SerialNumber[i] == tpus->SerialNumber))
-		{
+	for (int i = 0; i < 100; i++) {
+		if ((gis->SerialNumber[i] == tpus->SerialNumber)) {
+
 			// We found the item that the Trader wants to change the price of (or add back up for sale)
-			LogTrading("ItemID [{}], SerialNumber [{}], Charges [{}], Slot [{}]", gis->ItemID[i], gis->SerialNumber[i], gis->Charges[i], i);
+			LogTrading("ItemID [{}], SerialNumber [{}], Charges [{}], Slot [{}], OldPrice [{}]", gis->ItemID[i], gis->SerialNumber[i], gis->Charges[i], gis->ItemCost[i], i);
 
 			IDOfItemToUpdate = gis->ItemID[i];
 			ChargesOnItemToUpdate = gis->Charges[i];
@@ -2300,7 +2305,7 @@ void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 
 	// This is a safeguard against a Trader increasing the price of an item while a customer is browsing and
 	// unwittingly buying it at a higher price than they were expecting to.
-	if((OldPrice != 0) && (tpus->NewPrice > OldPrice))
+	if((OldPrice != 0) && (tpus->NewPrice != OldPrice))
 	{
 		tpus->SubAction = BazaarPriceChange_Fail;
 		QueuePacket(app);
@@ -2323,8 +2328,7 @@ void Client::HandleTraderPriceUpdate(const EQApplicationPacket *app)
 
 	QueuePacket(app);
 
-	if(OldPrice == tpus->NewPrice)
-	{
+	if(OldPrice == tpus->NewPrice) {
 		LogTrading("The new price is the same as the old one");
 		safe_delete(gis);
 		return;
