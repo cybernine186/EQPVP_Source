@@ -6507,6 +6507,7 @@ void command_guild(Client *c, const Seperator *sep)
 					c->Message(Chat::White, "Guild creation failed.");
 				else {
 					c->Message(Chat::White, "Guild created: Leader: %i, number %i: %s",  leader, id, sep->argplus[3]);
+					worldserver.SendEmoteMessage(0, 0, 15, "A new guild with the name of <%s> has formed.", sep->argplus[3]);
 
 					if(!guild_mgr.SetGuild(leader, id, GUILD_LEADER))
 						c->Message(Chat::White, "Unable to set guild leader's guild in the database. Your going to have to run #guild set");
