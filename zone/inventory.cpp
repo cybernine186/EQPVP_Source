@@ -565,18 +565,7 @@ bool Client::SummonItem(uint32 item_id, int16 charges, uint32 aug1, uint32 aug2,
 
 	safe_delete(inst);
 
-	// discover item and any augments
-	if(RuleB(Character, EnableDiscoveredItems))
-	{
-		DiscoverItem(item_id);
-		/*
-		// Augments should have been discovered prior to being placed on an item.
-		for (int iter = AUG_BEGIN; iter < EQ::constants::ITEM_COMMON_SIZE; ++iter) {
-			if(augments[iter] && !IsDiscovered(augments[iter]))
-				DiscoverItem(augments[iter]);
-		}
-		*/
-	}
+	DiscoverItem(item_id);
 
 	return true;
 }

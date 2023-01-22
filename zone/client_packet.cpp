@@ -2002,6 +2002,7 @@ void Client::Handle_OP_AdventureMerchantPurchase(const EQApplicationPacket *app)
 	std::list<MerchantList>::const_iterator itr;
 
 	for (itr = merlist.begin(); itr != merlist.end(); ++itr) {
+		
 		MerchantList ml = *itr;
 		if (GetLevel() < ml.level_required) {
 			continue;
@@ -2015,106 +2016,88 @@ void Client::Handle_OP_AdventureMerchantPurchase(const EQApplicationPacket *app)
 		item = database.GetItem(ml.item);
 		if (!item)
 			continue;
+
 		if (item->ID == aps->itemid) { //This check to make sure that the item is actually on the NPC, people attempt to inject packets to get items summoned...
 			found = true;
 			break;
 		}
 	}
+
 	if (!item || !found) {
 		Message(Chat::Red, "Error: The item you purchased does not exist!");
 		return;
 	}
 
-	if (aps->Type == LDoNMerchant)
-	{
+	if (aps->Type == LDoNMerchant) {
+
 		if (m_pp.ldon_points_available < int32(item->LDoNPrice)) {
 			Message(Chat::Red, "You cannot afford that item.");
 			return;
 		}
 
-		if (item->LDoNTheme <= 16)
-		{
-			if (item->LDoNTheme & 16)
-			{
-				if (m_pp.ldon_points_tak < int32(item->LDoNPrice))
-				{
+		if (item->LDoNTheme <= 16) {
+			if (item->LDoNTheme & 16) {
+				if (m_pp.ldon_points_tak < int32(item->LDoNPrice)) {
 					Message(Chat::Red, "You need at least %u points in tak to purchase this item.", int32(item->LDoNPrice));
 					return;
 				}
 			}
-			else if (item->LDoNTheme & 8)
-			{
-				if (m_pp.ldon_points_ruj < int32(item->LDoNPrice))
-				{
+			else if (item->LDoNTheme & 8) {
+				if (m_pp.ldon_points_ruj < int32(item->LDoNPrice)) {
 					Message(Chat::Red, "You need at least %u points in ruj to purchase this item.", int32(item->LDoNPrice));
 					return;
 				}
 			}
-			else if (item->LDoNTheme & 4)
-			{
-				if (m_pp.ldon_points_mmc < int32(item->LDoNPrice))
-				{
+			else if (item->LDoNTheme & 4) {
+				if (m_pp.ldon_points_mmc < int32(item->LDoNPrice)) {
 					Message(Chat::Red, "You need at least %u points in mmc to purchase this item.", int32(item->LDoNPrice));
 					return;
 				}
 			}
-			else if (item->LDoNTheme & 2)
-			{
-				if (m_pp.ldon_points_mir < int32(item->LDoNPrice))
-				{
+			else if (item->LDoNTheme & 2) {
+				if (m_pp.ldon_points_mir < int32(item->LDoNPrice)) {
 					Message(Chat::Red, "You need at least %u points in mir to purchase this item.", int32(item->LDoNPrice));
 					return;
 				}
 			}
-			else if (item->LDoNTheme & 1)
-			{
-				if (m_pp.ldon_points_guk < int32(item->LDoNPrice))
-				{
+			else if (item->LDoNTheme & 1) {
+				if (m_pp.ldon_points_guk < int32(item->LDoNPrice)) {
 					Message(Chat::Red, "You need at least %u points in guk to purchase this item.", int32(item->LDoNPrice));
 					return;
 				}
 			}
 		}
 	}
-	else if (aps->Type == DiscordMerchant)
-	{
-		if (GetPVPPoints() < item->LDoNPrice)
-		{
+	else if (aps->Type == DiscordMerchant) {
+		if (GetPVPPoints() < item->LDoNPrice) {
 			Message(Chat::Red, "You need at least %u PVP points to purchase this item.", int32(item->LDoNPrice));
 			return;
 		}
 	}
-	else if (aps->Type == NorrathsKeepersMerchant)
-	{
-		if (GetRadiantCrystals() < item->LDoNPrice)
-		{
+	else if (aps->Type == NorrathsKeepersMerchant) {
+		if (GetRadiantCrystals() < item->LDoNPrice) 	{
 			Message(Chat::Red, "You need at least %u Radiant Crystals to purchase this item.", int32(item->LDoNPrice));
 			return;
 		}
 	}
-	else if (aps->Type == DarkReignMerchant)
-	{
-		if (GetEbonCrystals() < item->LDoNPrice)
-		{
+	else if (aps->Type == DarkReignMerchant) {
+		if (GetEbonCrystals() < item->LDoNPrice) {
 			Message(Chat::Red, "You need at least %u Ebon Crystals to purchase this item.", int32(item->LDoNPrice));
 			return;
 		}
 	}
-	else
-	{
+	else {
 		Message(Chat::Red, "Unknown Adventure Merchant type.");
 		return;
 	}
 
 
-	if (CheckLoreConflict(item))
-	{
+	if (CheckLoreConflict(item)) {
 		MessageString(Chat::Red, DUP_LORE);
 		return;
 	}
 
-	if (aps->Type == LDoNMerchant)
-	{
+	if (aps->Type == LDoNMerchant) {
 		int32 requiredpts = (int32)item->LDoNPrice*-1;
 
 		if (!UpdateLDoNPoints(requiredpts, 6))
@@ -2135,15 +2118,18 @@ void Client::Handle_OP_AdventureMerchantPurchase(const EQApplicationPacket *app)
 		SetEbonCrystals(GetEbonCrystals() - (int32)item->LDoNPrice);
 		SendCrystalCounts();
 	}
+
 	int16 charges = 1;
 	if (item->MaxCharges != 0)
 		charges = item->MaxCharges;
 
 	EQ::ItemInstance *inst = database.CreateItem(item, charges);
-	if (!AutoPutLootInInventory(*inst, true, true))
-	{
+	if (!AutoPutLootInInventory(*inst, true, true)) {
 		PutLootInInventory(EQ::invslot::slotCursor, *inst);
 	}
+
+	DiscoverItem(item->ID);
+	
 	Save();
 }
 
@@ -13143,14 +13129,11 @@ void Client::Handle_OP_ShopPlayerBuy(const EQApplicationPacket *app)
 	}
 	// end QS code
 
-	if (RuleB(EventLog, RecordBuyFromMerchant))
+	if (RuleB(EventLog, RecordBuyFromMerchant)) {
 		LogMerchant(this, tmp, mpo->quantity, mpo->price, item, true);
-
-	if ((RuleB(Character, EnableDiscoveredItems)))
-	{
-		if (!IsDiscovered(item_id))
-			DiscoverItem(item_id);
 	}
+
+	DiscoverItem(item_id);
 
 	t1.stop();
 

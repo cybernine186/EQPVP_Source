@@ -4843,12 +4843,15 @@ bool Client::IsDiscovered(uint32 itemid) {
 
 void Client::DiscoverItem(uint32 itemid) {
 
+	if (!RuleB(Character, EnableDiscoveredItems)) {
+		return;
+	}
+
 	if (Admin() >= AccountStatus::Guide)
 		return;
 
 	if (IsDiscovered(itemid))
 		return;
-
 
 	std::string query = StringFormat("INSERT INTO discovered_items "
 									"SET item_id = %lu, char_name = '%s', "
@@ -4861,8 +4864,7 @@ void Client::DiscoverItem(uint32 itemid) {
     EQ::SayLinkEngine linker;
     linker.SetLinkType(EQ::saylink::SayLinkItemData);
 
-    if (item)
-    {
+    if (item)  {
         linker.SetItemData(item);
         worldserver.SendEmoteMessage(0, 0, 14, "%s has discovered %s", GetCleanName(), linker.GenerateLink().c_str());
 
