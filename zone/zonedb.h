@@ -11,9 +11,6 @@
 #include "aa_ability.h"
 #include "event_codes.h"
 
-#ifdef BOTS
-#include "bot_database.h"
-#endif
 
 class Client;
 class Corpse;

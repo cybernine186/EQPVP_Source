@@ -119,7 +119,6 @@ const char *QuestEventSubroutines[_LargestEventID] = {
 	"EVENT_DEATH_ZONE",
 	"EVENT_USE_SKILL",
 	"EVENT_COMBINE_VALIDATE",
-	"EVENT_BOT_COMMAND",
 	"EVENT_COMBINE"
 };
 
@@ -1613,15 +1612,6 @@ void PerlembParser::ExportEventVariables(
 
 			ExportVar(package_name.c_str(), "zone_id", zone_id.c_str());
 			ExportVar(package_name.c_str(), "tradeskill_id", tradeskill_id.c_str());
-			break;
-		}
-		case EVENT_BOT_COMMAND: {
-			Seperator sep(data);
-			ExportVar(package_name.c_str(), "bot_command", (sep.arg[0] + 1));
-			ExportVar(package_name.c_str(), "args", (sep.argnum >= 1 ? (&data[strlen(sep.arg[0]) + 1]) : "0"));
-			ExportVar(package_name.c_str(), "data", objid);
-			ExportVar(package_name.c_str(), "text", data);
-			ExportVar(package_name.c_str(), "langid", extradata);
 			break;
 		}
 		case EVENT_COMBINE: {

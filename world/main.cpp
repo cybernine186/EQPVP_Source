@@ -216,10 +216,9 @@ int main(int argc, char** argv) {
 	 * Database version
 	 */
 	uint32 database_version      = CURRENT_BINARY_DATABASE_VERSION;
-	uint32 bots_database_version = CURRENT_BINARY_BOTS_DATABASE_VERSION;
 	if (argc >= 2) {
 		if (strcasecmp(argv[1], "db_version") == 0) {
-			std::cout << "Binary Database Version: " << database_version << " : " << bots_database_version << std::endl;
+			std::cout << "Binary Database Version: " << database_version << std::endl;
 			return 0;
 		}
 	}

@@ -10,10 +10,6 @@ SET(zone_sources
 	aura.cpp
 	beacon.cpp
 	bonuses.cpp
-	bot.cpp
-	bot_command.cpp
-	bot_database.cpp
-	botspellsai.cpp
 	client.cpp
 	client_mods.cpp
 	client_packet.cpp
@@ -160,10 +156,6 @@ SET(zone_headers
 	aura.h
 	basic_functions.h
 	beacon.h
-	bot.h
-	bot_command.h
-	bot_database.h
-	bot_structs.h
 	client.h
 	client_packet.h
 	command.h
