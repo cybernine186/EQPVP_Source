@@ -13625,8 +13625,6 @@ void command_network(Client *c, const Seperator *sep)
 	}
 }
 
-// All new code added to command.cpp should be BEFORE this comment line. Do no append code to this file below the BOTS code block.
-
 void command_resetdisc(Client *c, const Seperator *sep)
 {
 	Mob *tar = c->GetTarget();

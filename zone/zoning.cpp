@@ -20,22 +20,17 @@
 #include "../common/eqemu_logsys.h"
 #include "../common/rulesys.h"
 #include "../common/string_util.h"
-
+#include "../common/content/world_content_service.h"
 #include "queryserv.h"
 #include "quest_parser_collection.h"
 #include "string_ids.h"
 #include "worldserver.h"
 #include "zone.h"
 
-#ifdef BOTS
-#include "bot.h"
-#endif
-
 extern QueryServ* QServ;
 extern WorldServer worldserver;
 extern Zone* zone;
 
-#include "../common/content/world_content_service.h"
 
 void Client::Handle_OP_ZoneChange(const EQApplicationPacket *app) {
 
