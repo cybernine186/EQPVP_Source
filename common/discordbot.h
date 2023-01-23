@@ -1,7 +1,6 @@
 #ifndef DISCORDBOT_H
 #define DISCORDBOT_H
 
-#define CPPHTTPLIB_OPENSSL_SUPPORT
 #include "http/httplib.h"
 #include "json/json.h"
 #include "types.h"

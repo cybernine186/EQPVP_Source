@@ -53,15 +53,11 @@ extern volatile bool RunLoops;
 #include "command.h"
 #include "water_map.h"
 #include "string_ids.h"
-
 #include "guild_mgr.h"
 #include "quest_parser_collection.h"
 #include "queryserv.h"
 #include "mob_movement_manager.h"
 #include "../common/content/world_content_service.h"
-
-#include "../zone/nlohmann/json.hpp"
-using json = nlohmann::json;
 
 extern QueryServ* QServ;
 extern EntityList entity_list;
@@ -1136,7 +1132,7 @@ bool Client::AddPacket(const EQApplicationPacket *pApp, bool bAckreq) {
 		return(false);
 	}
 
-	auto c = std::unique_ptr<CLIENTPACKET>(new CLIENTPACKET);
+	auto c = std::make_unique<CLIENTPACKET>();
 
 	c->ack_req = bAckreq;
 	c->app = pApp->Copy();
@@ -1153,7 +1149,7 @@ bool Client::AddPacket(EQApplicationPacket** pApp, bool bAckreq) {
 		//drop the packet because it will never get sent.
 		return(false);
 	}
-	auto c = std::unique_ptr<CLIENTPACKET>(new CLIENTPACKET);
+	auto c = std::make_unique<CLIENTPACKET>();
 
 	c->ack_req = bAckreq;
 	c->app = *pApp;

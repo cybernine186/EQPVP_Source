@@ -305,7 +305,7 @@ luabind::scope lua_register_packet() {
 luabind::scope lua_register_packet_opcodes() {
 	return luabind::class_<Opcodes>("Opcode")
 		.enum_("constants")
-		[
+		[(
 			luabind::value("ExploreUnknown", static_cast<int>(OP_ExploreUnknown)),
 			luabind::value("Heartbeat", static_cast<int>(OP_Heartbeat)),
 			luabind::value("ReloadUI", static_cast<int>(OP_ReloadUI)),
@@ -788,18 +788,18 @@ luabind::scope lua_register_packet_opcodes() {
 			luabind::value("DzRemovePlayer", static_cast<int>(OP_DzRemovePlayer)),
 			luabind::value("DzSwapPlayer", static_cast<int>(OP_DzSwapPlayer)),
 			luabind::value("DzMakeLeader", static_cast<int>(OP_DzMakeLeader)),
-            luabind::value("DzExpeditionInvite", static_cast<int>(OP_DzExpeditionInvite)),
-            luabind::value("DzExpeditionInviteResponse", static_cast<int>(OP_DzExpeditionInviteResponse)),
+			luabind::value("DzExpeditionInvite", static_cast<int>(OP_DzExpeditionInvite)),
+			luabind::value("DzExpeditionInviteResponse", static_cast<int>(OP_DzExpeditionInviteResponse)),
 			luabind::value("DzExpeditionInfo", static_cast<int>(OP_DzExpeditionInfo)),
-            luabind::value("DzMemberListName", static_cast<int>(OP_DzMemberListName)),
-            luabind::value("DzMemberListStatus", static_cast<int>(OP_DzMemberListStatus)),
-            luabind::value("DzSetLeaderName", static_cast<int>(OP_DzSetLeaderName)),
+			luabind::value("DzMemberListName", static_cast<int>(OP_DzMemberListName)),
+			luabind::value("DzMemberListStatus", static_cast<int>(OP_DzMemberListStatus)),
+			luabind::value("DzSetLeaderName", static_cast<int>(OP_DzSetLeaderName)),
 			luabind::value("DzExpeditionEndsWarning", static_cast<int>(OP_DzExpeditionEndsWarning)),
-            luabind::value("DzExpeditionLockoutTimers", static_cast<int>(OP_DzExpeditionLockoutTimers)),
+			luabind::value("DzExpeditionLockoutTimers", static_cast<int>(OP_DzExpeditionLockoutTimers)),
 			luabind::value("DzMemberList", static_cast<int>(OP_DzMemberList)),
 			luabind::value("DzCompass", static_cast<int>(OP_DzCompass)),
 			luabind::value("DzChooseZone", static_cast<int>(OP_DzChooseZone)),
-            luabind::value("DzChooseZoneReply", static_cast<int>(OP_DzChooseZoneReply)),
+			luabind::value("DzChooseZoneReply", static_cast<int>(OP_DzChooseZoneReply)),
 			luabind::value("BuffCreate", static_cast<int>(OP_BuffCreate)),
 			luabind::value("GuildStatus", static_cast<int>(OP_GuildStatus)),
 			luabind::value("BuffRemoveRequest", static_cast<int>(OP_BuffRemoveRequest)),
@@ -851,7 +851,7 @@ luabind::scope lua_register_packet_opcodes() {
 			luabind::value("ClientTimeStamp", static_cast<int>(OP_ClientTimeStamp)),
 			luabind::value("GuildPromote", static_cast<int>(OP_GuildPromote)),
 			luabind::value("Fling", static_cast<int>(OP_Fling))
-		];
+		)];
 }
 
 #endif

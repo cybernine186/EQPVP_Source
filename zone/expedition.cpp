@@ -106,7 +106,7 @@ Expedition* Expedition::TryCreate(
     {
         dynamiczone.SaveToDatabase();
 
-        auto expedition = std::unique_ptr<Expedition>(new Expedition(
+        auto expedition = std::make_unique<Expedition>(
                 expedition_id,
                 dynamiczone,
                 request.GetExpeditionName(),
@@ -114,7 +114,7 @@ Expedition* Expedition::TryCreate(
                 request.GetMinPlayers(),
                 request.GetMaxPlayers(),
                 request.HasReplayTimer()
-        ));
+        );
 
         /*LogExpeditions(
                 "Created [{}] ({}) instance id: [{}] leader: [{}] minplayers: [{}] maxplayers: [{}]",
@@ -165,7 +165,7 @@ void Expedition::CacheExpeditions(MySQLRequestResult& results)
 
             DynamicZone dynamic_zone = DynamicZone::LoadDzFromDatabase(instance_id);
 
-            std::unique_ptr<Expedition> expedition = std::unique_ptr<Expedition>(new Expedition(
+            std::unique_ptr<Expedition> expedition = std::make_unique<Expedition>(
                     expedition_id,
                     dynamic_zone,
                     row[2],                             // expedition name
@@ -173,7 +173,7 @@ void Expedition::CacheExpeditions(MySQLRequestResult& results)
                     strtoul(row[4], nullptr, 10),       // min_players
                     strtoul(row[5], nullptr, 10),       // max_players
                     (strtoul(row[6], nullptr, 10) != 0) // has_replay_timer
-            ));
+            );
 
             bool add_replay_on_join = (strtoul(row[7], nullptr, 10) != 0);
             bool is_locked = (strtoul(row[8], nullptr, 10) != 0);
@@ -1304,7 +1304,7 @@ void Expedition::SendWorldPendingInvite(const ExpeditionInvite& invite, const st
 std::unique_ptr<EQApplicationPacket> Expedition::CreateInfoPacket(bool clear)
 {
     uint32_t outsize = sizeof(ExpeditionInfo_Struct);
-    auto outapp = std::unique_ptr<EQApplicationPacket>(new EQApplicationPacket(OP_DzExpeditionInfo, outsize));
+    auto outapp = std::make_unique<EQApplicationPacket>(OP_DzExpeditionInfo, outsize);
     auto info = reinterpret_cast<ExpeditionInfo_Struct*>(outapp->pBuffer);
     if (!clear)
     {
@@ -1321,7 +1321,7 @@ std::unique_ptr<EQApplicationPacket> Expedition::CreateInvitePacket(
         const std::string& inviter_name, const std::string& swap_remove_name)
 {
     uint32_t outsize = sizeof(ExpeditionInvite_Struct);
-    auto outapp = std::unique_ptr<EQApplicationPacket>(new EQApplicationPacket(OP_DzExpeditionInvite, outsize));
+    auto outapp = std::make_unique<EQApplicationPacket>(OP_DzExpeditionInvite, outsize);
     auto outbuf = reinterpret_cast<ExpeditionInvite_Struct*>(outapp->pBuffer);
     strn0cpy(outbuf->inviter_name, inviter_name.c_str(), sizeof(outbuf->inviter_name));
     strn0cpy(outbuf->expedition_name, m_expedition_name.c_str(), sizeof(outbuf->expedition_name));
@@ -1337,7 +1337,7 @@ std::unique_ptr<EQApplicationPacket> Expedition::CreateMemberListPacket(bool cle
     uint32_t member_count = clear ? 0 : static_cast<uint32_t>(m_members.size());
     uint32_t member_entries_size = sizeof(ExpeditionMemberEntry_Struct) * member_count;
     uint32_t outsize = sizeof(ExpeditionMemberList_Struct) + member_entries_size;
-    auto outapp = std::unique_ptr<EQApplicationPacket>(new EQApplicationPacket(OP_DzMemberList, outsize));
+    auto outapp = std::make_unique<EQApplicationPacket>(OP_DzMemberList, outsize);
     auto buf = reinterpret_cast<ExpeditionMemberList_Struct*>(outapp->pBuffer);
 
     buf->client_id = 0;
@@ -1359,7 +1359,7 @@ std::unique_ptr<EQApplicationPacket> Expedition::CreateMemberListNamePacket(
         const std::string& name, bool remove_name)
 {
     uint32_t outsize = sizeof(ExpeditionMemberListName_Struct);
-    auto outapp = std::unique_ptr<EQApplicationPacket>(new EQApplicationPacket(OP_DzMemberListName, outsize));
+    auto outapp = std::make_unique<EQApplicationPacket>(OP_DzMemberListName, outsize);
     auto buf = reinterpret_cast<ExpeditionMemberListName_Struct*>(outapp->pBuffer);
     buf->client_id = 0;
     buf->add_name = !remove_name;
@@ -1372,7 +1372,7 @@ std::unique_ptr<EQApplicationPacket> Expedition::CreateMemberListStatusPacket(
 {
     // member list status uses member list struct with a single entry
     uint32_t outsize = sizeof(ExpeditionMemberList_Struct) + sizeof(ExpeditionMemberEntry_Struct);
-    auto outapp = std::unique_ptr<EQApplicationPacket>(new EQApplicationPacket(OP_DzMemberListStatus, outsize));
+    auto outapp = std::make_unique<EQApplicationPacket>(OP_DzMemberListStatus, outsize);
     auto buf = reinterpret_cast<ExpeditionMemberList_Struct*>(outapp->pBuffer);
     buf->client_id = 0;
     buf->count = 1;
@@ -1387,7 +1387,7 @@ std::unique_ptr<EQApplicationPacket> Expedition::CreateMemberListStatusPacket(
 std::unique_ptr<EQApplicationPacket> Expedition::CreateLeaderNamePacket()
 {
     uint32_t outsize = sizeof(ExpeditionSetLeaderName_Struct);
-    auto outapp = std::unique_ptr<EQApplicationPacket>(new EQApplicationPacket(OP_DzSetLeaderName, outsize));
+    auto outapp = std::make_unique<EQApplicationPacket>(OP_DzSetLeaderName, outsize);
     auto buf = reinterpret_cast<ExpeditionSetLeaderName_Struct*>(outapp->pBuffer);
     buf->client_id = 0;
     strn0cpy(buf->leader_name, m_leader.name.c_str(), sizeof(buf->leader_name));
@@ -1398,7 +1398,7 @@ void Expedition::SendWorldExpeditionUpdate(bool destroyed)
 {
     uint16_t opcode = destroyed ? ServerOP_ExpeditionDeleted : ServerOP_ExpeditionCreate;
     uint32_t pack_size = sizeof(ServerExpeditionID_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(opcode, pack_size));
+    auto pack = std::make_unique<ServerPacket>(opcode, pack_size);
     auto buf = reinterpret_cast<ServerExpeditionID_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->sender_zone_id = zone ? zone->GetZoneID() : 0;
@@ -1411,7 +1411,7 @@ void Expedition::SendWorldAddPlayerInvite(
 {
     auto server_opcode = pending ? ServerOP_ExpeditionSaveInvite : ServerOP_ExpeditionDzAddPlayer;
     uint32_t pack_size = sizeof(ServerDzCommand_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(server_opcode, pack_size));
+    auto pack = std::make_unique<ServerPacket>(server_opcode, pack_size);
     auto buf = reinterpret_cast<ServerDzCommand_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->is_char_online = false;
@@ -1424,7 +1424,7 @@ void Expedition::SendWorldAddPlayerInvite(
 void Expedition::SendWorldLeaderChanged()
 {
     uint32_t pack_size = sizeof(ServerExpeditionMemberChange_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_ExpeditionLeaderChanged, pack_size));
+    auto pack = std::make_unique<ServerPacket>(ServerOP_ExpeditionLeaderChanged, pack_size);
     auto buf = reinterpret_cast<ServerExpeditionMemberChange_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->sender_zone_id = zone ? zone->GetZoneID() : 0;
@@ -1438,7 +1438,7 @@ void Expedition::SendWorldLockoutUpdate(
         const std::string& event_name, uint64_t expire_time, uint32_t duration, bool remove)
 {
     uint32_t pack_size = sizeof(ServerExpeditionLockout_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_ExpeditionLockout, pack_size));
+    auto pack = std::make_unique<ServerPacket>(ServerOP_ExpeditionLockout, pack_size);
     auto buf = reinterpret_cast<ServerExpeditionLockout_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->expire_time = expire_time;
@@ -1454,7 +1454,7 @@ void Expedition::SendWorldMakeLeaderRequest(
         const std::string& requester_name, const std::string& new_leader_name)
 {
     uint32_t pack_size = sizeof(ServerDzCommand_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_ExpeditionDzMakeLeader, pack_size));
+    auto pack = std::make_unique<ServerPacket>(ServerOP_ExpeditionDzMakeLeader, pack_size);
     auto buf = reinterpret_cast<ServerDzCommand_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->is_char_online = false;
@@ -1467,7 +1467,7 @@ void Expedition::SendWorldMemberChanged(const std::string& char_name, uint32_t c
 {
     // notify other zones of added or removed member
     uint32_t pack_size = sizeof(ServerExpeditionMemberChange_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_ExpeditionMemberChange, pack_size));
+    auto pack = std::make_unique<ServerPacket>(ServerOP_ExpeditionMemberChange, pack_size);
     auto buf = reinterpret_cast<ServerExpeditionMemberChange_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->sender_zone_id = zone ? zone->GetZoneID() : 0;
@@ -1481,7 +1481,7 @@ void Expedition::SendWorldMemberChanged(const std::string& char_name, uint32_t c
 void Expedition::SendWorldMemberStatus(uint32_t character_id, ExpeditionMemberStatus status)
 {
     uint32_t pack_size = sizeof(ServerExpeditionMemberStatus_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_ExpeditionMemberStatus, pack_size));
+    auto pack = std::make_unique<ServerPacket>(ServerOP_ExpeditionMemberStatus, pack_size);
     auto buf = reinterpret_cast<ServerExpeditionMemberStatus_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->sender_zone_id = zone ? zone->GetZoneID() : 0;
@@ -1494,7 +1494,7 @@ void Expedition::SendWorldMemberStatus(uint32_t character_id, ExpeditionMemberSt
 void Expedition::SendWorldDzLocationUpdate(uint16_t server_opcode, const DynamicZoneLocation& location)
 {
     uint32_t pack_size = sizeof(ServerDzLocation_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(server_opcode, pack_size));
+    auto pack = std::make_unique<ServerPacket>(server_opcode, pack_size);
     auto buf = reinterpret_cast<ServerDzLocation_Struct*>(pack->pBuffer);
     buf->owner_id = GetID();
     buf->dz_zone_id = m_dynamiczone.GetZoneID();
@@ -1513,7 +1513,7 @@ void Expedition::SendWorldMemberSwapped(
         const std::string& remove_char_name, uint32_t remove_char_id, const std::string& add_char_name, uint32_t add_char_id)
 {
     uint32_t pack_size = sizeof(ServerExpeditionMemberSwap_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_ExpeditionMemberSwap, pack_size));
+    auto pack = std::make_unique<ServerPacket>(ServerOP_ExpeditionMemberSwap, pack_size);
     auto buf = reinterpret_cast<ServerExpeditionMemberSwap_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->sender_zone_id = zone ? zone->GetZoneID() : 0;
@@ -1528,7 +1528,7 @@ void Expedition::SendWorldMemberSwapped(
 void Expedition::SendWorldSettingChanged(uint16_t server_opcode, bool setting_value)
 {
     uint32_t pack_size = sizeof(ServerExpeditionSetting_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(server_opcode, pack_size));
+    auto pack = std::make_unique<ServerPacket>(server_opcode, pack_size);
     auto buf = reinterpret_cast<ServerExpeditionSetting_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->sender_zone_id = zone ? zone->GetZoneID() : 0;
@@ -1544,7 +1544,7 @@ void Expedition::SendWorldGetOnlineMembers()
     uint32_t count = static_cast<uint32_t>(m_members.size());
     uint32_t entries_size = sizeof(ServerExpeditionCharacterEntry_Struct) * count;
     uint32_t pack_size = sizeof(ServerExpeditionCharacters_Struct) + entries_size;
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_ExpeditionGetOnlineMembers, pack_size));
+    auto pack = std::make_unique<ServerPacket>(ServerOP_ExpeditionGetOnlineMembers, pack_size);
     auto buf = reinterpret_cast<ServerExpeditionCharacters_Struct*>(pack->pBuffer);
     buf->expedition_id = GetID();
     buf->sender_zone_id = zone ? zone->GetZoneID() : 0;
@@ -1563,7 +1563,7 @@ void Expedition::SendWorldGetOnlineMembers()
 void Expedition::RemoveAllCharacterLockouts(std::string character_name, std::string expedition_name)
 {
     uint32_t pack_size = sizeof(ServerExpeditionCharacterName_Struct);
-    auto pack = std::unique_ptr<ServerPacket>(new ServerPacket(ServerOP_ExpeditionRemoveCharLockouts, pack_size));
+    auto pack = std::make_unique<ServerPacket>(ServerOP_ExpeditionRemoveCharLockouts, pack_size);
     auto buf = reinterpret_cast<ServerExpeditionCharacterName_Struct*>(pack->pBuffer);
     strn0cpy(buf->character_name, character_name.c_str(), sizeof(buf->character_name));
     buf->expedition_name[0] = '\0';
