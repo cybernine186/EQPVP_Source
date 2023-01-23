@@ -50,9 +50,6 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "zone.h"
 #include "queryserv.h"
 #include "command.h"
-#ifdef BOTS
-#include "bot_command.h"
-#endif
 #include "zone_config.h"
 #include "zone_store.h"
 #include "titles.h"
@@ -390,19 +387,6 @@ int main(int argc, char** argv) {
 
 	//event_scheduler.SetDatabase(&database)->LoadScheduledEvents();
 
-#ifdef BOTS
-	LogInfo("Loading bot commands");
-	int botretval = bot_command_init();
-	if (botretval<0)
-		LogError("Bot command loading failed");
-	else
-		LogInfo("[{}] bot commands loaded", botretval);
-
-	LogInfo("Loading bot spell casting chances");
-	if (!database.botdb.LoadBotSpellCastingChances())
-		LogError("Bot spell casting chances loading failed");
-#endif
-
 	if (RuleB(TaskSystem, EnableTaskSystem)) {
 		Log(Logs::General, Logs::Tasks, "[INIT] Loading Tasks");
 		taskmanager = new TaskManager;
@@ -586,9 +570,6 @@ int main(int argc, char** argv) {
 	//Fix for Linux world server problem.
 	safe_delete(taskmanager);
 	command_deinit();
-#ifdef BOTS
-	bot_command_deinit();
-#endif
 	safe_delete(parse);
 	LogInfo("Proper zone shutdown complete.");
 	LogSys.CloseFileLogs();
