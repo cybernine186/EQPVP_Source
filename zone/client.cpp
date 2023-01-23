@@ -53,15 +53,11 @@ extern volatile bool RunLoops;
 #include "command.h"
 #include "water_map.h"
 #include "string_ids.h"
-
 #include "guild_mgr.h"
 #include "quest_parser_collection.h"
 #include "queryserv.h"
 #include "mob_movement_manager.h"
 #include "../common/content/world_content_service.h"
-
-#include "../zone/nlohmann/json.hpp"
-using json = nlohmann::json;
 
 extern QueryServ* QServ;
 extern EntityList entity_list;

@@ -1060,7 +1060,7 @@ void LuaParser::MapFunctions(lua_State *L) {
 		luabind::open(L);
 
 		luabind::module(L)
-		[
+		[(
 			lua_register_general(),
 			lua_register_random(),
 			lua_register_events(),
@@ -1112,7 +1112,7 @@ void LuaParser::MapFunctions(lua_State *L) {
             lua_register_expedition(),
 			lua_register_journal_speakmode(),
 			lua_register_journal_mode()
-		];
+		)];
 
 	} catch(std::exception &ex) {
 		std::string error = ex.what();
