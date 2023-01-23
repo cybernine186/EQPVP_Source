@@ -44,7 +44,6 @@ void command_deinit(void);
 int command_add(std::string command_name, const char *desc, int access, CmdFuncPtr function);
 int command_notavail(Client *c, const char *message);
 int command_realdispatch(Client *c, char const *message);
-void command_logcommand(Client *c, const char *message);
 
 //commands
 void command_acceptrules(Client *c, const Seperator *sep);

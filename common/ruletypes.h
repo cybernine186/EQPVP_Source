@@ -808,11 +808,6 @@ RULE_INT(Channels, RequiredStatusListPlayers, 0, "Required status to list how ma
 RULE_INT(Channels, DeleteTimer, 1440, "Empty password protected channels will be deleted after this many minutes")
 RULE_CATEGORY_END()
 
-RULE_CATEGORY(EventLog)
-RULE_BOOL(EventLog, RecordSellToMerchant, false, "Record sales from a player to an NPC merchant in eventlog table")
-RULE_BOOL(EventLog, RecordBuyFromMerchant, false, "Record purchases by a player from an NPC merchant in eventlog table")
-RULE_CATEGORY_END()
-
 RULE_CATEGORY(Adventure)
 RULE_INT(Adventure, MinNumberForGroup, 2, "Minimum members for adventure group")
 RULE_INT(Adventure, MaxNumberForGroup, 6, "Maximum members for adventure group")

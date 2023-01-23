@@ -2289,9 +2289,6 @@ void Client::Handle_OP_AdventureMerchantSell(const EQApplicationPacket *app)
 		return;
 	}
 
-	if (RuleB(EventLog, RecordSellToMerchant))
-		LogMerchant(this, vendor, ams_in->charges, price, item, false);
-
 	if (!inst->IsStackable())
 	{
 		DeleteItemInInventory(ams_in->slot, 0, false);
@@ -13129,10 +13126,6 @@ void Client::Handle_OP_ShopPlayerBuy(const EQApplicationPacket *app)
 	}
 	// end QS code
 
-	if (RuleB(EventLog, RecordBuyFromMerchant)) {
-		LogMerchant(this, tmp, mpo->quantity, mpo->price, item, true);
-	}
-
 	DiscoverItem(item_id);
 
 	t1.stop();
@@ -13215,9 +13208,6 @@ void Client::Handle_OP_ShopPlayerSell(const EQApplicationPacket *app)
 	}
 	else
 		mp->quantity = 1;
-
-	if (RuleB(EventLog, RecordSellToMerchant))
-		LogMerchant(this, vendor, mp->quantity, price, item, false);
 
 	int charges = mp->quantity;
 	//Hack workaround so usable items with 0 charges aren't simply deleted
@@ -14115,9 +14105,6 @@ void Client::Handle_OP_TradeAcceptClick(const EQApplicationPacket *app)
 				// TODO: query (other) as a hacker
 			}
 			else {
-				// Audit trade to database for both trade streams
-				other->trade->LogTrade();
-				trade->LogTrade();
 
 				// start QS code
 				if (RuleB(QueryServ, PlayerLogTrades)) {

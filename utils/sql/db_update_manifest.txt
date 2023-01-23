@@ -413,6 +413,7 @@
 9163|2023_01_16_character_data_last_attacker.sql
 9164|2023_01_17_character_data_dead.sql
 9165|2023_01_17_character_data_enable_aa.sql
+9166|2023_01_22_eventlog.sql
 
 
 # Upgrade conditions:

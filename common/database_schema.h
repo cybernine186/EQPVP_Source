@@ -315,7 +315,6 @@ namespace DatabaseSchema {
 			"banned_ips",
 			"bug_reports",
 			"bugs",
-			"eventlog",
 			"gm_ips",
 			"group_id",
 			"group_leaders",
