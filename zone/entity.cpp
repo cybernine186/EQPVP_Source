@@ -48,10 +48,6 @@
 	#define strcasecmp	_stricmp
 #endif
 
-#ifdef BOTS
-#include "bot.h"
-#endif
-
 extern Zone *zone;
 extern volatile bool is_zone_loaded;
 extern WorldServer worldserver;
@@ -273,30 +269,6 @@ const Encounter* Entity::CastToEncounter() const
 {
 	return static_cast<const Encounter *>(this);
 }
-
-#ifdef BOTS
-Bot *Entity::CastToBot()
-{
-#ifdef _EQDEBUG
-	if (!IsBot()) {
-		std::cout << "CastToBot error" << std::endl;
-		return 0;
-	}
-#endif
-	return static_cast<Bot *>(this);
-}
-
-const Bot *Entity::CastToBot() const
-{
-#ifdef _EQDEBUG
-	if (!IsBot()) {
-		std::cout << "CastToBot error" << std::endl;
-		return 0;
-	}
-#endif
-	return static_cast<const Bot *>(this);
-}
-#endif
 
 EntityList::EntityList()
 	:
@@ -548,11 +520,6 @@ void EntityList::MobProcess()
 			if(mob->IsMerc()) {
 				entity_list.RemoveMerc(id);
 			}
-#ifdef BOTS
-			else if(mob->IsBot()) {
-				entity_list.RemoveBot(id);
-			}
-#endif
 			else if(mob->IsNPC()) {
 				entity_list.RemoveNPC(id);
 			}
@@ -2926,13 +2893,6 @@ void EntityList::RemoveEntity(uint16 id)
 		return;
 	else if (entity_list.RemoveMerc(id))
 		return;
-
-#ifdef BOTS
-		// This block of code is necessary to clean up bot objects
-	else if (entity_list.RemoveBot(id))
-		return;
-#endif //BOTS
-
 	else
 		entity_list.RemoveObject(id);
 }

@@ -56,11 +56,6 @@ struct QGlobal;
 struct UseAA_Struct;
 struct Who_All_Struct;
 
-#ifdef BOTS
-class Bot;
-class BotRaids;
-#endif
-
 extern EntityList entity_list;
 
 class Entity
@@ -116,11 +111,6 @@ public:
 
 	virtual const char* GetName() { return ""; }
 	bool CheckCoordLosNoZLeaps(float cur_x, float cur_y, float cur_z, float trg_x, float trg_y, float trg_z, float perwalk=1);
-	
-#ifdef BOTS
-	Bot* CastToBot();
-	const Bot* CastToBot() const;
-#endif
 
 protected:
 	friend class EntityList;
@@ -577,23 +567,6 @@ private:
 	Timer trap_timer;
 
 	// Please Do Not Declare Any EntityList Class Members After This Comment
-#ifdef BOTS
-	public:
-		void AddBot(Bot* newBot, bool SendSpawnPacket = true, bool dontqueue = false);
-		bool RemoveBot(uint16 entityID);
-		Mob* GetMobByBotID(uint32 botID);
-		Bot* GetBotByBotID(uint32 botID);
-		Bot* GetBotByBotName(std::string botName);
-		Client* GetBotOwnerByBotEntityID(uint16 entityID);
-		std::list<Bot*> GetBotsByBotOwnerCharacterID(uint32 botOwnerCharacterID);
-
-		bool Bot_AICheckCloseBeneficialSpells(Bot* caster, uint8 iChance, float iRange, uint32 iSpellTypes); // TODO: Evaluate this closesly in hopes to eliminate
-		void ShowSpawnWindow(Client* client, int Distance, bool NamedOnly); // TODO: Implement ShowSpawnWindow in the bot class but it needs entity list stuff
-	
-		void ScanCloseClientMobs(std::unordered_map<uint16, Mob*>& close_mobs, Mob* scanning_mob);
-	private:
-		std::list<Bot*> bot_list;
-#endif
 };
 
 class BulkZoneSpawnPacket {

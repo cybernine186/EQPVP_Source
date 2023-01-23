@@ -74,7 +74,6 @@ namespace WorldserverCommandHandler {
 		Json::Value database_version;
 
 		database_version["database_version"]      = CURRENT_BINARY_DATABASE_VERSION;
-		database_version["bots_database_version"] = CURRENT_BINARY_BOTS_DATABASE_VERSION;
 
 		std::stringstream payload;
 		payload << database_version;
@@ -98,7 +97,6 @@ namespace WorldserverCommandHandler {
 
 		Json::Value database_version;
 
-		database_version["bots_database_version"] = CURRENT_BINARY_BOTS_DATABASE_VERSION;
 		database_version["compile_date"]          = COMPILE_DATE;
 		database_version["compile_time"]          = COMPILE_TIME;
 		database_version["database_version"]      = CURRENT_BINARY_DATABASE_VERSION;
