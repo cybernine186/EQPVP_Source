@@ -36,6 +36,7 @@ public:
 private:
 	std::unique_ptr<EQ::Net::ServertalkClient> m_connection;
 
+	std::string DiscordToken;
 };
 #endif
 
