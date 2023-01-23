@@ -38,7 +38,6 @@ SET(zone_sources
 	guild.cpp
 	guild_mgr.cpp
 	hate_list.cpp
-	heal_rotation.cpp
 	horse.cpp
 	inventory.cpp
 	loottables.cpp
@@ -181,7 +180,6 @@ SET(zone_headers
 	groups.h
 	guild_mgr.h
 	hate_list.h
-	heal_rotation.h
 	horse.h
 	lua_bit.h
 	lua_client.h
