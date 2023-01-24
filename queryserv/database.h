@@ -52,7 +52,6 @@ public:
 	void LogPlayerMove(QSPlayerLogMove_Struct* QS, uint32 Items);
 	void LogMerchantTransaction(QSMerchantLogTransaction_Struct* QS, uint32 Items);
 	void GeneralQueryReceive(ServerPacket *pack);
-    void LoadLogSettings(EQEmuLogSys::LogSettings* log_settings);
     std::string GetDiscordAuthorization();
 	void InsertHackerFlag(AntiCheatReportCheaters_Struct* cheat);
 
