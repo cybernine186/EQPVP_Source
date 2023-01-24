@@ -120,9 +120,9 @@ int main(int argc, char **argv)
 		content_db.SetMysql(database.getMySQL());
 	}*/
 
-	//LogSys.SetDatabase(&database)
-	//	->LoadLogDatabaseSettings()
-	//	->StartFileLogs();
+	LogSys.SetDatabase(&database)
+		->LoadLogDatabaseSettings()
+		->StartFileLogs();
 
 	std::string shared_mem_directory = Config->SharedMemDir;
 	if (MakeDirectory(shared_mem_directory)) {
