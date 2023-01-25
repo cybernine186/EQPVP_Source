@@ -12112,22 +12112,20 @@ void command_cvs(Client *c, const Seperator *sep)
 
 void command_max_all_skills(Client *c, const Seperator *sep)
 {
-	if(c)
-	{
-		for (int i = 0; i <= EQ::skills::HIGHEST_SKILL; ++i)
-		{
-			if (i >= EQ::skills::SkillSpecializeAbjure && i <= EQ::skills::SkillSpecializeEvocation)
-			{
-				c->SetSkill((EQ::skills::SkillType)i, 50);
+	if(c) {
+		for (int i = 0; i <= EQ::skills::HIGHEST_SKILL; ++i) {
+
+			int max_skill_level = database.GetSkillCap(c->GetClass(), (EQ::skills::SkillType)i, c->GetLevel());
+			
+			if (max_skill_level == 0) {
+				max_skill_level = EQ::GetRaceStartingSkills(i, c->GetRace());
 			}
-			else
-			{
-				int max_skill_level = database.GetSkillCap(c->GetClass(), (EQ::skills::SkillType)i, c->GetLevel());
-				if (max_skill_level == 0) {
-					max_skill_level = EQ::GetRaceStartingSkills(i, c->GetRace());
-				}
-				c->SetSkill((EQ::skills::SkillType)i, max_skill_level);
+
+			if (max_skill_level > 0 && i >= EQ::skills::SkillSpecializeAbjure && i <= EQ::skills::SkillSpecializeEvocation) {
+				max_skill_level = 50;
 			}
+
+			c->SetSkill((EQ::skills::SkillType)i, max_skill_level);
 		}
 	}
 }
