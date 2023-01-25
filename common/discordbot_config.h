@@ -1,7 +1,7 @@
 #ifndef DISCORDBOT_CONFIG_H
 #define DISCORDBOT_CONFIG_H
 #include "types.h"
-//#include "../../common/string_util.h"
+//#include "../../common/strings.h"
 //#include "../common/eqemu_logsys.h"
 
 namespace DiscordBot

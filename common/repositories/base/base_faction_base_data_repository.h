@@ -13,7 +13,7 @@
 #define EQEMU_BASE_FACTION_BASE_DATA_REPOSITORY_H
 
 #include "../../database.h"
-#include "../../string_util.h"
+#include "../../strings.h"
 
 class BaseFactionBaseDataRepository {
 public:

@@ -13,7 +13,7 @@
 #define EQEMU_BASE_GROUP_ID_REPOSITORY_H
 
 #include "../../database.h"
-#include "../../string_util.h"
+#include "../../strings.h"
 
 class BaseGroupIdRepository {
 public:

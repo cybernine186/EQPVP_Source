@@ -13,7 +13,7 @@
 #define EQEMU_BASE_TOOL_GAME_OBJECTS_REPOSITORY_H
 
 #include "../../database.h"
-#include "../../string_util.h"
+#include "../../strings.h"
 #include <ctime>
 
 class BaseToolGameObjectsRepository {

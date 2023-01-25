@@ -23,7 +23,7 @@
 
 #include "../database.h"
 #include "../expedition_lockout_timer.h"
-#include "../string_util.h"
+#include "../strings.h"
 #include "base/base_character_expedition_lockouts_repository.h"
 #include <unordered_map>
 

@@ -565,7 +565,7 @@ SET(common_headers
 	shareddb.h
 	skills.h
 	spdat.h
-    string_util.h
+    strings.h
 	struct_strategy.h
 	textures.h
 	timer.h

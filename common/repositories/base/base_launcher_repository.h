@@ -30,7 +30,7 @@
 #define EQEMU_BASE_LAUNCHER_REPOSITORY_H
 
 #include "../../database.h"
-#include "../../string_util.h"
+#include "../../strings.h"
 
 class BaseLauncherRepository {
 public:

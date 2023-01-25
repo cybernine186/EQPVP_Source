@@ -13,7 +13,7 @@
 #define EQEMU_BASE_INVENTORY_SNAPSHOTS_REPOSITORY_H
 
 #include "../../database.h"
-#include "../../string_util.h"
+#include "../../strings.h"
 
 class BaseInventorySnapshotsRepository {
 public:

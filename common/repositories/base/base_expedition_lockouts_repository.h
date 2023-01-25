@@ -13,7 +13,7 @@
 #define EQEMU_BASE_EXPEDITION_LOCKOUTS_REPOSITORY_H
 
 #include "../../database.h"
-#include "../../string_util.h"
+#include "../../strings.h"
 
 class BaseExpeditionLockoutsRepository {
 public:
