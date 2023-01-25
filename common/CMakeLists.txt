@@ -4,6 +4,7 @@ SET(common_sources
 	base_packet.cpp
 	classes.cpp
 	cli/eqemu_command_handler.cpp
+	client.cpp
 	compression.cpp
 	condition.cpp
 	content/world_content_service.cpp
@@ -470,6 +471,7 @@ SET(common_headers
 	base_data.h
 	bodytypes.h
 	classes.h
+	client.h
 	compression.h
 	condition.h
 	content/world_content_service.h

@@ -58,6 +58,7 @@
 #include "../common/profanity_manager.h"
 #include "../common/net/eqstream.h"
 #include "../common/anticheat.h"
+#include "../common/client.h"
 
 #include "data_bucket.h"
 #include "command.h"
@@ -12126,6 +12127,10 @@ void command_max_all_skills(Client *c, const Seperator *sep)
 				c->SetSkill((EQ::skills::SkillType)i, max_skill_level);
 			}
 		}
+
+		SetRaceStartingSkills(&c->CastToClient()->GetPP());
+		SetRacialLanguages(&c->CastToClient()->GetPP());
+		SetClassLanguages(&c->CastToClient()->GetPP());
 	}
 }
 
