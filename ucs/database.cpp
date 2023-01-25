@@ -47,7 +47,7 @@
 #include "database.h"
 #include "../common/eq_packet_structs.h"
 #include "../common/misc_functions.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "chatchannel.h"
 
 extern Clientlist      *g_Clientlist;
@@ -497,8 +497,8 @@ bool Database::SendMail(
 	auto escSubject = new char[subject.length() * 2 + 1];
 	auto escBody    = new char[body.length() * 2 + 1];
 
-	DoEscapeString(escSubject, subject.c_str(), subject.length());
-	DoEscapeString(escBody, body.c_str(), body.length());
+	DoStrings::Escape(escSubject, subject.c_str(), subject.length());
+	DoStrings::Escape(escBody, body.c_str(), body.length());
 
 	int now = time(nullptr); // time returns a 64 bit int on Windows at least, which vsnprintf doesn't like.
 

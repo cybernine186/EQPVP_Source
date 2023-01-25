@@ -38,7 +38,7 @@ extern volatile bool RunLoops;
 #include "../common/spdat.h"
 #include "../common/guilds.h"
 #include "../common/rulesys.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/data_verification.h"
 #include "../common/profanity_manager.h"
 #include "data_bucket.h"
@@ -4327,7 +4327,7 @@ void Client::SendRules(Client* client)
 	if (!database.GetVariable("Rules", rules))
 		return;
 
-	auto lines = SplitString(rules, '\n');
+	auto lines = Strings::Split(rules, '\n');
 	for (auto&& e : lines)
 		client->Message(Chat::White, "%s", e.c_str());
 }

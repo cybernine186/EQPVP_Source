@@ -55,7 +55,7 @@ public:
 
 	static std::string ColumnsRaw()
 	{
-		return std::string(implode(", ", Columns()));
+		return std::string(Strings::Implode(", ", Columns()));
 	}
 
 	static std::string TableName()
@@ -183,14 +183,14 @@ public:
 		update_values.push_back(columns[6] + " = " + std::to_string(fishing_entry.npc_chance));
 		update_values.push_back(columns[7] + " = " + std::to_string(fishing_entry.min_expansion));
 		update_values.push_back(columns[8] + " = " + std::to_string(fishing_entry.max_expansion));
-		update_values.push_back(columns[9] + " = '" + EscapeString(fishing_entry.content_flags) + "'");
-		update_values.push_back(columns[10] + " = '" + EscapeString(fishing_entry.content_flags_disabled) + "'");
+		update_values.push_back(columns[9] + " = '" + Strings::Escape(fishing_entry.content_flags) + "'");
+		update_values.push_back(columns[10] + " = '" + Strings::Escape(fishing_entry.content_flags_disabled) + "'");
 
 		auto results = db.QueryDatabase(
 			fmt::format(
 				"UPDATE {} SET {} WHERE {} = {}",
 				TableName(),
-				implode(", ", update_values),
+				Strings::Implode(", ", update_values),
 				PrimaryKey(),
 				fishing_entry.id
 			)
@@ -215,14 +215,14 @@ public:
 		insert_values.push_back(std::to_string(fishing_entry.npc_chance));
 		insert_values.push_back(std::to_string(fishing_entry.min_expansion));
 		insert_values.push_back(std::to_string(fishing_entry.max_expansion));
-		insert_values.push_back("'" + EscapeString(fishing_entry.content_flags) + "'");
-		insert_values.push_back("'" + EscapeString(fishing_entry.content_flags_disabled) + "'");
+		insert_values.push_back("'" + Strings::Escape(fishing_entry.content_flags) + "'");
+		insert_values.push_back("'" + Strings::Escape(fishing_entry.content_flags_disabled) + "'");
 
 		auto results = db.QueryDatabase(
 			fmt::format(
 				"{} VALUES ({})",
 				BaseInsert(),
-				implode(",", insert_values)
+				Strings::Implode(",", insert_values)
 			)
 		);
 
@@ -255,10 +255,10 @@ public:
 			insert_values.push_back(std::to_string(fishing_entry.npc_chance));
 			insert_values.push_back(std::to_string(fishing_entry.min_expansion));
 			insert_values.push_back(std::to_string(fishing_entry.max_expansion));
-			insert_values.push_back("'" + EscapeString(fishing_entry.content_flags) + "'");
-			insert_values.push_back("'" + EscapeString(fishing_entry.content_flags_disabled) + "'");
+			insert_values.push_back("'" + Strings::Escape(fishing_entry.content_flags) + "'");
+			insert_values.push_back("'" + Strings::Escape(fishing_entry.content_flags_disabled) + "'");
 
-			insert_chunks.push_back("(" + implode(",", insert_values) + ")");
+			insert_chunks.push_back("(" + Strings::Implode(",", insert_values) + ")");
 		}
 
 		std::vector<std::string> insert_values;
@@ -267,7 +267,7 @@ public:
 			fmt::format(
 				"{} VALUES {}",
 				BaseInsert(),
-				implode(",", insert_chunks)
+				Strings::Implode(",", insert_chunks)
 			)
 		);
 

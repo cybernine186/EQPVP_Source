@@ -67,7 +67,7 @@ public:
 
 	static std::string ColumnsRaw()
 	{
-		return std::string(implode(", ", Columns()));
+		return std::string(Strings::Implode(", ", Columns()));
 	}
 
 	static std::string TableName()
@@ -199,9 +199,9 @@ public:
 
 		auto columns = Columns();
 
-		update_values.push_back(columns[1] + " = '" + EscapeString(server_scheduled_events_entry.description) + "'");
-		update_values.push_back(columns[2] + " = '" + EscapeString(server_scheduled_events_entry.event_type) + "'");
-		update_values.push_back(columns[3] + " = '" + EscapeString(server_scheduled_events_entry.event_data) + "'");
+		update_values.push_back(columns[1] + " = '" + Strings::Escape(server_scheduled_events_entry.description) + "'");
+		update_values.push_back(columns[2] + " = '" + Strings::Escape(server_scheduled_events_entry.event_type) + "'");
+		update_values.push_back(columns[3] + " = '" + Strings::Escape(server_scheduled_events_entry.event_data) + "'");
 		update_values.push_back(columns[4] + " = " + std::to_string(server_scheduled_events_entry.minute_start));
 		update_values.push_back(columns[5] + " = " + std::to_string(server_scheduled_events_entry.hour_start));
 		update_values.push_back(columns[6] + " = " + std::to_string(server_scheduled_events_entry.day_start));
@@ -212,15 +212,15 @@ public:
 		update_values.push_back(columns[11] + " = " + std::to_string(server_scheduled_events_entry.day_end));
 		update_values.push_back(columns[12] + " = " + std::to_string(server_scheduled_events_entry.month_end));
 		update_values.push_back(columns[13] + " = " + std::to_string(server_scheduled_events_entry.year_end));
-		update_values.push_back(columns[14] + " = '" + EscapeString(server_scheduled_events_entry.cron_expression) + "'");
-		update_values.push_back(columns[15] + " = '" + EscapeString(server_scheduled_events_entry.created_at) + "'");
-		update_values.push_back(columns[16] + " = '" + EscapeString(server_scheduled_events_entry.deleted_at) + "'");
+		update_values.push_back(columns[14] + " = '" + Strings::Escape(server_scheduled_events_entry.cron_expression) + "'");
+		update_values.push_back(columns[15] + " = '" + Strings::Escape(server_scheduled_events_entry.created_at) + "'");
+		update_values.push_back(columns[16] + " = '" + Strings::Escape(server_scheduled_events_entry.deleted_at) + "'");
 
 		auto results = db.QueryDatabase(
 			fmt::format(
 				"UPDATE {} SET {} WHERE {} = {}",
 				TableName(),
-				implode(", ", update_values),
+				Strings::Implode(", ", update_values),
 				PrimaryKey(),
 				server_scheduled_events_entry.id
 			)
@@ -237,9 +237,9 @@ public:
 		std::vector<std::string> insert_values;
 
 		insert_values.push_back(std::to_string(server_scheduled_events_entry.id));
-		insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.description) + "'");
-		insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.event_type) + "'");
-		insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.event_data) + "'");
+		insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.description) + "'");
+		insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.event_type) + "'");
+		insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.event_data) + "'");
 		insert_values.push_back(std::to_string(server_scheduled_events_entry.minute_start));
 		insert_values.push_back(std::to_string(server_scheduled_events_entry.hour_start));
 		insert_values.push_back(std::to_string(server_scheduled_events_entry.day_start));
@@ -250,15 +250,15 @@ public:
 		insert_values.push_back(std::to_string(server_scheduled_events_entry.day_end));
 		insert_values.push_back(std::to_string(server_scheduled_events_entry.month_end));
 		insert_values.push_back(std::to_string(server_scheduled_events_entry.year_end));
-		insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.cron_expression) + "'");
-		insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.created_at) + "'");
-		insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.deleted_at) + "'");
+		insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.cron_expression) + "'");
+		insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.created_at) + "'");
+		insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.deleted_at) + "'");
 
 		auto results = db.QueryDatabase(
 			fmt::format(
 				"{} VALUES ({})",
 				BaseInsert(),
-				implode(",", insert_values)
+				Strings::Implode(",", insert_values)
 			)
 		);
 
@@ -283,9 +283,9 @@ public:
 			std::vector<std::string> insert_values;
 
 			insert_values.push_back(std::to_string(server_scheduled_events_entry.id));
-			insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.description) + "'");
-			insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.event_type) + "'");
-			insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.event_data) + "'");
+			insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.description) + "'");
+			insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.event_type) + "'");
+			insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.event_data) + "'");
 			insert_values.push_back(std::to_string(server_scheduled_events_entry.minute_start));
 			insert_values.push_back(std::to_string(server_scheduled_events_entry.hour_start));
 			insert_values.push_back(std::to_string(server_scheduled_events_entry.day_start));
@@ -296,11 +296,11 @@ public:
 			insert_values.push_back(std::to_string(server_scheduled_events_entry.day_end));
 			insert_values.push_back(std::to_string(server_scheduled_events_entry.month_end));
 			insert_values.push_back(std::to_string(server_scheduled_events_entry.year_end));
-			insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.cron_expression) + "'");
-			insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.created_at) + "'");
-			insert_values.push_back("'" + EscapeString(server_scheduled_events_entry.deleted_at) + "'");
+			insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.cron_expression) + "'");
+			insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.created_at) + "'");
+			insert_values.push_back("'" + Strings::Escape(server_scheduled_events_entry.deleted_at) + "'");
 
-			insert_chunks.push_back("(" + implode(",", insert_values) + ")");
+			insert_chunks.push_back("(" + Strings::Implode(",", insert_values) + ")");
 		}
 
 		std::vector<std::string> insert_values;
@@ -309,7 +309,7 @@ public:
 			fmt::format(
 				"{} VALUES {}",
 				BaseInsert(),
-				implode(",", insert_chunks)
+				Strings::Implode(",", insert_chunks)
 			)
 		);
 

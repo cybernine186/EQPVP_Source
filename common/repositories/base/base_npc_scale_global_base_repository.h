@@ -89,7 +89,7 @@ public:
 
 	static std::string ColumnsRaw()
 	{
-		return std::string(implode(", ", Columns()));
+		return std::string(Strings::Implode(", ", Columns()));
 	}
 
 	static std::string TableName()
@@ -270,13 +270,13 @@ public:
 		update_values.push_back(columns[24] + " = " + std::to_string(npc_scale_global_base_entry.attack_delay));
 		update_values.push_back(columns[25] + " = " + std::to_string(npc_scale_global_base_entry.spell_scale));
 		update_values.push_back(columns[26] + " = " + std::to_string(npc_scale_global_base_entry.heal_scale));
-		update_values.push_back(columns[27] + " = '" + EscapeString(npc_scale_global_base_entry.special_abilities) + "'");
+		update_values.push_back(columns[27] + " = '" + Strings::Escape(npc_scale_global_base_entry.special_abilities) + "'");
 
 		auto results = db.QueryDatabase(
 			fmt::format(
 				"UPDATE {} SET {} WHERE {} = {}",
 				TableName(),
-				implode(", ", update_values),
+				Strings::Implode(", ", update_values),
 				PrimaryKey(),
 				npc_scale_global_base_entry.type
 			)
@@ -319,13 +319,13 @@ public:
 		insert_values.push_back(std::to_string(npc_scale_global_base_entry.attack_delay));
 		insert_values.push_back(std::to_string(npc_scale_global_base_entry.spell_scale));
 		insert_values.push_back(std::to_string(npc_scale_global_base_entry.heal_scale));
-		insert_values.push_back("'" + EscapeString(npc_scale_global_base_entry.special_abilities) + "'");
+		insert_values.push_back("'" + Strings::Escape(npc_scale_global_base_entry.special_abilities) + "'");
 
 		auto results = db.QueryDatabase(
 			fmt::format(
 				"{} VALUES ({})",
 				BaseInsert(),
-				implode(",", insert_values)
+				Strings::Implode(",", insert_values)
 			)
 		);
 
@@ -376,9 +376,9 @@ public:
 			insert_values.push_back(std::to_string(npc_scale_global_base_entry.attack_delay));
 			insert_values.push_back(std::to_string(npc_scale_global_base_entry.spell_scale));
 			insert_values.push_back(std::to_string(npc_scale_global_base_entry.heal_scale));
-			insert_values.push_back("'" + EscapeString(npc_scale_global_base_entry.special_abilities) + "'");
+			insert_values.push_back("'" + Strings::Escape(npc_scale_global_base_entry.special_abilities) + "'");
 
-			insert_chunks.push_back("(" + implode(",", insert_values) + ")");
+			insert_chunks.push_back("(" + Strings::Implode(",", insert_values) + ")");
 		}
 
 		std::vector<std::string> insert_values;
@@ -387,7 +387,7 @@ public:
 			fmt::format(
 				"{} VALUES {}",
 				BaseInsert(),
-				implode(",", insert_chunks)
+				Strings::Implode(",", insert_chunks)
 			)
 		);
 

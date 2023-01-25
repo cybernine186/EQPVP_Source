@@ -25,7 +25,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "../common/servertalk.h"
 #include "../common/net/packet.h"
 #include "../common/discordbot.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 
 #include "database.h"
 #include "lfguild.h"

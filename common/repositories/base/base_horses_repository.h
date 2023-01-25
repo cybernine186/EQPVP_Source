@@ -62,7 +62,7 @@ public:
 
 	static std::string ColumnsRaw()
 	{
-		return std::string(implode(", ", Columns()));
+		return std::string(Strings::Implode(", ", Columns()));
 	}
 
 	static std::string InsertColumnsRaw()
@@ -77,7 +77,7 @@ public:
 			insert_columns.push_back(column);
 		}
 
-		return std::string(implode(", ", insert_columns));
+		return std::string(Strings::Implode(", ", insert_columns));
 	}
 
 	static std::string TableName()
@@ -184,18 +184,18 @@ public:
 
 		auto columns = Columns();
 
-		update_values.push_back(columns[0] + " = '" + EscapeString(horses_entry.filename) + "'");
+		update_values.push_back(columns[0] + " = '" + Strings::Escape(horses_entry.filename) + "'");
 		update_values.push_back(columns[1] + " = " + std::to_string(horses_entry.race));
 		update_values.push_back(columns[2] + " = " + std::to_string(horses_entry.gender));
 		update_values.push_back(columns[3] + " = " + std::to_string(horses_entry.texture));
 		update_values.push_back(columns[4] + " = " + std::to_string(horses_entry.mountspeed));
-		update_values.push_back(columns[5] + " = '" + EscapeString(horses_entry.notes) + "'");
+		update_values.push_back(columns[5] + " = '" + Strings::Escape(horses_entry.notes) + "'");
 
 		auto results = content_db.QueryDatabase(
 			fmt::format(
 				"UPDATE {} SET {} WHERE {} = {}",
 				TableName(),
-				implode(", ", update_values),
+				Strings::Implode(", ", update_values),
 				PrimaryKey(),
 				horses_entry.filename
 			)
@@ -210,18 +210,18 @@ public:
 	{
 		std::vector<std::string> insert_values;
 
-		insert_values.push_back("'" + EscapeString(horses_entry.filename) + "'");
+		insert_values.push_back("'" + Strings::Escape(horses_entry.filename) + "'");
 		insert_values.push_back(std::to_string(horses_entry.race));
 		insert_values.push_back(std::to_string(horses_entry.gender));
 		insert_values.push_back(std::to_string(horses_entry.texture));
 		insert_values.push_back(std::to_string(horses_entry.mountspeed));
-		insert_values.push_back("'" + EscapeString(horses_entry.notes) + "'");
+		insert_values.push_back("'" + Strings::Escape(horses_entry.notes) + "'");
 
 		auto results = content_db.QueryDatabase(
 			fmt::format(
 				"{} VALUES ({})",
 				BaseInsert(),
-				implode(",", insert_values)
+				Strings::Implode(",", insert_values)
 			)
 		);
 
@@ -244,14 +244,14 @@ public:
 		for (auto &horses_entry: horses_entries) {
 			std::vector<std::string> insert_values;
 
-			insert_values.push_back("'" + EscapeString(horses_entry.filename) + "'");
+			insert_values.push_back("'" + Strings::Escape(horses_entry.filename) + "'");
 			insert_values.push_back(std::to_string(horses_entry.race));
 			insert_values.push_back(std::to_string(horses_entry.gender));
 			insert_values.push_back(std::to_string(horses_entry.texture));
 			insert_values.push_back(std::to_string(horses_entry.mountspeed));
-			insert_values.push_back("'" + EscapeString(horses_entry.notes) + "'");
+			insert_values.push_back("'" + Strings::Escape(horses_entry.notes) + "'");
 
-			insert_chunks.push_back("(" + implode(",", insert_values) + ")");
+			insert_chunks.push_back("(" + Strings::Implode(",", insert_values) + ")");
 		}
 
 		std::vector<std::string> insert_values;
@@ -260,7 +260,7 @@ public:
 			fmt::format(
 				"{} VALUES {}",
 				BaseInsert(),
-				implode(",", insert_chunks)
+				Strings::Implode(",", insert_chunks)
 			)
 		);
 

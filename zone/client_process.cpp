@@ -42,7 +42,7 @@
 #include "../common/rulesys.h"
 #include "../common/skills.h"
 #include "../common/spdat.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/anticheat.h"
 #include "event_codes.h"
 #include "expedition.h"
@@ -308,7 +308,7 @@ bool Client::Process() {
 
 		if (Connected() && anticheat_report_timer.Check()) {
 			//std::string info = StringFormat("Anti-Cheat System Failed to report in for [%s].", GetCleanName());
-			//QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
+			//QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), Strings::Escape(info).c_str());
 
 			anticheat_report_timer.Disable();
 		}

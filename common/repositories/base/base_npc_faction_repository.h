@@ -41,7 +41,7 @@ public:
 
 	static std::string ColumnsRaw()
 	{
-		return std::string(implode(", ", Columns()));
+		return std::string(Strings::Implode(", ", Columns()));
 	}
 
 	static std::string TableName()
@@ -147,7 +147,7 @@ public:
 
 		auto columns = Columns();
 
-		update_values.push_back(columns[1] + " = '" + EscapeString(npc_faction_entry.name) + "'");
+		update_values.push_back(columns[1] + " = '" + Strings::Escape(npc_faction_entry.name) + "'");
 		update_values.push_back(columns[2] + " = " + std::to_string(npc_faction_entry.primaryfaction));
 		update_values.push_back(columns[3] + " = " + std::to_string(npc_faction_entry.ignore_primary_assist));
 
@@ -155,7 +155,7 @@ public:
 			fmt::format(
 				"UPDATE {} SET {} WHERE {} = {}",
 				TableName(),
-				implode(", ", update_values),
+				Strings::Implode(", ", update_values),
 				PrimaryKey(),
 				npc_faction_entry.id
 			)
@@ -172,7 +172,7 @@ public:
 		std::vector<std::string> insert_values;
 
 		insert_values.push_back(std::to_string(npc_faction_entry.id));
-		insert_values.push_back("'" + EscapeString(npc_faction_entry.name) + "'");
+		insert_values.push_back("'" + Strings::Escape(npc_faction_entry.name) + "'");
 		insert_values.push_back(std::to_string(npc_faction_entry.primaryfaction));
 		insert_values.push_back(std::to_string(npc_faction_entry.ignore_primary_assist));
 
@@ -180,7 +180,7 @@ public:
 			fmt::format(
 				"{} VALUES ({})",
 				BaseInsert(),
-				implode(",", insert_values)
+				Strings::Implode(",", insert_values)
 			)
 		);
 
@@ -205,11 +205,11 @@ public:
 			std::vector<std::string> insert_values;
 
 			insert_values.push_back(std::to_string(npc_faction_entry.id));
-			insert_values.push_back("'" + EscapeString(npc_faction_entry.name) + "'");
+			insert_values.push_back("'" + Strings::Escape(npc_faction_entry.name) + "'");
 			insert_values.push_back(std::to_string(npc_faction_entry.primaryfaction));
 			insert_values.push_back(std::to_string(npc_faction_entry.ignore_primary_assist));
 
-			insert_chunks.push_back("(" + implode(",", insert_values) + ")");
+			insert_chunks.push_back("(" + Strings::Implode(",", insert_values) + ")");
 		}
 
 		std::vector<std::string> insert_values;
@@ -218,7 +218,7 @@ public:
 			fmt::format(
 				"{} VALUES {}",
 				BaseInsert(),
-				implode(",", insert_chunks)
+				Strings::Implode(",", insert_chunks)
 			)
 		);
 

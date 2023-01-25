@@ -52,7 +52,7 @@
 #include "../common/ptimer.h"
 #include "../common/rulesys.h"
 #include "../common/serverinfo.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/say_link.h"
 #include "../common/eqemu_logsys.h"
 #include "../common/profanity_manager.h"
@@ -3080,7 +3080,7 @@ void command_spawneditmass(Client *c, const Seperator *sep)
 	}
 
 	if (edit_option == "respawn_time" && apply_set == "apply") {
-		std::string spawn2_ids_string = implode(",", spawn2_ids);
+		std::string spawn2_ids_string = Strings::Implode(",", spawn2_ids);
 		if (spawn2_ids_string.empty()) {
 			c->Message(Chat::Red, "Error: Ran into an unknown error compiling Spawn2 IDs");
 			return;
@@ -4090,7 +4090,7 @@ void command_faction(Client *c, const Seperator *sep)
 
 	std::string faction_filter;
 	if (sep->arg[2]) {
-		faction_filter = str_tolower(sep->arg[2]);
+		faction_filter = Strings::ToLower(sep->arg[2]);
 	}
 	if (strcasecmp(sep->arg[1], "find") == 0) {
 		std::string query;
@@ -4211,8 +4211,8 @@ void command_findzone(Client *c, const Seperator *sep)
 		if (id == 0) {
 			query = fmt::format(
 				"SELECT zoneidnumber, short_name, long_name, version FROM zone WHERE long_name LIKE '%{}%' OR `short_name` LIKE '%{}%'",
-				EscapeString(sep->arg[1]),				
-				EscapeString(sep->arg[1])
+				Strings::Escape(sep->arg[1]),				
+				Strings::Escape(sep->arg[1])
 			);
 		}
 		else {
@@ -7819,7 +7819,7 @@ if(sep->arg[1][0] == 0 || sep->arg[2][0] == 0) {
     }
 
     std::string query = StringFormat("UPDATE account SET status = -2, ban_reason = '%s' "
-                                    "WHERE id = %i",  EscapeString(message).c_str(), account_id);
+                                    "WHERE id = %i",  Strings::Escape(message).c_str(), account_id);
     auto results = database.QueryDatabase(query);
 
     c->Message(Chat::Red, "Account number %i with the character %s has been banned with message: \"%s\"",  account_id, sep->arg[1], message.c_str());
@@ -7880,7 +7880,7 @@ void command_suspend(Client *c, const Seperator *sep)
     }
 
     auto escName = new char[strlen(sep->arg[1]) * 2 + 1];
-    database.DoEscapeString(escName, sep->arg[1], strlen(sep->arg[1]));
+    database.DoStrings::Escape(escName, sep->arg[1], strlen(sep->arg[1]));
     int accountID = database.GetAccountIDByChar(escName);
     safe_delete_array(escName);
 
@@ -7891,7 +7891,7 @@ void command_suspend(Client *c, const Seperator *sep)
 
 	std::string query = StringFormat("UPDATE `account` SET `suspendeduntil` = DATE_ADD(NOW(), INTERVAL %i DAY), "
                                     "suspend_reason = '%s' WHERE `id` = %i",
-                                    duration, EscapeString(message).c_str(), accountID);
+                                    duration, Strings::Escape(message).c_str(), accountID);
     auto results = database.QueryDatabase(query);
 
     if(duration)
@@ -8217,13 +8217,13 @@ void command_npceditmass(Client *c, const Seperator *sep)
 
 	if (!valid_search_column) {
 		c->Message(Chat::Red, "You must specify a valid search column. [%s] is not valid", search_column.c_str());
-		c->Message(Chat::Yellow, "Possible columns [%s]", implode(options_glue, possible_column_options).c_str());
+		c->Message(Chat::Yellow, "Possible columns [%s]", Strings::Implode(options_glue, possible_column_options).c_str());
 		return;
 	}
 
 	if (!valid_change_column) {
 		c->Message(Chat::Red, "You must specify a valid change column. [%s] is not valid", change_column.c_str());
-		c->Message(Chat::Yellow, "Possible columns [%s]", implode(options_glue, possible_column_options).c_str());
+		c->Message(Chat::Yellow, "Possible columns [%s]", Strings::Implode(options_glue, possible_column_options).c_str());
 		return;
 	}
 
@@ -8278,7 +8278,7 @@ void command_npceditmass(Client *c, const Seperator *sep)
 
 		std::string npc_id                      = row[0];
 		std::string npc_name                    = row[1];
-		std::string search_column_value         = str_tolower(row[2]);
+		std::string search_column_value         = Strings::ToLower(row[2]);
 		std::string change_column_current_value = row[3];
 
 		if (exact_match) {
@@ -8322,7 +8322,7 @@ void command_npceditmass(Client *c, const Seperator *sep)
 	);
 
 	if (strcasecmp(sep->arg[5], "apply") == 0) {
-		std::string npc_ids_string = implode(",", npc_ids);
+		std::string npc_ids_string = Strings::Implode(",", npc_ids);
 		if (npc_ids_string.empty()) {
 			c->Message(Chat::Red, "Error: Ran into an unknown error compiling NPC IDs");
 			return;
@@ -9440,7 +9440,7 @@ void command_flagedit(Client *c, const Seperator *sep) {
 			c->Message(Chat::Red, "flag name required. see help.");
 			return;
 		}
-		database.DoEscapeString(flag_name, sep->argplus[3], 64);
+		database.DoStrings::Escape(flag_name, sep->argplus[3], 64);
 		flag_name[127] = '\0';
 
         std::string query = StringFormat("UPDATE zone SET flag_needed = '%s' "
@@ -13270,7 +13270,7 @@ void command_databuckets(Client *c, const Seperator *sep)
 			}
 		}
 		if (sep->arg[2]) {
-			key_filter = str_tolower(sep->arg[2]);
+			key_filter = Strings::ToLower(sep->arg[2]);
 		}
 		std::string query = "SELECT `id`, `key`, `value`, `expires` FROM data_buckets";
 		if (!key_filter.empty())  query += StringFormat(" WHERE `key` LIKE '%%%s%%'", key_filter.c_str());
@@ -13364,7 +13364,7 @@ void command_who(Client *c, const Seperator *sep)
 	std::string search_string;
 
 	if (sep->arg[1]) {
-		search_string = str_tolower(sep->arg[1]);
+		search_string = Strings::ToLower(sep->arg[1]);
 	}
 
 	int found_count = 0;
@@ -13392,13 +13392,13 @@ void command_who(Client *c, const Seperator *sep)
 		if (search_string.length() > 0) {
 			bool found_search_term =
 					 (
-						 str_tolower(player_name).find(search_string) != std::string::npos ||
-						 str_tolower(zone_short_name).find(search_string) != std::string::npos ||
-						 str_tolower(displayed_race_name).find(search_string) != std::string::npos ||
-						 str_tolower(base_class_name).find(search_string) != std::string::npos ||
-						 str_tolower(guild_name).find(search_string) != std::string::npos ||
-						 str_tolower(account_name).find(search_string) != std::string::npos ||
-						 str_tolower(account_ip).find(search_string) != std::string::npos
+						 Strings::ToLower(player_name).find(search_string) != std::string::npos ||
+						 Strings::ToLower(zone_short_name).find(search_string) != std::string::npos ||
+						 Strings::ToLower(displayed_race_name).find(search_string) != std::string::npos ||
+						 Strings::ToLower(base_class_name).find(search_string) != std::string::npos ||
+						 Strings::ToLower(guild_name).find(search_string) != std::string::npos ||
+						 Strings::ToLower(account_name).find(search_string) != std::string::npos ||
+						 Strings::ToLower(account_ip).find(search_string) != std::string::npos
 					 );
 
 			if (!found_search_term) {

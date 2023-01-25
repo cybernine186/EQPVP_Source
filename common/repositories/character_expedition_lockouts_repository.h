@@ -114,9 +114,9 @@ public:
 				FIELD(event_name, '{}') DESC
 		),
 			joined_character_ids,
-			EscapeString(expedition_name),
+			Strings::Escape(expedition_name),
 			joined_character_ids,
-			EscapeString(ordered_event_name)
+			Strings::Escape(ordered_event_name)
 		));
 
 		std::unordered_map<uint32_t, std::vector<ExpeditionLockoutTimer>> lockouts;

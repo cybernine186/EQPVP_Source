@@ -49,7 +49,7 @@ public:
 
 	static std::string ColumnsRaw()
 	{
-		return std::string(implode(", ", Columns()));
+		return std::string(Strings::Implode(", ", Columns()));
 	}
 
 	static std::string TableName()
@@ -163,7 +163,7 @@ public:
 
 		auto columns = Columns();
 
-		update_values.push_back(columns[0] + " = '" + EscapeString(pets_entry.type) + "'");
+		update_values.push_back(columns[0] + " = '" + Strings::Escape(pets_entry.type) + "'");
 		update_values.push_back(columns[1] + " = " + std::to_string(pets_entry.petpower));
 		update_values.push_back(columns[2] + " = " + std::to_string(pets_entry.npcID));
 		update_values.push_back(columns[3] + " = " + std::to_string(pets_entry.temp));
@@ -176,7 +176,7 @@ public:
 			fmt::format(
 				"UPDATE {} SET {} WHERE {} = {}",
 				TableName(),
-				implode(", ", update_values),
+				Strings::Implode(", ", update_values),
 				PrimaryKey(),
 				pets_entry.petpower
 			)
@@ -192,7 +192,7 @@ public:
 	{
 		std::vector<std::string> insert_values;
 
-		insert_values.push_back("'" + EscapeString(pets_entry.type) + "'");
+		insert_values.push_back("'" + Strings::Escape(pets_entry.type) + "'");
 		insert_values.push_back(std::to_string(pets_entry.petpower));
 		insert_values.push_back(std::to_string(pets_entry.npcID));
 		insert_values.push_back(std::to_string(pets_entry.temp));
@@ -205,7 +205,7 @@ public:
 			fmt::format(
 				"{} VALUES ({})",
 				BaseInsert(),
-				implode(",", insert_values)
+				Strings::Implode(",", insert_values)
 			)
 		);
 
@@ -229,7 +229,7 @@ public:
 		for (auto &pets_entry: pets_entries) {
 			std::vector<std::string> insert_values;
 
-			insert_values.push_back("'" + EscapeString(pets_entry.type) + "'");
+			insert_values.push_back("'" + Strings::Escape(pets_entry.type) + "'");
 			insert_values.push_back(std::to_string(pets_entry.petpower));
 			insert_values.push_back(std::to_string(pets_entry.npcID));
 			insert_values.push_back(std::to_string(pets_entry.temp));
@@ -238,7 +238,7 @@ public:
 			insert_values.push_back(std::to_string(pets_entry.monsterflag));
 			insert_values.push_back(std::to_string(pets_entry.equipmentset));
 
-			insert_chunks.push_back("(" + implode(",", insert_values) + ")");
+			insert_chunks.push_back("(" + Strings::Implode(",", insert_values) + ")");
 		}
 
 		std::vector<std::string> insert_values;
@@ -247,7 +247,7 @@ public:
 			fmt::format(
 				"{} VALUES {}",
 				BaseInsert(),
-				implode(",", insert_chunks)
+				Strings::Implode(",", insert_chunks)
 			)
 		);
 

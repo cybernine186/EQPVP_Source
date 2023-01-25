@@ -60,12 +60,12 @@ namespace ContentFilterCriteria {
 			flags_in_filter_enabled = fmt::format(
 				" OR CONCAT(',', {}content_flags, ',') REGEXP ',({}),' ",
 				table_prefix,
-				implode("|", flags)
+				Strings::Implode("|", flags)
 			);
 			flags_in_filter_disabled = fmt::format(
 				" OR CONCAT(',', {}content_flags_disabled, ',') NOT REGEXP ',({}),' ",
 				table_prefix,
-				implode("|", flags)
+				Strings::Implode("|", flags)
 			);
 		}
 

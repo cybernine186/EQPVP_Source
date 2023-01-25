@@ -46,7 +46,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "../common/rulesys.h"
 #include "../common/skills.h"
 #include "../common/spdat.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/zone_numbers.h"
 #include "data_bucket.h"
 #include "event_codes.h"
@@ -4496,7 +4496,7 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 	} 
 	else if (anticheat_report_timer.Enabled()) {
 		std::string info = StringFormat("Anticheat_Reporting: Anti-Cheat reporting cheat detected for [%s], last cheat [%d]", GetCleanName(), ppu->padding0041);
-		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
+		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), Strings::Escape(info).c_str());
 		anticheat_report_timer.Disable();
 	}
 
@@ -6603,7 +6603,7 @@ void Client::Handle_OP_GMSearchCorpse(const EQApplicationPacket *app)
 	gmscs->Name[63] = '\0';
 
 	auto escSearchString = new char[129];
-	database.DoEscapeString(escSearchString, gmscs->Name, strlen(gmscs->Name));
+	database.DoStrings::Escape(escSearchString, gmscs->Name, strlen(gmscs->Name));
 
 	std::string query = StringFormat("SELECT charname, zone_id, x, y, z, time_of_death, is_rezzed, is_buried "
 		"FROM character_corpses WheRE charname LIKE '%%%s%%' ORDER BY charname LIMIT %i",
@@ -12157,7 +12157,7 @@ void Client::Handle_OP_RecipesSearch(const EQApplicationPacket *app)
 	std::string search_clause;
 	if (p_recipes_search_struct->query[0] != 0) {
 		char buf[120];	//larger than 2X rss->query
-		database.DoEscapeString(buf, p_recipes_search_struct->query, strlen(p_recipes_search_struct->query));
+		database.DoStrings::Escape(buf, p_recipes_search_struct->query, strlen(p_recipes_search_struct->query));
 		search_clause = StringFormat("name rlike '%s' AND", buf);
 	}
 
@@ -15117,7 +15117,7 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 			int type = static_cast<cheat_detection>(hax->cheat_detection);
 			simple_decrypt((unsigned char*)hax->info, sizeof(hax->info));
 			info = StringFormat("Cheat Type: [%s] Info: [%s]", cheat_detection_desc(hax->cheat_detection), hax->info);
-			QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
+			QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), Strings::Escape(info).c_str());
 		}
 		return true;
 	}
@@ -15138,7 +15138,7 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 			}
 			else {
 				std::string info = StringFormat("File Checksum Mismatch: Zone [%s], checksum: [%d]", checksum->file, checksum->checksum);
-				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
+				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), Strings::Escape(info).c_str());
 				LogAntiCheatDetail("Anticheat_Reporting File Checksum: {}", info);
 			}
 		}

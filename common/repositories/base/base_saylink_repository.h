@@ -37,7 +37,7 @@ public:
 
 	static std::string ColumnsRaw()
 	{
-		return std::string(implode(", ", Columns()));
+		return std::string(Strings::Implode(", ", Columns()));
 	}
 
 	static std::string TableName()
@@ -139,13 +139,13 @@ public:
 
 		auto columns = Columns();
 
-		update_values.push_back(columns[1] + " = '" + EscapeString(saylink_entry.phrase) + "'");
+		update_values.push_back(columns[1] + " = '" + Strings::Escape(saylink_entry.phrase) + "'");
 
 		auto results = db.QueryDatabase(
 			fmt::format(
 				"UPDATE {} SET {} WHERE {} = {}",
 				TableName(),
-				implode(", ", update_values),
+				Strings::Implode(", ", update_values),
 				PrimaryKey(),
 				saylink_entry.id
 			)
@@ -162,13 +162,13 @@ public:
 		std::vector<std::string> insert_values;
 
 		insert_values.push_back(std::to_string(saylink_entry.id));
-		insert_values.push_back("'" + EscapeString(saylink_entry.phrase) + "'");
+		insert_values.push_back("'" + Strings::Escape(saylink_entry.phrase) + "'");
 
 		auto results = db.QueryDatabase(
 			fmt::format(
 				"{} VALUES ({})",
 				BaseInsert(),
-				implode(",", insert_values)
+				Strings::Implode(",", insert_values)
 			)
 		);
 
@@ -193,9 +193,9 @@ public:
 			std::vector<std::string> insert_values;
 
 			insert_values.push_back(std::to_string(saylink_entry.id));
-			insert_values.push_back("'" + EscapeString(saylink_entry.phrase) + "'");
+			insert_values.push_back("'" + Strings::Escape(saylink_entry.phrase) + "'");
 
-			insert_chunks.push_back("(" + implode(",", insert_values) + ")");
+			insert_chunks.push_back("(" + Strings::Implode(",", insert_values) + ")");
 		}
 
 		std::vector<std::string> insert_values;
@@ -204,7 +204,7 @@ public:
 			fmt::format(
 				"{} VALUES {}",
 				BaseInsert(),
-				implode(",", insert_chunks)
+				Strings::Implode(",", insert_chunks)
 			)
 		);
 

@@ -19,7 +19,7 @@
  */
 
 #include "npc_scale_manager.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 
 /**
  * @param npc 
@@ -546,7 +546,7 @@ bool NpcScaleManager::ApplyGlobalBaseScalingToNPCStatically(NPC *&npc)
 		scale_data.attack_delay,
 		scale_data.spell_scale,
 		scale_data.heal_scale,
-		EscapeString(scale_data.special_abilities).c_str(),
+		Strings::Escape(scale_data.special_abilities).c_str(),
 		npc->GetNPCTypeID()
 	);
 

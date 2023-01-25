@@ -113,7 +113,7 @@ void WorldContentService::ReloadContentFlags(Database &db)
 
 	LogInfo(
 		"Enabled content flags [{}]",
-		implode(", ", set_content_flags)
+		Strings::Implode(", ", set_content_flags)
 	);
 
 	SetContentFlags(set_content_flags);

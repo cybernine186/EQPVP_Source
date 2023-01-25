@@ -23,7 +23,7 @@
 #include "../common/rulesys.h"
 #include "../common/seperator.h"
 #include "../common/spdat.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 #include "../common/emu_versions.h"
 #include "../common/features.h"
 #include "../common/item_instance.h"
@@ -31,7 +31,7 @@
 #include "../common/linked_list.h"
 #include "../common/servertalk.h"
 #include "../common/say_link.h"
-#include "../common/string_util.h"
+#include "../common/strings.h"
 
 #include "client.h"
 #include "entity.h"
@@ -1495,7 +1495,7 @@ uint32 ZoneDatabase::AddNewNPCSpawnGroupCommand(
 	std::string query = fmt::format(
 		"INSERT INTO spawngroup (name) VALUES('{}{}{}')",
 		zone,
-		EscapeString(spawn->GetName()),
+		Strings::Escape(spawn->GetName()),
 		Timer::GetCurrentTime()
 	);
 
@@ -2367,7 +2367,7 @@ void NPC::SetLevel(uint8 in_level, bool command)
 
 void NPC::ModifyNPCStat(const char *identifier, const char *new_value)
 {
-	std::string id  = str_tolower(identifier);
+	std::string id  = Strings::ToLower(identifier);
 	std::string val = new_value;
 
 	std::string variable_key = StringFormat("modify_stat_%s", id.c_str());

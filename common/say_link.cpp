@@ -20,7 +20,7 @@
 #include "say_link.h"
 #include "emu_constants.h"
 
-#include "string_util.h"
+#include "strings.h"
 #include "item_instance.h"
 #include "item_data.h"
 #include "../zone/zonedb.h"
@@ -300,7 +300,7 @@ std::string EQ::SayLinkEngine::GenerateQuestSaylink(std::string saylink_text, bo
 	 */
 	std::string query = StringFormat(
 		"SELECT `id` FROM `saylink` WHERE `phrase` = '%s' LIMIT 1",
-		EscapeString(saylink_text).c_str());
+		Strings::Escape(saylink_text).c_str());
 
 	auto results = database.QueryDatabase(query);
 
@@ -312,7 +312,7 @@ std::string EQ::SayLinkEngine::GenerateQuestSaylink(std::string saylink_text, bo
 		else {
 			std::string insert_query = StringFormat(
 				"INSERT INTO `saylink` (`phrase`) VALUES ('%s')",
-				EscapeString(saylink_text).c_str());
+				Strings::Escape(saylink_text).c_str());
 
 			results = database.QueryDatabase(insert_query);
 			if (!results.Success()) {
