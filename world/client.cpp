@@ -37,7 +37,6 @@
 #include "../common/shareddb.h"
 #include "../common/anticheat.h"
 #include "../common/misc_functions.h"
-#include "../common/client.h"
 
 #include "client.h"
 #include "worlddb.h"
@@ -1641,7 +1640,9 @@ bool Client::OPCharCreate(char *name, CharCreate_Struct *cc)
 	pp.thirst_level = 6000;
 
 	/* Set Racial and Class specific language and skills */
-	SetStartingSkills(&database, &pp, cle->GetClientVersion());
+	SetStartingSkills(&pp);
+	SetRacialLanguages(&pp);
+	SetClassLanguages(&pp);
 
 	pp.skills[EQ::skills::SkillSwimming] = RuleI(Skills, SwimmingStartValue);
 	pp.skills[EQ::skills::SkillSenseHeading] = RuleI(Skills, SenseHeadingStartValue);
@@ -2015,6 +2016,158 @@ bool CheckCharCreateInfoTitanium(CharCreate_Struct *cc)
 	LogInfo("Found [{}] errors in character creation request", Charerrors);
 
 	return Charerrors == 0;
+}
+
+void Client::SetStartingSkills(PlayerProfile_Struct *pp)
+{
+	for (uint32 i = 0; i <= EQ::skills::HIGHEST_SKILL; ++i) {
+		if (pp->skills[i] == 0) {
+			// Skip specialized, tradeskills (fishing excluded), Alcohol Tolerance, and Bind Wound
+			if (EQ::skills::IsSpecializedSkill((EQ::skills::SkillType)i) ||
+				(EQ::skills::IsTradeskill((EQ::skills::SkillType)i) && i != EQ::skills::SkillFishing) ||
+				i == EQ::skills::SkillAlcoholTolerance || i == EQ::skills::SkillBindWound)
+				continue;
+
+			pp->skills[i] = database.GetSkillCap(pp->class_, (EQ::skills::SkillType)i, 1);
+
+			if (pp->skills[i] == 0) {
+				pp->skills[i] = EQ::GetRaceStartingSkills(i, pp->race);
+			}
+		}
+	}
+
+	if (cle->GetClientVersion() < static_cast<uint8>(EQ::versions::ClientVersion::RoF2) && pp->class_ == BERSERKER) {
+		pp->skills[EQ::skills::Skill1HPiercing] = pp->skills[EQ::skills::Skill2HPiercing];
+		pp->skills[EQ::skills::Skill2HPiercing] = 0;
+	}
+}
+
+void Client::SetRacialLanguages( PlayerProfile_Struct *pp )
+{
+	switch( pp->race )
+	{
+	case BARBARIAN:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_BARBARIAN] = 100;
+			break;
+		}
+	case DARK_ELF:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_DARK_ELVISH] = 100;
+			pp->languages[LANG_DARK_SPEECH] = 100;
+			pp->languages[LANG_ELDER_ELVISH] = 100;
+			pp->languages[LANG_ELVISH] = 25;
+			break;
+		}
+	case DWARF:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_DWARVISH] = 100;
+			pp->languages[LANG_GNOMISH] = 25;
+			break;
+		}
+	case ERUDITE:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_ERUDIAN] = 100;
+			break;
+		}
+	case FROGLOK:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_FROGLOK] = 100;
+			pp->languages[LANG_TROLL] = 25;
+			break;
+		}
+	case GNOME:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_DWARVISH] = 25;
+			pp->languages[LANG_GNOMISH] = 100;
+			break;
+		}
+	case HALF_ELF:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_ELVISH] = 100;
+			break;
+		}
+	case HALFLING:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_HALFLING] = 100;
+			break;
+		}
+	case HIGH_ELF:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_DARK_ELVISH] = 25;
+			pp->languages[LANG_ELDER_ELVISH] = 25;
+			pp->languages[LANG_ELVISH] = 100;
+			break;
+		}
+	case HUMAN:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			break;
+		}
+	case IKSAR:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = RuleI(Character, IksarCommonTongue);
+			pp->languages[LANG_DARK_SPEECH] = 100;
+			pp->languages[LANG_LIZARDMAN] = 100;
+			break;
+		}
+	case OGRE:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = RuleI(Character, OgreCommonTongue);
+			pp->languages[LANG_DARK_SPEECH] = 100;
+			pp->languages[LANG_OGRE] = 100;
+			break;
+		}
+	case TROLL:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = RuleI(Character, TrollCommonTongue);
+			pp->languages[LANG_DARK_SPEECH] = 100;
+			pp->languages[LANG_TROLL] = 100;
+			break;
+		}
+	case WOOD_ELF:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_ELVISH] = 100;
+			break;
+		}
+	case VAHSHIR:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_COMBINE_TONGUE] = 100;
+			pp->languages[LANG_ERUDIAN] = 25;
+			pp->languages[LANG_VAH_SHIR] = 100;
+			break;
+		}
+	case DRAKKIN:
+		{
+			pp->languages[LANG_COMMON_TONGUE] = 100;
+			pp->languages[LANG_ELDER_DRAGON] = 100;
+			pp->languages[LANG_DRAGON] = 100;
+			break;
+		}
+	}
+}
+
+void Client::SetClassLanguages(PlayerProfile_Struct *pp)
+{
+	// we only need to handle one class, but custom server might want to do more
+	switch(pp->class_) {
+	case ROGUE:
+		pp->languages[LANG_THIEVES_CANT] = 100;
+		break;
+	default:
+		break;
+	}
 }
 
 bool Client::ChecksumVerificationZoning(uint32 account_id, const char* accountname)

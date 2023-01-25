@@ -411,3 +411,52 @@ int EQ::GetSkillBaseDamage(EQ::skills::SkillType skill, int skillLevel)
 
 	return base;
 }
+
+uint32 EQ::GetRaceStartingSkills(uint32 skill, uint32 race)
+{
+
+	uint32 value = 0;
+	switch (skill)
+	{
+	case EQ::skills::SkillForage:
+		if (race == WOOD_ELF || race == IKSAR) {
+			value = 50;
+		}
+		break;
+	case EQ::skills::SkillHide:
+		if (race == DARK_ELF || race == HALFLING || race == WOOD_ELF)
+		{
+			value = 50;
+			break;
+		}
+		break;
+	case EQ::skills::SkillSneak:
+		if (race == HALFLING || race == VAHSHIR) {
+			value = 50;
+		}
+		break;
+	case EQ::skills::SkillSwimming:
+		if (race == FROGLOK) {
+			value = 125;
+		}
+		else if (race == IKSAR) {
+			value = 100;
+		}
+		break;
+	case EQ::skills::SkillTinkering:
+		if (race == GNOME) {
+			value = 50;
+		}
+		break;
+	case EQ::skills::SkillSafeFall:
+		if (race == VAHSHIR) {
+			value = 50;
+		}
+		break;
+	default:
+		value = 0;
+		break;
+	}
+
+	return value;
+}

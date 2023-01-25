@@ -21,6 +21,7 @@
 #define COMMON_SKILLS_H
 
 #include "types.h"
+#include "races.h"
 
 #include <string>
 #include <map>
@@ -304,7 +305,9 @@ namespace EQ
 
 		uint32 operator[](int skill_id) const { return const_cast<SkillProfile*>(this)->GetSkill(skill_id); }
 	};
+
 	int GetSkillBaseDamage(EQ::skills::SkillType skill, int skillLevel);
+	uint32 GetRaceStartingSkills(uint32 skill, uint32 race);
 } /*EQEmu*/
 
 #endif /*COMMON_SKILLS_H*/
