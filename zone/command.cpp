@@ -12124,13 +12124,16 @@ void command_max_all_skills(Client *c, const Seperator *sep)
 			else
 			{
 				int max_skill_level = database.GetSkillCap(c->GetClass(), (EQ::skills::SkillType)i, c->GetLevel());
+				if (max_skill_level == 0) {
+					max_skill_level = GetRaceStartingSkills(i, c->GetRace());
+				}
 				c->SetSkill((EQ::skills::SkillType)i, max_skill_level);
 			}
 		}
 
-		SetRaceStartingSkills(&c->CastToClient()->GetPP());
-		SetRacialLanguages(&c->CastToClient()->GetPP());
-		SetClassLanguages(&c->CastToClient()->GetPP());
+		//SetRaceStartingSkills(&c->CastToClient()->GetPP());
+		//SetRacialLanguages(&c->CastToClient()->GetPP());
+		//SetClassLanguages(&c->CastToClient()->GetPP());
 	}
 }
 

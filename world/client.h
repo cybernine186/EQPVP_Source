@@ -111,8 +111,6 @@ private:
 	uint32 m_ClientVersionBit;
 	bool OPCharCreate(char *name, CharCreate_Struct *cc);
 
-	void SetClassStartingSkills( PlayerProfile_Struct *pp );
-
 	ClientListEntry* cle;
 	Timer	CLE_keepalive_timer;
 	Timer	connect;

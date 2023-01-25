@@ -1641,10 +1641,7 @@ bool Client::OPCharCreate(char *name, CharCreate_Struct *cc)
 	pp.thirst_level = 6000;
 
 	/* Set Racial and Class specific language and skills */
-	SetRacialLanguages(&pp);
-	SetRaceStartingSkills(&pp);
-	SetClassStartingSkills(&pp);
-	SetClassLanguages(&pp);
+	SetStartingSkills(&database, &pp, cle->GetClientVersion());
 
 	pp.skills[EQ::skills::SkillSwimming] = RuleI(Skills, SwimmingStartValue);
 	pp.skills[EQ::skills::SkillSenseHeading] = RuleI(Skills, SenseHeadingStartValue);
@@ -2018,26 +2015,6 @@ bool CheckCharCreateInfoTitanium(CharCreate_Struct *cc)
 	LogInfo("Found [{}] errors in character creation request", Charerrors);
 
 	return Charerrors == 0;
-}
-
-void Client::SetClassStartingSkills(PlayerProfile_Struct *pp)
-{
-	for (uint32 i = 0; i <= EQ::skills::HIGHEST_SKILL; ++i) {
-		if (pp->skills[i] == 0) {
-			// Skip specialized, tradeskills (fishing excluded), Alcohol Tolerance, and Bind Wound
-			if (EQ::skills::IsSpecializedSkill((EQ::skills::SkillType)i) ||
-				(EQ::skills::IsTradeskill((EQ::skills::SkillType)i) && i != EQ::skills::SkillFishing) ||
-				i == EQ::skills::SkillAlcoholTolerance || i == EQ::skills::SkillBindWound)
-				continue;
-
-			pp->skills[i] = database.GetSkillCap(pp->class_, (EQ::skills::SkillType)i, 1);
-		}
-	}
-
-	if (cle->GetClientVersion() < static_cast<uint8>(EQ::versions::ClientVersion::RoF2) && pp->class_ == BERSERKER) {
-		pp->skills[EQ::skills::Skill1HPiercing] = pp->skills[EQ::skills::Skill2HPiercing];
-		pp->skills[EQ::skills::Skill2HPiercing] = 0;
-	}
 }
 
 bool Client::ChecksumVerificationZoning(uint32 account_id, const char* accountname)

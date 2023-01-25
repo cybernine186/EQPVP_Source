@@ -4,7 +4,12 @@
 #include "skills.h"
 #include "languages.h"
 #include "rulesys.h"
+#include "shareddb.h"
 
-void SetRaceStartingSkills(PlayerProfile_Struct* pp);
-void SetRacialLanguages(PlayerProfile_Struct* pp);
-void SetClassLanguages(PlayerProfile_Struct* pp);
+uint32 SetStartingSkills(SharedDatabase* db, PlayerProfile_Struct* pp, uint8 client_version);
+uint32 SetStartingLanguages(PlayerProfile_Struct* pp);
+
+
+uint32 GetRaceStartingSkills(uint32 skill, uint32 race);
+uint32 GetRacialLanguages(uint8 language, uint32 race);
+uint32 GetClassLanguages(uint8 language, uint32 class_);
