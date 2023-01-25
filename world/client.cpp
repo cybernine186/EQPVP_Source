@@ -1640,9 +1640,8 @@ bool Client::OPCharCreate(char *name, CharCreate_Struct *cc)
 	pp.thirst_level = 6000;
 
 	/* Set Racial and Class specific language and skills */
+	SetStartingSkills(&pp);
 	SetRacialLanguages(&pp);
-	SetRaceStartingSkills(&pp);
-	SetClassStartingSkills(&pp);
 	SetClassLanguages(&pp);
 
 	pp.skills[EQ::skills::SkillSwimming] = RuleI(Skills, SwimmingStartValue);
@@ -2019,7 +2018,7 @@ bool CheckCharCreateInfoTitanium(CharCreate_Struct *cc)
 	return Charerrors == 0;
 }
 
-void Client::SetClassStartingSkills(PlayerProfile_Struct *pp)
+void Client::SetStartingSkills(PlayerProfile_Struct *pp)
 {
 	for (uint32 i = 0; i <= EQ::skills::HIGHEST_SKILL; ++i) {
 		if (pp->skills[i] == 0) {
@@ -2030,71 +2029,16 @@ void Client::SetClassStartingSkills(PlayerProfile_Struct *pp)
 				continue;
 
 			pp->skills[i] = database.GetSkillCap(pp->class_, (EQ::skills::SkillType)i, 1);
+
+			if (pp->skills[i] == 0) {
+				pp->skills[i] = EQ::GetRaceStartingSkills(i, pp->race);
+			}
 		}
 	}
 
 	if (cle->GetClientVersion() < static_cast<uint8>(EQ::versions::ClientVersion::RoF2) && pp->class_ == BERSERKER) {
 		pp->skills[EQ::skills::Skill1HPiercing] = pp->skills[EQ::skills::Skill2HPiercing];
 		pp->skills[EQ::skills::Skill2HPiercing] = 0;
-	}
-}
-
-void Client::SetRaceStartingSkills( PlayerProfile_Struct *pp )
-{
-	switch( pp->race )
-	{
-	case BARBARIAN:
-	case DWARF:
-	case ERUDITE:
-	case HALF_ELF:
-	case HIGH_ELF:
-	case HUMAN:
-	case OGRE:
-	case TROLL:
-	case DRAKKIN:	//Drakkin are supposed to get a starting AA Skill
-		{
-			// No Race Specific Skills
-			break;
-		}
-	case DARK_ELF:
-		{
-			pp->skills[EQ::skills::SkillHide] = 50;
-			break;
-		}
-	case FROGLOK:
-		{
-			pp->skills[EQ::skills::SkillSwimming] = 125;
-			break;
-		}
-	case GNOME:
-		{
-			pp->skills[EQ::skills::SkillTinkering] = 50;
-			break;
-		}
-	case HALFLING:
-		{
-			pp->skills[EQ::skills::SkillHide] = 50;
-			pp->skills[EQ::skills::SkillSneak] = 50;
-			break;
-		}
-	case IKSAR:
-		{
-			pp->skills[EQ::skills::SkillForage] = 50;
-			pp->skills[EQ::skills::SkillSwimming] = 100;
-			break;
-		}
-	case WOOD_ELF:
-		{
-			pp->skills[EQ::skills::SkillForage] = 50;
-			pp->skills[EQ::skills::SkillHide] = 50;
-			break;
-		}
-	case VAHSHIR:
-		{
-			pp->skills[EQ::skills::SkillSafeFall] = 50;
-			pp->skills[EQ::skills::SkillSneak] = 50;
-			break;
-		}
 	}
 }
 

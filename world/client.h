@@ -111,8 +111,7 @@ private:
 	uint32 m_ClientVersionBit;
 	bool OPCharCreate(char *name, CharCreate_Struct *cc);
 
-	void SetClassStartingSkills( PlayerProfile_Struct *pp );
-	void SetRaceStartingSkills( PlayerProfile_Struct *pp );
+	void SetStartingSkills( PlayerProfile_Struct *pp );
 	void SetRacialLanguages( PlayerProfile_Struct *pp );
 	void SetClassLanguages(PlayerProfile_Struct *pp);
 
