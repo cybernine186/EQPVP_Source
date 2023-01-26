@@ -188,6 +188,7 @@ first_client_update(true)
 	m_rampaging = false;
 	can_rez = true;
 	last_attack_character_id = 0;
+	pvp_damage_taken = 0;
 	have_stats = false;
 	can_coth = true;
 	can_gflux = true;
@@ -623,6 +624,7 @@ Client::Client()
 	client_data_loaded = false;
 	feigned = false;
 	last_attack_character_id = 0;
+	pvp_damage_taken = 0;
 	berserk = false;
 	dead = false;
 	eqs = nullptr;
@@ -1074,10 +1076,15 @@ bool Client::Save() {
 	if (m_pp.thirst_level < 0)
 		m_pp.thirst_level = 0;
 
-	if (pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false) && last_attack_character_id > 0 && !dead)
-		m_epp.last_attack_character_id = last_attack_character_id;
-	else
+	if (!pvp_attacked_timer.Enabled() || pvp_attacked_timer.Check(false) || dead)
+	{
 		m_epp.last_attack_character_id = 0;
+		m_epp.pvp_damage_taken = 0;
+	}
+	else {
+		m_epp.last_attack_character_id = last_attack_character_id;
+		m_epp.pvp_damage_taken = pvp_damage_taken;
+	}
 
 	p_timers.Store(&database);
 
@@ -9800,18 +9807,19 @@ bool Client::CanPvP(Client *c) {
 	return true;
 }
 
-void Client::PlayerDmg(uint32 char_id)
+void Client::PlayerDmg(uint32 char_id, uint32 damage)
 {
 	last_attack_character_id = char_id;
+	pvp_damage_taken += damage;
 	SetAttackedRecentlySideEffects();
 	rez_timer.Start(RuleI(PVP, RezBoxTimer));
 	coth_timer.Start(RuleI(PVP, CotHTimer));
 	pvp_attacked_timer.Start(RuleI(PVP, AttackTimer));
 }
 
-void Client::PlayerDmg(Client* in_mob)
+void Client::PlayerDmg(Client* in_mob, uint32 damage)
 {
-	PlayerDmg(in_mob->CharacterID());
+	PlayerDmg(in_mob->CharacterID(), damage);
 }
 
 void Client::SetAttackedRecentlySideEffects()
@@ -10820,6 +10828,7 @@ void Client::SendPVPLeaderBoard()
 
 void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 {
+	// TODO: Refactor this to be out of this function
 	if (killer->IsNPC()) {
 		parse->EventNPC(EVENT_SLAY, killer->CastToNPC(), this, "", 0);
 
@@ -10855,28 +10864,13 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 		}
 	}
 
-	Group* group = entity_list.GetGroupByClient(killer->CastToClient());
+	Group* group;
+	bool killer_is_player = killer->IsClient();
+	if (killer_is_player)
+		Group* group = entity_list.GetGroupByClient(killer->CastToClient());
 	Client* victim = this;
-	bool shares_group = group != 0 && group->IsGroupMember(victim);
-	bool shares_guild = killer->CastToClient()->GuildID() != GUILD_NONE && victim->GuildID() != GUILD_NONE && killer->CastToClient()->GuildID() == victim->GuildID();
-	int accountcount = 0;
-
-	if (group != 0)
-	{
-		std::vector<int> account_list;
-		for (int i = 0; i < 6; i++)
-		{
-			if (group->members[i] != nullptr)
-			{
-				account_list.push_back(group->members[i]->CastToClient()->AccountID());
-			}
-		}
-
-		accountcount = database.SharedAccountCount(account_list, victim->AccountID());
-	} 
-	else {
-		accountcount = database.SharedAccountCount(killer->CastToClient()->AccountID(), victim->AccountID());
-	}
+	bool shares_group = killer_is_player && group != nullptr && group != 0 && group->IsGroupMember(victim);
+	bool shares_guild = killer_is_player && killer->CastToClient()->GuildID() != GUILD_NONE && victim->GuildID() != GUILD_NONE && killer->CastToClient()->GuildID() == victim->GuildID();
 
 	// Check for PVP Kill
 	if (((killer->IsClient() && killer != victim) || (killer->IsPet() && killer->GetOwner()->IsClient())) && !shares_group && !shares_guild)
@@ -10898,6 +10892,25 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 		// Determine if victim can be killed for points/kills
 		if ((GetCanPoints() && Admin() <= AccountStatus::Guide) || killer->CastToClient()->Admin() >= AccountStatus::Guide)
 		{
+			int accountcount = 0;
+
+			if (group != nullptr && group != 0)
+			{
+				std::vector<int> account_list;
+				for (int i = 0; i < 6; i++)
+				{
+					if (group->members[i] != nullptr)
+					{
+						account_list.push_back(group->members[i]->CastToClient()->AccountID());
+					}
+				}
+
+				accountcount = database.SharedAccountCount(account_list, victim->AccountID());
+			} 
+			else {
+				accountcount = database.SharedAccountCount(killer->CastToClient()->AccountID(), victim->AccountID());
+			}
+
 			if (accountcount == 0 || killer->CastToClient()->Admin() >= AccountStatus::Guide) // Allows Admins to bypass for testing purposes
 			{
 				total_infamy_stolen = GetInfamyStealAmount(victim);

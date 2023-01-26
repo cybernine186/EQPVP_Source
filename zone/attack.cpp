@@ -1542,35 +1542,6 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 
 	if (spell_id == 0)
 		spell_id = SPELL_UNKNOWN;
-
-	// PvP last player attacker and PvP timer handling
-	if (other && other == this && iBuffTic && buffslot >= 0 && buffs[buffslot].caster_charid > 0 && buffs[buffslot].caster_charid != CharacterID())
-	{
-		// Cross zone DoT
-		Character_PVP_Death caster = database.GetCharacterData(buffs[buffslot].caster_charid);
-		bool shares_guild = caster.guild_id != GUILD_NONE && GuildID() != GUILD_NONE && caster.guild_id == GuildID();
-		Group* group = entity_list.GetGroupByClient(this);
-		bool shares_group = group != 0 && group->IsGroupMember(caster.Name);
-		if (!shares_guild && !shares_group)
-			PlayerDmg(buffs[buffslot].caster_charid);
-	}
-	else if ((other && other->IsClient() || (other && other->IsPet() && other->GetOwner()->IsClient())) && other != this)
-	{
-		// In-zone
-		Client* other_client = other->IsPet() && other->GetOwner()->IsClient() ? other->GetOwner()->CastToClient() : ((other->IsClient() ? other->CastToClient() : nullptr));
-
-		if (other_client)
-		{
-			Group* group = entity_list.GetGroupByClient(other_client);
-			bool shares_group = group != 0 && group->IsGroupMember(this);
-			bool shares_guild = other_client->GuildID() != GUILD_NONE && GuildID() != GUILD_NONE && other_client->GuildID() == GuildID();
-			if (!shares_guild && !shares_group)
-			{
-				other_client->PlayerDmg(this);
-				PlayerDmg(other_client);
-			}
-		}
-	}
 	
 	int PvPMitigation = RuleI(World, PVPMeleeMitigation);
 	// Blasting ourselfs is considered PvP
@@ -1619,6 +1590,32 @@ void Client::Damage(Mob* other, int32 damage, uint16 spell_id, EQ::skills::Skill
 		{
 			zone->m_pvpstatinterface->LastHit(other->GetCleanName(), GetCleanName(), damage);
 			zone->m_pvpstatinterface->OverDamage(other->GetCleanName(), GetCleanName(), damage - GetHP());
+		}
+	}
+
+	// PvP last player attacker and PvP timer handling
+	if (other && other == this && iBuffTic && buffslot >= 0 && buffs[buffslot].caster_charid > 0 && buffs[buffslot].caster_charid != CharacterID())
+	{
+		// Cross zone DoT
+		Character_PVP_Death caster = database.GetCharacterData(buffs[buffslot].caster_charid);
+		bool shares_guild = caster.guild_id != GUILD_NONE && GuildID() != GUILD_NONE && caster.guild_id == GuildID();
+		Group* group = entity_list.GetGroupByClient(this);
+		bool shares_group = group != 0 && group->IsGroupMember(caster.Name);
+		if (!shares_guild && !shares_group)
+			PlayerDmg(buffs[buffslot].caster_charid, damage);
+	}
+	else if ((other && other->IsClient() || (other && other->IsPet() && other->GetOwner()->IsClient())) && other != this)
+	{
+		// In-zone
+		Client* other_client = other->IsPet() && other->GetOwner()->IsClient() ? other->GetOwner()->CastToClient() : ((other->IsClient() ? other->CastToClient() : nullptr));
+
+		if (other_client)
+		{
+			Group* group = entity_list.GetGroupByClient(other_client);
+			bool shares_group = group != 0 && group->IsGroupMember(this);
+			bool shares_guild = other_client->GuildID() != GUILD_NONE && GuildID() != GUILD_NONE && other_client->GuildID() == GuildID();
+			if (!shares_guild && !shares_group)
+				PlayerDmg(other_client, damage);
 		}
 	}
 
@@ -1770,7 +1767,18 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 	uint32 cross_zone_killer_char_id = 0;
 
-	if (RuleB(PVP, AttackTimerEnabled) && killerMob && (killerMob->IsNPC() || killerMob == this || killer_shares_group || killer_shares_guild) && pvp_attacked_timer.Enabled() && !pvp_attacked_timer.Check(false))
+	// Check if kill should be credited to the last eligible attacker
+	if (RuleB(PVP, AttackTimerEnabled)
+		&& killerMob
+		&& (
+			killerMob->IsNPC()
+			|| killerMob == this
+			|| killer_shares_group
+			|| killer_shares_guild
+		)
+		&& pvp_attacked_timer.Enabled()
+		&& !pvp_attacked_timer.Check(false)
+		&& (pvp_damage_taken >= RuleI(PVP, KillCreditFlatDamageBase) + RuleI(PVP, KillCreditFlatDamagePerLevel) * GetLevel()))
 	{
 		Client* mob = entity_list.GetClientByCharID(last_attack_character_id);
 

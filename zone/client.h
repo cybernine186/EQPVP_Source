@@ -1650,6 +1650,7 @@ private:
 	bool can_gflux;
 	bool have_stats;
 	uint32 last_attack_character_id;
+	uint32 pvp_damage_taken;
 
 	bool first_client_update;
 
@@ -1665,8 +1666,8 @@ private:
 	void StartFFA(uint32 durationMS = 0);
 	void StopFFA();
 
-	void PlayerDmg(uint32 char_id);
-	void PlayerDmg(Client* in_mob);
+	void PlayerDmg(uint32 char_id, uint32 damage);
+	void PlayerDmg(Client* in_mob, uint32 damage);
 	void SetAttackedRecentlySideEffects();
 	void SetAttackedRecentlyZoneInTimers();
 

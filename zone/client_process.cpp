@@ -304,6 +304,8 @@ bool Client::Process() {
 		{
 			Message(Chat::Yellow, "You are no longer flagged for PVP combat.");
 			pvp_attacked_timer.Disable();
+			last_attack_character_id = 0;
+			pvp_damage_taken = 0;
 		}
 
 		if (Connected() && anticheat_report_timer.Check()) {

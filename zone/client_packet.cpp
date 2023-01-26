@@ -1664,11 +1664,16 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 		m_pp.RestTimer = 0;
 
 	/* Set PvP timer side effects if still in recently attacked pvp timer */
-	if (RuleB(PVP, AttackTimerEnabled) && m_epp.last_attack_character_id > 0)
+	if (RuleB(PVP, AttackTimerEnabled))
 	{
-		last_attack_character_id = m_epp.last_attack_character_id;
-		SetAttackedRecentlySideEffects();
-		SetAttackedRecentlyZoneInTimers();
+		if (m_epp.last_attack_character_id > 0)
+		{
+			last_attack_character_id = m_epp.last_attack_character_id;
+			SetAttackedRecentlySideEffects();
+			SetAttackedRecentlyZoneInTimers();
+		}
+		if (m_epp.pvp_damage_taken > 0)
+			pvp_damage_taken = m_epp.pvp_damage_taken;
 	}
 	/* This checksum should disappear once dynamic structs are in... each struct strategy will do it */ // looks to be in place now
 	//CRC32::SetEQChecksum((unsigned char*)&m_pp, sizeof(PlayerProfile_Struct) - sizeof(m_pp.m_player_profile_version) - 4);

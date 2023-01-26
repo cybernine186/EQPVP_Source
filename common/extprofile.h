@@ -59,6 +59,7 @@ struct ExtendedProfile_Struct {
 	uint32				next_invsnapshot_time; /* Used */
 	uint32				last_attack_character_id; /* Used */
 	uint32				dead; /* Used */
+	uint32				pvp_damage_taken; /* Used */
 };
 
 #pragma pack()

@@ -1090,7 +1090,8 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		"`e_expended_aa_spent`,		"
 		"`e_last_invsnapshot`,		"
 		"`last_attack_character_id`,"
-		"`dead`						"
+		"`dead`,					"
+		"`pvp_damage_taken`			"
 		"FROM                       "
 		"character_data             "
 		"WHERE `id` = %i         ", character_id);
@@ -1208,6 +1209,7 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		m_epp->last_invsnapshot_time = atoul(row[r]); r++;						 // "`e_last_invsnapshot`,		"
 		m_epp->last_attack_character_id = atoi(row[r]); r++;					 // "`last_attack_character_id` "
 		m_epp->dead = atoi(row[r]); r++;										 // "`dead`						"
+		m_epp->pvp_damage_taken = atoi(row[r]); r++;							 // "`pvp_damage_taken`			"
 		m_epp->next_invsnapshot_time = m_epp->last_invsnapshot_time + (RuleI(Character, InvSnapshotMinIntervalM) * 60);
 	}
 	return true;
@@ -1738,7 +1740,8 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		" e_last_invsnapshot,		 "
 		" mailkey,					 "
 		" last_attack_character_id,  "
-		" dead						 "
+		" dead,						 "
+		" pvp_damage_taken  		 "
 		")							 "
 		"VALUES ("
 		"%u,"  // id																" id,                        "
@@ -1855,7 +1858,8 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		"%u,"  // e_last_invsnapshot
 		"'%s'," // mailkey					  mail_key
 		"%u,"  // last_attack_character_id
-		"%u"   // dead
+		"%u,"  // dead
+		"%u"   // pvp_damage_taken
 		")",
 		character_id,					  // " id,                        "
 		account_id,						  // " account_id,                "
@@ -1971,7 +1975,8 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 		m_epp->last_invsnapshot_time,
 		mail_key.c_str(),
 		m_epp->last_attack_character_id,
-		m_epp->dead
+		m_epp->dead,
+		m_epp->pvp_damage_taken
 	);
 	auto results = database.QueryDatabase(query);
 	LogDebug("ZoneDatabase::SaveCharacterData [{}], done Took [{}] seconds", character_id, ((float)(std::clock() - t)) / CLOCKS_PER_SEC);
