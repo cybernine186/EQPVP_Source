@@ -352,7 +352,7 @@ void ZoneDatabase::RegisterBug(BugReport_Struct* bug_report) {
 			len = 63;
 		name_ = new char[(2 * len + 1)];
 		memset(name_, 0, (2 * len + 1));
-		DoStrings::Escape(name_, bug_report->reporter_name, len);
+		DoEscapeString(name_, bug_report->reporter_name, len);
 	}
 
 	len = strlen(bug_report->ui_path);
@@ -361,7 +361,7 @@ void ZoneDatabase::RegisterBug(BugReport_Struct* bug_report) {
 			len = 127;
 		ui_ = new char[(2 * len + 1)];
 		memset(ui_, 0, (2 * len + 1));
-		DoStrings::Escape(ui_, bug_report->ui_path, len);
+		DoEscapeString(ui_, bug_report->ui_path, len);
 	}
 
 	len = strlen(bug_report->category_name);
@@ -370,7 +370,7 @@ void ZoneDatabase::RegisterBug(BugReport_Struct* bug_report) {
 			len = 63;
 		type_ = new char[(2 * len + 1)];
 		memset(type_, 0, (2 * len + 1));
-		DoStrings::Escape(type_, bug_report->category_name, len);
+		DoEscapeString(type_, bug_report->category_name, len);
 	}
 
 	len = strlen(bug_report->target_name);
@@ -379,7 +379,7 @@ void ZoneDatabase::RegisterBug(BugReport_Struct* bug_report) {
 			len = 63;
 		target_ = new char[(2 * len + 1)];
 		memset(target_, 0, (2 * len + 1));
-		DoStrings::Escape(target_, bug_report->target_name, len);
+		DoEscapeString(target_, bug_report->target_name, len);
 	}
 
 	len = strlen(bug_report->bug_report);
@@ -388,7 +388,7 @@ void ZoneDatabase::RegisterBug(BugReport_Struct* bug_report) {
 			len = 1023;
 		bug_ = new char[(2 * len + 1)];
 		memset(bug_, 0, (2 * len + 1));
-		DoStrings::Escape(bug_, bug_report->bug_report, len);
+		DoEscapeString(bug_, bug_report->bug_report, len);
 	}
 
 	//x and y are intentionally swapped because eq is inversexy coords //is this msg out-of-date or are the parameters wrong?
@@ -433,7 +433,7 @@ void ZoneDatabase::RegisterBug(Client* client, BugReport_Struct* bug_report) {
 			len = 63;
 		category_name_ = new char[(2 * len + 1)];
 		memset(category_name_, 0, (2 * len + 1));
-		DoStrings::Escape(category_name_, bug_report->category_name, len);
+		DoEscapeString(category_name_, bug_report->category_name, len);
 	}
 
 	len = strlen(bug_report->reporter_name);
@@ -442,7 +442,7 @@ void ZoneDatabase::RegisterBug(Client* client, BugReport_Struct* bug_report) {
 			len = 63;
 		reporter_name_ = new char[(2 * len + 1)];
 		memset(reporter_name_, 0, (2 * len + 1));
-		DoStrings::Escape(reporter_name_, bug_report->reporter_name, len);
+		DoEscapeString(reporter_name_, bug_report->reporter_name, len);
 	}
 
 	len = strlen(bug_report->ui_path);
@@ -451,7 +451,7 @@ void ZoneDatabase::RegisterBug(Client* client, BugReport_Struct* bug_report) {
 			len = 127;
 		ui_path_ = new char[(2 * len + 1)];
 		memset(ui_path_, 0, (2 * len + 1));
-		DoStrings::Escape(ui_path_, bug_report->ui_path, len);
+		DoEscapeString(ui_path_, bug_report->ui_path, len);
 	}
 
 	len = strlen(bug_report->target_name);
@@ -460,7 +460,7 @@ void ZoneDatabase::RegisterBug(Client* client, BugReport_Struct* bug_report) {
 			len = 63;
 		target_name_ = new char[(2 * len + 1)];
 		memset(target_name_, 0, (2 * len + 1));
-		DoStrings::Escape(target_name_, bug_report->target_name, len);
+		DoEscapeString(target_name_, bug_report->target_name, len);
 	}
 
 	len = strlen(bug_report->bug_report);
@@ -469,7 +469,7 @@ void ZoneDatabase::RegisterBug(Client* client, BugReport_Struct* bug_report) {
 			len = 1023;
 		bug_report_ = new char[(2 * len + 1)];
 		memset(bug_report_, 0, (2 * len + 1));
-		DoStrings::Escape(bug_report_, bug_report->bug_report, len);
+		DoEscapeString(bug_report_, bug_report->bug_report, len);
 	}
 
 	len = strlen(bug_report->system_info);
@@ -478,7 +478,7 @@ void ZoneDatabase::RegisterBug(Client* client, BugReport_Struct* bug_report) {
 			len = 1023;
 		system_info_ = new char[(2 * len + 1)];
 		memset(system_info_, 0, (2 * len + 1));
-		DoStrings::Escape(system_info_, bug_report->system_info, len);
+		DoEscapeString(system_info_, bug_report->system_info, len);
 	}
 
 	std::string query = fmt::format(
@@ -580,7 +580,7 @@ void ZoneDatabase::RegisterBug(Client* client, BugReport_Struct* bug_report) {
 //	uint32 len = strlen(bug->text);
 //	auto bugtext = new char[2 * len + 1];
 //	memset(bugtext, 0, 2 * len + 1);
-//	DoStrings::Escape(bugtext, bug->text, len);
+//	DoEscapeString(bugtext, bug->text, len);
 //
 //	std::string query = fmt::format("INSERT INTO bugs (type, name, bugtext, flag) "
 //		"VALUES('%s', '%s', '%s', %i)",
@@ -1584,7 +1584,7 @@ bool ZoneDatabase::SaveCharacterTribute(uint32 character_id, PlayerProfile_Struc
 bool ZoneDatabase::SaveCharacterBandolier(uint32 character_id, uint8 bandolier_id, uint8 bandolier_slot, uint32 item_id, uint32 icon, const char* bandolier_name)
 {
 	char bandolier_name_esc[64];
-	DoStrings::Escape(bandolier_name_esc, bandolier_name, strlen(bandolier_name));
+	DoEscapeString(bandolier_name_esc, bandolier_name, strlen(bandolier_name));
 	std::string query = fmt::format("REPLACE INTO `character_bandolier` (id, bandolier_id, bandolier_slot, item_id, icon, bandolier_name) VALUES (%u, %u, %u, %u, %u,'%s')", character_id, bandolier_id, bandolier_slot, item_id, icon, bandolier_name_esc);
 	auto results = QueryDatabase(query);
 	LogDebug("ZoneDatabase::SaveCharacterBandolier for character ID: [{}], bandolier_id: [{}], bandolier_slot: [{}] item_id: [{}], icon:[{}] band_name:[{}]  done", character_id, bandolier_id, bandolier_slot, item_id, icon, bandolier_name);

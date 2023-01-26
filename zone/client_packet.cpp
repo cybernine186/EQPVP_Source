@@ -6603,7 +6603,7 @@ void Client::Handle_OP_GMSearchCorpse(const EQApplicationPacket *app)
 	gmscs->Name[63] = '\0';
 
 	auto escSearchString = new char[129];
-	database.DoStrings::Escape(escSearchString, gmscs->Name, strlen(gmscs->Name));
+	database.DoEscapeString(escSearchString, gmscs->Name, strlen(gmscs->Name));
 
 	std::string query = fmt::format("SELECT charname, zone_id, x, y, z, time_of_death, is_rezzed, is_buried "
 		"FROM character_corpses WheRE charname LIKE '%%%s%%' ORDER BY charname LIMIT %i",
@@ -12157,7 +12157,7 @@ void Client::Handle_OP_RecipesSearch(const EQApplicationPacket *app)
 	std::string search_clause;
 	if (p_recipes_search_struct->query[0] != 0) {
 		char buf[120];	//larger than 2X rss->query
-		database.DoStrings::Escape(buf, p_recipes_search_struct->query, strlen(p_recipes_search_struct->query));
+		database.DoEscapeString(buf, p_recipes_search_struct->query, strlen(p_recipes_search_struct->query));
 		search_clause = fmt::format("name rlike '%s' AND", buf);
 	}
 

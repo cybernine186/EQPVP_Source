@@ -96,8 +96,8 @@ uint32 Database::CheckLogin(const char* name, const char* password, const char *
 	char tmpUN[100];
 	char tmpPW[100];
 
-	DoStrings::Escape(tmpUN, name, strlen(name));
-	DoStrings::Escape(tmpPW, password, strlen(password));
+	DoEscapeString(tmpUN, name, strlen(name));
+	DoEscapeString(tmpPW, password, strlen(password));
 
 	std::string query = fmt::format("SELECT id, status FROM account WHERE `name`='%s' AND ls_id='%s' AND password is not null "
 		"and length(password) > 0 and (password='%s' or password=MD5('%s'))",
@@ -1566,7 +1566,7 @@ void Database::SetFirstLogon(uint32 CharID, uint8 firstlogon) {
 void Database::AddReport(std::string who, std::string against, std::string lines)
 {
 	auto escape_str = new char[lines.size() * 2 + 1];
-	DoStrings::Escape(escape_str, lines.c_str(), lines.size());
+	DoEscapeString(escape_str, lines.c_str(), lines.size());
 
 	std::string query = fmt::format("INSERT INTO reports (name, reported, reported_text) VALUES('%s', '%s', '%s')", Strings::Escape(who).c_str(), Strings::Escape(against).c_str(), escape_str);
 	QueryDatabase(query);

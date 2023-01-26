@@ -12,25 +12,25 @@ extern Database database;
 
 PlayerLookingForGuild::PlayerLookingForGuild(char *Name, char *Comments, uint32 Level, uint32 Class, uint32 AACount, uint32 Timezone, uint32 TimePosted)
 {
-	this->Name = Name;
-	this->Comments = Comments;
-	this->Level = Level;
-	this->Class = Class;
-	this->AACount = AACount;
-	this->TimeZone = Timezone;
-	this->TimePosted = TimePosted;
+	Name = Name;
+	Comments = Comments;
+	Level = Level;
+	Class = Class;
+	AACount = AACount;
+	TimeZone = Timezone;
+	TimePosted = TimePosted;
 }
 
 GuildLookingForPlayers::GuildLookingForPlayers(char *Name, char *Comments, uint32 FromLevel, uint32 ToLevel, uint32 Classes, uint32 AACount, uint32 Timezone, uint32 TimePosted)
 {
-	this->Name = Name; 
-	this->Comments = Comments;
-	this->FromLevel = FromLevel;
-	this->ToLevel = ToLevel;
-	this->Classes = Classes;
-	this->AACount = AACount;
-	this->TimeZone = Timezone;
-	this->TimePosted = TimePosted;
+	Name = Name;
+	Comments = Comments;
+	FromLevel = FromLevel;
+	ToLevel = ToLevel;
+	Classes = Classes;
+	AACount = AACount;
+	TimeZone = Timezone;
+	TimePosted = TimePosted;
 }
 
 bool LFGuildManager::LoadDatabase()
@@ -238,7 +238,7 @@ void LFGuildManager::TogglePlayer(uint32 FromZoneID, uint32 FromInstanceID, char
 			break;
 		}
 
-    std::string query = fmt::format("DELETE FROM `lfguild` WHERE `type` = 0 AND `name` = '%s'", From);
+    std::string query = StringFormat("DELETE FROM `lfguild` WHERE `type` = 0 AND `name` = '%s'", From);
     auto results = database.QueryDatabase(query);
 
 	uint32 Now = time(nullptr);
@@ -247,7 +247,7 @@ void LFGuildManager::TogglePlayer(uint32 FromZoneID, uint32 FromInstanceID, char
 		PlayerLookingForGuild p(From, Comments, Level, Class, AAPoints, TimeZone, Now);
 		Players.push_back(p);
 
-		query = fmt::format("INSERT INTO `lfguild` "
+		query = StringFormat("INSERT INTO `lfguild` "
                             "(`type`, `name`, `comment`, `fromlevel`, `tolevel`, "
                             "`classes`, `aacount`, `timezone`, `timeposted`) "
                             "VALUES (0, '%s', '%s', %u, 0, %u, %u, %u, %u)",
@@ -280,7 +280,7 @@ void LFGuildManager::ToggleGuild(uint32 FromZoneID, uint32 FromInstanceID, char 
 			break;
 		}
 
-    std::string query = fmt::format("DELETE FROM `lfguild` WHERE `type` = 1 AND `name` = '%s'", GuildName);
+    std::string query = StringFormat("DELETE FROM `lfguild` WHERE `type` = 1 AND `name` = '%s'", GuildName);
     auto results = database.QueryDatabase(query);
 
 	uint32 Now = time(nullptr);
@@ -290,7 +290,7 @@ void LFGuildManager::ToggleGuild(uint32 FromZoneID, uint32 FromInstanceID, char 
 		GuildLookingForPlayers g(GuildName, Comments, FromLevel, ToLevel, Classes, AACount, TimeZone, Now);
 		Guilds.push_back(g);
 
-		query = fmt::format("INSERT INTO `lfguild` "
+		query = StringFormat("INSERT INTO `lfguild` "
                             "(`type`, `name`, `comment`, `fromlevel`, `tolevel`, "
                             "`classes`, `aacount`, `timezone`, `timeposted`) "
                             "VALUES (1, '%s', '%s', %u, %u, %u, %u, %u, %u)",
@@ -323,7 +323,7 @@ void LFGuildManager::ExpireEntries()
 		if((*it).TimePosted + 604800 > (uint32)time(nullptr))
             continue;
 
-        std::string query = fmt::format("DELETE from `lfguild` WHERE `type` = 0 AND `name` = '%s'", (*it).Name.c_str());
+        std::string query = StringFormat("DELETE from `lfguild` WHERE `type` = 0 AND `name` = '%s'", (*it).Name.c_str());
         auto results = database.QueryDatabase(query);
         if(!results.Success())
 
@@ -335,7 +335,7 @@ void LFGuildManager::ExpireEntries()
 		if((*it2).TimePosted + 2592000 > time(nullptr))
             continue;
 
-        std::string query = fmt::format("DELETE from `lfguild` WHERE `type` = 1 AND `name` = '%s'", (*it2).Name.c_str());
+        std::string query = StringFormat("DELETE from `lfguild` WHERE `type` = 1 AND `name` = '%s'", (*it2).Name.c_str());
         auto results = database.QueryDatabase(query);
         if(!results.Success())
 

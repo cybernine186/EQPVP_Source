@@ -7880,7 +7880,7 @@ void command_suspend(Client *c, const Seperator *sep)
     }
 
     auto escName = new char[strlen(sep->arg[1]) * 2 + 1];
-    database.DoStrings::Escape(escName, sep->arg[1], strlen(sep->arg[1]));
+    database.DoEscapeString(escName, sep->arg[1], strlen(sep->arg[1]));
     int accountID = database.GetAccountIDByChar(escName);
     safe_delete_array(escName);
 
@@ -9440,7 +9440,7 @@ void command_flagedit(Client *c, const Seperator *sep) {
 			c->Message(Chat::Red, "flag name required. see help.");
 			return;
 		}
-		database.DoStrings::Escape(flag_name, sep->argplus[3], 64);
+		database.DoEscapeString(flag_name, sep->argplus[3], 64);
 		flag_name[127] = '\0';
 
         std::string query = fmt::format("UPDATE zone SET flag_needed = '%s' "

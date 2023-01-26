@@ -25,7 +25,6 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "../common/servertalk.h"
 #include "../common/net/packet.h"
 #include "../common/discordbot.h"
-#include "../common/strings.h"
 
 #include "database.h"
 #include "lfguild.h"
@@ -39,10 +38,10 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include <string.h>
 #include <time.h>
 
-extern WorldServer worldserver;
+extern WorldServer           worldserver;
 extern const queryservconfig *Config;
-extern Database database;
-extern LFGuildManager lfguildmanager;
+extern Database              database;
+extern LFGuildManager        lfguildmanager;
 
 WorldServer::WorldServer()
 {

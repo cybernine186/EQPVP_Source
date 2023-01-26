@@ -331,9 +331,9 @@ void ConsoleList::SendConsoleWho(WorldTCPConnection* connection, const char* to,
 	while(iterator.MoreElements()) {
 		in.s_addr = iterator.GetData()->GetIP();
 		if (admin >= iterator.GetData()->Admin())
-			AppendAnyLenString(output, outsize, outlen, "  Console: %s:%i AccID: %i AccName: %s", inet_ntoa(in), iterator.GetData()->GetPort(), iterator.GetData()->AccountID(), iterator.GetData()->AccountName());
+			fmt::format_to(output, outsize, outlen, "  Console: %s:%i AccID: %i AccName: %s", inet_ntoa(in), iterator.GetData()->GetPort(), iterator.GetData()->AccountID(), iterator.GetData()->AccountName());
 		else
-			AppendAnyLenString(output, outsize, outlen, "  Console: AccID: %i AccName: %s", iterator.GetData()->AccountID(), iterator.GetData()->AccountName());
+			fmt::format_to(output, outsize, outlen, "  Console: AccID: %i AccName: %s", iterator.GetData()->AccountID(), iterator.GetData()->AccountName());
 		if (*outlen >= 3584) {
 			connection->SendEmoteMessageRaw(to, 0, 0, 10, *output);
 			safe_delete(*output);
@@ -342,14 +342,14 @@ void ConsoleList::SendConsoleWho(WorldTCPConnection* connection, const char* to,
 		}
 		else {
 			if (connection->IsConsole())
-				AppendAnyLenString(output, outsize, outlen, "\r\n");
+				fmt::format_to(output, outsize, outlen, "\r\n");
 			else
-				AppendAnyLenString(output, outsize, outlen, "\n");
+				fmt::format_to(output, outsize, outlen, "\n");
 		}
 		x++;
 		iterator.Advance();
 	}
-	AppendAnyLenString(output, outsize, outlen, "%i consoles connected", x);
+	fmt::format_to(output, outsize, outlen, "%i consoles connected", x);
 }
 
 void ConsoleList::SendChannelMessage(const ServerChannelMessage_Struct* scm) {

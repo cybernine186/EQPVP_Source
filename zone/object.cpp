@@ -641,7 +641,7 @@ uint32 ZoneDatabase::AddObject(uint32 type, uint32 icon, const Object_Struct& ob
 	// SQL Escape object_name
 	uint32 len = strlen(object.object_name) * 2 + 1;
 	auto object_name = new char[len];
-	DoStrings::Escape(object_name, object.object_name, strlen(object.object_name));
+	DoEscapeString(object_name, object.object_name, strlen(object.object_name));
 
     // Save new record for object
 	std::string query = fmt::format("INSERT INTO object "
@@ -678,7 +678,7 @@ void ZoneDatabase::UpdateObject(uint32 id, uint32 type, uint32 icon, const Objec
 	// SQL Escape object_name
 	uint32 len = strlen(object.object_name) * 2 + 1;
 	auto object_name = new char[len];
-	DoStrings::Escape(object_name, object.object_name, strlen(object.object_name));
+	DoEscapeString(object_name, object.object_name, strlen(object.object_name));
 
 	// Save new record for object
 	std::string query = fmt::format("UPDATE object SET "

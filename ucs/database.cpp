@@ -497,8 +497,8 @@ bool Database::SendMail(
 	auto escSubject = new char[subject.length() * 2 + 1];
 	auto escBody    = new char[body.length() * 2 + 1];
 
-	DoStrings::Escape(escSubject, subject.c_str(), subject.length());
-	DoStrings::Escape(escBody, body.c_str(), body.length());
+	DoEscapeString(escSubject, subject.c_str(), subject.length());
+	DoEscapeString(escBody, body.c_str(), body.length());
 
 	int now = time(nullptr); // time returns a 64 bit int on Windows at least, which vsnprintf doesn't like.
 

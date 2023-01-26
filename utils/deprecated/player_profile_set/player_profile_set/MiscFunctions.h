@@ -53,7 +53,7 @@ void MakeLowerString(const char *source, char *target);
 
 
 int		MakeAnyLenString(char** ret, const char* format, ...);
-int32	AppendAnyLenString(char** ret, int32* bufsize, int32* strlen, const char* format, ...);
+int32	fmt::format_to(char** ret, int32* bufsize, int32* strlen, const char* format, ...);
 int32	hextoi(char* num);
 int64	hextoi64(char* num);
 bool	atobool(char* iBool);

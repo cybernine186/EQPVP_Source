@@ -81,8 +81,8 @@ public:
 	}
 };
 
-const std::string fmt::format(const char *format, ...);
-const std::string vfmt::format(const char *format, va_list args);
+const std::string StringFormat(const char *format, ...);
+const std::string vStringFormat(const char *format, va_list args);
 
 // For converstion of numerics into English
 // Used for grid nodes, as NPC names remove numerals.

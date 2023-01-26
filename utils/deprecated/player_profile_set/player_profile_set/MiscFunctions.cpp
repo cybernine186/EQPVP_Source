@@ -125,7 +125,7 @@ int MakeAnyLenString(char** ret, const char* format, ...) {
 	return chars;
 }
 
-int32 AppendAnyLenString(char** ret, int32* bufsize, int32* strlen, const char* format, ...) {
+int32 fmt::format_to(char** ret, int32* bufsize, int32* strlen, const char* format, ...) {
 	if (*bufsize == 0)
 		*bufsize = 256;
 	if (*ret == 0)

@@ -297,7 +297,7 @@ void SanitizeWorldServerName(char *name)
 // original source:
 // https://github.com/facebook/folly/blob/master/folly/String.cpp
 //
-const std::string vfmt::format(const char *format, va_list args)
+const std::string vStringFormat(const char *format, va_list args)
 {
 	std::string output;
 	va_list     tmpargs;
@@ -325,11 +325,11 @@ const std::string vfmt::format(const char *format, va_list args)
 	return output;
 }
 
-const std::string fmt::format(const char *format, ...)
+const std::string StringFormat(const char *format, ...)
 {
 	va_list args;
 	va_start(args, format);
-	std::string output = vfmt::format(format, args);
+	std::string output = vStringFormat(format, args);
 	va_end(args);
 	return output;
 }

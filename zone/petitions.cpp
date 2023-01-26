@@ -231,7 +231,7 @@ void ZoneDatabase::InsertPetitionToDB(Petition* wpet)
 	uint32 len = strlen(wpet->GetPetitionText());
 	auto petitiontext = new char[2 * len + 1];
 	memset(petitiontext, 0, 2*len+1);
-	DoStrings::Escape(petitiontext, wpet->GetPetitionText(), len);
+	DoEscapeString(petitiontext, wpet->GetPetitionText(), len);
 
 	std::string query = fmt::format("INSERT INTO petitions "
                                     "(petid, charname, accountname, lastgm, "

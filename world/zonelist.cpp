@@ -283,16 +283,16 @@ void ZSList::SendZoneStatus(const char* to, int16 admin, WorldTCPConnection* con
 	uint32 outsize = 0, outlen = 0;
 
 	if (connection->IsConsole()) {
-		AppendAnyLenString(&output, &outsize, &outlen, "World Locked: %s\r\n", locked);
+		fmt::format_to(&output, &outsize, &outlen, "World Locked: %s\r\n", locked);
 	}
 	else {
-		AppendAnyLenString(&output, &outsize, &outlen, "World Locked: %s^", locked);
+		fmt::format_to(&output, &outsize, &outlen, "World Locked: %s^", locked);
 	}
 	if (connection->IsConsole()) {
-		AppendAnyLenString(&output, &outsize, &outlen, "Zoneservers online:\r\n");
+		fmt::format_to(&output, &outsize, &outlen, "Zoneservers online:\r\n");
 	}
 	else {
-		AppendAnyLenString(&output, &outsize, &outlen, "Zoneservers online:^");
+		fmt::format_to(&output, &outsize, &outlen, "Zoneservers online:^");
 	}
 
 	int v = 0, w = 0, x = 0, y = 0, z = 0;
@@ -332,7 +332,7 @@ void ZSList::SendZoneStatus(const char* to, int16 admin, WorldTCPConnection* con
 				zone_data_string[0] = 0;
 			}
 
-			AppendAnyLenString(&output, &outsize, &outlen,
+			fmt::format_to(&output, &outsize, &outlen,
 				"#%-3i :: %s :: %15s:%-5i :: %2i :: %s:%i :: %s :: (%u)",
 				zone_server_data->GetID(),
 				is_static_string,
@@ -353,9 +353,9 @@ void ZSList::SendZoneStatus(const char* to, int16 admin, WorldTCPConnection* con
 			}
 			else {
 				if (connection->IsConsole())
-					AppendAnyLenString(&output, &outsize, &outlen, "\r\n");
+					fmt::format_to(&output, &outsize, &outlen, "\r\n");
 				else
-					AppendAnyLenString(&output, &outsize, &outlen, "^");
+					fmt::format_to(&output, &outsize, &outlen, "^");
 			}
 			x++;
 		}
@@ -364,7 +364,7 @@ void ZSList::SendZoneStatus(const char* to, int16 admin, WorldTCPConnection* con
 				strcpy(zone_data_string, zone_server_data->GetZoneName());
 			else
 				zone_data_string[0] = 0;
-			AppendAnyLenString(&output, &outsize, &outlen, "  #%i %s  %s", zone_server_data->GetID(), is_static_string, zone_data_string);
+			fmt::format_to(&output, &outsize, &outlen, "  #%i %s  %s", zone_server_data->GetID(), is_static_string, zone_data_string);
 			if (outlen >= 3584) {
 				connection->SendEmoteMessageRaw(to, 0, 0, 10, output);
 				safe_delete(output);
@@ -373,10 +373,10 @@ void ZSList::SendZoneStatus(const char* to, int16 admin, WorldTCPConnection* con
 			}
 			else {
 				if (connection->IsConsole()) {
-					AppendAnyLenString(&output, &outsize, &outlen, "\r\n");
+					fmt::format_to(&output, &outsize, &outlen, "\r\n");
 				}
 				else {
-					AppendAnyLenString(&output, &outsize, &outlen, "^");
+					fmt::format_to(&output, &outsize, &outlen, "^");
 				}
 			}
 			x++;
@@ -386,13 +386,13 @@ void ZSList::SendZoneStatus(const char* to, int16 admin, WorldTCPConnection* con
 	}
 
 	if (connection->IsConsole()) {
-		AppendAnyLenString(&output, &outsize, &outlen, "%i servers listed. %i servers online.\r\n", x, y);
+		fmt::format_to(&output, &outsize, &outlen, "%i servers listed. %i servers online.\r\n", x, y);
 	}
 	else {
-		AppendAnyLenString(&output, &outsize, &outlen, "%i servers listed. %i servers online.^", x, y);
+		fmt::format_to(&output, &outsize, &outlen, "%i servers listed. %i servers online.^", x, y);
 	}
 
-	AppendAnyLenString(&output, &outsize, &outlen, "%i zones are static zones, %i zones are booted zones, %i zones available.", z, w, v);
+	fmt::format_to(&output, &outsize, &outlen, "%i zones are static zones, %i zones are booted zones, %i zones available.", z, w, v);
 
 	if (output) {
 		connection->SendEmoteMessageRaw(to, 0, 0, 10, output);
