@@ -941,6 +941,8 @@ RULE_INT(PVP, MinimumPointsOnKill, 6, "Minimum amount of points awarded to a PVP
 RULE_INT(PVP, MaximumPointsOnKill, 1000, "Maximum amount of points awarded to a PVP killer.")
 RULE_INT(PVP, PointsAwardedToVictim, 1, "Amount of points awarded to a PVP victim.")
 RULE_BOOL(PVP, AllowIllusionsToModifyBodyType, false, "Allow illusions to change the bodytype of the player, i.e. Undead Nukes to land on Undead Race Illusions.")
+RULE_INT(PVP, KillCreditFlatDamageBase, 5, "Base (defender level 1) flat amount of player damage to award kill credit to the last eligible attacker on suicide, mob death, groupmate killshot, or guildmate killshot.")
+RULE_INT(PVP, KillCreditFlatDamagePerLevel, 5, "Flat amount of player damage (per defender level) to award kill credit to the last eligible attacker on suicide, mob death, groupmate killshot, or guildmate killshot.")
 RULE_CATEGORY_END()
 
 RULE_CATEGORY(RoZ)
