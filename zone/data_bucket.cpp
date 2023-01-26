@@ -29,10 +29,10 @@ void DataBucket::SetData(std::string bucket_key, std::string bucket_value, std::
 	if (bucket_id > 0) {
 		std::string update_expired_time;
 		if (expires_time_unix > 0) {
-			update_expired_time = StringFormat(", `expires` = %lld ", expires_time_unix);
+			update_expired_time = fmt::format(", `expires` = %lld ", expires_time_unix);
 		}
 
-		query = StringFormat(
+		query = fmt::format(
 				"UPDATE `data_buckets` SET `value` = '%s' %s WHERE `id` = %i",
 				Strings::Escape(bucket_value).c_str(),
 				Strings::Escape(update_expired_time).c_str(),
@@ -40,7 +40,7 @@ void DataBucket::SetData(std::string bucket_key, std::string bucket_value, std::
 		);
 	}
 	else {
-		query = StringFormat(
+		query = fmt::format(
 				"INSERT INTO `data_buckets` (`key`, `value`, `expires`) VALUES ('%s', '%s', '%lld')",
 				Strings::Escape(bucket_key).c_str(),
 				Strings::Escape(bucket_value).c_str(),
@@ -57,7 +57,7 @@ void DataBucket::SetData(std::string bucket_key, std::string bucket_value, std::
  * @return
  */
 std::string DataBucket::GetData(std::string bucket_key) {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 			"SELECT `value` from `data_buckets` WHERE `key` = '%s' AND (`expires` > %lld OR `expires` = 0)  LIMIT 1",
 			bucket_key.c_str(),
 			(long long) std::time(nullptr)
@@ -82,7 +82,7 @@ std::string DataBucket::GetData(std::string bucket_key) {
  * @return
  */
 std::string DataBucket::GetDataExpires(std::string bucket_key) {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 			"SELECT `expires` from `data_buckets` WHERE `key` = '%s' AND (`expires` > %lld OR `expires` = 0)  LIMIT 1",
 			bucket_key.c_str(),
 			(long long) std::time(nullptr)
@@ -130,7 +130,7 @@ std::string DataBucket::GetDataRemaining(std::string bucket_key) {
  * @return
  */
 uint64 DataBucket::DoesBucketExist(std::string bucket_key) {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 			"SELECT `id` from `data_buckets` WHERE `key` = '%s' AND (`expires` > %lld OR `expires` = 0) LIMIT 1",
 			Strings::Escape(bucket_key).c_str(),
 			(long long) std::time(nullptr)
@@ -154,7 +154,7 @@ uint64 DataBucket::DoesBucketExist(std::string bucket_key) {
  * @return
  */
 bool DataBucket::DeleteData(std::string bucket_key) {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 			"DELETE FROM `data_buckets` WHERE `key` = '%s'",
 			Strings::Escape(bucket_key).c_str()
 	);

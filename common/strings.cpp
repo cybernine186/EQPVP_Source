@@ -112,7 +112,7 @@ Strings::SearchDelim(const std::string &haystack, const std::string &needle, con
 }
 
 
-std::string Strings::Strings::Implode(std::string glue, std::vector<std::string> src)
+std::string Strings::Implode(std::string glue, std::vector<std::string> src)
 {
 	if (src.empty()) {
 		return {};
@@ -251,7 +251,7 @@ bool Strings::Contains(std::vector<std::string> container, std::string element)
 	return std::find(container.begin(), container.end(), element) != container.end();
 }
 
-std::string Strings::Strings::Commify(const std::string &number)
+std::string Strings::Commify(const std::string &number)
 {
 	std::string temp_string;
 
@@ -353,86 +353,86 @@ std::string Strings::Money(uint32 platinum, uint32 gold, uint32 silver, uint32 c
 	if (copper && silver && gold && platinum) { // CSGP
 		money_string = fmt::format(
 			"{} Platinum, {} Gold, {} Silver, and {} Copper",
-			Strings::Strings::Commify(std::to_string(platinum)),
-			Strings::Strings::Commify(std::to_string(gold)),
-			Strings::Strings::Commify(std::to_string(silver)),
-			Strings::Strings::Commify(std::to_string(copper))
+			Strings::Commify(std::to_string(platinum)),
+			Strings::Commify(std::to_string(gold)),
+			Strings::Commify(std::to_string(silver)),
+			Strings::Commify(std::to_string(copper))
 		);
 	}
 	else if (copper && silver && gold && !platinum) { // CSG
 		money_string = fmt::format(
 			"{} Gold, {} Silver, and {} Copper",
-			Strings::Strings::Commify(std::to_string(gold)),
-			Strings::Strings::Commify(std::to_string(silver)),
-			Strings::Strings::Commify(std::to_string(copper))
+			Strings::Commify(std::to_string(gold)),
+			Strings::Commify(std::to_string(silver)),
+			Strings::Commify(std::to_string(copper))
 		);
 	}
 	else if (copper && silver && !gold && !platinum) { // CS
 		money_string = fmt::format(
 			"{} Silver and {} Copper",
-			Strings::Strings::Commify(std::to_string(silver)),
-			Strings::Strings::Commify(std::to_string(copper))
+			Strings::Commify(std::to_string(silver)),
+			Strings::Commify(std::to_string(copper))
 		);
 	}
 	else if (!copper && silver && gold && platinum) { // SGP
 		money_string = fmt::format(
 			"{} Platinum, {} Gold, and {} Silver",
-			Strings::Strings::Commify(std::to_string(platinum)),
-			Strings::Strings::Commify(std::to_string(gold)),
-			Strings::Strings::Commify(std::to_string(silver))
+			Strings::Commify(std::to_string(platinum)),
+			Strings::Commify(std::to_string(gold)),
+			Strings::Commify(std::to_string(silver))
 		);
 	}
 	else if (!copper && silver && gold && !platinum) { // SG
 		money_string = fmt::format(
 			"{} Gold and {} Silver",
-			Strings::Strings::Commify(std::to_string(gold)),
-			Strings::Strings::Commify(std::to_string(silver))
+			Strings::Commify(std::to_string(gold)),
+			Strings::Commify(std::to_string(silver))
 		);
 	}
 	else if (copper && !silver && gold && platinum) { // CGP
 		money_string = fmt::format(
 			"{} Platinum, {} Gold, and {} Copper",
-			Strings::Strings::Commify(std::to_string(platinum)),
-			Strings::Strings::Commify(std::to_string(gold)),
-			Strings::Strings::Commify(std::to_string(copper))
+			Strings::Commify(std::to_string(platinum)),
+			Strings::Commify(std::to_string(gold)),
+			Strings::Commify(std::to_string(copper))
 		);
 	}
 	else if (copper && !silver && gold && !platinum) { // CG
 		money_string = fmt::format(
 			"{} Gold and {} Copper",
-			Strings::Strings::Commify(std::to_string(gold)),
-			Strings::Strings::Commify(std::to_string(copper))
+			Strings::Commify(std::to_string(gold)),
+			Strings::Commify(std::to_string(copper))
 		);
 	}
 	else if (!copper && !silver && gold && platinum) { // GP
 		money_string = fmt::format(
 			"{} Platinum and {} Gold",
-			Strings::Strings::Commify(std::to_string(platinum)),
-			Strings::Strings::Commify(std::to_string(gold))
+			Strings::Commify(std::to_string(platinum)),
+			Strings::Commify(std::to_string(gold))
 		);
 	}
 	else if (!copper && !silver && !gold && platinum) { // P
 		money_string = fmt::format(
 			"{} Platinum",
-			Strings::Strings::Commify(std::to_string(platinum))
+			Strings::Commify(std::to_string(platinum))
 		);
 	}
 	else if (!copper && !silver && gold && !platinum) { // G
 		money_string = fmt::format(
 			"{} Gold",
-			Strings::Strings::Commify(std::to_string(gold))
+			Strings::Commify(std::to_string(gold))
 		);
 	}
 	else if (!copper && silver && !gold && !platinum) { // S
 		money_string = fmt::format(
 			"{} Silver",
-			Strings::Strings::Commify(std::to_string(silver))
+			Strings::Commify(std::to_string(silver))
 		);
 	}
 	else if (copper && !silver && !gold && !platinum) { // C
 		money_string = fmt::format(
 			"{} Copper",
-			Strings::Strings::Commify(std::to_string(copper))
+			Strings::Commify(std::to_string(copper))
 		);
 	}
 	return money_string;
@@ -611,7 +611,7 @@ std::string Strings::SecondsToTime(int duration, bool is_milliseconds)
 	return time_string;
 }
 
-std::string &Strings::LStrings::Trim(std::string &str, const std::string &chars)
+std::string &Strings::LTrim(std::string &str, const std::string &chars)
 {
 	str.erase(0, str.find_first_not_of(chars));
 	return str;
@@ -622,15 +622,15 @@ std::string Strings::MillisecondsToTime(int duration)
 	return SecondsToTime(duration, true);
 }
 
-std::string &Strings::RStrings::Trim(std::string &str, const std::string &chars)
+std::string &Strings::RTrim(std::string &str, const std::string &chars)
 {
 	str.erase(str.find_last_not_of(chars) + 1);
 	return str;
 }
 
-std::string &Strings::Strings::Trim(std::string &str, const std::string &chars)
+std::string &Strings::Trim(std::string &str, const std::string &chars)
 {
-	return LStrings::Trim(RStrings::Trim(str, chars), chars);
+	return LTrim(RTrim(str, chars), chars);
 }
 
 // Function to convert single digit or two digit number into words

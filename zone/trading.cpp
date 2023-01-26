@@ -1620,7 +1620,7 @@ std::list<BazaarSearchResultsNew_Struct> Client::QueryBazaar(uint32 TraderID, ui
 
 	std::string searchValues = " 0, trader.item_id, trader.char_id, trader.serialnumber, trader.charges, trader.item_cost ";
 	std::string searchCriteria = "";
-	std::string query = StringFormat("SELECT %s FROM trader", searchValues.c_str());
+	std::string query = fmt::format("SELECT %s FROM trader", searchValues.c_str());
 	auto results = database.QueryDatabase(query);
 	
 	if (!results.Success())
@@ -2242,7 +2242,7 @@ void Client::SendBuyerResults(char* searchString, uint32 searchID)
 	auto escSearchString = new char[strlen(searchString) * 2 + 1];
 	database.DoStrings::Escape(escSearchString, searchString, strlen(searchString));
 
-	std::string query = StringFormat("SELECT * FROM buyer WHERE itemname LIKE '%%%s%%' ORDER BY charid LIMIT %i", escSearchString, RuleI(Bazaar, MaxBarterSearchResults));
+	std::string query = fmt::format("SELECT * FROM buyer WHERE itemname LIKE '%%%s%%' ORDER BY charid LIMIT %i", escSearchString, RuleI(Bazaar, MaxBarterSearchResults));
 	safe_delete_array(escSearchString);
 	auto results = database.QueryDatabase(query);
    
@@ -2360,7 +2360,7 @@ void Client::ShowBuyLines(const EQApplicationPacket *app)
 
 	safe_delete(outapp);
 
-    std::string query = StringFormat("SELECT * FROM buyer WHERE charid = %i", Buyer->CharacterID());
+    std::string query = fmt::format("SELECT * FROM buyer WHERE charid = %i", Buyer->CharacterID());
     auto results = database.QueryDatabase(query);
     if (!results.Success() || results.RowCount() == 0)
         return;

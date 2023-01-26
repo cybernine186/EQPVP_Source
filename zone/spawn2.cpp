@@ -437,7 +437,7 @@ bool ZoneDatabase::PopulateZoneSpawnListClose(uint32 zoneid, LinkedList<Spawn2*>
 	/* Bulk Load NPC Types Data into the cache */
 	database.LoadNPCTypesData(0, true);
 
-	std::string spawn_query = StringFormat(
+	std::string spawn_query = fmt::format(
 		"SELECT "
 		"respawn_times.id, "
 		"respawn_times.`start`, "
@@ -463,7 +463,7 @@ bool ZoneDatabase::PopulateZoneSpawnListClose(uint32 zoneid, LinkedList<Spawn2*>
 	}
 
 	const char *zone_name = database.GetZoneName(zoneid);
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT "
 		"id, "
 		"spawngroupID, "
@@ -541,7 +541,7 @@ bool ZoneDatabase::PopulateZoneSpawnList(uint32 zoneid, LinkedList<Spawn2*> &spa
 	/* Bulk Load NPC Types Data into the cache */
 	database.LoadNPCTypesData(0, true);
 
-	std::string spawn_query = StringFormat(
+	std::string spawn_query = fmt::format(
 		"SELECT "
 		"respawn_times.id, "
 		"respawn_times.`start`, "
@@ -567,7 +567,7 @@ bool ZoneDatabase::PopulateZoneSpawnList(uint32 zoneid, LinkedList<Spawn2*> &spa
 	}
 
 	const char *zone_name = database.GetZoneName(zoneid);
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT "
 		"id, "
 		"spawngroupID, "
@@ -631,7 +631,7 @@ bool ZoneDatabase::PopulateZoneSpawnList(uint32 zoneid, LinkedList<Spawn2*> &spa
 
 Spawn2* ZoneDatabase::LoadSpawn2(LinkedList<Spawn2*> &spawn2_list, uint32 spawn2id, uint32 timeleft) {
 
-	std::string query = StringFormat("SELECT id, spawngroupID, x, y, z, heading, "
+	std::string query = fmt::format("SELECT id, spawngroupID, x, y, z, heading, "
                                     "respawntime, variance, pathgrid, _condition, "
                                     "cond_value, enabled, animation FROM spawn2 "
                                     "WHERE id = %i", spawn2id);
@@ -660,7 +660,7 @@ Spawn2* ZoneDatabase::LoadSpawn2(LinkedList<Spawn2*> &spawn2_list, uint32 spawn2
 bool ZoneDatabase::CreateSpawn2(Client *client, uint32 spawngroup, const char* zone, const glm::vec4& position, uint32 respawn, uint32 variance, uint16 condition, int16 cond_value)
 {
 
-	std::string query = StringFormat("INSERT INTO spawn2 (spawngroupID, zone, x, y, z, heading, "
+	std::string query = fmt::format("INSERT INTO spawn2 (spawngroupID, zone, x, y, z, heading, "
                                     "respawntime, variance, _condition, cond_value) "
                                     "VALUES (%i, '%s', %f, %f, %f, %f, %i, %i, %u, %i)",
                                     spawngroup, zone, position.x, position.y, position.z, position.w,
@@ -902,7 +902,7 @@ void SpawnConditionManager::ExecEvent(SpawnEvent &event, bool send_update) {
 
 void SpawnConditionManager::UpdateDBEvent(SpawnEvent &event) {
 
-	std::string query = StringFormat("UPDATE spawn_events SET "
+	std::string query = fmt::format("UPDATE spawn_events SET "
                                     "next_minute = %d, next_hour = %d, "
                                     "next_day = %d, next_month = %d, "
                                     "next_year = %d, enabled = %d, "
@@ -916,7 +916,7 @@ void SpawnConditionManager::UpdateDBEvent(SpawnEvent &event) {
 
 void SpawnConditionManager::UpdateDBCondition(const char* zone_name, uint32 instance_id, uint16 cond_id, int16 value) {
 
-	std::string query = StringFormat("REPLACE INTO spawn_condition_values "
+	std::string query = fmt::format("REPLACE INTO spawn_condition_values "
                                     "(id, value, zone, instance_id) "
                                     "VALUES( %u, %u, '%s', %u)",
                                     cond_id, value, zone_name, instance_id);
@@ -925,7 +925,7 @@ void SpawnConditionManager::UpdateDBCondition(const char* zone_name, uint32 inst
 
 bool SpawnConditionManager::LoadDBEvent(uint32 event_id, SpawnEvent &event, std::string &zone_name) {
 
-    std::string query = StringFormat("SELECT id, cond_id, period, "
+    std::string query = fmt::format("SELECT id, cond_id, period, "
                                     "next_minute, next_hour, next_day, "
                                     "next_month, next_year, enabled, "
                                     "action, argument, strict, zone "
@@ -969,7 +969,7 @@ bool SpawnConditionManager::LoadSpawnConditions(const char* zone_name, uint32 in
 	//clear out old stuff..
 	spawn_conditions.clear();
 
-	std::string query = StringFormat("SELECT id, onchange, value "
+	std::string query = fmt::format("SELECT id, onchange, value "
                                     "FROM spawn_conditions "
                                     "WHERE zone = '%s'", zone_name);
     auto results = database.QueryDatabase(query);
@@ -990,7 +990,7 @@ bool SpawnConditionManager::LoadSpawnConditions(const char* zone_name, uint32 in
     }
 
 	//load values
-	query = StringFormat("SELECT id, value FROM spawn_condition_values "
+	query = fmt::format("SELECT id, value FROM spawn_condition_values "
                         "WHERE zone = '%s' AND instance_id = %u",
                         zone_name, instance_id);
     results = database.QueryDatabase(query);
@@ -1007,7 +1007,7 @@ bool SpawnConditionManager::LoadSpawnConditions(const char* zone_name, uint32 in
     }
 
 	//load spawn events
-    query = StringFormat("SELECT id, cond_id, period, next_minute, next_hour, "
+    query = fmt::format("SELECT id, cond_id, period, next_minute, next_hour, "
                         "next_day, next_month, next_year, enabled, action, argument, strict "
                         "FROM spawn_events WHERE zone = '%s'", zone_name);
     results = database.QueryDatabase(query);
@@ -1375,7 +1375,7 @@ int16 SpawnConditionManager::GetCondition(const char *zone_short, uint32 instanc
 
 	//this is a remote spawn condition, grab it from the DB
 	//load spawn conditions
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"SELECT value FROM spawn_condition_values "
 		"WHERE zone = '%s' AND instance_id = %u AND id = %d",
 		zone_short, instance_id, condition_id

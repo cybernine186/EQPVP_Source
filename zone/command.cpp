@@ -656,7 +656,7 @@ int command_realdispatch(Client *c, const char *message)
 
 	/* QS: Player_Log_Issued_Commands */
 	if (RuleB(QueryServ, PlayerLogIssuedCommandes)){
-		std::string event_desc = StringFormat("Issued command :: '%s' in zoneid:%i instid:%i",  message, c->GetZoneID(), c->GetInstanceID());
+		std::string event_desc = fmt::format("Issued command :: '%s' in zoneid:%i instid:%i",  message, c->GetZoneID(), c->GetInstanceID());
 		QServ->PlayerLogEvent(Player_Log_Issued_Commands, c->CharacterID(), event_desc);
 	}
 
@@ -760,7 +760,7 @@ void command_setfaction(Client *c, const Seperator *sep)
     auto npcTypeID = c->GetTarget()->CastToNPC()->GetNPCTypeID();
     c->Message(Chat::Yellow,"Setting NPC %u to faction %i",  npcTypeID, atoi(sep->argplus[1]));
 
-    std::string query = StringFormat("UPDATE npc_types SET npc_faction_id = %i WHERE id = %i",
+    std::string query = fmt::format("UPDATE npc_types SET npc_faction_id = %i WHERE id = %i",
                                     atoi(sep->argplus[1]), npcTypeID);
     database.QueryDatabase(query);
 }
@@ -1431,7 +1431,7 @@ void command_delpetition(Client *c, const Seperator *sep)
     }
 
 	c->Message(Chat::Red,"Attempting to delete petition number: %i", atoi(sep->argplus[1]));
-	std::string query = StringFormat("DELETE FROM petitions WHERE petid = %i",  atoi(sep->argplus[1]));
+	std::string query = fmt::format("DELETE FROM petitions WHERE petid = %i",  atoi(sep->argplus[1]));
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
         return;
@@ -1502,7 +1502,7 @@ void command_list(Client *c, const Seperator *sep)
 					continue;
 				}
 
-				std::string saylink = StringFormat(
+				std::string saylink = fmt::format(
 					"#goto %.0f %0.f %.0f",
 					entity->GetX(),
 					entity->GetY(),
@@ -1543,7 +1543,7 @@ void command_list(Client *c, const Seperator *sep)
 					continue;
 				}
 
-				std::string saylink = StringFormat(
+				std::string saylink = fmt::format(
 					"#goto %.0f %0.f %.0f",
 					entity->GetX(),
 					entity->GetY(),
@@ -1584,7 +1584,7 @@ void command_list(Client *c, const Seperator *sep)
 					continue;
 				}
 
-				std::string saylink = StringFormat(
+				std::string saylink = fmt::format(
 					"#goto %.0f %0.f %.0f",
 					entity->GetX(),
 					entity->GetY(),
@@ -1625,7 +1625,7 @@ void command_list(Client *c, const Seperator *sep)
 					continue;
 				}
 
-				std::string saylink = StringFormat(
+				std::string saylink = fmt::format(
 					"#goto %.0f %0.f %.0f",
 					entity->GetX(),
 					entity->GetY(),
@@ -1667,7 +1667,7 @@ void command_list(Client *c, const Seperator *sep)
 					continue;
 				}
 
-				std::string saylink = StringFormat(
+				std::string saylink = fmt::format(
 					"#goto %.0f %0.f %.0f",
 					entity->GetX(),
 					entity->GetY(),
@@ -2406,7 +2406,7 @@ void command_grid(Client *c, const Seperator *sep)
 			return;
 		}
 
-		std::string query = StringFormat(
+		std::string query = fmt::format(
 			"SELECT `x`, `y`, `z`, `heading`, `number`, `pause` "
 			"FROM `grid_entries` "
 			"WHERE `zoneid` = %u and `gridid` = %i "
@@ -3843,7 +3843,7 @@ void command_invsnapshot(Client *c, const Seperator *sep)
 			if (list_count < 1 || list_count > is_list.size())
 				list_count = is_list.size();
 
-			std::string window_title = StringFormat("Snapshots for %s", tc->GetName());
+			std::string window_title = fmt::format("Snapshots for %s", tc->GetName());
 
 			std::string window_text =
 				"<table>"
@@ -3856,7 +3856,7 @@ void command_invsnapshot(Client *c, const Seperator *sep)
 				if (!list_count)
 					break;
 
-				window_text.append(StringFormat(
+				window_text.append(fmt::format(
 					"<tr>"
 						"<td>%u</td>"
 						"<td>%i</td>"
@@ -3893,13 +3893,13 @@ void command_invsnapshot(Client *c, const Seperator *sep)
 			std::list<std::pair<int16, uint32>> parse_list;
 			database.ParseCharacterInvSnapshot(tc->CharacterID(), timestamp, parse_list);
 
-			std::string window_title = StringFormat("Snapshot Parse for %s @ %u", tc->GetName(), timestamp);
+			std::string window_title = fmt::format("Snapshot Parse for %s @ %u", tc->GetName(), timestamp);
 
 			std::string window_text = "Slot: ItemID - Description<br>";
 
 			for (auto iter : parse_list) {
 				auto item_data = database.GetItem(iter.second);
-				std::string window_line = StringFormat("%i: %u - %s<br>", iter.first, iter.second, (item_data ? item_data->Name : "[error]"));
+				std::string window_line = fmt::format("%i: %u - %s<br>", iter.first, iter.second, (item_data ? item_data->Name : "[error]"));
 
 				if (window_text.length() + window_line.length() < 4095) {
 					window_text.append(window_line);
@@ -3934,7 +3934,7 @@ void command_invsnapshot(Client *c, const Seperator *sep)
 			std::list<std::pair<int16, uint32>> iss_compare_list;
 			database.DivergeCharacterInvSnapshotFromInventory(tc->CharacterID(), timestamp, iss_compare_list);
 
-			std::string window_title = StringFormat("Snapshot Comparison for %s @ %u", tc->GetName(), timestamp);
+			std::string window_title = fmt::format("Snapshot Comparison for %s @ %u", tc->GetName(), timestamp);
 
 			std::string window_text = "Slot: (action) Snapshot -&gt; Inventory<br>";
 
@@ -3948,24 +3948,24 @@ void command_invsnapshot(Client *c, const Seperator *sep)
 					break;
 				}
 				else if (inv_iter != inv_compare_list.end() && iss_iter == iss_compare_list.end()) {
-					window_line = StringFormat("%i: (delete) [empty] -&gt; %u<br>", inv_iter->first, inv_iter->second);
+					window_line = fmt::format("%i: (delete) [empty] -&gt; %u<br>", inv_iter->first, inv_iter->second);
 					++inv_iter;
 				}
 				else if (inv_iter == inv_compare_list.end() && iss_iter != iss_compare_list.end()) {
-					window_line = StringFormat("%i: (insert) %u -&gt; [empty]<br>", iss_iter->first, iss_iter->second);
+					window_line = fmt::format("%i: (insert) %u -&gt; [empty]<br>", iss_iter->first, iss_iter->second);
 					++iss_iter;
 				}
 				else {
 					if (inv_iter->first < iss_iter->first) {
-						window_line = StringFormat("%i: (delete) [empty] -&gt; %u<br>", inv_iter->first, inv_iter->second);
+						window_line = fmt::format("%i: (delete) [empty] -&gt; %u<br>", inv_iter->first, inv_iter->second);
 						++inv_iter;
 					}
 					else if (inv_iter->first > iss_iter->first) {
-						window_line = StringFormat("%i: (insert) %u -&gt; [empty]<br>", iss_iter->first, iss_iter->second);
+						window_line = fmt::format("%i: (insert) %u -&gt; [empty]<br>", iss_iter->first, iss_iter->second);
 						++iss_iter;
 					}
 					else {
-						window_line = StringFormat("%i: (replace) %u -&gt; %u<br>", iss_iter->first, iss_iter->second, inv_iter->second);
+						window_line = fmt::format("%i: (replace) %u -&gt; %u<br>", iss_iter->first, iss_iter->second, inv_iter->second);
 						++inv_iter;
 						++iss_iter;
 					}
@@ -4035,9 +4035,9 @@ void command_findnpctype(Client *c, const Seperator *sep)
 
 	int id = atoi((const char *)sep->arg[1]);
 	if (id == 0) // If id evaluates to 0, then search as if user entered a string.
-		query = StringFormat("SELECT id, name FROM npc_types WHERE name LIKE '%%%s%%'",  sep->arg[1]);
+		query = fmt::format("SELECT id, name FROM npc_types WHERE name LIKE '%%%s%%'",  sep->arg[1]);
 	else // Otherwise, look for just that npc id.
-		query = StringFormat("SELECT id, name FROM npc_types WHERE id = %i",  id);
+		query = fmt::format("SELECT id, name FROM npc_types WHERE id = %i",  id);
 
     auto results = database.QueryDatabase(query);
     if (!results.Success()) {
@@ -5008,7 +5008,7 @@ void command_gmzone(Client *c, const Seperator *sep)
 		identifier = sep->arg[3];
 	}
 
-	std::string bucket_key             = StringFormat("%s-%s-%u-instance", zone_short_name, identifier.c_str(), zone_version);
+	std::string bucket_key             = fmt::format("%s-%s-%u-instance", zone_short_name, identifier.c_str(), zone_version);
 	std::string existing_zone_instance = DataBucket::GetData(bucket_key);
 
 	if (existing_zone_instance.length() > 0) {
@@ -5340,7 +5340,7 @@ void command_devtools(Client *c, const Seperator *sep)
 	menu_commands_search += "[" + EQ::SayLinkEngine::GenerateQuestSaylink("#list doors", false, "Doors") + "] ";
 	menu_commands_search += "[" + EQ::SayLinkEngine::GenerateQuestSaylink("#list objects", false, "Objects") + "] ";
 
-	std::string dev_tools_window_key = StringFormat("%i-dev-tools-window-disabled", c->AccountID());
+	std::string dev_tools_window_key = fmt::format("%i-dev-tools-window-disabled", c->AccountID());
 
 	/**
 	 * Handle window toggle
@@ -5380,7 +5380,7 @@ void command_repop(Client *c, const Seperator *sep)
 		LinkedListIterator<Spawn2*> iterator(zone->spawn2_list);
 		iterator.Reset();
 		while (iterator.MoreElements()) {
-			std::string query = StringFormat(
+			std::string query = fmt::format(
 				"DELETE FROM respawn_times WHERE id = %lu AND instance_id = %lu",
 				(unsigned long)iterator.GetData()->GetID(),
 				(unsigned long)zone->GetInstanceID()
@@ -5416,7 +5416,7 @@ void command_repopclose(Client *c, const Seperator *sep)
 		LinkedListIterator<Spawn2*> iterator(zone->spawn2_list);
 		iterator.Reset();
 		while (iterator.MoreElements()) {
-			std::string query = StringFormat(
+			std::string query = fmt::format(
 				"DELETE FROM respawn_times WHERE id = %lu AND instance_id = %lu",
 				(unsigned long)iterator.GetData()->GetID(),
 				(unsigned long)zone->GetInstanceID()
@@ -5976,7 +5976,7 @@ void command_spawnfix(Client *c, const Seperator *sep) {
         return;
     }
 
-    std::string query = StringFormat("UPDATE spawn2 SET x = '%f', y = '%f', z = '%f', heading = '%f' WHERE id = '%i'",
+    std::string query = fmt::format("UPDATE spawn2 SET x = '%f', y = '%f', z = '%f', heading = '%f' WHERE id = '%i'",
                                     c->GetX(), c->GetY(), c->GetZ(), c->GetHeading(),s2->GetID());
     auto results = database.QueryDatabase(query);
     if (!results.Success()) {
@@ -7818,7 +7818,7 @@ if(sep->arg[1][0] == 0 || sep->arg[2][0] == 0) {
         return;
     }
 
-    std::string query = StringFormat("UPDATE account SET status = -2, ban_reason = '%s' "
+    std::string query = fmt::format("UPDATE account SET status = -2, ban_reason = '%s' "
                                     "WHERE id = %i",  Strings::Escape(message).c_str(), account_id);
     auto results = database.QueryDatabase(query);
 
@@ -7889,7 +7889,7 @@ void command_suspend(Client *c, const Seperator *sep)
         return;
     }
 
-	std::string query = StringFormat("UPDATE `account` SET `suspendeduntil` = DATE_ADD(NOW(), INTERVAL %i DAY), "
+	std::string query = fmt::format("UPDATE `account` SET `suspendeduntil` = DATE_ADD(NOW(), INTERVAL %i DAY), "
                                     "suspend_reason = '%s' WHERE `id` = %i",
                                     duration, Strings::Escape(message).c_str(), accountID);
     auto results = database.QueryDatabase(query);
@@ -7946,7 +7946,7 @@ void command_revoke(Client *c, const Seperator *sep)
     }
 
     int flag = sep->arg[2][0] == '1' ? true : false;
-    std::string query = StringFormat("UPDATE account SET revoked = %d WHERE id = %i",  flag, characterID);
+    std::string query = fmt::format("UPDATE account SET revoked = %d WHERE id = %i",  flag, characterID);
     auto results = database.QueryDatabase(query);
 
     c->Message(Chat::Red,"%s account number %i with the character %s.",  flag? "Revoking": "Unrevoking",  characterID, sep->arg[1]);
@@ -8448,490 +8448,490 @@ void command_npcedit(Client *c, const Seperator *sep)
 	uint32 npcTypeID = c->GetTarget()->CastToNPC()->GetNPCTypeID();
 	if (strcasecmp(sep->arg[1], "name") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has the name %s.", npcTypeID, sep->argplus[2]);
-		std::string query = StringFormat("UPDATE npc_types SET name = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET name = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "lastname") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has the lastname %s.", npcTypeID, sep->argplus[2]);
-		std::string query = StringFormat("UPDATE npc_types SET lastname = '%s' WHERE id = %i", sep->argplus[2],npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET lastname = '%s' WHERE id = %i", sep->argplus[2],npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "flymode") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has flymode [%s]", npcTypeID, sep->argplus[2]);
-		std::string query = StringFormat("UPDATE npc_types SET flymode = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET flymode = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "race") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has the race %i.", npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET race = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET race = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "class") == 0) {
         c->Message(Chat::Yellow,"NPCID %u is now class %i.", npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET class = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET class = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "bodytype") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has type %i bodytype.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET bodytype = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET bodytype = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "hp") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Hitpoints.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET hp = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET hp = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "gender") == 0) {
         c->Message(Chat::Yellow,"NPCID %u is now gender %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET gender = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET gender = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "texture") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now uses texture %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET texture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET texture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "helmtexture") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now uses helmtexture %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET helmtexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET helmtexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "armtexture") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now uses armtexture %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET armtexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET armtexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "bracertexture") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now uses bracertexture %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET bracertexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET bracertexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "handtexture") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now uses handtexture %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET handtexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET handtexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "legtexture") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now uses legtexture %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET legtexture = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET legtexture = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "feettexture") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now uses feettexture %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET feettexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET feettexture = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "herosforgemodel") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now uses herosforgemodel %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET herosforgemodel = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET herosforgemodel = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "size") == 0) {
         c->Message(Chat::Yellow,"NPCID %u is now size %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET size = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET size = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "hpregen") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now regens %i hitpoints per tick.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET hp_regen_rate = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET hp_regen_rate = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "manaregen") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now regens %i mana per tick.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET mana_regen_rate = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET mana_regen_rate = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
     if (strcasecmp(sep->arg[1], "loottable") == 0) {
         c->Message(Chat::Yellow,"NPCID %u is now on loottable_id %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET loottable_id = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET loottable_id = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "merchantid") == 0) {
         c->Message(Chat::Yellow,"NPCID %u is now merchant_id %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET merchant_id = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET merchant_id = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "alt_currency_id") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has field 'alt_currency_id' set to %s.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET alt_currency_id = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET alt_currency_id = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "npc_spells_effects_id") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has field 'npc_spells_effects_id' set to %s.",  npcTypeID, sep->argplus[2]);
-		std::string query = StringFormat("UPDATE npc_types SET npc_spells_effects_id = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET npc_spells_effects_id = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "adventure_template_id") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has field 'adventure_template_id' set to %s.",  npcTypeID, sep->argplus[2]);
-		std::string query = StringFormat("UPDATE npc_types SET adventure_template_id = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET adventure_template_id = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "trap_template") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has field 'trap_template' set to %s.",  npcTypeID, sep->argplus[2]);
-		std::string query = StringFormat("UPDATE npc_types SET trap_template = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET trap_template = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "special_abilities") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has field 'special_abilities' set to %s.",  npcTypeID, sep->argplus[2]);
-		std::string query = StringFormat("UPDATE npc_types SET special_abilities = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET special_abilities = '%s' WHERE id = %i",  sep->argplus[2],npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "spell") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now uses spell list %i",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET npc_spells_id = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET npc_spells_id = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "faction") == 0) {
         c->Message(Chat::Yellow,"NPCID %u is now faction %i",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET npc_faction_id = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET npc_faction_id = %i WHERE id = %i",  atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "damage") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now hits from %i to %i",  npcTypeID, atoi(sep->arg[2]), atoi(sep->arg[3]));
-		std::string query = StringFormat("UPDATE npc_types SET mindmg = %i, maxdmg = %i WHERE id = %i",  atoi(sep->arg[2]), atoi(sep->arg[3]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET mindmg = %i, maxdmg = %i WHERE id = %i",  atoi(sep->arg[2]), atoi(sep->arg[3]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "meleetype") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a primary melee type of %i and a secondary melee type of %i.",  npcTypeID, atoi(sep->arg[2]), atoi(sep->arg[3]));
-		std::string query = StringFormat("UPDATE npc_types SET prim_melee_type = %i, sec_melee_type = %i WHERE id = %i",  atoi(sep->arg[2]), atoi(sep->arg[3]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET prim_melee_type = %i, sec_melee_type = %i WHERE id = %i",  atoi(sep->arg[2]), atoi(sep->arg[3]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "rangedtype") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a ranged type of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET ranged_type = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET ranged_type = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "ammoidfile") == 0) {
         c->Message(Chat::Yellow,"NPCID %u's ammo id file is now %i",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET ammoidfile = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET ammoidfile = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "aggroradius") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has an aggro radius of %i",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET aggroradius = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET aggroradius = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "assistradius") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has an assist radius of %i",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET assistradius = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET assistradius = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "social") == 0) {
         c->Message(Chat::Yellow,"NPCID %u social status is now %i",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET social = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET social = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "runspeed") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now runs at %f",  npcTypeID, atof(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET runspeed = %f WHERE id = %i",  atof(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET runspeed = %f WHERE id = %i",  atof(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "walkspeed") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now walks at %f",  npcTypeID, atof(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET walkspeed = %f WHERE id = %i",  atof(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET walkspeed = %f WHERE id = %i",  atof(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "AGI") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Agility.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET AGI = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET AGI = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "CHA") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Charisma.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET CHA = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET CHA = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "DEX") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Dexterity.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET DEX = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET DEX = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "INT") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Intelligence.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET _INT = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET _INT = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "STA") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Stamina.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET STA = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET STA = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "STR") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Strength.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET STR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET STR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "WIS") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a Magic Resistance of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET WIS = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET WIS = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "MR") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a Magic Resistance of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET MR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET MR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "DR") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a Disease Resistance of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET DR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET DR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "CR") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a Cold Resistance of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET CR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET CR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
     if (strcasecmp(sep->arg[1], "FR") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a Fire Resistance of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET FR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET FR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
     if (strcasecmp(sep->arg[1], "PR") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a Poison Resistance of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET PR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET PR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "Corrup") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a Corruption Resistance of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET corrup = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET corrup = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "PhR") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a Physical Resistance of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET PhR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET PhR = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "seeinvis") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has seeinvis set to %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET see_invis = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET see_invis = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "seeinvisundead") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has seeinvisundead set to %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET see_invis_undead = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET see_invis_undead = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "seehide") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has seehide set to %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET see_hide = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET see_hide = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "seeimprovedhide") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has seeimprovedhide set to %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET see_improved_hide = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET see_improved_hide = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "AC") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Armor Class.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET ac = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET ac = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "ATK") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Attack.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET atk = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET atk = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "Accuracy") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Accuracy.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET accuracy = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET accuracy = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "Avoidance") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i Avoidance.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET avoidance = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET avoidance = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "level") == 0) {
         c->Message(Chat::Yellow,"NPCID %u is now level %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET level = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET level = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "maxlevel") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a maximum level of %i.",  npcTypeID, atoi(sep->argplus[2]));
-		std::string query = StringFormat("UPDATE npc_types SET maxlevel = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET maxlevel = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "qglobal") == 0) {
         c->Message(Chat::Yellow,"Quest globals have been %s for NPCID %u",  atoi(sep->arg[2]) == 0 ? "disabled" : "enabled",  npcTypeID);
-		std::string query = StringFormat("UPDATE npc_types SET qglobal = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET qglobal = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "npcaggro") == 0) {
         c->Message(Chat::Yellow,"NPCID %u will now %s other NPCs with negative faction npc_value",  npcTypeID, atoi(sep->arg[2]) == 0? "not aggro": "aggro");
-		std::string query = StringFormat("UPDATE npc_types SET npc_aggro = %i WHERE id = %i",  atoi(sep->argplus[2]) == 0? 0: 1, npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET npc_aggro = %i WHERE id = %i",  atoi(sep->argplus[2]) == 0? 0: 1, npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "spawn_limit") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a spawn limit of %i",  npcTypeID, atoi(sep->arg[2]));
-		std::string query = StringFormat("UPDATE npc_types SET spawn_limit = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET spawn_limit = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "Attackspeed") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has attack_speed set to %f",  npcTypeID, atof(sep->arg[2]));
-		std::string query = StringFormat("UPDATE npc_types SET attack_speed = %f WHERE id = %i",  atof(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET attack_speed = %f WHERE id = %i",  atof(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "Attackdelay") == 0) {
 		c->Message(Chat::Yellow,"NPCID %u now has attack_delay set to %i", npcTypeID,atoi(sep->arg[2]));
-		std::string query = StringFormat("UPDATE npc_types SET attack_delay = %i WHERE id = %i", atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET attack_delay = %i WHERE id = %i", atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "Attackcount") == 0) {
 		c->Message(Chat::Yellow,"NPCID %u now has attack_count set to %i", npcTypeID,atoi(sep->arg[2]));
-		std::string query = StringFormat("UPDATE npc_types SET attack_count = %i WHERE id = %i", atoi(sep->argplus[2]),npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET attack_count = %i WHERE id = %i", atoi(sep->argplus[2]),npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "findable") == 0) {
         c->Message(Chat::Yellow,"NPCID %u is now %s",  npcTypeID, atoi(sep->arg[2]) == 0? "not findable": "findable");
-		std::string query = StringFormat("UPDATE npc_types SET findable = %i WHERE id = %i",  atoi(sep->argplus[2]) == 0? 0: 1, npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET findable = %i WHERE id = %i",  atoi(sep->argplus[2]) == 0? 0: 1, npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "trackable") == 0) {
         c->Message(Chat::Yellow,"NPCID %u is now %s",  npcTypeID, atoi(sep->arg[2]) == 0? "not trackable": "trackable");
-		std::string query = StringFormat("UPDATE npc_types SET trackable = %i WHERE id = %i",  atoi(sep->argplus[2]) == 0? 0: 1, npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET trackable = %i WHERE id = %i",  atoi(sep->argplus[2]) == 0? 0: 1, npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "weapon") == 0) {
         c->Message(Chat::Yellow,"NPCID %u will have item graphic %i set to his primary and item graphic %i set to his secondary on repop.",   npcTypeID, atoi(sep->arg[2]), atoi(sep->arg[3]));
-		std::string query = StringFormat("UPDATE npc_types SET d_melee_texture1 = %i, d_melee_texture2 = %i WHERE id = %i",  atoi(sep->arg[2]), atoi(sep->arg[3]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET d_melee_texture1 = %i, d_melee_texture2 = %i WHERE id = %i",  atoi(sep->arg[2]), atoi(sep->arg[3]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
@@ -8939,7 +8939,7 @@ void command_npcedit(Client *c, const Seperator *sep)
 	if (strcasecmp(sep->arg[1], "featuresave") == 0) {
         c->Message(Chat::Yellow,"NPCID %u saved with all current facial feature settings",  npcTypeID);
         Mob* target = c->GetTarget();
-		std::string query = StringFormat("UPDATE npc_types "
+		std::string query = fmt::format("UPDATE npc_types "
                                         "SET luclin_haircolor = %i, luclin_beardcolor = %i, "
                                         "luclin_hairstyle = %i, luclin_beard = %i, "
                                         "face = %i, drakkin_heritage = %i, "
@@ -8956,14 +8956,14 @@ void command_npcedit(Client *c, const Seperator *sep)
 
 	if (strcasecmp(sep->arg[1], "color") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has %i red, %i green, and %i blue tinting on their armor.",  npcTypeID, atoi(sep->arg[2]), atoi(sep->arg[3]), atoi(sep->arg[4]));
-		std::string query = StringFormat("UPDATE npc_types SET armortint_red = %i, armortint_green = %i, armortint_blue = %i WHERE id = %i",  atoi(sep->arg[2]), atoi(sep->arg[3]), atoi(sep->arg[4]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET armortint_red = %i, armortint_green = %i, armortint_blue = %i WHERE id = %i",  atoi(sep->arg[2]), atoi(sep->arg[3]), atoi(sep->arg[4]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "armortint_id") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has field 'armortint_id' set to %s",  npcTypeID, sep->arg[2]);
-		std::string query = StringFormat("UPDATE npc_types SET armortint_id = '%s' WHERE id = %i",  sep->argplus[2], npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET armortint_id = '%s' WHERE id = %i",  sep->argplus[2], npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
@@ -8990,7 +8990,7 @@ void command_npcedit(Client *c, const Seperator *sep)
 
 		c->Message(Chat::Yellow,"NPCID %u now has the animation set to %i on spawn with spawngroup %i",  npcTypeID, animation,
 				   c->GetTarget()->CastToNPC()->GetSpawnGroupId() );
-		std::string query = StringFormat("UPDATE spawn2 SET animation = %i " "WHERE spawngroupID = %i",  animation,
+		std::string query = fmt::format("UPDATE spawn2 SET animation = %i " "WHERE spawngroupID = %i",  animation,
 										 c->GetTarget()->CastToNPC()->GetSpawnGroupId());
 		database.QueryDatabase(query);
 
@@ -9000,42 +9000,42 @@ void command_npcedit(Client *c, const Seperator *sep)
 
 	if (strcasecmp(sep->arg[1], "scalerate") == 0) {
         c->Message(Chat::Yellow,"NPCID %u now has a scaling rate of %i.",  npcTypeID, atoi(sep->arg[2]));
-		std::string query = StringFormat("UPDATE npc_types SET scalerate = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET scalerate = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "healscale") == 0) {
         c->Message(Chat::Yellow, "NPCID %u now has a heal scaling rate of %i.",  npcTypeID, atoi(sep->arg[2]));
-		std::string query = StringFormat("UPDATE npc_types SET healscale = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET healscale = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "spellscale") == 0) {
         c->Message(Chat::Yellow, "NPCID %u now has a spell scaling rate of %i.",  npcTypeID, atoi(sep->arg[2]));
-		std::string query = StringFormat("UPDATE npc_types SET spellscale = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET spellscale = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "no_target") == 0) {
         c->Message(Chat::Yellow, "NPCID %u is now %s.",  npcTypeID, atoi(sep->arg[2]) == 0? "targetable": "untargetable");
-		std::string query = StringFormat("UPDATE npc_types SET no_target_hotkey = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET no_target_hotkey = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "version") == 0) {
         c->Message(Chat::Yellow, "NPCID %u is now version %i.",  npcTypeID, atoi(sep->arg[2]));
-		std::string query = StringFormat("UPDATE npc_types SET version = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET version = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
 
 	if (strcasecmp(sep->arg[1], "slow_mitigation") == 0) {
         c->Message(Chat::Yellow, "NPCID %u's slow mitigation limit is now %i.",  npcTypeID, atoi(sep->arg[2]));
-		std::string query = StringFormat("UPDATE npc_types SET slow_mitigation = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
+		std::string query = fmt::format("UPDATE npc_types SET slow_mitigation = %i WHERE id = %i",  atoi(sep->argplus[2]), npcTypeID);
 		database.QueryDatabase(query);
 		return;
 	}
@@ -9087,7 +9087,7 @@ void command_qglobal(Client *c, const Seperator *sep) {
 	}
 
 	if(!strcasecmp(sep->arg[1], "on")) {
-        std::string query = StringFormat("UPDATE npc_types SET qglobal = 1 WHERE id = '%i'",
+        std::string query = fmt::format("UPDATE npc_types SET qglobal = 1 WHERE id = '%i'",
                                         target->GetNPCTypeID());
         auto results = database.QueryDatabase(query);
 		if(!results.Success()) {
@@ -9100,7 +9100,7 @@ void command_qglobal(Client *c, const Seperator *sep) {
 	}
 
 	if(!strcasecmp(sep->arg[1], "off")) {
-        std::string query = StringFormat("UPDATE npc_types SET qglobal = 0 WHERE id = '%i'",
+        std::string query = fmt::format("UPDATE npc_types SET qglobal = 0 WHERE id = '%i'",
                                         target->GetNPCTypeID());
         auto results = database.QueryDatabase(query);
 		if(!results.Success()) {
@@ -9202,7 +9202,7 @@ void command_ucs(Client *c, const Seperator *sep)
 			break;
 		}
 
-		buffer = StringFormat("%s,%i,%s.%s,%c%s",
+		buffer = fmt::format("%s,%i,%s.%s,%c%s",
 			Config->ChatHost.c_str(),
 			Config->ChatPort,
 			Config->ShortName.c_str(),
@@ -9228,7 +9228,7 @@ void command_ucs(Client *c, const Seperator *sep)
 			break;
 		}
 
-		buffer = StringFormat("%s,%i,%s.%s,%c%s",
+		buffer = fmt::format("%s,%i,%s.%s,%c%s",
 			Config->MailHost.c_str(),
 			Config->MailPort,
 			Config->ShortName.c_str(),
@@ -9443,7 +9443,7 @@ void command_flagedit(Client *c, const Seperator *sep) {
 		database.DoStrings::Escape(flag_name, sep->argplus[3], 64);
 		flag_name[127] = '\0';
 
-        std::string query = StringFormat("UPDATE zone SET flag_needed = '%s' "
+        std::string query = fmt::format("UPDATE zone SET flag_needed = '%s' "
                                         "WHERE zoneidnumber = %d AND version = %d",
                                         flag_name, zoneid, zone->GetInstanceVersion());
         auto results = database.QueryDatabase(query);
@@ -9470,7 +9470,7 @@ void command_flagedit(Client *c, const Seperator *sep) {
 			return;
 		}
 
-        std::string query = StringFormat("UPDATE zone SET flag_needed = '' "
+        std::string query = fmt::format("UPDATE zone SET flag_needed = '' "
                                         "WHERE zoneidnumber = %d AND version = %d",
                                         zoneid, zone->GetInstanceVersion());
         auto results = database.QueryDatabase(query);
@@ -10121,7 +10121,7 @@ void command_advnpcspawn(Client *c, const Seperator *sep)
             return;
         }
 
-        std::string query = StringFormat("INSERT INTO spawngroup "
+        std::string query = fmt::format("INSERT INTO spawngroup "
                                         "(name, spawn_limit, dist, max_x, min_x, max_y, min_y, delay) "
                                         "VALUES (\"%s\",  %i, %f, %f, %f, %f, %f, %i)",
                                         sep->arg[2],
@@ -10149,7 +10149,7 @@ void command_advnpcspawn(Client *c, const Seperator *sep)
             return;
         }
 
-        std::string query = StringFormat("INSERT INTO spawnentry (spawngroupID, npcID, chance) "
+        std::string query = fmt::format("INSERT INTO spawnentry (spawngroupID, npcID, chance) "
                                         "VALUES (%i, %i, %i)",
                                         atoi(sep->arg[2]), atoi(sep->arg[3]), atoi(sep->arg[4]));
         auto results = database.QueryDatabase(query);
@@ -10170,7 +10170,7 @@ void command_advnpcspawn(Client *c, const Seperator *sep)
             return;
         }
 
-        std::string query = StringFormat("UPDATE spawngroup SET dist = '%f', max_x = '%f', min_x = '%f', "
+        std::string query = fmt::format("UPDATE spawngroup SET dist = '%f', max_x = '%f', min_x = '%f', "
                                         "max_y = '%f', min_y = '%f', delay = '%i' WHERE id = '%i'",
                                         atof(sep->arg[3]), atof(sep->arg[4]), atof(sep->arg[5]),
                                         atof(sep->arg[6]), atof(sep->arg[7]), atoi(sep->arg[8]),
@@ -10193,7 +10193,7 @@ void command_advnpcspawn(Client *c, const Seperator *sep)
             return;
         }
 
-        std::string query = StringFormat("UPDATE spawngroup "
+        std::string query = fmt::format("UPDATE spawngroup "
                                         "SET dist = '0', max_x = '0', min_x = '0', "
                                         "max_y = '0', min_y = '0', delay = '0' "
                                         "WHERE id = '%i' ",  atoi(sep->arg[2]));
@@ -10228,7 +10228,7 @@ void command_advnpcspawn(Client *c, const Seperator *sep)
             return;
         }
 
-        std::string query = StringFormat("DELETE FROM spawn2 WHERE id = '%i'",  s2->GetID());
+        std::string query = fmt::format("DELETE FROM spawn2 WHERE id = '%i'",  s2->GetID());
         auto results = database.QueryDatabase(query);
         if(!results.Success()) {
             c->Message(Chat::Red, "Update failed! MySQL gave the following error:");
@@ -10255,7 +10255,7 @@ void command_advnpcspawn(Client *c, const Seperator *sep)
             return;
         }
 
-        std::string query = StringFormat("UPDATE spawn2 SET x = '%f', y = '%f', z = '%f', heading = '%f' "
+        std::string query = fmt::format("UPDATE spawn2 SET x = '%f', y = '%f', z = '%f', heading = '%f' "
                                         "WHERE id = '%i'",
                                         c->GetX(), c->GetY(), c->GetZ(), c->GetHeading(),s2->GetID());
         auto results = database.QueryDatabase(query);
@@ -10296,7 +10296,7 @@ void command_advnpcspawn(Client *c, const Seperator *sep)
             return;
         }
 
-        std::string query = StringFormat("UPDATE spawn2 SET respawntime = %u, variance = %u "
+        std::string query = fmt::format("UPDATE spawn2 SET respawntime = %u, variance = %u "
                                         "WHERE id = '%i'",  new_rs, new_var, s2->GetID());
         auto results = database.QueryDatabase(query);
         if (!results.Success()) {
@@ -10324,7 +10324,7 @@ void command_advnpcspawn(Client *c, const Seperator *sep)
         }
 
         int16 version = atoi(sep->arg[2]);
-        std::string query = StringFormat("UPDATE spawn2 SET version = %i "
+        std::string query = fmt::format("UPDATE spawn2 SET version = %i "
                                         "WHERE spawngroupID = '%i'",
                                         version, c->GetTarget()->CastToNPC()->GetSpawnGroupId());
         auto results = database.QueryDatabase(query);
@@ -10742,7 +10742,7 @@ void command_object(Client *c, const Seperator *sep)
 
 		std::string query;
 		if (radius)
-			query = StringFormat(
+			query = fmt::format(
 			    "SELECT id, xpos, ypos, zpos, heading, itemid, "
 			    "objectname, type, icon, unknown08, unknown10, unknown20 "
 			    "FROM object WHERE zoneid = %u AND version = %u "
@@ -10755,7 +10755,7 @@ void command_object(Client *c, const Seperator *sep)
 			    c->GetX() + radius, // Much less processing power used this way.
 			    c->GetY() - radius, c->GetY() + radius, c->GetZ() - radius, c->GetZ() + radius);
 		else
-			query = StringFormat("SELECT id, xpos, ypos, zpos, heading, itemid, "
+			query = fmt::format("SELECT id, xpos, ypos, zpos, heading, itemid, "
 					     "objectname, type, icon, unknown08, unknown10, unknown20 "
 					     "FROM object WHERE zoneid = %u AND version = %u "
 					     "ORDER BY id",
@@ -10887,7 +10887,7 @@ void command_object(Client *c, const Seperator *sep)
 		std::string query;
 		if (id) {
 			// ID specified. Verify that it doesn't already exist.
-			query = StringFormat("SELECT COUNT(*) FROM object WHERE ID = %u", id);
+			query = fmt::format("SELECT COUNT(*) FROM object WHERE ID = %u", id);
 			auto results = database.QueryDatabase(query);
 			if (results.Success() && results.RowCount() != 0) {
 				auto row = results.begin();
@@ -10908,7 +10908,7 @@ void command_object(Client *c, const Seperator *sep)
 
 		int objectsFound = 0;
 		// Verify no other objects already in this spot (accidental double-click of Hotkey?)
-		query = StringFormat(
+		query = fmt::format(
 		    "SELECT COUNT(*) FROM object WHERE zoneid = %u "
 		    "AND version=%u AND (xpos BETWEEN %.1f AND %.1f) "
 		    "AND (ypos BETWEEN %.1f AND %.1f) "
@@ -11026,7 +11026,7 @@ void command_object(Client *c, const Seperator *sep)
 			}
 		} else {
 			// Object not found in-zone in a modifiable form. Check for valid matching circumstances.
-			std::string query = StringFormat("SELECT zoneid, version, type FROM object WHERE id = %u", id);
+			std::string query = fmt::format("SELECT zoneid, version, type FROM object WHERE id = %u", id);
 			auto results = database.QueryDatabase(query);
 			if (!results.Success() || results.RowCount() == 0) {
 				c->Message(Chat::White, "ERROR: Object %u not found", id);
@@ -11054,7 +11054,7 @@ void command_object(Client *c, const Seperator *sep)
 			switch (od.object_type) {
 			case 0: // Static object needing unlocking
 				// Convert to tradeskill object temporarily for changes
-				query = StringFormat("UPDATE object SET type = %u WHERE id = %u", staticType, id);
+				query = fmt::format("UPDATE object SET type = %u WHERE id = %u", staticType, id);
 
 				database.QueryDatabase(query);
 
@@ -11250,7 +11250,7 @@ void command_object(Client *c, const Seperator *sep)
 		}
 
 		if (!(o = entity_list.FindObject(id))) {
-			std::string query = StringFormat("SELECT zoneid, version, type FROM object WHERE id = %u", id);
+			std::string query = fmt::format("SELECT zoneid, version, type FROM object WHERE id = %u", id);
 			auto results = database.QueryDatabase(query);
 			if (!results.Success() || results.RowCount() == 0) {
 				c->Message(Chat::White, "ERROR: Object %u not found", id);
@@ -11390,7 +11390,7 @@ void command_object(Client *c, const Seperator *sep)
 
 		// If this ID isn't in the database yet, it's a new object
 		bNewObject = true;
-		std::string query = StringFormat("SELECT zoneid, version, type FROM object WHERE id = %u", id);
+		std::string query = fmt::format("SELECT zoneid, version, type FROM object WHERE id = %u", id);
 		auto results = database.QueryDatabase(query);
 		if (results.Success() && results.RowCount() != 0) {
 			auto row = results.begin();
@@ -11461,7 +11461,7 @@ void command_object(Client *c, const Seperator *sep)
 			od.object_type = 0;
 
 		if (!bNewObject)
-			query = StringFormat("UPDATE object SET zoneid = %u, version = %u, "
+			query = fmt::format("UPDATE object SET zoneid = %u, version = %u, "
 					     "xpos = %.1f, ypos=%.1f, zpos=%.1f, heading=%.1f, "
 					     "objectname = '%s', type = %u, icon = %u, "
 					     "unknown08 = %u, unknown10 = %u, unknown20 = %u "
@@ -11470,7 +11470,7 @@ void command_object(Client *c, const Seperator *sep)
 					     od.heading, od.object_name, od.object_type, icon, od.size,
 						 od.solidtype, od.unknown020, id);
 		else if (id == 0)
-			query = StringFormat("INSERT INTO object "
+			query = fmt::format("INSERT INTO object "
 					     "(zoneid, version, xpos, ypos, zpos, heading, objectname, "
 					     "type, icon, unknown08, unknown10, unknown20) "
 					     "VALUES (%u, %u, %.1f, %.1f, %.1f, %.1f, '%s', %u, %u, %u, %u, %u)",
@@ -11478,7 +11478,7 @@ void command_object(Client *c, const Seperator *sep)
 					     od.heading, od.object_name, od.object_type, icon, od.size,
 					     od.solidtype, od.unknown020);
 		else
-			query = StringFormat("INSERT INTO object "
+			query = fmt::format("INSERT INTO object "
 					     "(id, zoneid, version, xpos, ypos, zpos, heading, objectname, "
 					     "type, icon, unknown08, unknown10, unknown20) "
 					     "VALUES (%u, %u, %u, %.1f, %.1f, %.1f, %.1f, '%s', %u, %u, %u, %u, %u)",
@@ -11611,7 +11611,7 @@ void command_object(Client *c, const Seperator *sep)
 			// Copy All
 
 			std::string query =
-			    StringFormat("INSERT INTO object "
+			    fmt::format("INSERT INTO object "
 					 "(zoneid, version, xpos, ypos, zpos, heading, itemid, "
 					 "objectname, type, icon, unknown08, unknown10, unknown20) "
 					 "SELECT zoneid, %u, xpos, ypos, zpos, heading, itemid, "
@@ -11631,7 +11631,7 @@ void command_object(Client *c, const Seperator *sep)
 
 		id = atoi(sep->arg[2]);
 
-		std::string query = StringFormat("INSERT INTO object "
+		std::string query = fmt::format("INSERT INTO object "
 						 "(zoneid, version, xpos, ypos, zpos, heading, itemid, "
 						 "objectname, type, icon, unknown08, unknown10, unknown20) "
 						 "SELECT zoneid, %u, xpos, ypos, zpos, heading, itemid, "
@@ -11654,7 +11654,7 @@ void command_object(Client *c, const Seperator *sep)
 
 		// No database error returned. See if we can figure out why.
 
-		query = StringFormat("SELECT zoneid, version FROM object WHERE id = %u", id);
+		query = fmt::format("SELECT zoneid, version FROM object WHERE id = %u", id);
 		results = database.QueryDatabase(query);
 		if (!results.Success())
 			return;
@@ -11704,7 +11704,7 @@ void command_object(Client *c, const Seperator *sep)
 
 			// Verifying ZoneID and Version in case someone else ended up adding an object with our ID
 			// from a different zone/version. Don't want to delete someone else's work.
-			std::string query = StringFormat("DELETE FROM object "
+			std::string query = fmt::format("DELETE FROM object "
 							 "WHERE id = %u AND zoneid = %u "
 							 "AND version = %u LIMIT 1",
 							 id, zone->GetZoneID(), zone->GetInstanceVersion());
@@ -11715,7 +11715,7 @@ void command_object(Client *c, const Seperator *sep)
 		}
 
 		// Object not found in zone.
-		std::string query = StringFormat("SELECT type FROM object "
+		std::string query = fmt::format("SELECT type FROM object "
 						 "WHERE id = %u AND zoneid = %u "
 						 "AND version = %u LIMIT 1",
 						 id, zone->GetZoneID(), zone->GetInstanceVersion());
@@ -11732,7 +11732,7 @@ void command_object(Client *c, const Seperator *sep)
 
 		switch (atoi(row[0])) {
 		case 0: // Static Object
-			query = StringFormat("DELETE FROM object WHERE id = %u "
+			query = fmt::format("DELETE FROM object WHERE id = %u "
 					     "AND zoneid = %u AND version = %u LIMIT 1",
 					     id, zone->GetZoneID(), zone->GetInstanceVersion());
 			results = database.QueryDatabase(query);
@@ -11782,7 +11782,7 @@ void command_object(Client *c, const Seperator *sep)
 		entity_list.RemoveObject(o->GetID());
 		safe_delete(app);
 
-		std::string query = StringFormat("SELECT xpos, ypos, zpos, "
+		std::string query = fmt::format("SELECT xpos, ypos, zpos, "
 						 "heading, objectname, type, icon, "
 						 "unknown08, unknown10, unknown20 "
 						 "FROM object WHERE id = %u",
@@ -12899,7 +12899,7 @@ void command_logs(Client *c, const Seperator *sep){
 				}
 				c->Message(
 					0,
-					StringFormat(
+					fmt::format(
 						"--- %i | %u | %u | %u | %s",
 						i,
 						LogSys.log_settings[i].log_to_console,
@@ -13020,9 +13020,9 @@ void command_hotfix(Client *c, const Seperator *sep)
 		[c, hotfix_name]() {
 #ifdef WIN32
 			if(hotfix_name.length() > 0) {
-				if(system(StringFormat("shared_memory -hotfix=%s", hotfix_name.c_str()).c_str()));
+				if(system(fmt::format("shared_memory -hotfix=%s", hotfix_name.c_str()).c_str()));
 			} else {
-				if(system(StringFormat("shared_memory").c_str()));
+				if(system(fmt::format("shared_memory").c_str()));
 			}
 #else
 
@@ -13032,10 +13032,10 @@ void command_hotfix(Client *c, const Seperator *sep)
 			}
 
 			if (hotfix_name.length() > 0) {
-				if (system(StringFormat("%s -hotfix=%s", shared_memory_path.c_str(), hotfix_name.c_str()).c_str())) {}
+				if (system(fmt::format("%s -hotfix=%s", shared_memory_path.c_str(), hotfix_name.c_str()).c_str())) {}
 			}
 			else {
-				if (system(StringFormat("%s", shared_memory_path.c_str()).c_str())) {}
+				if (system(fmt::format("%s", shared_memory_path.c_str()).c_str())) {}
 			}
 #endif
 			database.SetVariable("hotfix_name", hotfix_name);
@@ -13068,16 +13068,16 @@ void command_load_shared_memory(Client *c, const Seperator *sep) {
 	std::thread t1([c,hotfix_name]() {
 #ifdef WIN32
 		if(hotfix_name.length() > 0) {
-			if(system(StringFormat("shared_memory -hotfix=%s", hotfix_name.c_str()).c_str()));
+			if(system(fmt::format("shared_memory -hotfix=%s", hotfix_name.c_str()).c_str()));
 		} else {
-			if(system(StringFormat("shared_memory").c_str()));
+			if(system(fmt::format("shared_memory").c_str()));
 		}
 #else
 		if(hotfix_name.length() > 0) {
-			if(system(StringFormat("./shared_memory -hotfix=%s", hotfix_name.c_str()).c_str()));
+			if(system(fmt::format("./shared_memory -hotfix=%s", hotfix_name.c_str()).c_str()));
 		}
 		else {
-			if(system(StringFormat("./shared_memory").c_str()));
+			if(system(fmt::format("./shared_memory").c_str()));
 		}
 #endif
 		c->Message(Chat::White, "Shared memory segment finished loading.");
@@ -13235,7 +13235,7 @@ void command_scale(Client *c, const Seperator *sep)
 		}
 		else {
 
-			std::string saylink = StringFormat(
+			std::string saylink = fmt::format(
 				"#scale %s %s apply",
 				sep->arg[1],
 				sep->arg[2]
@@ -13273,8 +13273,8 @@ void command_databuckets(Client *c, const Seperator *sep)
 			key_filter = Strings::ToLower(sep->arg[2]);
 		}
 		std::string query = "SELECT `id`, `key`, `value`, `expires` FROM data_buckets";
-		if (!key_filter.empty())  query += StringFormat(" WHERE `key` LIKE '%%%s%%'", key_filter.c_str());
-		query += StringFormat(" LIMIT %u", limit);
+		if (!key_filter.empty())  query += fmt::format(" WHERE `key` LIKE '%%%s%%'", key_filter.c_str());
+		query += fmt::format(" LIMIT %u", limit);
 		auto results = database.QueryDatabase(query);
 		if (!results.Success())
 			return;
@@ -13298,7 +13298,7 @@ void command_databuckets(Client *c, const Seperator *sep)
 			std::string key = row[1];
 			std::string value = row[2];
 			std::string expires = row[3];
-			window_text.append(StringFormat(
+			window_text.append(fmt::format(
 				"<tr>"
 				"<td>%u</td>"
 				"<td>%s</td>"
@@ -13311,13 +13311,13 @@ void command_databuckets(Client *c, const Seperator *sep)
 				value.c_str()
 			));
 			_ctr++;
-			std::string	del_saylink = StringFormat("#databuckets delete %s", key.c_str());
+			std::string	del_saylink = fmt::format("#databuckets delete %s", key.c_str());
 			c->Message(Chat::White, "%s : %s",
 				EQ::SayLinkEngine::GenerateQuestSaylink(del_saylink, false, "Delete").c_str(), key.c_str(), "  Value:  ", value.c_str());
 		}
 		window_text.append("</table>");
 		c->SendPopupToClient(window_title.c_str(), window_text.c_str());
-		std::string response = _ctr > 0 ? StringFormat("Found %i matching data buckets", _ctr).c_str() : "No Databuckets found.";
+		std::string response = _ctr > 0 ? fmt::format("Found %i matching data buckets", _ctr).c_str() : "No Databuckets found.";
 		c->Message(Chat::Yellow, response.c_str());
 	}
 	else if (strcasecmp(sep->arg[1], "delete") == 0)
@@ -13409,16 +13409,16 @@ void command_who(Client *c, const Seperator *sep)
 		std::string displayed_guild_name;
 		if (guild_name.length() > 0) {
 			displayed_guild_name = EQ::SayLinkEngine::GenerateQuestSaylink(
-				StringFormat(
+				fmt::format(
 					"#who \"%s\"",
 					guild_name.c_str()),
 				false,
-				StringFormat("<%s>", guild_name.c_str())
+				fmt::format("<%s>", guild_name.c_str())
 			);
 		}
 
 		std::string goto_saylink = EQ::SayLinkEngine::GenerateQuestSaylink(
-			StringFormat("#goto %s", player_name.c_str()), false, "Goto"
+			fmt::format("#goto %s", player_name.c_str()), false, "Goto"
 		);
 
 		std::string display_class_name = GetClassIDName(static_cast<uint8>(player_class), static_cast<uint8>(player_level));
@@ -13427,15 +13427,15 @@ void command_who(Client *c, const Seperator *sep)
 			5, "%s[%u %s] %s (%s) %s ZONE: %s (%u) (%s) (%s) (%s)",
 			(account_status > 0 ? "* GM * " : ""),
 			player_level,
-			EQ::SayLinkEngine::GenerateQuestSaylink(StringFormat("#who %s", base_class_name.c_str()), false, display_class_name).c_str(),
+			EQ::SayLinkEngine::GenerateQuestSaylink(fmt::format("#who %s", base_class_name.c_str()), false, display_class_name).c_str(),
 			player_name.c_str(),
-			EQ::SayLinkEngine::GenerateQuestSaylink(StringFormat("#who %s", displayed_race_name.c_str()), false, displayed_race_name).c_str(),
+			EQ::SayLinkEngine::GenerateQuestSaylink(fmt::format("#who %s", displayed_race_name.c_str()), false, displayed_race_name).c_str(),
 			displayed_guild_name.c_str(),
-			EQ::SayLinkEngine::GenerateQuestSaylink(StringFormat("#who %s", zone_short_name.c_str()), false, zone_short_name).c_str(),
+			EQ::SayLinkEngine::GenerateQuestSaylink(fmt::format("#who %s", zone_short_name.c_str()), false, zone_short_name).c_str(),
 			zone_instance,
 			goto_saylink.c_str(),
-			EQ::SayLinkEngine::GenerateQuestSaylink(StringFormat("#who %s", account_name.c_str()), false, account_name).c_str(),
-			EQ::SayLinkEngine::GenerateQuestSaylink(StringFormat("#who %s", account_ip.c_str()), false, account_ip).c_str()
+			EQ::SayLinkEngine::GenerateQuestSaylink(fmt::format("#who %s", account_name.c_str()), false, account_name).c_str(),
+			EQ::SayLinkEngine::GenerateQuestSaylink(fmt::format("#who %s", account_ip.c_str()), false, account_ip).c_str()
 		);
 
 		found_count++;
@@ -13443,7 +13443,7 @@ void command_who(Client *c, const Seperator *sep)
 
 	std::string message = (
 		found_count > 0 ?
-			StringFormat("There is %i player(s) in EverQuest", found_count).c_str() :
+			fmt::format("There is %i player(s) in EverQuest", found_count).c_str() :
 			"There are no players in EverQuest that match those who filters."
 	);
 

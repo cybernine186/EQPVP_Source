@@ -858,7 +858,7 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 		if (character_limit > EQ::constants::CHARACTER_CREATION_LIMIT) { character_limit = EQ::constants::CHARACTER_CREATION_LIMIT; }
 		if (eqs->ClientVersion() == EQ::versions::ClientVersion::Titanium) { character_limit = Titanium::constants::CHARACTER_CREATION_LIMIT; }
 
-		std::string tgh_query = StringFormat(
+		std::string tgh_query = fmt::format(
 			"SELECT                     "
 			"`id`,                      "
 			"name,                      "
@@ -1023,7 +1023,7 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 			break;
 		}
 
-		buffer = StringFormat("%s,%i,%s.%s,%c%08X",
+		buffer = fmt::format("%s,%i,%s.%s,%c%08X",
 			Config->ChatHost.c_str(),
 			Config->ChatPort,
 			Config->ShortName.c_str(),
@@ -1049,7 +1049,7 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 			break;
 		}
 
-		buffer = StringFormat("%s,%i,%s.%s,%c%08X",
+		buffer = fmt::format("%s,%i,%s.%s,%c%08X",
 			Config->MailHost.c_str(),
 			Config->MailPort,
 			Config->ShortName.c_str(),
@@ -2371,7 +2371,7 @@ void Client::ChecksumDump(uint32 accountid, const char* accountname, const EQApp
 	uint32 size = app->Size();
 	std::string dump = DumpPacketToString(app).c_str();
 
-	std::string query = StringFormat("INSERT INTO `anticheat_checksum_dump`(`acct_id`, `acct_name`, `opcode`, `checksum`, `dump`) VALUES ('%i', '%s', '%s', '%lld', '%s')",
+	std::string query = fmt::format("INSERT INTO `anticheat_checksum_dump`(`acct_id`, `acct_name`, `opcode`, `checksum`, `dump`) VALUES ('%i', '%s', '%s', '%lld', '%s')",
 		accountid, accountname, OpcodeNames[opcode], checksum, Strings::Escape(dump).c_str());
 
 	database.QueryDatabase(query);

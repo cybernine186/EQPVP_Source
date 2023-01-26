@@ -644,7 +644,7 @@ uint32 ZoneDatabase::AddObject(uint32 type, uint32 icon, const Object_Struct& ob
 	DoStrings::Escape(object_name, object.object_name, strlen(object.object_name));
 
     // Save new record for object
-	std::string query = StringFormat("INSERT INTO object "
+	std::string query = fmt::format("INSERT INTO object "
                                     "(zoneid, xpos, ypos, zpos, heading, "
                                     "itemid, charges, objectname, type, icon) "
                                     "values (%i, %f, %f, %f, %f, %i, %i, '%s', %i, %i)",
@@ -681,7 +681,7 @@ void ZoneDatabase::UpdateObject(uint32 id, uint32 type, uint32 icon, const Objec
 	DoStrings::Escape(object_name, object.object_name, strlen(object.object_name));
 
 	// Save new record for object
-	std::string query = StringFormat("UPDATE object SET "
+	std::string query = fmt::format("UPDATE object SET "
                                     "zoneid = %i, xpos = %f, ypos = %f, zpos = %f, heading = %f, "
                                     "itemid = %i, charges = %i, objectname = '%s', type = %i, icon = %i, "
 									"size = %f, tilt_x = %f, tilt_y = %f "
@@ -703,7 +703,7 @@ void ZoneDatabase::UpdateObject(uint32 id, uint32 type, uint32 icon, const Objec
 
 Ground_Spawns* ZoneDatabase::LoadGroundSpawns(uint32 zone_id, int16 version, Ground_Spawns* gs) {
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT max_x, max_y, max_z, "
 		"min_x, min_y, heading, name, "
 		"item, max_allowed, respawn_timer "
@@ -742,7 +742,7 @@ void ZoneDatabase::DeleteObject(uint32 id)
 		return;
 	}
 
-	std::string query = StringFormat("DELETE FROM object WHERE id = %i", id);
+	std::string query = fmt::format("DELETE FROM object WHERE id = %i", id);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		LogError("Unable to delete object: [{}]", results.ErrorMessage().c_str());

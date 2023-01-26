@@ -2637,12 +2637,12 @@ bool NPC::AI_AddNPCSpells(uint32 iDBSpellsID) {
 	}
 	DBnpcspells_Struct* parentlist = database.GetNPCSpells(spell_list->parent_list, this);
 #if MobAI_DEBUG_Spells >= 10
-	std::string debug_msg = StringFormat("Loading NPCSpells onto %s: dbspellsid=%u, level=%u", this->GetName(), iDBSpellsID, this->GetLevel());
+	std::string debug_msg = fmt::format("Loading NPCSpells onto %s: dbspellsid=%u, level=%u", this->GetName(), iDBSpellsID, this->GetLevel());
 	if (spell_list) {
-		debug_msg.append(StringFormat(" (found, %u), parentlist=%u", spell_list->entries.size(), spell_list->parent_list));
+		debug_msg.append(fmt::format(" (found, %u), parentlist=%u", spell_list->entries.size(), spell_list->parent_list));
 		if (spell_list->parent_list) {
 			if (parentlist)
-				debug_msg.append(StringFormat(" (found, %u)", parentlist->entries.size()));
+				debug_msg.append(fmt::format(" (found, %u)", parentlist->entries.size()));
 			else
 				debug_msg.append(" (not found)");
 		}
@@ -2812,12 +2812,12 @@ bool NPC::AI_AddNPCSpellsEffects(uint32 iDBSpellsEffectsID) {
 
 	uint32 i;
 #if MobAI_DEBUG_Spells >= 10
-	std::string debug_msg = StringFormat("Loading NPCSpellsEffects onto %s: dbspellseffectid=%u", this->GetName(), iDBSpellsEffectsID);
+	std::string debug_msg = fmt::format("Loading NPCSpellsEffects onto %s: dbspellseffectid=%u", this->GetName(), iDBSpellsEffectsID);
 	if (spell_effects_list) {
-		debug_msg.append(StringFormat(" (found, %u), parentlist=%u", spell_effects_list->numentries, spell_effects_list->parent_list));
+		debug_msg.append(fmt::format(" (found, %u), parentlist=%u", spell_effects_list->numentries, spell_effects_list->parent_list));
 		if (spell_effects_list->parent_list) {
 			if (parentlist)
-				debug_msg.append(StringFormat(" (found, %u)", parentlist->numentries));
+				debug_msg.append(fmt::format(" (found, %u)", parentlist->numentries));
 			else
 				debug_msg.append(" (not found)");
 		}
@@ -2965,7 +2965,7 @@ DBnpcspells_Struct *ZoneDatabase::GetNPCSpells(uint32 iDBSpellsID, NPC *npc)
 	if (!npc_spells_loadtried.count(iDBSpellsID)) { // no reason to ask the DB again if we have failed once already
 		npc_spells_loadtried.insert(iDBSpellsID);
 
-		std::string query = StringFormat("SELECT id, parent_list, attack_proc, proc_chance, "
+		std::string query = fmt::format("SELECT id, parent_list, attack_proc, proc_chance, "
 						 "range_proc, rproc_chance, defensive_proc, dproc_chance, "
 						 "fail_recast, engaged_no_sp_recast_min, engaged_no_sp_recast_max, "
 						 "engaged_b_self_chance, engaged_b_other_chance, engaged_d_chance, "
@@ -3005,7 +3005,7 @@ DBnpcspells_Struct *ZoneDatabase::GetNPCSpells(uint32 iDBSpellsID, NPC *npc)
 		spell_set.idle_beneficial_chance = atoi(row[19]);
 
 		// pulling fixed values from an auto-increment field is dangerous...
-		query = StringFormat(
+		query = fmt::format(
 		    "SELECT spellid, type, minlevel, maxlevel, "
 		    "manacost, recast_delay, priority, min_hp, max_hp, resist_adjust "
 		    "FROM npc_spells_entries "
@@ -3101,7 +3101,7 @@ DBnpcspellseffects_Struct *ZoneDatabase::GetNPCSpellsEffects(uint32 iDBSpellsEff
 	npc_spellseffects_loadtried[iDBSpellsEffectsID] = true;
 
 	std::string query =
-	    StringFormat("SELECT id, parent_list FROM npc_spells_effects WHERE id=%d", iDBSpellsEffectsID);
+	    fmt::format("SELECT id, parent_list FROM npc_spells_effects WHERE id=%d", iDBSpellsEffectsID);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return nullptr;
@@ -3113,7 +3113,7 @@ DBnpcspellseffects_Struct *ZoneDatabase::GetNPCSpellsEffects(uint32 iDBSpellsEff
 	auto row = results.begin();
 	uint32 tmpparent_list = atoi(row[1]);
 
-	query = StringFormat("SELECT spell_effect_id, minlevel, "
+	query = fmt::format("SELECT spell_effect_id, minlevel, "
 			     "maxlevel,se_base, se_limit, se_max "
 			     "FROM npc_spells_effects_entries "
 			     "WHERE npc_spells_effects_id = %d ORDER BY minlevel",

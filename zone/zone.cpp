@@ -168,7 +168,7 @@ bool Zone::Bootup(uint32 iZoneID, uint32 iInstanceID, bool iStaticZone) {
 	/*
 	 * Set Logging
 	 */
-	LogSys.StartFileLogs(StringFormat("%s_version_%u_inst_id_%u_port_%u", zone->GetShortName(), zone->GetInstanceVersion(), zone->GetInstanceID(), ZoneConfig::get()->ZonePort));
+	LogSys.StartFileLogs(fmt::format("%s_version_%u_inst_id_%u_port_%u", zone->GetShortName(), zone->GetInstanceVersion(), zone->GetInstanceID(), ZoneConfig::get()->ZonePort));
 
 	return true;
 }
@@ -176,7 +176,7 @@ bool Zone::Bootup(uint32 iZoneID, uint32 iInstanceID, bool iStaticZone) {
 //this really loads the objects into entity_list
 bool Zone::LoadZoneObjects()
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT id, zoneid, xpos, ypos, zpos, heading, itemid, charges, objectname, type, icon, "
 		"unknown08, unknown10, unknown20, unknown24, unknown76, size, tilt_x, tilt_y, display_name "
 		"FROM object WHERE zoneid = %i AND (version = %u OR version = -1) %s",
@@ -551,7 +551,7 @@ uint32 Zone::GetTempMerchantQuantity(uint32 NPCID, uint32 Slot) {
 
 void Zone::LoadTempMerchantData() {
 	LogInfo("Loading Temporary Merchant Lists");
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT								   "
 		"DISTINCT ml.npcid,					   "
 		"ml.slot,							   "
@@ -2614,7 +2614,7 @@ uint32 Zone::GetSpawnKillCount(uint32 in_spawnid) {
 
 void Zone::UpdateHotzone()
 {
-    std::string query = StringFormat("SELECT hotzone FROM zone WHERE short_name = '%s'", GetShortName());
+    std::string query = fmt::format("SELECT hotzone FROM zone WHERE short_name = '%s'", GetShortName());
     auto results = database.QueryDatabase(query);
     if (!results.Success())
         return;
@@ -2836,7 +2836,7 @@ void Zone::ForceRepop()
 	LinkedListIterator<Spawn2*> iterator(spawn2_list);
 	iterator.Reset();
 	while (iterator.MoreElements()) {
-		std::string query = StringFormat(
+		std::string query = fmt::format(
 			"DELETE FROM respawn_times WHERE id = %lu AND instance_id = %lu",
 			(unsigned long)iterator.GetData()->GetID(),
 			(unsigned long)zone->GetInstanceID()

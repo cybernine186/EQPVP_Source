@@ -107,7 +107,7 @@ Database::~Database()
 void Database::GetAccountStatus(Client *client)
 {
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT `status`, `hideme`, `karma`, `revoked` FROM `account` WHERE `id` = %i LIMIT 1",
 		client->GetAccountID()
 	);
@@ -150,7 +150,7 @@ int Database::FindAccount(const char *characterName, Client *client)
 	LogInfo("FindAccount for character [{}]", characterName);
 
 	client->ClearCharacters();
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"SELECT `id`, `account_id`, `level` FROM `character_data` WHERE `name` = '%s' LIMIT 1",
 		characterName
 	);
@@ -171,7 +171,7 @@ int Database::FindAccount(const char *characterName, Client *client)
 
 	LogInfo("Account ID for [{}] is [{}]", characterName, accountID);
 
-	query = StringFormat(
+	query = fmt::format(
 		"SELECT `id`, `name`, `level` FROM `character_data` "
 		"WHERE `account_id` = %i AND `name` != '%s' AND deleted_at is NULL",
 		accountID, characterName
@@ -191,7 +191,7 @@ int Database::FindAccount(const char *characterName, Client *client)
 bool Database::VerifyMailKey(std::string characterName, int IPAddress, std::string MailKey)
 {
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT `mailkey` FROM `character_data` WHERE `name`='%s' LIMIT 1",
 		characterName.c_str()
 	);
@@ -224,7 +224,7 @@ bool Database::VerifyMailKey(std::string characterName, int IPAddress, std::stri
 int Database::FindCharacter(const char *characterName)
 {
 	char        *safeCharName = RemoveApostrophes(characterName);
-	std::string query         = StringFormat(
+	std::string query         = fmt::format(
 		"SELECT `id` FROM `character_data` WHERE `name`='%s' LIMIT 1",
 		safeCharName
 	);
@@ -251,7 +251,7 @@ int Database::FindCharacter(const char *characterName)
 bool Database::GetVariable(const char *varname, char *varvalue, uint16 varvalue_len)
 {
 
-	std::string query   = StringFormat("SELECT `value` FROM `variables` WHERE `varname` = '%s'", varname);
+	std::string query   = fmt::format("SELECT `value` FROM `variables` WHERE `varname` = '%s'", varname);
 	auto        results = QueryDatabase(query);
 	if (!results.Success()) {
 		return false;
@@ -294,7 +294,7 @@ void Database::SetChannelPassword(std::string channelName, std::string password)
 {
 	LogInfo("Database::SetChannelPassword([{}], [{}])", channelName.c_str(), password.c_str());
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"UPDATE `chatchannels` SET `password` = '%s' WHERE `name` = '%s'",
 		password.c_str(), channelName.c_str());
 	QueryDatabase(query);
@@ -304,7 +304,7 @@ void Database::SetChannelOwner(std::string channelName, std::string owner)
 {
 	LogInfo("Database::SetChannelOwner([{}], [{}])", channelName.c_str(), owner.c_str());
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"UPDATE `chatchannels` SET `owner` = '%s' WHERE `name` = '%s'",
 		owner.c_str(),
 		channelName.c_str()
@@ -326,7 +326,7 @@ void Database::SendHeaders(Client *client)
 		return;
 	}
 
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"SELECT `msgid`,`timestamp`, `from`, `subject`, `status` "
 		"FROM `mail` WHERE `charid`=%i", characterID
 	);
@@ -416,7 +416,7 @@ void Database::SendBody(Client *client, int messageNumber)
 		return;
 	}
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT `msgid`, `body`, `to` FROM `mail` "
 		"WHERE `charid`=%i AND `msgid`=%i",
 		characterID,
@@ -502,7 +502,7 @@ bool Database::SendMail(
 
 	int now = time(nullptr); // time returns a 64 bit int on Windows at least, which vsnprintf doesn't like.
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"INSERT INTO `mail` (`charid`, `timestamp`, `from`, `subject`, `body`, `to`, `status`) VALUES ('%i', %i, '%s', '%s', '%s', '%s', %i)",
 		characterID,
 		now,
@@ -539,12 +539,12 @@ void Database::SetMessageStatus(int messageNumber, int status)
 	LogInfo("SetMessageStatus [{}] [{}]", messageNumber, status);
 
 	if (status == 0) {
-		std::string query   = StringFormat("DELETE FROM `mail` WHERE `msgid` = %i", messageNumber);
+		std::string query   = fmt::format("DELETE FROM `mail` WHERE `msgid` = %i", messageNumber);
 		auto        results = QueryDatabase(query);
 		return;
 	}
 
-	std::string query = StringFormat("UPDATE `mail` SET `status` = %i WHERE `msgid`=%i", status, messageNumber);
+	std::string query = fmt::format("UPDATE `mail` SET `status` = %i WHERE `msgid`=%i", status, messageNumber);
 	QueryDatabase(query);
 }
 
@@ -567,7 +567,7 @@ void Database::ExpireMail()
 	 * Expire trash
 	 */
 	if (RuleI(Mail, ExpireTrash) >= 0) {
-		query   = StringFormat(
+		query   = fmt::format(
 			"DELETE FROM `mail` WHERE `status`=4 AND `timestamp` < %i",
 			time(nullptr) - RuleI(Mail, ExpireTrash));
 		results = QueryDatabase(query);
@@ -580,7 +580,7 @@ void Database::ExpireMail()
 	 * Expire read
 	 */
 	if (RuleI(Mail, ExpireRead) >= 0) {
-		query = StringFormat(
+		query = fmt::format(
 			"DELETE FROM `mail` WHERE `status` = 3 AND `timestamp` < %i",
 			time(nullptr) - RuleI(Mail, ExpireRead)
 		);
@@ -594,7 +594,7 @@ void Database::ExpireMail()
 	 * Expire unread
 	 */
 	if (RuleI(Mail, ExpireUnread) >= 0) {
-		query = StringFormat(
+		query = fmt::format(
 			"DELETE FROM `mail` WHERE `status`=1 AND `timestamp` < %i",
 			time(nullptr) - RuleI(Mail, ExpireUnread)
 		);
@@ -608,7 +608,7 @@ void Database::ExpireMail()
 
 void Database::AddFriendOrIgnore(int charID, int type, std::string name)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"INSERT INTO `friends` (`charid`, `type`, `name`) "
 		"VALUES('%i', %i, '%s')",
 		charID,
@@ -630,7 +630,7 @@ void Database::AddFriendOrIgnore(int charID, int type, std::string name)
 
 void Database::RemoveFriendOrIgnore(int charID, int type, std::string name)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"DELETE FROM `friends` WHERE `charid` = %i AND `type` = %i AND `name` = '%s'",
 		charID,
 		type,
@@ -652,7 +652,7 @@ void Database::RemoveFriendOrIgnore(int charID, int type, std::string name)
 void Database::GetFriendsAndIgnore(int charID, std::vector<std::string> &friends, std::vector<std::string> &ignorees)
 {
 
-	std::string query   = StringFormat("select `type`, `name` FROM `friends` WHERE `charid`=%i", charID);
+	std::string query   = fmt::format("select `type`, `name` FROM `friends` WHERE `charid`=%i", charID);
 	auto        results = QueryDatabase(query);
 	if (!results.Success()) {
 		return;

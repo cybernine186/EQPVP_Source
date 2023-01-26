@@ -307,7 +307,7 @@ bool Client::Process() {
 		}
 
 		if (Connected() && anticheat_report_timer.Check()) {
-			//std::string info = StringFormat("Anti-Cheat System Failed to report in for [%s].", GetCleanName());
+			//std::string info = fmt::format("Anti-Cheat System Failed to report in for [%s].", GetCleanName());
 			//QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), Strings::Escape(info).c_str());
 
 			anticheat_report_timer.Disable();
@@ -862,7 +862,7 @@ void Client::OnDisconnect(bool hard_disconnect) {
 
 		/* QS: PlayerLogConnectDisconnect */
 		if (RuleB(QueryServ, PlayerLogConnectDisconnect)){
-			std::string event_desc = StringFormat("Disconnect :: in zoneid:%i instid:%i", this->GetZoneID(), this->GetInstanceID());
+			std::string event_desc = fmt::format("Disconnect :: in zoneid:%i instid:%i", this->GetZoneID(), this->GetInstanceID());
 			QServ->PlayerLogEvent(Player_Log_Connect_State, this->CharacterID(), event_desc);
 		}
 	}

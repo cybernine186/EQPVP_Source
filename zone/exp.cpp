@@ -608,16 +608,16 @@ void Client::SetEXP(uint32 set_exp, uint32 set_aaxp, bool isrezzexp) {
 		float aaxp_percent = (float)((float)aaxp_gained / (float)(RuleI(AA, ExpPerPoint)))*(float)100; //AAEXP needed for level
 		std::string exp_amount_message = "";
 		if (RuleI(Character, ShowExpValues) >= 1) {
-			if (exp_gained > 0 && aaxp_gained > 0) exp_amount_message = StringFormat("%u, %u AA", exp_gained, aaxp_gained);
-			else if (exp_gained > 0) exp_amount_message = StringFormat("%u", exp_gained);
-			else exp_amount_message = StringFormat("%u AA", aaxp_gained);
+			if (exp_gained > 0 && aaxp_gained > 0) exp_amount_message = fmt::format("%u, %u AA", exp_gained, aaxp_gained);
+			else if (exp_gained > 0) exp_amount_message = fmt::format("%u", exp_gained);
+			else exp_amount_message = fmt::format("%u AA", aaxp_gained);
 		}
 
 		std::string exp_percent_message = "";
 		if (RuleI(Character, ShowExpValues) >= 2) {
-			if (exp_gained > 0 && aaxp_gained > 0) exp_percent_message = StringFormat("(%.3f%%, %.3f%%AA)", exp_percent, aaxp_percent);
-			else if (exp_gained > 0) exp_percent_message = StringFormat("(%.3f%%)", exp_percent);
-			else exp_percent_message = StringFormat("(%.3f%%AA)", aaxp_percent);
+			if (exp_gained > 0 && aaxp_gained > 0) exp_percent_message = fmt::format("(%.3f%%, %.3f%%AA)", exp_percent, aaxp_percent);
+			else if (exp_gained > 0) exp_percent_message = fmt::format("(%.3f%%)", exp_percent);
+			else exp_percent_message = fmt::format("(%.3f%%AA)", aaxp_percent);
 		}
 
 		if (isrezzexp) {
@@ -729,7 +729,7 @@ void Client::SetEXP(uint32 set_exp, uint32 set_aaxp, bool isrezzexp) {
 		/* QS: PlayerLogAARate */
 		if (RuleB(QueryServ, PlayerLogAARate)){
 			int add_points = (m_pp.aapoints - last_unspentAA);
-			std::string query = StringFormat("INSERT INTO `qs_player_aa_rate_hourly` (char_id, aa_count, hour_time) VALUES (%i, %i, UNIX_TIMESTAMP() - MOD(UNIX_TIMESTAMP(), 3600)) ON DUPLICATE KEY UPDATE `aa_count` = `aa_count` + %i", this->CharacterID(), add_points, add_points);
+			std::string query = fmt::format("INSERT INTO `qs_player_aa_rate_hourly` (char_id, aa_count, hour_time) VALUES (%i, %i, UNIX_TIMESTAMP() - MOD(UNIX_TIMESTAMP(), 3600)) ON DUPLICATE KEY UPDATE `aa_count` = `aa_count` + %i", this->CharacterID(), add_points, add_points);
 			QServ->SendQuery(query.c_str());
 		}
 
@@ -858,14 +858,14 @@ void Client::SetLevel(uint8 set_level, bool command)
 		parse->EventPlayer(EVENT_LEVEL_UP, this, "", 0);
 		/* QS: PlayerLogLevels */
 		if (RuleB(QueryServ, PlayerLogLevels)){
-			std::string event_desc = StringFormat("Leveled UP :: to Level:%i from Level:%i in zoneid:%i instid:%i", set_level, m_pp.level, this->GetZoneID(), this->GetInstanceID());
+			std::string event_desc = fmt::format("Leveled UP :: to Level:%i from Level:%i in zoneid:%i instid:%i", set_level, m_pp.level, this->GetZoneID(), this->GetInstanceID());
 			QServ->PlayerLogEvent(Player_Log_Levels, this->CharacterID(), event_desc);
 		}
 	}
 	else if (set_level < m_pp.level){
 		/* QS: PlayerLogLevels */
 		if (RuleB(QueryServ, PlayerLogLevels)){
-			std::string event_desc = StringFormat("Leveled DOWN :: to Level:%i from Level:%i in zoneid:%i instid:%i", set_level, m_pp.level, this->GetZoneID(), this->GetInstanceID());
+			std::string event_desc = fmt::format("Leveled DOWN :: to Level:%i from Level:%i in zoneid:%i instid:%i", set_level, m_pp.level, this->GetZoneID(), this->GetInstanceID());
 			QServ->PlayerLogEvent(Player_Log_Levels, this->CharacterID(), event_desc);
 		}
 	}
@@ -1230,7 +1230,7 @@ uint32 Client::GetCharMaxLevelFromQGlobal() {
 uint32 Client::GetCharMaxLevelFromBucket()
 {
 	uint32      char_id = this->CharacterID();
-	std::string query   = StringFormat("SELECT value FROM data_buckets WHERE `key` = '%i-CharMaxLevel'", char_id);
+	std::string query   = fmt::format("SELECT value FROM data_buckets WHERE `key` = '%i-CharMaxLevel'", char_id);
 	auto        results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		LogError("Data bucket for CharMaxLevel for char ID [{}] failed", char_id);

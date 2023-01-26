@@ -44,7 +44,7 @@ extern std::vector<AntiCheatPatches> anticheat_patches;
 uint32 WorldDatabase::GetMaxLevelOnAccount(uint32 accountID)
 {
 
-	std::string cquery = StringFormat(
+	std::string cquery = fmt::format(
 		"SELECT                     "
 		"`level`                   "  // 0
 		"FROM                       "
@@ -82,7 +82,7 @@ void WorldDatabase::GetCharSelectInfo(uint32 accountID, EQApplicationPacket **ou
 		character_limit = 8;
 	}
 
-	std::string character_list_query = StringFormat(
+	std::string character_list_query = fmt::format(
 		"SELECT                     "
 		"`id`,                      "  // 0
 		"name,                      "  // 1
@@ -203,7 +203,7 @@ void WorldDatabase::GetCharSelectInfo(uint32 accountID, EQApplicationPacket **ou
 		/**
 		 * Bind
 		 */
-		character_list_query = StringFormat(
+		character_list_query = fmt::format(
 			"SELECT `zone_id`, `instance_id`, `x`, `y`, `z`, `heading`, `slot` FROM `character_bind`  WHERE `id` = %i LIMIT 5",
 			character_id
 		);
@@ -266,7 +266,7 @@ void WorldDatabase::GetCharSelectInfo(uint32 accountID, EQApplicationPacket **ou
 			player_profile_struct.binds[0] = player_profile_struct.binds[4];
 			/* If no home bind set, set it */
 			if (has_home == 0) {
-				std::string query        = StringFormat(
+				std::string query        = fmt::format(
 					"REPLACE INTO `character_bind` (id, zone_id, instance_id, x, y, z, heading, slot)"
 					" VALUES (%u, %u, %u, %f, %f, %f, %f, %i)",
 					character_id,
@@ -282,7 +282,7 @@ void WorldDatabase::GetCharSelectInfo(uint32 accountID, EQApplicationPacket **ou
 			}
 			/* If no regular bind set, set it */
 			if (has_bind == 0) {
-				std::string query        = StringFormat(
+				std::string query        = fmt::format(
 					"REPLACE INTO `character_bind` (id, zone_id, instance_id, x, y, z, heading, slot)"
 					" VALUES (%u, %u, %u, %f, %f, %f, %f, %i)",
 					character_id,
@@ -306,7 +306,7 @@ void WorldDatabase::GetCharSelectInfo(uint32 accountID, EQApplicationPacket **ou
 					continue;
 				}
 
-				std::string query        = StringFormat(
+				std::string query        = fmt::format(
 					"REPLACE INTO `character_bind` (id, zone_id, instance_id, x, y, z, heading, slot)"
 					" VALUES (%u, %u, %u, %f, %f, %f, %f, %i)",
 					character_id,
@@ -322,7 +322,7 @@ void WorldDatabase::GetCharSelectInfo(uint32 accountID, EQApplicationPacket **ou
 			}
 		}
 
-		character_list_query = StringFormat(
+		character_list_query = fmt::format(
 			"SELECT slot, red, green, blue, use_tint, color FROM `character_material` WHERE `id` = %u",
 			character_id
 		);
@@ -406,7 +406,7 @@ int WorldDatabase::MoveCharacterToBind(int CharID, uint8 bindnum)
 		bindnum = 0;
 	}
 
-	std::string query = StringFormat("SELECT zone_id, instance_id, x, y, z FROM character_bind WHERE id = %u AND slot = %u LIMIT 1", CharID, bindnum);
+	std::string query = fmt::format("SELECT zone_id, instance_id, x, y, z FROM character_bind WHERE id = %u AND slot = %u LIMIT 1", CharID, bindnum);
 	auto results = database.QueryDatabase(query);
 	if(!results.Success() || results.RowCount() == 0) {
 		return 0;
@@ -423,7 +423,7 @@ int WorldDatabase::MoveCharacterToBind(int CharID, uint8 bindnum)
 		heading = atof(row[5]);
 	}
 
-	query = StringFormat("UPDATE character_data SET zone_id = '%d', zone_instance = '%d', x = '%f', y = '%f', z = '%f', heading = '%f' WHERE id = %u", 
+	query = fmt::format("UPDATE character_data SET zone_id = '%d', zone_instance = '%d', x = '%f', y = '%f', z = '%f', heading = '%f' WHERE id = %u", 
 						 zone_id, instance_id, x, y, z, heading, CharID);
 
 	results = database.QueryDatabase(query);
@@ -451,7 +451,7 @@ bool WorldDatabase::GetStartZone(PlayerProfile_Struct* in_pp, CharCreate_Struct*
 	// see if we have an entry for start_zone. We can support both titanium & SOF+ by having two entries per class/race/deity combo with different zone_ids
 	std::string query;
 	if (isTitanium) {
-		query = StringFormat(
+		query = fmt::format(
 			"SELECT x, y, z, heading, start_zone, bind_id, bind_x, bind_y, bind_z FROM start_zones WHERE player_choice = %i "
 			"AND player_class = %i AND player_deity = %i AND player_race = %i %s",
 			in_cc->start_zone,
@@ -462,7 +462,7 @@ bool WorldDatabase::GetStartZone(PlayerProfile_Struct* in_pp, CharCreate_Struct*
 		);
 	}
 	else {
-		query = StringFormat(
+		query = fmt::format(
 			"SELECT x, y, z, heading, start_zone, bind_id, bind_x, bind_y, bind_z FROM start_zones WHERE zone_id = %i "
 			"AND player_class = %i AND player_deity = %i AND player_race = %i %s",
 			in_cc->start_zone,
@@ -635,7 +635,7 @@ void WorldDatabase::GetLauncherList(std::vector<std::string> &rl) {
 
 bool WorldDatabase::GetCharacterLevel(const char *name, int &level)
 {
-	std::string query = StringFormat("SELECT level FROM character_data WHERE name = '%s'", name);
+	std::string query = fmt::format("SELECT level FROM character_data WHERE name = '%s'", name);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
         LogError("WorldDatabase::GetCharacterLevel: {}", results.ErrorMessage().c_str());
@@ -714,7 +714,7 @@ bool WorldDatabase::GetCharSelInventory(uint32 account_id, char *name, EQ::Inven
 	if (!account_id || !name || !inv)
 		return false;
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT"
 		" slotid,"
 		" itemid,"
@@ -850,7 +850,7 @@ bool WorldDatabase::GetCharSelInventory(uint32 account_id, char *name, EQ::Inven
 
 void WorldDatabase::InsertKillStats(std::string myjson)
 {
-	std::string query = StringFormat(R"(INSERT INTO pvp_stats2 (report, time) VALUES ('%s', NOW()))", myjson.c_str());
+	std::string query = fmt::format(R"(INSERT INTO pvp_stats2 (report, time) VALUES ('%s', NOW()))", myjson.c_str());
 	QueryDatabase(query);
 }
 
@@ -880,7 +880,7 @@ void WorldDatabase::LoadAntiCheatChecksum()
 		LogAntiCheatDetail("Setting AntiCheatChecksum to [{}]", tmp.c_str());
 	}
 
-	std::string query = StringFormat("SELECT `id`, `opcode`, `checksum` FROM `anticheat_checksum`");
+	std::string query = fmt::format("SELECT `id`, `opcode`, `checksum` FROM `anticheat_checksum`");
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -961,7 +961,7 @@ void WorldDatabase::LoadAntiCheatPatches()
 {
 	anticheat_patches.clear();
 
-	std::string query = StringFormat("SELECT `name`, `offset_address`, `value` FROM `anticheat_client_patches` WHERE `enabled` = 1 %s", ContentFilterCriteria::apply().c_str());
+	std::string query = fmt::format("SELECT `name`, `offset_address`, `value` FROM `anticheat_client_patches` WHERE `enabled` = 1 %s", ContentFilterCriteria::apply().c_str());
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())

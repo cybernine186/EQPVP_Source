@@ -1399,7 +1399,7 @@ uint32 ZoneDatabase::CreateNewNPCCommand(
 		// Set an npc_type ID within the standard range for the current zone if possible (zone_id * 1000)
 		int starting_npc_id = client->GetZoneID() * 1000;
 
-		std::string query = StringFormat(
+		std::string query = fmt::format(
 			"SELECT MAX(id) FROM npc_types WHERE id >= %i AND id < %i",
 			starting_npc_id,
 			starting_npc_id + 1000
@@ -1425,7 +1425,7 @@ uint32 ZoneDatabase::CreateNewNPCCommand(
 	EntityList::RemoveNumbers(strn0cpy(tmpstr, spawn->GetName(), sizeof(tmpstr)));
 	std::string query;
 	if (npc_type_id) {
-		query = StringFormat("INSERT INTO npc_types (id, name, level, race, class, hp, gender, "
+		query = fmt::format("INSERT INTO npc_types (id, name, level, race, class, hp, gender, "
 				     "texture, helmtexture, size, loottable_id, merchant_id, face, "
 				     "runspeed, prim_melee_type, sec_melee_type) "
 					 "VALUES(%i, \"%s\" , %i, %i, %i, %i, %i, %i, %i, %f, %i, %i, %i, %i, %i, %i)",
@@ -1439,7 +1439,7 @@ uint32 ZoneDatabase::CreateNewNPCCommand(
 		}
 		npc_type_id = results.LastInsertedID();
 	} else {
-		query = StringFormat("INSERT INTO npc_types (name, level, race, class, hp, gender, "
+		query = fmt::format("INSERT INTO npc_types (name, level, race, class, hp, gender, "
 				     "texture, helmtexture, size, loottable_id, merchant_id, face, "
 				     "runspeed, prim_melee_type, sec_melee_type) "
 					 "VALUES(\"%s\", %i, %i, %i, %i, %i, %i, %i, %f, %i, %i, %i, %i, %i, %i)",
@@ -1453,7 +1453,7 @@ uint32 ZoneDatabase::CreateNewNPCCommand(
 		npc_type_id = results.LastInsertedID();
 	}
 
-	query = StringFormat("INSERT INTO spawngroup (id, name) VALUES(%i, '%s-%s')", 0, zone, spawn->GetName());
+	query = fmt::format("INSERT INTO spawngroup (id, name) VALUES(%i, '%s-%s')", 0, zone, spawn->GetName());
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return false;
@@ -1463,7 +1463,7 @@ uint32 ZoneDatabase::CreateNewNPCCommand(
 	spawn->SetSpawnGroupId(spawngroupid);
 	spawn->SetNPCTypeID(npc_type_id);
 
-	query = StringFormat("INSERT INTO spawn2 (zone, version, x, y, z, respawntime, heading, spawngroupID) "
+	query = fmt::format("INSERT INTO spawn2 (zone, version, x, y, z, respawntime, heading, spawngroupID) "
 			     "VALUES('%s', %u, %f, %f, %f, %i, %f, %i)",
 			     zone, zone_version, spawn->GetX(), spawn->GetY(), spawn->GetZ(), 1200, spawn->GetHeading(),
 			     spawngroupid);
@@ -1472,7 +1472,7 @@ uint32 ZoneDatabase::CreateNewNPCCommand(
 		return false;
 	}
 
-	query = StringFormat("INSERT INTO spawnentry (spawngroupID, npcID, chance) VALUES(%i, %i, %i)", spawngroupid,
+	query = fmt::format("INSERT INTO spawnentry (spawngroupID, npcID, chance) VALUES(%i, %i, %i)", spawngroupid,
 			     npc_type_id, 100);
 	results = QueryDatabase(query);
 	if (!results.Success()) {
@@ -1517,7 +1517,7 @@ uint32 ZoneDatabase::AddNewNPCSpawnGroupCommand(
 		respawntime = 1200;
 	}
 
-	query = StringFormat("INSERT INTO spawn2 (zone, version, x, y, z, respawntime, heading, spawngroupID) "
+	query = fmt::format("INSERT INTO spawn2 (zone, version, x, y, z, respawntime, heading, spawngroupID) "
 			     "VALUES('%s', %u, %f, %f, %f, %i, %f, %i)",
 			     zone, zone_version, spawn->GetX(), spawn->GetY(), spawn->GetZ(), respawntime,
 			     spawn->GetHeading(), last_insert_id);
@@ -1527,7 +1527,7 @@ uint32 ZoneDatabase::AddNewNPCSpawnGroupCommand(
 	}
 	spawnid = results.LastInsertedID();
 
-	query = StringFormat("INSERT INTO spawnentry (spawngroupID, npcID, chance) VALUES(%i, %i, %i)", last_insert_id,
+	query = fmt::format("INSERT INTO spawnentry (spawngroupID, npcID, chance) VALUES(%i, %i, %i)", last_insert_id,
 			     spawn->GetNPCTypeID(), 100);
 	results = QueryDatabase(query);
 	if (!results.Success()) {
@@ -1540,7 +1540,7 @@ uint32 ZoneDatabase::AddNewNPCSpawnGroupCommand(
 uint32 ZoneDatabase::UpdateNPCTypeAppearance(Client *client, NPC *spawn)
 {
 	std::string query =
-	    StringFormat("UPDATE npc_types SET name = '%s', level = '%i', race = '%i', class = '%i', "
+	    fmt::format("UPDATE npc_types SET name = '%s', level = '%i', race = '%i', class = '%i', "
 			 "hp = '%i', gender = '%i', texture = '%i', helmtexture = '%i', size = '%i', "
 			 "loottable_id = '%i', merchant_id = '%i', face = '%i' "
 			 "WHERE id = '%i'",
@@ -1556,7 +1556,7 @@ uint32 ZoneDatabase::DeleteSpawnLeaveInNPCTypeTable(const char *zone, Client *cl
 	uint32 id = 0;
 	uint32 spawngroupID = 0;
 
-	std::string query = StringFormat("SELECT id, spawngroupID FROM spawn2 WHERE "
+	std::string query = fmt::format("SELECT id, spawngroupID FROM spawn2 WHERE "
 					 "zone='%s' AND spawngroupID=%i",
 					 zone, spawn->GetSpawnGroupId());
 	auto results = QueryDatabase(query);
@@ -1573,17 +1573,17 @@ uint32 ZoneDatabase::DeleteSpawnLeaveInNPCTypeTable(const char *zone, Client *cl
 	if (row[1])
 		spawngroupID = atoi(row[1]);
 
-	query = StringFormat("DELETE FROM spawn2 WHERE id = '%i'", id);
+	query = fmt::format("DELETE FROM spawn2 WHERE id = '%i'", id);
 	results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
 
-	query = StringFormat("DELETE FROM spawngroup WHERE id = '%i'", spawngroupID);
+	query = fmt::format("DELETE FROM spawngroup WHERE id = '%i'", spawngroupID);
 	results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
 
-	query = StringFormat("DELETE FROM spawnentry WHERE spawngroupID = '%i'", spawngroupID);
+	query = fmt::format("DELETE FROM spawnentry WHERE spawngroupID = '%i'", spawngroupID);
 	results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
@@ -1597,7 +1597,7 @@ uint32 ZoneDatabase::DeleteSpawnRemoveFromNPCTypeTable(const char *zone, uint32 
 	uint32 id = 0;
 	uint32 spawngroupID = 0;
 
-	std::string query = StringFormat("SELECT id, spawngroupID FROM spawn2 WHERE zone = '%s' "
+	std::string query = fmt::format("SELECT id, spawngroupID FROM spawn2 WHERE zone = '%s' "
 					 "AND (version = %u OR version = -1) AND spawngroupID = %i",
 					 zone, zone_version, spawn->GetSpawnGroupId());
 	auto results = QueryDatabase(query);
@@ -1615,22 +1615,22 @@ uint32 ZoneDatabase::DeleteSpawnRemoveFromNPCTypeTable(const char *zone, uint32 
 	if (row[1])
 		spawngroupID = atoi(row[1]);
 
-	query = StringFormat("DELETE FROM spawn2 WHERE id = '%i'", id);
+	query = fmt::format("DELETE FROM spawn2 WHERE id = '%i'", id);
 	results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
 
-	query = StringFormat("DELETE FROM spawngroup WHERE id = '%i'", spawngroupID);
+	query = fmt::format("DELETE FROM spawngroup WHERE id = '%i'", spawngroupID);
 	results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
 
-	query = StringFormat("DELETE FROM spawnentry WHERE spawngroupID = '%i'", spawngroupID);
+	query = fmt::format("DELETE FROM spawnentry WHERE spawngroupID = '%i'", spawngroupID);
 	results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
 
-	query = StringFormat("DELETE FROM npc_types WHERE id = '%i'", spawn->GetNPCTypeID());
+	query = fmt::format("DELETE FROM npc_types WHERE id = '%i'", spawn->GetNPCTypeID());
 	results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
@@ -1643,7 +1643,7 @@ uint32 ZoneDatabase::AddSpawnFromSpawnGroup(const char *zone, uint32 zone_versio
 {
 	uint32 last_insert_id = 0;
 	std::string query =
-	    StringFormat("INSERT INTO spawn2 (zone, version, x, y, z, respawntime, heading, spawngroupID) "
+	    fmt::format("INSERT INTO spawn2 (zone, version, x, y, z, respawntime, heading, spawngroupID) "
 			 "VALUES('%s', %u, %f, %f, %f, %i, %f, %i)",
 			 zone, zone_version, client->GetX(), client->GetY(), client->GetZ(), 120, client->GetHeading(),
 			 spawnGroupID);
@@ -1661,7 +1661,7 @@ uint32 ZoneDatabase::AddNPCTypes(const char *zone, uint32 zone_version, Client *
 
 	EntityList::RemoveNumbers(strn0cpy(numberlessName, spawn->GetName(), sizeof(numberlessName)));
 	std::string query =
-	    StringFormat("INSERT INTO npc_types (name, level, race, class, hp, gender, "
+	    fmt::format("INSERT INTO npc_types (name, level, race, class, hp, gender, "
 			 "texture, helmtexture, size, loottable_id, merchant_id, face, "
 			 "runspeed, prim_melee_type, sec_melee_type) "
 			 "VALUES(\"%s\", %i, %i, %i, %i, %i, %i, %i, %f, %i, %i, %i, %f, %i, %i)",
@@ -2370,7 +2370,7 @@ void NPC::ModifyNPCStat(const char *identifier, const char *new_value)
 	std::string id  = Strings::ToLower(identifier);
 	std::string val = new_value;
 
-	std::string variable_key = StringFormat("modify_stat_%s", id.c_str());
+	std::string variable_key = fmt::format("modify_stat_%s", id.c_str());
 	SetEntityVariable(variable_key.c_str(), new_value);
 
 	LogNPCScaling("NPC::ModifyNPCStat key: [{}] val: [{}] ", variable_key.c_str(), new_value);

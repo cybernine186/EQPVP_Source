@@ -1276,7 +1276,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 	{
 		auto discord = (AntiCheatReportCheaters_Struct*)pack->pBuffer;
 
-		std::string hacked = StringFormat("Account: [%s], Character [%s], Zone [%s], Hacked [%s]", discord->AccountName, discord->CharacterName, discord->Zone, discord->Hacked);
+		std::string hacked = fmt::format("Account: [%s], Character [%s], Zone [%s], Hacked [%s]", discord->AccountName, discord->CharacterName, discord->Zone, discord->Hacked);
 		LogCheat("{}", hacked.c_str());
 		zoneserver_list.SendEmoteMessage(0, 0, AccountStatus::Guide, 15, hacked.c_str());
 		QSLink.SendPacket(pack);
@@ -1707,7 +1707,7 @@ void PVPStats::GenerateKillData(std::string killer, std::string killee, std::str
 		it2++;
 	}
 
-	std::string myjson = StringFormat(R"({"killer":"%s","killee":"%s","total_hits":%d,"total_damage":%d,"last_hit":%d,"over_damage":%d,"total_dispels":%d,"zone":"%s",)", killer.c_str(), killee.c_str(), total_hits, total_damage, last_hit, over_damage, total_dispels, zonename.c_str());
+	std::string myjson = fmt::format(R"({"killer":"%s","killee":"%s","total_hits":%d,"total_damage":%d,"last_hit":%d,"over_damage":%d,"total_dispels":%d,"zone":"%s",)", killer.c_str(), killee.c_str(), total_hits, total_damage, last_hit, over_damage, total_dispels, zonename.c_str());
 
 	auto it4 = std::begin(player_stats);
 	auto it4p1 = it4;
@@ -1716,7 +1716,7 @@ void PVPStats::GenerateKillData(std::string killer, std::string killee, std::str
 
 	while (it4 != std::end(player_stats))
 	{
-		myjson += StringFormat(R"("pal%d":{"name":"%s","melee_hits":%d,"melee_damage":%d,"spell_hits":%d,"spell_damage":%d,"dispels":%d})", palcount, it4->first.c_str(), it4->second.MeleeHits, it4->second.MeleeDamage, it4->second.SpellHits, it4->second.SpellDamage, it4->second.Dispels);
+		myjson += fmt::format(R"("pal%d":{"name":"%s","melee_hits":%d,"melee_damage":%d,"spell_hits":%d,"spell_damage":%d,"dispels":%d})", palcount, it4->first.c_str(), it4->second.MeleeHits, it4->second.MeleeDamage, it4->second.SpellHits, it4->second.SpellDamage, it4->second.Dispels);
 		if (it4p1 != std::end(player_stats))
 			myjson += ",";
 		palcount++;
@@ -1725,7 +1725,7 @@ void PVPStats::GenerateKillData(std::string killer, std::string killee, std::str
 			it4p1++;
 	}
 
-	myjson += StringFormat(R"(,"palcount":%d)", palcount);
+	myjson += fmt::format(R"(,"palcount":%d)", palcount);
 
 	myjson += "}";
 

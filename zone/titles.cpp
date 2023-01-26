@@ -253,7 +253,7 @@ void TitleManager::CreateNewPlayerTitle(Client *client, const char *title)
 	client->SetAATitle(title);
 
 	database.DoStrings::Escape(escTitle, title, strlen(title));
-    auto query = StringFormat("SELECT `id` FROM titles "
+    auto query = fmt::format("SELECT `id` FROM titles "
                             "WHERE `prefix` = '%s' AND char_id = %i",
                             escTitle, client->CharacterID());
     auto results = database.QueryDatabase(query);
@@ -262,7 +262,7 @@ void TitleManager::CreateNewPlayerTitle(Client *client, const char *title)
         return;
 	}
 
-	query = StringFormat("INSERT INTO titles (`char_id`, `prefix`) VALUES(%i, '%s')",
+	query = fmt::format("INSERT INTO titles (`char_id`, `prefix`) VALUES(%i, '%s')",
 							client->CharacterID(), escTitle);
     safe_delete_array(escTitle);
     results = database.QueryDatabase(query);
@@ -285,7 +285,7 @@ void TitleManager::CreateNewPlayerSuffix(Client *client, const char *suffix)
     auto escSuffix = new char[strlen(suffix) * 2 + 1];
     database.DoStrings::Escape(escSuffix, suffix, strlen(suffix));
 
-    std::string query = StringFormat("SELECT `id` FROM titles "
+    std::string query = fmt::format("SELECT `id` FROM titles "
                                     "WHERE `suffix` = '%s' AND char_id = %i",
                                     escSuffix, client->CharacterID());
     auto results = database.QueryDatabase(query);
@@ -294,7 +294,7 @@ void TitleManager::CreateNewPlayerSuffix(Client *client, const char *suffix)
 			return;
     }
 
-    query = StringFormat("INSERT INTO titles (`char_id`, `suffix`) VALUES(%i, '%s')",
+    query = fmt::format("INSERT INTO titles (`char_id`, `suffix`) VALUES(%i, '%s')",
                         client->CharacterID(), escSuffix);
     safe_delete_array(escSuffix);
     results = database.QueryDatabase(query);
@@ -348,7 +348,7 @@ void Client::EnableTitle(int titleSet) {
 	if (CheckTitle(titleSet))
 		return;
 
-	std::string query = StringFormat("INSERT INTO player_titlesets "
+	std::string query = fmt::format("INSERT INTO player_titlesets "
                                     "(char_id, title_set) VALUES (%i, %i)",
                                     CharacterID(), titleSet);
     auto results = database.QueryDatabase(query);
@@ -359,7 +359,7 @@ void Client::EnableTitle(int titleSet) {
 
 bool Client::CheckTitle(int titleSet) {
 
-	std::string query = StringFormat("SELECT `id` FROM player_titlesets "
+	std::string query = fmt::format("SELECT `id` FROM player_titlesets "
                                     "WHERE `title_set`=%i AND `char_id`=%i LIMIT 1",
                                     titleSet, CharacterID());
     auto results = database.QueryDatabase(query);
@@ -378,7 +378,7 @@ void Client::RemoveTitle(int titleSet) {
 	if (!CheckTitle(titleSet))
 		return;
 
-	std::string query = StringFormat("DELETE FROM player_titlesets "
+	std::string query = fmt::format("DELETE FROM player_titlesets "
                                     "WHERE `title_set` = %i AND `char_id` = %i",
                                     titleSet, CharacterID());
    database.QueryDatabase(query);

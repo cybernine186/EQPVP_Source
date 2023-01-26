@@ -238,7 +238,7 @@ void ConsoleMd5(
 	MD5::Generate((const uchar *) args[0].c_str(), strlen(args[0].c_str()), md5);
 
 	connection->SendLine(
-		StringFormat(
+		fmt::format(
 			"MD5: %02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x",
 			md5[0],
 			md5[1],
@@ -745,10 +745,10 @@ void ConsoleVersion(
 	const std::vector<std::string> &args
 )
 {
-	connection->SendLine(StringFormat("Current version information."));
-	connection->SendLine(StringFormat("  %s", CURRENT_VERSION));
-	connection->SendLine(StringFormat("  Compiled on: %s at %s", COMPILE_DATE, COMPILE_TIME));
-	connection->SendLine(StringFormat("  Last modified on: %s", LAST_MODIFIED));
+	connection->SendLine(fmt::format("Current version information."));
+	connection->SendLine(fmt::format("  %s", CURRENT_VERSION));
+	connection->SendLine(fmt::format("  Compiled on: %s at %s", COMPILE_DATE, COMPILE_TIME));
+	connection->SendLine(fmt::format("  Last modified on: %s", LAST_MODIFIED));
 }
 
 /**
@@ -823,7 +823,7 @@ void ConsoleSignalCharByName(
 		return;
 	}
 
-	connection->SendLine(StringFormat("Signal Sent to %s with ID %i", (char *) args[0].c_str(), atoi(args[1].c_str())));
+	connection->SendLine(fmt::format("Signal Sent to %s with ID %i", (char *) args[0].c_str(), atoi(args[1].c_str())));
 	uint32 message_len = strlen((char *) args[0].c_str()) + 1;
 	auto pack = new ServerPacket(ServerOP_CZSignal, sizeof(CZSignal_Struct) + message_len);
 	CZSignal_Struct* CZS = (CZSignal_Struct*) pack->pBuffer;

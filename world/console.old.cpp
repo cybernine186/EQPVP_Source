@@ -229,10 +229,10 @@ bool Console::Process() {
 
 		std::string connecting_ip = inet_ntoa(in);
 
-		SendMessage(2, StringFormat("Establishing connection from IP: %s Port: %d", inet_ntoa(in), GetPort()).c_str());
+		SendMessage(2, fmt::format("Establishing connection from IP: %s Port: %d", inet_ntoa(in), GetPort()).c_str());
 		
 		if (connecting_ip.find("127.0.0.1") != std::string::npos) {
-			SendMessage(2, StringFormat("Connecting established from local host, auto assuming admin").c_str());
+			SendMessage(2, fmt::format("Connecting established from local host, auto assuming admin").c_str());
 			state = CONSOLE_STATE_CONNECTED;
 			tcpc->SetEcho(false);
 			admin = 255;

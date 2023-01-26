@@ -99,7 +99,7 @@ uint32 Database::CheckLogin(const char* name, const char* password, const char *
 	DoStrings::Escape(tmpUN, name, strlen(name));
 	DoStrings::Escape(tmpPW, password, strlen(password));
 
-	std::string query = StringFormat("SELECT id, status FROM account WHERE `name`='%s' AND ls_id='%s' AND password is not null "
+	std::string query = fmt::format("SELECT id, status FROM account WHERE `name`='%s' AND ls_id='%s' AND password is not null "
 		"and length(password) > 0 and (password='%s' or password=MD5('%s'))",
 		tmpUN, Strings::Escape(loginserver).c_str(), tmpPW, tmpPW);
 
@@ -126,7 +126,7 @@ uint32 Database::CheckLogin(const char* name, const char* password, const char *
 //Get Banned IP Address List - Only return false if the incoming connection's IP address is not present in the banned_ips table.
 bool Database::CheckBannedIPs(const char* loginIP)
 {
-	std::string query = StringFormat("SELECT ip_address FROM banned_ips WHERE ip_address='%s'", loginIP);
+	std::string query = fmt::format("SELECT ip_address FROM banned_ips WHERE ip_address='%s'", loginIP);
 
 	auto results = QueryDatabase(query);
 
@@ -142,7 +142,7 @@ bool Database::CheckBannedIPs(const char* loginIP)
 }
 
 bool Database::AddBannedIP(char* bannedIP, const char* notes) {
-	std::string query = StringFormat("INSERT into banned_ips SET ip_address='%s', notes='%s'", bannedIP, notes);
+	std::string query = fmt::format("INSERT into banned_ips SET ip_address='%s', notes='%s'", bannedIP, notes);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return false;
@@ -151,7 +151,7 @@ bool Database::AddBannedIP(char* bannedIP, const char* notes) {
 }
 
  bool Database::CheckGMIPs(const char* ip_address, uint32 account_id) {
-	std::string query = StringFormat("SELECT * FROM `gm_ips` WHERE `ip_address` = '%s' AND `account_id` = %i", ip_address, account_id);
+	std::string query = fmt::format("SELECT * FROM `gm_ips` WHERE `ip_address` = '%s' AND `account_id` = %i", ip_address, account_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -164,19 +164,19 @@ bool Database::AddBannedIP(char* bannedIP, const char* notes) {
 }
 
 bool Database::AddGMIP(char* ip_address, char* name) {
-	std::string query = StringFormat("INSERT into `gm_ips` SET `ip_address` = '%s', `name` = '%s'", ip_address, name);
+	std::string query = fmt::format("INSERT into `gm_ips` SET `ip_address` = '%s', `name` = '%s'", ip_address, name);
 	auto results = QueryDatabase(query);
 	return results.Success();
 }
 
 void Database::LoginIP(uint32 AccountID, const char* LoginIP) {
-	std::string query = StringFormat("INSERT INTO account_ip SET accid=%i, ip='%s' ON DUPLICATE KEY UPDATE count=count+1, lastused=now()", AccountID, LoginIP);
+	std::string query = fmt::format("INSERT INTO account_ip SET accid=%i, ip='%s' ON DUPLICATE KEY UPDATE count=count+1, lastused=now()", AccountID, LoginIP);
 	QueryDatabase(query);
 }
 
 int16 Database::CheckStatus(uint32 account_id)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 	    "SELECT `status`, TIMESTAMPDIFF(SECOND, NOW(), `suspendeduntil`) FROM `account` WHERE `id` = %i",
 	    account_id);
 
@@ -219,7 +219,7 @@ uint32 Database::CreateAccount(
 	std::string query;
 
 	if (password) {
-		query = StringFormat(
+		query = fmt::format(
 			"INSERT INTO account SET name='%s', password='%s', status=%i, ls_id='%s', lsaccount_id=%i, time_creation=UNIX_TIMESTAMP();",
 			name,
 			password,
@@ -229,7 +229,7 @@ uint32 Database::CreateAccount(
 		);
 	}
 	else {
-		query = StringFormat(
+		query = fmt::format(
 			"INSERT INTO account SET name='%s', status=%i, ls_id='%s', lsaccount_id=%i, time_creation=UNIX_TIMESTAMP();",
 			name,
 			status,
@@ -253,7 +253,7 @@ uint32 Database::CreateAccount(
 }
 
 bool Database::DeleteAccount(const char* name, const char *loginserver) {
-	std::string query = StringFormat("DELETE FROM account WHERE `name`='%s' AND ls_id='%s'", name, loginserver);
+	std::string query = fmt::format("DELETE FROM account WHERE `name`='%s' AND ls_id='%s'", name, loginserver);
 	LogInfo("Account Attempting to be deleted:'[{}]:[{}]'", loginserver, name);
 
 	auto results = QueryDatabase(query);
@@ -265,7 +265,7 @@ bool Database::DeleteAccount(const char* name, const char *loginserver) {
 }
 
 bool Database::SetLocalPassword(uint32 accid, const char* password) {
-	std::string query = StringFormat("UPDATE account SET password=MD5('%s') where id=%i;", Strings::Escape(password).c_str(), accid);
+	std::string query = fmt::format("UPDATE account SET password=MD5('%s') where id=%i;", Strings::Escape(password).c_str(), accid);
 
 	auto results = QueryDatabase(query);
 
@@ -277,7 +277,7 @@ bool Database::SetLocalPassword(uint32 accid, const char* password) {
 }
 
 bool Database::SetAccountStatus(const char* name, int16 status) {
-	std::string query = StringFormat("UPDATE account SET status=%i WHERE name='%s';", status, name);
+	std::string query = fmt::format("UPDATE account SET status=%i WHERE name='%s';", status, name);
 
 	std::cout << "Account being GM Flagged:" << name << ", Level: " << (int16) status << std::endl;
 
@@ -328,7 +328,7 @@ bool Database::SetAccountStatus(const std::string& account_name, int16 status)
 
 /* This initially creates the character during character create */
 bool Database::ReserveName(uint32 account_id, char* name) {
-	std::string query = StringFormat("SELECT `account_id`, `name` FROM `character_data` WHERE `name` = '%s'", name);
+	std::string query = fmt::format("SELECT `account_id`, `name` FROM `character_data` WHERE `name` = '%s'", name);
 	auto results = QueryDatabase(query);
 	for (auto row = results.begin(); row != results.end(); ++row) {
 		if (row[0] && atoi(row[0]) > 0){
@@ -337,7 +337,7 @@ bool Database::ReserveName(uint32 account_id, char* name) {
 		}
 	}
 
-	query = StringFormat("INSERT INTO `character_data` SET `account_id` = %i, `name` = '%s'", account_id, name);
+	query = fmt::format("INSERT INTO `character_data` SET `account_id` = %i, `name` = '%s'", account_id, name);
 	results = QueryDatabase(query);
 	if (!results.Success() || results.ErrorMessage() != ""){ return false; }
 	
@@ -347,7 +347,7 @@ bool Database::ReserveName(uint32 account_id, char* name) {
 	if (guild_id != 0) {
 		int character_id=results.LastInsertedID();
 		if (character_id > -1) {
-			query = StringFormat("INSERT INTO `guild_members` SET `char_id` = %i, `guild_id` = '%i'", character_id, guild_id);
+			query = fmt::format("INSERT INTO `guild_members` SET `char_id` = %i, `guild_id` = '%i'", character_id, guild_id);
 			results = QueryDatabase(query);
 			if (!results.Success() || results.ErrorMessage() != ""){
 				LogInfo("Could not put character [{}] into default Guild", name);
@@ -369,7 +369,7 @@ bool Database::DeleteCharacter(char *character_name) {
 		return false;
 	}
 
-	std::string query   = StringFormat("SELECT `id` from `character_data` WHERE `name` = '%s'", character_name);
+	std::string query   = fmt::format("SELECT `id` from `character_data` WHERE `name` = '%s'", character_name);
 	auto        results = QueryDatabase(query);
 	for (auto   row     = results.begin(); row != results.end(); ++row) {
 		character_id = atoi(row[0]);
@@ -414,7 +414,7 @@ bool Database::DeleteCharacter(char *character_name) {
 }
 
 bool Database::SaveCharacterCreate(uint32 character_id, uint32 account_id, PlayerProfile_Struct* pp){
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"REPLACE INTO `character_data` ("
 		"id,"
 		"account_id,"
@@ -701,7 +701,7 @@ bool Database::SaveCharacterCreate(uint32 character_id, uint32 account_id, Playe
 	auto results = QueryDatabase(query);
 
 	/* Save Bind Points */
-	query = StringFormat("REPLACE INTO `character_bind` (id, zone_id, instance_id, x, y, z, heading, slot)"
+	query = fmt::format("REPLACE INTO `character_bind` (id, zone_id, instance_id, x, y, z, heading, slot)"
 		" VALUES (%u, %u, %u, %f, %f, %f, %f, %i), "
 		"(%u, %u, %u, %f, %f, %f, %f, %i), "
 		"(%u, %u, %u, %f, %f, %f, %f, %i), "
@@ -717,7 +717,7 @@ bool Database::SaveCharacterCreate(uint32 character_id, uint32 account_id, Playe
         /* HoTT Ability */
         if(RuleB(Character, GrantHoTTOnCreate))
         {
-                query = StringFormat("INSERT INTO `character_leadership_abilities` (id, slot, rank) VALUES (%u, %i, %i)", character_id, 14, 1);
+                query = fmt::format("INSERT INTO `character_leadership_abilities` (id, slot, rank) VALUES (%u, %i, %i)", character_id, 14, 1);
                 results = QueryDatabase(query);
         }
 
@@ -727,10 +727,10 @@ bool Database::SaveCharacterCreate(uint32 character_id, uint32 account_id, Playe
 		if (pp->skills[i] > 0){
 			if (firstquery != 1){
 				firstquery = 1;
-				query = StringFormat("REPLACE INTO `character_skills` (id, skill_id, value) VALUES (%u, %u, %u)", character_id, i, pp->skills[i]);
+				query = fmt::format("REPLACE INTO `character_skills` (id, skill_id, value) VALUES (%u, %u, %u)", character_id, i, pp->skills[i]);
 			}
 			else{
-				query = query + StringFormat(", (%u, %u, %u)", character_id, i, pp->skills[i]);
+				query = query + fmt::format(", (%u, %u, %u)", character_id, i, pp->skills[i]);
 			}
 		}
 	}
@@ -742,10 +742,10 @@ bool Database::SaveCharacterCreate(uint32 character_id, uint32 account_id, Playe
 		if (pp->languages[i] > 0){
 			if (firstquery != 1){
 				firstquery = 1;
-				query = StringFormat("REPLACE INTO `character_languages` (id, lang_id, value) VALUES (%u, %u, %u)", character_id, i, pp->languages[i]);
+				query = fmt::format("REPLACE INTO `character_languages` (id, lang_id, value) VALUES (%u, %u, %u)", character_id, i, pp->languages[i]);
 			}
 			else{
-				query = query + StringFormat(", (%u, %u, %u)", character_id, i, pp->languages[i]);
+				query = query + fmt::format(", (%u, %u, %u)", character_id, i, pp->languages[i]);
 			}
 		}
 	}
@@ -786,7 +786,7 @@ bool Database::StoreCharacter(uint32 account_id, PlayerProfile_Struct* pp, EQ::I
 	for (int16 i = EQ::invslot::EQUIPMENT_BEGIN; i <= EQ::invbag::BANK_BAGS_END;) {
 		const EQ::ItemInstance* newinv = inv->GetItem(i);
 		if (newinv) {
-			invquery = StringFormat("INSERT INTO `inventory` (charid, slotid, itemid, charges, color) VALUES (%u, %i, %u, %i, %u)",
+			invquery = fmt::format("INSERT INTO `inventory` (charid, slotid, itemid, charges, color) VALUES (%u, %i, %u, %i, %u)",
 				charid, i, newinv->GetItem()->ID, newinv->GetCharges(), newinv->GetColor());
 
 			auto results = QueryDatabase(invquery);
@@ -810,7 +810,7 @@ bool Database::StoreCharacter(uint32 account_id, PlayerProfile_Struct* pp, EQ::I
 }
 
 uint32 Database::GetCharacterID(const char *name) {
-	std::string query = StringFormat("SELECT `id` FROM `character_data` WHERE `name` = '%s'", name);
+	std::string query = fmt::format("SELECT `id` FROM `character_data` WHERE `name` = '%s'", name);
 	auto results = QueryDatabase(query);
 	auto row = results.begin();
 	if (results.RowCount() == 1)
@@ -826,7 +826,7 @@ uint32 Database::GetCharacterID(const char *name) {
 	Zero will also be returned if there is a database error.
 */
 uint32 Database::GetAccountIDByChar(const char* charname, uint32* oCharID) {
-	std::string query = StringFormat("SELECT `account_id`, `id` FROM `character_data` WHERE name='%s'", Strings::Escape(charname).c_str());
+	std::string query = fmt::format("SELECT `account_id`, `id` FROM `character_data` WHERE name='%s'", Strings::Escape(charname).c_str());
 
 	auto results = QueryDatabase(query);
 
@@ -850,7 +850,7 @@ uint32 Database::GetAccountIDByChar(const char* charname, uint32* oCharID) {
 
 // Retrieve account_id for a given char_id
 uint32 Database::GetAccountIDByChar(uint32 char_id) {
-	std::string query = StringFormat("SELECT `account_id` FROM `character_data` WHERE `id` = %i LIMIT 1", char_id);
+	std::string query = fmt::format("SELECT `account_id` FROM `character_data` WHERE `id` = %i LIMIT 1", char_id);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return 0;
@@ -867,7 +867,7 @@ uint32 Database::GetAccountIDByName(const char* accname, const char *loginserver
 	if (!isAlphaNumeric(accname))
 		return 0;
 
-	std::string query = StringFormat("SELECT `id`, `status`, `lsaccount_id` FROM `account` WHERE `name` = '%s' AND `ls_id`='%s' LIMIT 1",
+	std::string query = fmt::format("SELECT `id`, `status`, `lsaccount_id` FROM `account` WHERE `name` = '%s' AND `ls_id`='%s' LIMIT 1",
 		Strings::Escape(accname).c_str(), Strings::Escape(loginserver).c_str());
 	auto results = QueryDatabase(query);
 
@@ -896,7 +896,7 @@ uint32 Database::GetAccountIDByName(const char* accname, const char *loginserver
 }
 
 void Database::GetAccountName(uint32 accountid, char* name, uint32* oLSAccountID) {
-	std::string query = StringFormat("SELECT `name`, `lsaccount_id` FROM `account` WHERE `id` = '%i'", accountid);
+	std::string query = fmt::format("SELECT `name`, `lsaccount_id` FROM `account` WHERE `id` = '%i'", accountid);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -916,7 +916,7 @@ void Database::GetAccountName(uint32 accountid, char* name, uint32* oLSAccountID
 }
 
 void Database::GetCharName(uint32 char_id, char* name) {
-	std::string query = StringFormat("SELECT `name` FROM `character_data` WHERE `id` ='%i'", char_id);
+	std::string query = fmt::format("SELECT `name` FROM `character_data` WHERE `id` ='%i'", char_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -1004,7 +1004,7 @@ std::string Database::GetCleanNPCNameByID(uint32 npc_id) {
 }
 
 bool Database::LoadVariables() {
-	auto results = QueryDatabase(StringFormat("SELECT varname, value, unix_timestamp() FROM variables where unix_timestamp(ts) >= %d", varcache.last_update));
+	auto results = QueryDatabase(fmt::format("SELECT varname, value, unix_timestamp() FROM variables where unix_timestamp(ts) >= %d", varcache.last_update));
 
 	if (!results.Success())
 		return false;
@@ -1049,7 +1049,7 @@ bool Database::SetVariable(const std::string varname, const std::string &varvalu
 {
 	std::string escaped_name = Strings::Escape(varname);
 	std::string escaped_value = Strings::Escape(varvalue);
-	std::string query = StringFormat("Update variables set value='%s' WHERE varname like '%s'", escaped_value.c_str(), escaped_name.c_str());
+	std::string query = fmt::format("Update variables set value='%s' WHERE varname like '%s'", escaped_value.c_str(), escaped_name.c_str());
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -1061,7 +1061,7 @@ bool Database::SetVariable(const std::string varname, const std::string &varvalu
 		return true;
 	}
 
-	query = StringFormat("Insert Into variables (varname, value) values ('%s', '%s')", escaped_name.c_str(), escaped_value.c_str());
+	query = fmt::format("Insert Into variables (varname, value) values ('%s', '%s')", escaped_name.c_str(), escaped_value.c_str());
 	results = QueryDatabase(query);
 
 	if (results.RowsAffected() != 1)
@@ -1074,7 +1074,7 @@ bool Database::SetVariable(const std::string varname, const std::string &varvalu
 // Get zone starting points from DB
 bool Database::GetSafePoints(const char* short_name, uint32 version, float* safe_x, float* safe_y, float* safe_z, int16* minstatus, uint8* minlevel, char *flag_needed) {
 
-	std::string query = StringFormat("SELECT safe_x, safe_y, safe_z, min_status, min_level, flag_needed FROM zone "
+	std::string query = fmt::format("SELECT safe_x, safe_y, safe_z, min_status, min_level, flag_needed FROM zone "
 		" WHERE short_name='%s' AND (version=%i OR version=0) ORDER BY version DESC", short_name, version);
 	auto results = QueryDatabase(query);
 
@@ -1104,7 +1104,7 @@ bool Database::GetSafePoints(const char* short_name, uint32 version, float* safe
 
 bool Database::GetZoneLongName(const char* short_name, char** long_name, char* file_name, float* safe_x, float* safe_y, float* safe_z, uint32* graveyard_id, uint32* maxclients) {
 
-	std::string query = StringFormat("SELECT long_name, file_name, safe_x, safe_y, safe_z, graveyard_id, maxclients FROM zone WHERE short_name='%s' AND version=0", short_name);
+	std::string query = fmt::format("SELECT long_name, file_name, safe_x, safe_y, safe_z, graveyard_id, maxclients FROM zone WHERE short_name='%s' AND version=0", short_name);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -1142,7 +1142,7 @@ bool Database::GetZoneLongName(const char* short_name, char** long_name, char* f
 
 uint32 Database::GetZoneGraveyardID(uint32 zone_id, uint32 version) {
 
-	std::string query = StringFormat("SELECT graveyard_id FROM zone WHERE zoneidnumber='%u' AND (version=%i OR version=0) ORDER BY version DESC", zone_id, version);
+	std::string query = fmt::format("SELECT graveyard_id FROM zone WHERE zoneidnumber='%u' AND (version=%i OR version=0) ORDER BY version DESC", zone_id, version);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -1157,7 +1157,7 @@ uint32 Database::GetZoneGraveyardID(uint32 zone_id, uint32 version) {
 
 bool Database::GetZoneGraveyard(const uint32 graveyard_id, uint32* graveyard_zoneid, float* graveyard_x, float* graveyard_y, float* graveyard_z, float* graveyard_heading) {
 
-	std::string query = StringFormat("SELECT zone_id, x, y, z, heading FROM graveyard WHERE id=%i", graveyard_id);
+	std::string query = fmt::format("SELECT zone_id, x, y, z, heading FROM graveyard WHERE id=%i", graveyard_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()){
@@ -1229,7 +1229,7 @@ const char* Database::GetZoneName(uint32 zoneID, bool ErrorUnknown) {
 
 uint8 Database::GetPEQZone(uint32 zoneID, uint32 version){
 
-	std::string query = StringFormat("SELECT peqzone from zone where zoneidnumber='%i' AND (version=%i OR version=0) ORDER BY version DESC", zoneID, version);
+	std::string query = fmt::format("SELECT peqzone from zone where zoneidnumber='%i' AND (version=%i OR version=0) ORDER BY version DESC", zoneID, version);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -1332,7 +1332,7 @@ bool Database::CheckNameFilter(const char* name, bool surname)
 
 bool Database::AddToNameFilter(const char* name) {
 
-	std::string query = StringFormat("INSERT INTO name_filter (name) values ('%s')", name);
+	std::string query = fmt::format("INSERT INTO name_filter (name) values ('%s')", name);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -1393,7 +1393,7 @@ uint32 Database::GetAccountIDFromLSID(
 
 void Database::GetAccountFromID(uint32 id, char* oAccountName, int16* oStatus) {
 
-	std::string query = StringFormat("SELECT `name`, status FROM account WHERE id=%i", id);
+	std::string query = fmt::format("SELECT `name`, status FROM account WHERE id=%i", id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()){
@@ -1417,7 +1417,7 @@ void Database::ClearMerchantTemp(){
 
 bool Database::UpdateName(const char* oldname, const char* newname) {
 	std::cout << "Renaming " << oldname << " to " << newname << "..." << std::endl;
-	std::string query = StringFormat("UPDATE `character_data` SET `name` = '%s' WHERE `name` = '%s';", newname, oldname);
+	std::string query = fmt::format("UPDATE `character_data` SET `name` = '%s' WHERE `name` = '%s';", newname, oldname);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -1431,7 +1431,7 @@ bool Database::UpdateName(const char* oldname, const char* newname) {
 
 // If the name is used or an error occurs, it returns false, otherwise it returns true
 bool Database::CheckUsedName(const char* name) {
-	std::string query = StringFormat("SELECT `id` FROM `character_data` WHERE `name` = '%s'", name);
+	std::string query = fmt::format("SELECT `id` FROM `character_data` WHERE `name` = '%s'", name);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return false;
@@ -1447,7 +1447,7 @@ bool Database::MoveCharacterToZone(const char* charname, const char* zonename, u
 	if(zonename == nullptr || strlen(zonename) == 0)
 		return false;
 
-	std::string query = StringFormat("UPDATE `character_data` SET `zone_id` = %i, `x` = -1, `y` = -1, `z` = -1 WHERE `name` = '%s'", zoneid, charname);
+	std::string query = fmt::format("UPDATE `character_data` SET `zone_id` = %i, `x` = -1, `y` = -1, `z` = -1 WHERE `name` = '%s'", zoneid, charname);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -1465,7 +1465,7 @@ bool Database::MoveCharacterToZone(const char* charname, const char* zonename) {
 }
 
 bool Database::MoveCharacterToZone(uint32 iCharID, const char* iZonename, int32 x = -1, int32 y = -1, int32 z = -1) { 
-	std::string query = StringFormat("UPDATE `character_data` SET `zone_id` = %i, `x` = %i, `y` = %i, `z` = %i WHERE `id` = %i", GetZoneID(iZonename), x, y, z, iCharID);
+	std::string query = fmt::format("UPDATE `character_data` SET `zone_id` = %i, `x` = %i, `y` = %i, `z` = %i WHERE `id` = %i", GetZoneID(iZonename), x, y, z, iCharID);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -1485,7 +1485,7 @@ uint32 Database::GetCharacterInfo(
 	float *oZ
 )
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT `id`, `account_id`, `zone_id`, `zone_instance`, `x`, `y`, `z` FROM `character_data` WHERE `name` = '%s'",
 		Strings::Escape(iName).c_str()
 	);
@@ -1514,7 +1514,7 @@ uint32 Database::GetCharacterInfo(
 
 bool Database::UpdateLiveChar(char* charname, uint32 account_id) {
 
-	std::string query = StringFormat("UPDATE account SET charname='%s' WHERE id=%i;", charname, account_id);
+	std::string query = fmt::format("UPDATE account SET charname='%s' WHERE id=%i;", charname, account_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()){
@@ -1526,7 +1526,7 @@ bool Database::UpdateLiveChar(char* charname, uint32 account_id) {
 
 bool Database::GetLiveChar(uint32 account_id, char* cname) {
 
-	std::string query = StringFormat("SELECT charname FROM account WHERE id=%i", account_id);
+	std::string query = fmt::format("SELECT charname FROM account WHERE id=%i", account_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -1544,22 +1544,22 @@ bool Database::GetLiveChar(uint32 account_id, char* cname) {
 }
 
 void Database::SetLFP(uint32 CharID, bool LFP) {
-	std::string query = StringFormat("UPDATE `character_data` SET `lfp` = %i WHERE `id` = %i",LFP, CharID);
+	std::string query = fmt::format("UPDATE `character_data` SET `lfp` = %i WHERE `id` = %i",LFP, CharID);
 	QueryDatabase(query);
 }
 
 void Database::SetLoginFlags(uint32 CharID, bool LFP, bool LFG, uint8 firstlogon) {
-	std::string query = StringFormat("update `character_data` SET `lfp` = %i, `lfg` = %i, `firstlogon` = %i WHERE `id` = %i",LFP, LFG, firstlogon, CharID);
+	std::string query = fmt::format("update `character_data` SET `lfp` = %i, `lfg` = %i, `firstlogon` = %i WHERE `id` = %i",LFP, LFG, firstlogon, CharID);
 	QueryDatabase(query);
 }
 
 void Database::SetLFG(uint32 CharID, bool LFG) {
-	std::string query = StringFormat("update `character_data` SET `lfg` = %i WHERE `id` = %i",LFG, CharID);
+	std::string query = fmt::format("update `character_data` SET `lfg` = %i WHERE `id` = %i",LFG, CharID);
 	QueryDatabase(query);
 }
 
 void Database::SetFirstLogon(uint32 CharID, uint8 firstlogon) {
-	std::string query = StringFormat( "UPDATE `character_data` SET `firstlogon` = %i WHERE `id` = %i",firstlogon, CharID);
+	std::string query = fmt::format( "UPDATE `character_data` SET `firstlogon` = %i WHERE `id` = %i",firstlogon, CharID);
 	QueryDatabase(query);
 }
 
@@ -1568,7 +1568,7 @@ void Database::AddReport(std::string who, std::string against, std::string lines
 	auto escape_str = new char[lines.size() * 2 + 1];
 	DoStrings::Escape(escape_str, lines.c_str(), lines.size());
 
-	std::string query = StringFormat("INSERT INTO reports (name, reported, reported_text) VALUES('%s', '%s', '%s')", Strings::Escape(who).c_str(), Strings::Escape(against).c_str(), escape_str);
+	std::string query = fmt::format("INSERT INTO reports (name, reported, reported_text) VALUES('%s', '%s', '%s')", Strings::Escape(who).c_str(), Strings::Escape(against).c_str(), escape_str);
 	QueryDatabase(query);
 	safe_delete_array(escape_str);
 }
@@ -1577,7 +1577,7 @@ void Database::SetGroupID(const char* name, uint32 id, uint32 charid, uint32 ism
 	std::string query;
 	if (id == 0) {
 		// removing from group
-		query = StringFormat("delete from group_id where charid=%i and name='%s' and ismerc=%i",charid, name, ismerc);
+		query = fmt::format("delete from group_id where charid=%i and name='%s' and ismerc=%i",charid, name, ismerc);
 		auto results = QueryDatabase(query);
 
 		if (!results.Success())
@@ -1587,7 +1587,7 @@ void Database::SetGroupID(const char* name, uint32 id, uint32 charid, uint32 ism
 	}
 
 	/* Add to the Group */
-	query = StringFormat("REPLACE INTO  `group_id` SET `charid` = %i, `groupid` = %i, `name` = '%s', `ismerc` = '%i'", charid, id, name, ismerc);
+	query = fmt::format("REPLACE INTO  `group_id` SET `charid` = %i, `groupid` = %i, `name` = '%s', `ismerc` = '%i'", charid, id, name, ismerc);
 	QueryDatabase(query);
 }
 
@@ -1609,12 +1609,12 @@ void Database::ClearGroup(uint32 gid) {
 	}
 
 	//clear a specific group
-	std::string query = StringFormat("delete from group_id where groupid = %lu", (unsigned long)gid);
+	std::string query = fmt::format("delete from group_id where groupid = %lu", (unsigned long)gid);
 	QueryDatabase(query);
 }
 
 uint32 Database::GetGroupID(const char* name){
-	std::string query = StringFormat("SELECT groupid from group_id where name='%s'", name);
+	std::string query = fmt::format("SELECT groupid from group_id where name='%s'", name);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -1638,7 +1638,7 @@ char* Database::GetGroupLeaderForLogin(const char* name, char* leaderbuf) {
 	strcpy(leaderbuf, "");
 	uint32 group_id = 0;
 
-	std::string query = StringFormat("SELECT `groupid` FROM `group_id` WHERE `name` = '%s'", name);
+	std::string query = fmt::format("SELECT `groupid` FROM `group_id` WHERE `name` = '%s'", name);
 	auto results = QueryDatabase(query);
 
 	for (auto row = results.begin(); row != results.end(); ++row)
@@ -1648,7 +1648,7 @@ char* Database::GetGroupLeaderForLogin(const char* name, char* leaderbuf) {
 	if (group_id == 0)
 		return leaderbuf;
 
-	query = StringFormat("SELECT `leadername` FROM `group_leaders` WHERE `gid` = '%u' LIMIT 1", group_id);
+	query = fmt::format("SELECT `leadername` FROM `group_leaders` WHERE `gid` = '%u' LIMIT 1", group_id);
 	results = QueryDatabase(query);
 
 	for (auto row = results.begin(); row != results.end(); ++row)
@@ -1659,14 +1659,14 @@ char* Database::GetGroupLeaderForLogin(const char* name, char* leaderbuf) {
 }
 
 void Database::SetGroupLeaderName(uint32 gid, const char* name) {
-	std::string query = StringFormat("UPDATE group_leaders SET leadername = '%s' WHERE gid = %u", Strings::Escape(name).c_str(), gid);
+	std::string query = fmt::format("UPDATE group_leaders SET leadername = '%s' WHERE gid = %u", Strings::Escape(name).c_str(), gid);
 	auto result = QueryDatabase(query);
 
 	if(result.RowsAffected() != 0) {
 		return;
 	}
 
-	query = StringFormat("REPLACE INTO group_leaders(gid, leadername, marknpc, leadershipaa, maintank, assist, puller, mentoree, mentor_percent) VALUES(%u, '%s', '', '', '', '', '', '', '0')",
+	query = fmt::format("REPLACE INTO group_leaders(gid, leadername, marknpc, leadershipaa, maintank, assist, puller, mentoree, mentor_percent) VALUES(%u, '%s', '', '', '', '', '', '', '0')",
 						 gid, Strings::Escape(name).c_str());
 	result = QueryDatabase(query);
 
@@ -1677,7 +1677,7 @@ void Database::SetGroupLeaderName(uint32 gid, const char* name) {
 
 char *Database::GetGroupLeadershipInfo(uint32 gid, char* leaderbuf, char* maintank, char* assist, char* puller, char *marknpc, char *mentoree, int *mentor_percent, GroupLeadershipAA_Struct* GLAA)
 {
-	std::string query = StringFormat("SELECT `leadername`, `maintank`, `assist`, `puller`, `marknpc`, `mentoree`, `mentor_percent`, `leadershipaa` FROM `group_leaders` WHERE `gid` = %lu",(unsigned long)gid);
+	std::string query = fmt::format("SELECT `leadername`, `maintank`, `assist`, `puller`, `marknpc`, `mentoree`, `mentor_percent`, `leadershipaa` FROM `group_leaders` WHERE `gid` = %lu",(unsigned long)gid);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success() || results.RowCount() == 0) {
@@ -1753,7 +1753,7 @@ void Database::ClearGroupLeader(uint32 gid) {
 		return;
 	}
 
-	std::string query = StringFormat("DELETE from group_leaders where gid = %lu", (unsigned long)gid);
+	std::string query = fmt::format("DELETE from group_leaders where gid = %lu", (unsigned long)gid);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -1762,7 +1762,7 @@ void Database::ClearGroupLeader(uint32 gid) {
 
 uint8 Database::GetAgreementFlag(uint32 acctid) {
 
-	std::string query = StringFormat("SELECT rulesflag FROM account WHERE id=%i",acctid);
+	std::string query = fmt::format("SELECT rulesflag FROM account WHERE id=%i",acctid);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -1777,7 +1777,7 @@ uint8 Database::GetAgreementFlag(uint32 acctid) {
 }
 
 void Database::SetAgreementFlag(uint32 acctid) {
-	std::string query = StringFormat("UPDATE account SET rulesflag=1 where id=%i", acctid);
+	std::string query = fmt::format("UPDATE account SET rulesflag=1 where id=%i", acctid);
 	QueryDatabase(query);
 }
 
@@ -1790,7 +1790,7 @@ void Database::ClearRaid(uint32 rid) {
 	}
 
 	//clear a specific group
-	std::string query = StringFormat("delete from raid_members where raidid = %lu", (unsigned long)rid);
+	std::string query = fmt::format("delete from raid_members where raidid = %lu", (unsigned long)rid);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -1826,7 +1826,7 @@ void Database::ClearRaidDetails(uint32 rid) {
 	}
 
 	//clear a specific group
-	std::string query = StringFormat("delete from raid_details where raidid = %lu", (unsigned long)rid);
+	std::string query = fmt::format("delete from raid_details where raidid = %lu", (unsigned long)rid);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -1834,7 +1834,7 @@ void Database::ClearRaidDetails(uint32 rid) {
 }
 
 void Database::PurgeAllDeletedDataBuckets() {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 			"DELETE FROM `data_buckets` WHERE (`expires` < %lld AND `expires` > 0)",
 			(long long) std::time(nullptr)
 	);
@@ -1846,7 +1846,7 @@ void Database::PurgeAllDeletedDataBuckets() {
 // the raid id that the character is a member of.
 uint32 Database::GetRaidID(const char* name)
 {
-	std::string query = StringFormat("SELECT `raidid` FROM `raid_members` WHERE `name` = '%s'", name);
+	std::string query = fmt::format("SELECT `raidid` FROM `raid_members` WHERE `name` = '%s'", name);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -1873,7 +1873,7 @@ const char* Database::GetRaidLeaderName(uint32 raid_id)
 	// but may not be fully supported in some compilers.
 	static char name[128];
 
-	std::string query = StringFormat("SELECT `name` FROM `raid_members` WHERE `raidid` = %u AND `israidleader` = 1", raid_id);
+	std::string query = fmt::format("SELECT `name` FROM `raid_members` WHERE `raidid` = %u AND `israidleader` = 1", raid_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -1897,7 +1897,7 @@ const char* Database::GetRaidLeaderName(uint32 raid_id)
 void Database::GetGroupLeadershipInfo(uint32 gid, uint32 rid, char *maintank,
 		char *assist, char *puller, char *marknpc, char *mentoree, int *mentor_percent, GroupLeadershipAA_Struct *GLAA)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 			"SELECT maintank, assist, puller, marknpc, mentoree, mentor_percent, leadershipaa FROM raid_leaders WHERE gid = %lu AND rid = %lu",
 			(unsigned long)gid, (unsigned long)rid);
 	auto results = QueryDatabase(query);
@@ -1954,7 +1954,7 @@ void Database::GetGroupLeadershipInfo(uint32 gid, uint32 rid, char *maintank,
 void Database::GetRaidLeadershipInfo(uint32 rid, char *maintank,
 		char *assist, char *puller, char *marknpc, RaidLeadershipAA_Struct *RLAA)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 			"SELECT maintank, assist, puller, marknpc, leadershipaa FROM raid_leaders WHERE gid = %lu AND rid = %lu",
 			(unsigned long)0xFFFFFFFF, (unsigned long)rid);
 	auto results = QueryDatabase(query);
@@ -1997,14 +1997,14 @@ void Database::GetRaidLeadershipInfo(uint32 rid, char *maintank,
 
 void Database::SetRaidGroupLeaderInfo(uint32 gid, uint32 rid)
 {
-	std::string query = StringFormat("UPDATE raid_leaders SET leadershipaa = '' WHERE gid = %lu AND rid = %lu",
+	std::string query = fmt::format("UPDATE raid_leaders SET leadershipaa = '' WHERE gid = %lu AND rid = %lu",
 			(unsigned long)gid, (unsigned long)rid);
 	auto results = QueryDatabase(query);
 
 	if (results.RowsAffected() != 0)
 		return;
 
-	query = StringFormat("REPLACE INTO raid_leaders(gid, rid, marknpc, leadershipaa, maintank, assist, puller, mentoree, mentor_percent) VALUES(%lu, %lu, '', '', '', '', '', '', 0)",
+	query = fmt::format("REPLACE INTO raid_leaders(gid, rid, marknpc, leadershipaa, maintank, assist, puller, mentoree, mentor_percent) VALUES(%lu, %lu, '', '', '', '', '', '', 0)",
 			(unsigned long)gid, (unsigned long)rid);
 	results = QueryDatabase(query);
 
@@ -2026,7 +2026,7 @@ void Database::ClearRaidLeader(uint32 gid, uint32 rid)
 		return;
 	}
 
-	std::string query = StringFormat("DELETE from raid_leaders where gid = %lu and rid = %lu", (unsigned long)gid, (unsigned long)rid);
+	std::string query = fmt::format("DELETE from raid_leaders where gid = %lu and rid = %lu", (unsigned long)gid, (unsigned long)rid);
 	QueryDatabase(query);
 }
 
@@ -2073,19 +2073,19 @@ void Database::UpdateAdventureStatsEntry(uint32 char_id, uint8 theme, bool win)
 	else
 		field += "losses";
 
-	std::string query = StringFormat("UPDATE `adventure_stats` SET %s=%s+1 WHERE player_id=%u",field.c_str(), field.c_str(), char_id);
+	std::string query = fmt::format("UPDATE `adventure_stats` SET %s=%s+1 WHERE player_id=%u",field.c_str(), field.c_str(), char_id);
 	auto results = QueryDatabase(query);
 
 	if (results.RowsAffected() != 0)
 		return;
 
-	query = StringFormat("INSERT INTO `adventure_stats` SET %s=1, player_id=%u", field.c_str(), char_id);
+	query = fmt::format("INSERT INTO `adventure_stats` SET %s=1, player_id=%u", field.c_str(), char_id);
 	QueryDatabase(query);
 }
 
 bool Database::GetAdventureStats(uint32 char_id, AdventureStats_Struct *as)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT "
 		"`guk_wins`, "
 		"`mir_wins`, "
@@ -2131,7 +2131,7 @@ bool Database::GetAdventureStats(uint32 char_id, AdventureStats_Struct *as)
 
 uint32 Database::GetGuildIDByCharID(uint32 character_id)
 {
-	std::string query = StringFormat("SELECT guild_id FROM guild_members WHERE char_id='%i'", character_id);
+	std::string query = fmt::format("SELECT guild_id FROM guild_members WHERE char_id='%i'", character_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -2183,7 +2183,7 @@ uint32 Database::GetRaidIDByCharID(uint32 character_id) {
 }
 
 int Database::CountInvSnapshots() {
-	std::string query = StringFormat("SELECT COUNT(*) FROM (SELECT * FROM `inventory_snapshots` a GROUP BY `charid`, `time_index`) b");
+	std::string query = fmt::format("SELECT COUNT(*) FROM (SELECT * FROM `inventory_snapshots` a GROUP BY `charid`, `time_index`) b");
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -2204,7 +2204,7 @@ void Database::ClearInvSnapshots(bool from_now) {
 	uint32 del_time = time(nullptr);
 	if (!from_now) { del_time -= RuleI(Character, InvSnapshotHistoryD) * 86400; }
 
-	std::string query = StringFormat("DELETE FROM inventory_snapshots WHERE time_index <= %lu", (unsigned long)del_time);
+	std::string query = fmt::format("DELETE FROM inventory_snapshots WHERE time_index <= %lu", (unsigned long)del_time);
 	QueryDatabase(query);
 }
 
@@ -2212,7 +2212,7 @@ struct TimeOfDay_Struct Database::LoadTime(time_t &realtime)
 {
 
 	TimeOfDay_Struct eqTime;
-	std::string query = StringFormat("SELECT minute,hour,day,month,year,realtime FROM eqtime limit 1");
+	std::string query = fmt::format("SELECT minute,hour,day,month,year,realtime FROM eqtime limit 1");
 	auto results = QueryDatabase(query);
 
 	if (!results.Success() || results.RowCount() == 0){
@@ -2240,7 +2240,7 @@ struct TimeOfDay_Struct Database::LoadTime(time_t &realtime)
 
 bool Database::SaveTime(int8 minute, int8 hour, int8 day, int8 month, int16 year)
 {
-	std::string query = StringFormat("UPDATE eqtime set minute = %d, hour = %d, day = %d, month = %d, year = %d, realtime = %d limit 1", minute, hour, day, month, year, time(0));
+	std::string query = fmt::format("UPDATE eqtime set minute = %d, hour = %d, day = %d, month = %d, year = %d, realtime = %d limit 1", minute, hour, day, month, year, time(0));
 	auto results = QueryDatabase(query);
 
 	return results.Success();
@@ -2248,7 +2248,7 @@ bool Database::SaveTime(int8 minute, int8 hour, int8 day, int8 month, int16 year
 }
 
 int Database::GetIPExemption(std::string account_ip) {
-	std::string query = StringFormat("SELECT `exemption_amount` FROM `ip_exemptions` WHERE `exemption_ip` = '%s'", account_ip.c_str());
+	std::string query = fmt::format("SELECT `exemption_amount` FROM `ip_exemptions` WHERE `exemption_ip` = '%s'", account_ip.c_str());
 	auto results = QueryDatabase(query);
 
 	if (results.Success() && results.RowCount() > 0) {
@@ -2290,7 +2290,7 @@ void Database::SetIPExemption(std::string account_ip, int exemption_amount) {
 
 int Database::SharedAccountCount(int account, int account2)
 {
-	std::string query = StringFormat("SELECT COUNT(*) as `count` FROM `account_ip` WHERE `accid` = %i AND `ip` IN (SELECT `ip` FROM `account_ip` WHERE `accid` = %i)", account2, account);
+	std::string query = fmt::format("SELECT COUNT(*) as `count` FROM `account_ip` WHERE `accid` = %i AND `ip` IN (SELECT `ip` FROM `account_ip` WHERE `accid` = %i)", account2, account);
 
 	auto results = QueryDatabase(query);
 
@@ -2314,7 +2314,7 @@ int Database::SharedAccountCount(std::vector<int> account_list, int account)
 			id_list += ", " + std::to_string(account);
 	}
 
-	std::string query = StringFormat("SELECT COUNT(*) as `count` FROM `account_ip` WHERE `accid` = %i AND `ip` IN (SELECT `ip` FROM `account_ip` WHERE `accid` in (%s))", account, id_list.c_str());
+	std::string query = fmt::format("SELECT COUNT(*) as `count` FROM `account_ip` WHERE `accid` = %i AND `ip` IN (SELECT `ip` FROM `account_ip` WHERE `accid` in (%s))", account, id_list.c_str());
 
 	auto results = QueryDatabase(query);
 
@@ -2327,7 +2327,7 @@ int Database::SharedAccountCount(std::vector<int> account_list, int account)
 }
 
 int Database::GetInstanceID(uint32 char_id, uint32 zone_id) {
-	std::string query = StringFormat("SELECT instance_list.id FROM instance_list INNER JOIN instance_list_player ON instance_list.id = instance_list_player.id WHERE instance_list.zone = '%i' AND instance_list_player.charid = '%i'", zone_id, char_id);
+	std::string query = fmt::format("SELECT instance_list.id FROM instance_list INNER JOIN instance_list_player ON instance_list.id = instance_list_player.id WHERE instance_list.zone = '%i' AND instance_list_player.charid = '%i'", zone_id, char_id);
 	auto results = QueryDatabase(query);
 
 	if (results.Success() && results.RowCount() > 0) {
@@ -2341,7 +2341,7 @@ int Database::GetInstanceID(uint32 char_id, uint32 zone_id) {
 struct Character_PVP_Death Database::GetCharacterData(uint32 char_id)
 {
 	Character_PVP_Death data = { 0 };
-	std::string query = StringFormat("SELECT `character_data`.`id`, `character_data`.`name`, `character_data`.`race`, `character_data`.`class`, `character_data`.`level`, `character_data`.`zone_id`, `character_data`.`account_id`, `character_data`.`pvp_infamy`, `guild_members`.`guild_id` FROM `character_data` LEFT JOIN `guild_members` ON `character_data`.`id` = `guild_members`.`char_id` WHERE `character_data`.`id` = %d LIMIT 0, 1;", char_id);
+	std::string query = fmt::format("SELECT `character_data`.`id`, `character_data`.`name`, `character_data`.`race`, `character_data`.`class`, `character_data`.`level`, `character_data`.`zone_id`, `character_data`.`account_id`, `character_data`.`pvp_infamy`, `guild_members`.`guild_id` FROM `character_data` LEFT JOIN `guild_members` ON `character_data`.`id` = `guild_members`.`char_id` WHERE `character_data`.`id` = %d LIMIT 0, 1;", char_id);
 	auto results = QueryDatabase(query);
 
 	if (results.Success() && results.RowCount() == 1)

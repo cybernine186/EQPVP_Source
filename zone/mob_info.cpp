@@ -610,7 +610,7 @@ inline void NPCCommandsMenu(Client* client, NPC* npc)
 	}
 
 	if (npc->GetEmoteID() > 0) {
-		std::string saylink = StringFormat("#emotesearch %u", npc->GetEmoteID());
+		std::string saylink = fmt::format("#emotesearch %u", npc->GetEmoteID());
 		menu_commands += "[" + EQ::SayLinkEngine::GenerateQuestSaylink(saylink, false, "Emotes") + "] ";
 	}
 

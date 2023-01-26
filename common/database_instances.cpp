@@ -45,7 +45,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
  */
 bool Database::AddClientToInstance(uint16 instance_id, uint32 char_id)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"REPLACE INTO `instance_list_player` (id, charid) "
 		"VALUES "
 		"(%lu, %lu)",
@@ -61,7 +61,7 @@ bool Database::AddClientToInstance(uint16 instance_id, uint32 char_id)
 bool Database::CharacterInInstanceGroup(uint16 instance_id, uint32 char_id)
 {
 
-	std::string query = StringFormat("SELECT charid FROM instance_list_player where id=%u AND charid=%u", instance_id, char_id);
+	std::string query = fmt::format("SELECT charid FROM instance_list_player where id=%u AND charid=%u", instance_id, char_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -74,7 +74,7 @@ bool Database::CharacterInInstanceGroup(uint16 instance_id, uint32 char_id)
 }
 
 bool Database::CheckInstanceExists(uint16 instance_id) {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT "
 		"`id`  "
 		"FROM  "
@@ -101,7 +101,7 @@ bool Database::CheckInstanceExpired(uint16 instance_id)
 	int32  duration      = 0;
 	uint32 never_expires = 0;
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT start_time, duration, never_expires FROM instance_list WHERE id=%u",
 		instance_id
 	);
@@ -135,7 +135,7 @@ bool Database::CheckInstanceExpired(uint16 instance_id)
 
 bool Database::CreateInstance(uint16 instance_id, uint32 zone_id, uint32 version, uint32 duration)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"INSERT INTO instance_list (id, zone, version, start_time, duration)"
 		" values (%u, %u, %u, UNIX_TIMESTAMP(), %u)",
 		instance_id,
@@ -154,7 +154,7 @@ bool Database::GetUnusedInstanceID(uint16 &instance_id)
 	uint32 max_reserved_instance_id = RuleI(Instances, ReservedInstances);
 	uint32 max                      = 32000;
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT IFNULL(MAX(id),%u)+1 FROM instance_list WHERE id > %u",
 		max_reserved_instance_id,
 		max_reserved_instance_id
@@ -199,7 +199,7 @@ bool Database::GetUnusedInstanceID(uint16 &instance_id)
 		return true;
 	}
 
-	query   = StringFormat("SELECT id FROM instance_list where id > %u ORDER BY id", max_reserved_instance_id);
+	query   = fmt::format("SELECT id FROM instance_list where id > %u ORDER BY id", max_reserved_instance_id);
 	results = QueryDatabase(query);
 
 	if (!results.Success()) {
@@ -234,7 +234,7 @@ bool Database::GetUnusedInstanceID(uint16 &instance_id)
 
 bool Database::GlobalInstance(uint16 instance_id)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT "
 		"is_global "
 		"FROM "
@@ -259,7 +259,7 @@ bool Database::GlobalInstance(uint16 instance_id)
 
 bool Database::RemoveClientFromInstance(uint16 instance_id, uint32 char_id)
 {
-	std::string query = StringFormat("DELETE FROM instance_list_player WHERE id=%lu AND charid=%lu",
+	std::string query = fmt::format("DELETE FROM instance_list_player WHERE id=%lu AND charid=%lu",
 		(unsigned long)instance_id, (unsigned long)char_id);
 	auto results = QueryDatabase(query);
 
@@ -269,7 +269,7 @@ bool Database::RemoveClientFromInstance(uint16 instance_id, uint32 char_id)
 
 bool Database::RemoveClientsFromInstance(uint16 instance_id)
 {
-	std::string query = StringFormat("DELETE FROM instance_list_player WHERE id=%lu", (unsigned long)instance_id);
+	std::string query = fmt::format("DELETE FROM instance_list_player WHERE id=%lu", (unsigned long)instance_id);
 	auto results = QueryDatabase(query);
 
 	return results.Success();
@@ -293,7 +293,7 @@ bool Database::VerifyInstanceAlive(uint16 instance_id, uint32 char_id)
 bool Database::VerifyZoneInstance(uint32 zone_id, uint16 instance_id)
 {
 
-	std::string query = StringFormat("SELECT id FROM instance_list where id=%u AND zone=%u", instance_id, zone_id);
+	std::string query = fmt::format("SELECT id FROM instance_list where id=%u AND zone=%u", instance_id, zone_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -307,7 +307,7 @@ bool Database::VerifyZoneInstance(uint32 zone_id, uint16 instance_id)
 
 uint16 Database::GetInstanceID(const char* zone, uint32 character_id, int16 version) {
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT "
 		"instance_list.id "
 		"FROM "
@@ -340,7 +340,7 @@ uint16 Database::GetInstanceID(uint32 zone, uint32 character_id, int16 version)
 	if (!zone)
 		return 0;
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT "
 		"instance_list.id "
 		"FROM "
@@ -373,7 +373,7 @@ uint16 Database::GetInstanceVersion(uint16 instance_id) {
 	if (instance_id == 0)
 		return 0;
 
-	std::string query = StringFormat("SELECT version FROM instance_list where id=%u", instance_id);
+	std::string query = fmt::format("SELECT version FROM instance_list where id=%u", instance_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -392,7 +392,7 @@ uint32 Database::GetTimeRemainingInstance(uint16 instance_id, bool &is_perma)
 	uint32 duration = 0;
 	uint32 never_expires = 0;
 
-	std::string query = StringFormat("SELECT start_time, duration, never_expires FROM instance_list WHERE id=%u", instance_id);
+	std::string query = fmt::format("SELECT start_time, duration, never_expires FROM instance_list WHERE id=%u", instance_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -429,7 +429,7 @@ uint32 Database::GetTimeRemainingInstance(uint16 instance_id, bool &is_perma)
 uint32 Database::VersionFromInstanceID(uint16 instance_id)
 {
 
-	std::string query = StringFormat("SELECT version FROM instance_list where id=%u", instance_id);
+	std::string query = fmt::format("SELECT version FROM instance_list where id=%u", instance_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -446,7 +446,7 @@ uint32 Database::VersionFromInstanceID(uint16 instance_id)
 uint32 Database::ZoneIDFromInstanceID(uint16 instance_id)
 {
 
-	std::string query = StringFormat("SELECT zone FROM instance_list where id=%u", instance_id);
+	std::string query = fmt::format("SELECT zone FROM instance_list where id=%u", instance_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -466,7 +466,7 @@ void Database::AssignGroupToInstance(uint32 group_id, uint32 instance_id)
 	uint32 zone_id = ZoneIDFromInstanceID(instance_id);
 	uint16 version = VersionFromInstanceID(instance_id);
 
-	std::string query = StringFormat("SELECT `charid` FROM `group_id` WHERE `groupid` = %u", group_id);
+	std::string query = fmt::format("SELECT `charid` FROM `group_id` WHERE `groupid` = %u", group_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -486,7 +486,7 @@ void Database::AssignRaidToInstance(uint32 raid_id, uint32 instance_id)
 	uint32 zone_id = ZoneIDFromInstanceID(instance_id);
 	uint16 version = VersionFromInstanceID(instance_id);
 
-	std::string query = StringFormat("SELECT `charid` FROM `raid_members` WHERE `raidid` = %u", raid_id);
+	std::string query = fmt::format("SELECT `charid` FROM `raid_members` WHERE `raidid` = %u", raid_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -501,7 +501,7 @@ void Database::AssignRaidToInstance(uint32 raid_id, uint32 instance_id)
 }
 
 void Database::BuryCorpsesInInstance(uint16 instance_id) {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"UPDATE `character_corpses` "
 		"SET `is_buried` = 1, "
 		"`instance_id` = 0 "
@@ -519,13 +519,13 @@ void Database::DeleteInstance(uint16 instance_id)
 
 	std::string query;
 	
-	query = StringFormat("DELETE FROM instance_list_player WHERE id=%u", instance_id);
+	query = fmt::format("DELETE FROM instance_list_player WHERE id=%u", instance_id);
 	QueryDatabase(query);
 
-	query = StringFormat("DELETE FROM respawn_times WHERE instance_id=%u", instance_id);
+	query = fmt::format("DELETE FROM respawn_times WHERE instance_id=%u", instance_id);
 	QueryDatabase(query);
 
-	query = StringFormat("DELETE FROM spawn_condition_values WHERE instance_id=%u", instance_id);
+	query = fmt::format("DELETE FROM spawn_condition_values WHERE instance_id=%u", instance_id);
 	QueryDatabase(query);
 
 	BuryCorpsesInInstance(instance_id);
@@ -534,7 +534,7 @@ void Database::DeleteInstance(uint16 instance_id)
 void Database::MoveCharOutInstance(uint16 instance_id)
 {
 
-	std::string query = StringFormat("UPDATE character_data"
+	std::string query = fmt::format("UPDATE character_data"
 									 "INNER JOIN zone ON character_data.zone_id = zone.zoneidnumber"
 									 "SET character_data.x = zone.safe_x, character_data.y = zone.safe_y, character_data.z = zone.safe_z, character_data.zone_instance = '0'"
 									 "WHERE character_data.zone_instance = %u;", instance_id);
@@ -576,7 +576,7 @@ void Database::FlagInstanceByRaidLeader(uint32 zone, int16 version, uint32 chari
 
 void Database::GetCharactersInInstance(uint16 instance_id, std::list<uint32> &charid_list) {
 
-	std::string query = StringFormat("SELECT `charid` FROM `instance_list_player` WHERE `id` = %u", instance_id);
+	std::string query = fmt::format("SELECT `charid` FROM `instance_list_player` WHERE `id` = %u", instance_id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -633,7 +633,7 @@ void Database::PurgeExpiredInstances()
 
 void Database::SetInstanceDuration(uint16 instance_id, uint32 new_duration)
 {
-	std::string query = StringFormat("UPDATE `instance_list` SET start_time=UNIX_TIMESTAMP(), "
+	std::string query = fmt::format("UPDATE `instance_list` SET start_time=UNIX_TIMESTAMP(), "
 		"duration=%u WHERE id=%u", new_duration, instance_id);
 	auto results = QueryDatabase(query);
 }

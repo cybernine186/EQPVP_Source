@@ -1960,19 +1960,19 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 						bool one = false;
 
 						if (new_corpse->GetPlatinum() > 0) {
-							msg.append(StringFormat(" %u platinum", new_corpse->GetPlatinum()));
+							msg.append(fmt::format(" %u platinum", new_corpse->GetPlatinum()));
 							one = true;
 						}
 						if (new_corpse->GetGold() > 0) {
 							if (one)
 								msg.append(",");
-							msg.append(StringFormat(" %u gold", new_corpse->GetGold()));
+							msg.append(fmt::format(" %u gold", new_corpse->GetGold()));
 							one = true;
 						}
 						if (new_corpse->GetSilver() > 0) {
 							if (one)
 								msg.append(",");
-							msg.append(StringFormat(" %u silver", new_corpse->GetSilver()));
+							msg.append(fmt::format(" %u silver", new_corpse->GetSilver()));
 							one = true;
 						}
 						if (new_corpse->GetCopper() > 0) {
@@ -1981,13 +1981,13 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 
 							//this message is not 100% accurate for the splitter
 							//if they are receiving any roundoff
-							msg.append(StringFormat(" and %u copper", new_corpse->GetCopper()));
+							msg.append(fmt::format(" and %u copper", new_corpse->GetCopper()));
 							one = true;
 						}
 
 						if (one)
 						{
-							msg.append(StringFormat(" from %s's corpse.", new_corpse->GetCleanName()));
+							msg.append(fmt::format(" from %s's corpse.", new_corpse->GetCleanName()));
 							killerMob->Message(Chat::Green, msg.c_str());
 						}
 						new_corpse->RemoveCash();
@@ -2075,7 +2075,7 @@ bool Client::Death(Mob* killerMob, int32 damage, uint16 spell, EQ::skills::Skill
 	if (RuleB(QueryServ, PlayerLogDeaths)) {
 		const char * killer_name = "";
 		if (killerMob && killerMob->GetCleanName()) { killer_name = killerMob->GetCleanName(); }
-		std::string event_desc = StringFormat("Died in zoneid:%i instid:%i by '%s', spellid:%i, damage:%i", this->GetZoneID(), this->GetInstanceID(), killer_name, spell, damage);
+		std::string event_desc = fmt::format("Died in zoneid:%i instid:%i by '%s', spellid:%i, damage:%i", this->GetZoneID(), this->GetInstanceID(), killer_name, spell, damage);
 		QServ->PlayerLogEvent(Player_Log_Deaths, this->CharacterID(), event_desc);
 	}
 

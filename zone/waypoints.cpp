@@ -576,7 +576,7 @@ void NPC::AssignWaypoints(int32 grid, int start_wp)
 	roamer = false;
 
 	// Retrieve the wander and pause types for this grid
-	std::string query = StringFormat("SELECT `type`, `type2` FROM `grid` WHERE `id` = %i AND `zoneid` = %i", grid,
+	std::string query = fmt::format("SELECT `type`, `type2` FROM `grid` WHERE `id` = %i AND `zoneid` = %i", grid,
 		zone->GetZoneID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
@@ -594,7 +594,7 @@ void NPC::AssignWaypoints(int32 grid, int start_wp)
 	SetGrid(grid);	// Assign grid number
 
 					// Retrieve all waypoints for this grid
-	query = StringFormat("SELECT `x`,`y`,`z`,`pause`,`heading`, `centerpoint` "
+	query = fmt::format("SELECT `x`,`y`,`z`,`pause`,`heading`, `centerpoint` "
 		"FROM grid_entries WHERE `gridid` = %i AND `zoneid` = %i "
 		"ORDER BY `number`", grid, zone->GetZoneID());
 	results = database.QueryDatabase(query);
@@ -906,7 +906,7 @@ void Mob::TryMoveAlong(float distance, float angle, bool send)
 
 int	ZoneDatabase::GetHighestGrid(uint32 zoneid) {
 
-	std::string query = StringFormat("SELECT COALESCE(MAX(id), 0) FROM grid WHERE zoneid = %i", zoneid);
+	std::string query = fmt::format("SELECT COALESCE(MAX(id), 0) FROM grid WHERE zoneid = %i", zoneid);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return 0;
@@ -922,7 +922,7 @@ int	ZoneDatabase::GetHighestGrid(uint32 zoneid) {
 uint8 ZoneDatabase::GetGridType2(uint32 grid, uint16 zoneid) {
 
 	int type2 = 0;
-	std::string query = StringFormat("SELECT type2 FROM grid WHERE id = %i AND zoneid = %i", grid, zoneid);
+	std::string query = fmt::format("SELECT type2 FROM grid WHERE id = %i AND zoneid = %i", grid, zoneid);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return 0;
@@ -941,7 +941,7 @@ bool ZoneDatabase::GetWaypoints(uint32 grid, uint16 zoneid, uint32 num, wplist* 
 	if (wp == nullptr)
 		return false;
 
-	std::string query = StringFormat("SELECT x, y, z, pause, heading FROM grid_entries "
+	std::string query = fmt::format("SELECT x, y, z, pause, heading FROM grid_entries "
 		"WHERE gridid = %i AND number = %i AND zoneid = %i", grid, num, zoneid);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
@@ -963,7 +963,7 @@ bool ZoneDatabase::GetWaypoints(uint32 grid, uint16 zoneid, uint32 num, wplist* 
 }
 
 void ZoneDatabase::AssignGrid(Client *client, int grid, int spawn2id) {
-	std::string query = StringFormat("UPDATE spawn2 SET pathgrid = %d WHERE id = %d", grid, spawn2id);
+	std::string query = fmt::format("UPDATE spawn2 SET pathgrid = %d WHERE id = %d", grid, spawn2id);
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -988,7 +988,7 @@ void ZoneDatabase::ModifyGrid(Client *client, bool remove, uint32 id, uint8 type
 
 	if (!remove)
 	{
-		std::string query = StringFormat("INSERT INTO grid(id, zoneid, type, type2) "
+		std::string query = fmt::format("INSERT INTO grid(id, zoneid, type, type2) "
 			"VALUES (%i, %i, %i, %i)", id, zoneid, type, type2);
 		auto results = QueryDatabase(query);
 		if (!results.Success()) {
@@ -998,10 +998,10 @@ void ZoneDatabase::ModifyGrid(Client *client, bool remove, uint32 id, uint8 type
 		return;
 	}
 
-	std::string query = StringFormat("DELETE FROM grid where id=%i", id);
+	std::string query = fmt::format("DELETE FROM grid where id=%i", id);
 	auto results = QueryDatabase(query);
 
-	query = StringFormat("DELETE FROM grid_entries WHERE zoneid = %i AND gridid = %i", zoneid, id);
+	query = fmt::format("DELETE FROM grid_entries WHERE zoneid = %i AND gridid = %i", zoneid, id);
 	results = QueryDatabase(query);
 }
 
@@ -1010,7 +1010,7 @@ void ZoneDatabase::ModifyGrid(Client *client, bool remove, uint32 id, uint8 type
 */
 void ZoneDatabase::AddWP(Client *client, uint32 gridid, uint32 wpnum, const glm::vec4& position, uint32 pause, uint16 zoneid)
 {
-	std::string query = StringFormat("INSERT INTO grid_entries (gridid, zoneid, `number`, x, y, z, pause, heading) "
+	std::string query = fmt::format("INSERT INTO grid_entries (gridid, zoneid, `number`, x, y, z, pause, heading) "
 		"VALUES (%i, %i, %i, %f, %f, %f, %i, %f)",
 		gridid, zoneid, wpnum, position.x, position.y, position.z, pause, position.w);
 	auto results = QueryDatabase(query);
@@ -1032,7 +1032,7 @@ void ZoneDatabase::AddWP(Client *client, uint32 gridid, uint32 wpnum, const glm:
 */
 void ZoneDatabase::DeleteWaypoint(Client *client, uint32 grid_num, uint32 wp_num, uint16 zoneid)
 {
-	std::string query = StringFormat("DELETE FROM grid_entries WHERE "
+	std::string query = fmt::format("DELETE FROM grid_entries WHERE "
 		"gridid = %i AND zoneid = %i AND `number` = %i",
 		grid_num, zoneid, wp_num);
 	auto results = QueryDatabase(query);
@@ -1056,7 +1056,7 @@ uint32 ZoneDatabase::AddWPForSpawn(Client *client, uint32 spawn2id, const glm::v
 	bool createdNewGrid; // Did we create a new grid in this function?
 
 						 // See what grid number our spawn is assigned
-	std::string query = StringFormat("SELECT pathgrid FROM spawn2 WHERE id = %i", spawn2id);
+	std::string query = fmt::format("SELECT pathgrid FROM spawn2 WHERE id = %i", spawn2id);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		// Query error
@@ -1076,11 +1076,11 @@ uint32 ZoneDatabase::AddWPForSpawn(Client *client, uint32 spawn2id, const glm::v
 		if (grid_num == 0)	// There are no grids for the current zone -- create Grid #1
 			grid_num = 1;
 
-		query = StringFormat("INSERT INTO grid SET id = '%i', zoneid = %i, type ='%i', type2 = '%i'",
+		query = fmt::format("INSERT INTO grid SET id = '%i', zoneid = %i, type ='%i', type2 = '%i'",
 			grid_num, zoneid, type1, type2);
 		QueryDatabase(query);
 
-		query = StringFormat("UPDATE spawn2 SET pathgrid = '%i' WHERE id = '%i'", grid_num, spawn2id);
+		query = fmt::format("UPDATE spawn2 SET pathgrid = '%i' WHERE id = '%i'", grid_num, spawn2id);
 		QueryDatabase(query);
 
 	}
@@ -1088,7 +1088,7 @@ uint32 ZoneDatabase::AddWPForSpawn(Client *client, uint32 spawn2id, const glm::v
 		createdNewGrid = false;
 
 	// Find out what the next waypoint is for this grid
-	query = StringFormat("SELECT max(`number`) FROM grid_entries WHERE zoneid = '%i' AND gridid = '%i'", zoneid, grid_num);
+	query = fmt::format("SELECT max(`number`) FROM grid_entries WHERE zoneid = '%i' AND gridid = '%i'", zoneid, grid_num);
 
 	results = QueryDatabase(query);
 	if (!results.Success()) { // Query error
@@ -1101,7 +1101,7 @@ uint32 ZoneDatabase::AddWPForSpawn(Client *client, uint32 spawn2id, const glm::v
 	else	// No waypoints in this grid yet
 		next_wp_num = 1;
 
-	query = StringFormat("INSERT INTO grid_entries(gridid, zoneid, `number`, x, y, z, pause, heading) "
+	query = fmt::format("INSERT INTO grid_entries(gridid, zoneid, `number`, x, y, z, pause, heading) "
 		"VALUES (%i, %i, %i, %f, %f, %f, %i, %f)",
 		grid_num, zoneid, next_wp_num, position.x, position.y, position.z, pause, position.w);
 	results = QueryDatabase(query);
@@ -1111,7 +1111,7 @@ uint32 ZoneDatabase::AddWPForSpawn(Client *client, uint32 spawn2id, const glm::v
 
 uint32 ZoneDatabase::GetFreeGrid(uint16 zoneid) {
 
-	std::string query = StringFormat("SELECT max(id) FROM grid WHERE zoneid = %i", zoneid);
+	std::string query = fmt::format("SELECT max(id) FROM grid WHERE zoneid = %i", zoneid);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return 0;
@@ -1128,7 +1128,7 @@ uint32 ZoneDatabase::GetFreeGrid(uint16 zoneid) {
 
 int ZoneDatabase::GetHighestWaypoint(uint32 zoneid, uint32 gridid) {
 
-	std::string query = StringFormat("SELECT COALESCE(MAX(number), 0) FROM grid_entries "
+	std::string query = fmt::format("SELECT COALESCE(MAX(number), 0) FROM grid_entries "
 		"WHERE zoneid = %i AND gridid = %i", zoneid, gridid);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
@@ -1146,7 +1146,7 @@ int ZoneDatabase::GetRandomWaypointLocFromGrid(glm::vec4 &loc, uint16 zoneid, in
 {
 	loc.x = loc.y = loc.z = loc.w = 0.0f;
 
-	std::string query = StringFormat("SELECT `x`,`y`,`z`,`heading` "
+	std::string query = fmt::format("SELECT `x`,`y`,`z`,`heading` "
 		"FROM grid_entries WHERE `gridid` = %i AND `zoneid` = %u ORDER BY `number`", grid, zone->GetZoneID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success()) {

@@ -960,10 +960,10 @@ bool Client::SaveAA() {
 			spentpoints += r->total_cost;
 
 			if(i == 0) {
-				iquery = StringFormat("REPLACE INTO `character_alternate_abilities` (id, aa_id, aa_value, charges)"
+				iquery = fmt::format("REPLACE INTO `character_alternate_abilities` (id, aa_id, aa_value, charges)"
 									  " VALUES (%u, %u, %u, %u)", character_id, ability->first_rank_id, rank.second.first, rank.second.second);
 			} else {
-				iquery += StringFormat(", (%u, %u, %u, %u)", character_id, ability->first_rank_id, rank.second.first, rank.second.second);
+				iquery += fmt::format(", (%u, %u, %u, %u)", character_id, ability->first_rank_id, rank.second.first, rank.second.second);
 			}
 			i++;
 		}
@@ -980,7 +980,7 @@ bool Client::SaveAA() {
 
 void Client::RemoveExpendedAA(int aa_id)
 {
-	database.QueryDatabase(StringFormat("DELETE from `character_alternate_abilities` WHERE `id` = %d and `aa_id` = %d", character_id, aa_id));
+	database.QueryDatabase(fmt::format("DELETE from `character_alternate_abilities` WHERE `id` = %d and `aa_id` = %d", character_id, aa_id));
 }
 
 bool Client::Save() {
@@ -4679,7 +4679,7 @@ void Client::SendWindow(
 
 void Client::KeyRingLoad()
 {
-	std::string query = StringFormat("SELECT item_id FROM keyring "
+	std::string query = fmt::format("SELECT item_id FROM keyring "
 									"WHERE char_id = '%i' ORDER BY item_id", character_id);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
@@ -4700,7 +4700,7 @@ void Client::KeyRingAdd(uint32 item_id)
 	if (found)
 		return;
 
-	std::string query = StringFormat("INSERT INTO keyring(char_id, item_id) VALUES(%i, %i)", character_id, item_id);
+	std::string query = fmt::format("INSERT INTO keyring(char_id, item_id) VALUES(%i, %i)", character_id, item_id);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		return;
@@ -4733,7 +4733,7 @@ void Client::KeyRingList()
 
 bool Client::IsDiscovered(uint32 itemid) {
 
-	std::string query = StringFormat("SELECT count(*) FROM discovered_items WHERE item_id = '%lu'", itemid);
+	std::string query = fmt::format("SELECT count(*) FROM discovered_items WHERE item_id = '%lu'", itemid);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		return false;
@@ -4758,7 +4758,7 @@ void Client::DiscoverItem(uint32 itemid) {
 	if (IsDiscovered(itemid))
 		return;
 
-	std::string query = StringFormat("INSERT INTO discovered_items "
+	std::string query = fmt::format("INSERT INTO discovered_items "
 									"SET item_id = %lu, char_name = '%s', "
 									"discovered_date = UNIX_TIMESTAMP(), account_status = %i",
 									itemid, GetName(), Admin());
@@ -4773,7 +4773,7 @@ void Client::DiscoverItem(uint32 itemid) {
         linker.SetItemData(item);
         worldserver.SendEmoteMessage(0, 0, 14, "%s has discovered %s", GetCleanName(), linker.GenerateLink().c_str());
 
-        std::string discovered_message = StringFormat("%s has discovered %s", GetCleanName(), item->Name);
+        std::string discovered_message = fmt::format("%s has discovered %s", GetCleanName(), item->Name);
         QServ->SendDiscordMessage(DiscordBot::Channel::OOC, discovered_message, DiscordBot::Color::Blue);
     }
 
@@ -5858,7 +5858,7 @@ void Client::Signal(uint32 data)
 void Client::SendRewards()
 {
 	std::vector<ClientReward> rewards;
-	std::string query = StringFormat("SELECT reward_id, amount "
+	std::string query = fmt::format("SELECT reward_id, amount "
 									"FROM account_rewards "
 									"WHERE account_id = %i "
 									"ORDER BY reward_id", AccountID());
@@ -5927,7 +5927,7 @@ bool Client::TryReward(uint32 claim_id)
 		return false;
 
 	char errbuf[MYSQL_ERRMSG_SIZE];
-	std::string query = StringFormat("SELECT amount FROM account_rewards "
+	std::string query = fmt::format("SELECT amount FROM account_rewards "
 					 "WHERE account_id = %i AND reward_id = %i",
 					 AccountID(), claim_id);
 	auto results = database.QueryDatabase(query);
@@ -5950,12 +5950,12 @@ bool Client::TryReward(uint32 claim_id)
 		return false;
 
 	if (amt == 1) {
-		query = StringFormat("DELETE FROM account_rewards "
+		query = fmt::format("DELETE FROM account_rewards "
 				     "WHERE account_id = %i AND reward_id = %i",
 				     AccountID(), claim_id);
 		auto results = database.QueryDatabase(query);
 	} else {
-		query = StringFormat("UPDATE account_rewards SET amount = (amount-1) "
+		query = fmt::format("UPDATE account_rewards SET amount = (amount-1) "
 				     "WHERE account_id = %i AND reward_id = %i",
 				     AccountID(), claim_id);
 		auto results = database.QueryDatabase(query);
@@ -7532,7 +7532,7 @@ void Client::AddAlternateCurrencyValue(uint32 currency_id, int32 amount, int8 me
 	if (method == 1){
 		/* QS: PlayerLogAlternateCurrencyTransactions :: Cursor to Item Storage */
 		if (RuleB(QueryServ, PlayerLogAlternateCurrencyTransactions)){
-			std::string event_desc = StringFormat("Added via Quest :: Cursor to Item :: alt_currency_id:%i amount:%i in zoneid:%i instid:%i", currency_id, this->GetZoneID(), this->GetInstanceID());
+			std::string event_desc = fmt::format("Added via Quest :: Cursor to Item :: alt_currency_id:%i amount:%i in zoneid:%i instid:%i", currency_id, this->GetZoneID(), this->GetInstanceID());
 			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, this->CharacterID(), event_desc);
 		}
 	}
@@ -8744,7 +8744,7 @@ void Client::LoadAccountFlags()
 {
 
 	accountflags.clear();
-	std::string query = StringFormat("SELECT p_flag, p_value "
+	std::string query = fmt::format("SELECT p_flag, p_value "
 									"FROM account_flags WHERE p_accid = '%d'",
 									account_id);
 	auto results = database.QueryDatabase(query);
@@ -8758,7 +8758,7 @@ void Client::LoadAccountFlags()
 
 void Client::SetAccountFlag(std::string flag, std::string val) {
 
-	std::string query = StringFormat("REPLACE INTO account_flags (p_accid, p_flag, p_value) "
+	std::string query = fmt::format("REPLACE INTO account_flags (p_accid, p_flag, p_value) "
 									"VALUES( '%d', '%s', '%s')",
 									account_id, flag.c_str(), val.c_str());
 	auto results = database.QueryDatabase(query);
@@ -9115,7 +9115,7 @@ void Client::PlayMP3(const char* fname)
 
 void Client::ExpeditionSay(const char *str, int ExpID) {
 
-	std::string query = StringFormat("SELECT `player_name` FROM `cust_inst_players` "
+	std::string query = fmt::format("SELECT `player_name` FROM `cust_inst_players` "
 									"WHERE `inst_id` = %i", ExpID);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
@@ -9266,7 +9266,7 @@ void Client::SendHPUpdateMarquee(){
 	if (health_percentage >= 100)
 		return;
 
-	std::string health_update_notification = StringFormat("Health: %u%%", health_percentage);
+	std::string health_update_notification = fmt::format("Health: %u%%", health_percentage);
 	this->SendMarqueeMessage(Chat::Yellow, 510, 0, 3000, 3000, health_update_notification);
 }
 
@@ -10144,7 +10144,7 @@ void Client::SetPrimaryWeaponOrnamentation(uint32 model_id)
 	auto primary_item = m_inv.GetItem(EQ::invslot::slotPrimary);
 	if (primary_item) {
 		database.QueryDatabase(
-			StringFormat(
+			fmt::format(
 				"UPDATE `inventory` SET `ornamentidfile` = %i WHERE `charid` = %i AND `slotid` = %i",
 				model_id,
 				character_id,
@@ -10167,7 +10167,7 @@ void Client::SetSecondaryWeaponOrnamentation(uint32 model_id)
 	auto secondary_item = m_inv.GetItem(EQ::invslot::slotSecondary);
 	if (secondary_item) {
 		database.QueryDatabase(
-			StringFormat(
+			fmt::format(
 				"UPDATE `inventory` SET `ornamentidfile` = %i WHERE `charid` = %i AND `slotid` = %i",
 				model_id,
 				character_id,
@@ -10189,7 +10189,7 @@ void Client::SetSecondaryWeaponOrnamentation(uint32 model_id)
  */
 bool Client::GotoPlayer(std::string player_name)
 {
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT"
 		"    character_data.zone_id,"
 		"    character_data.zone_instance,"
@@ -11044,7 +11044,7 @@ void Client::ProcessPVPDeathCrossZone(uint32 killer_charid)
 				{
 					infamy_stolen = GetInfamyStealAmount(victim);
 					pvp_points = CalculatePVPPoints(killer.Level, killer.Infamy, victim->CastToClient()->GetLevel(), infamy_stolen, infamy_stolen, 1);
-					killer_point_msg = StringFormat("You have earned %d PvP Point(s) and %d PvP Infamy.", pvp_points, infamy_stolen);
+					killer_point_msg = fmt::format("You have earned %d PvP Point(s) and %d PvP Infamy.", pvp_points, infamy_stolen);
 				}
 				else {
 					killer_point_msg = "This player was out of your PvP level range and yielded no points or infamy.";
@@ -11075,27 +11075,27 @@ void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer
 
 	// Victim Message
 	if (IsInAGuild()) {
-		victimMessage = StringFormat("%s (%s) <%s>", GetCleanName(), GetPlayerClassName(GetClass(), GetLevel()), guild_mgr.GetGuildName(GuildID()));
+		victimMessage = fmt::format("%s (%s) <%s>", GetCleanName(), GetPlayerClassName(GetClass(), GetLevel()), guild_mgr.GetGuildName(GuildID()));
 	}
 	else {
-		victimMessage = StringFormat("%s (%s)", GetCleanName(), GetPlayerClassName(GetClass(), GetLevel()));
+		victimMessage = fmt::format("%s (%s)", GetCleanName(), GetPlayerClassName(GetClass(), GetLevel()));
 	}
 
 	// Killer Message
 	if (killer_guild_id > 0 && killer_guild_id != 0xFFFFFFFF) {
-		killerMessage = StringFormat("%s (%s) <%s>", killer_name, killer_class, guild_mgr.GetGuildName(killer_guild_id));
+		killerMessage = fmt::format("%s (%s) <%s>", killer_name, killer_class, guild_mgr.GetGuildName(killer_guild_id));
 	}
 	else {
-		killerMessage = StringFormat("%s (%s)", killer_name, killer_class);
+		killerMessage = fmt::format("%s (%s)", killer_name, killer_class);
 	}	
 
 	if (worth_points)
 	{
-		std::string infamy_split_message = StringFormat("[+%u infamy split %u way%s]", infamy_stolen, num_killers, num_killers > 1 ? "s" : "");
-		pvpmsg = StringFormat("[%s] %s has been slain by %s %s", zone_name, victimMessage.c_str(), killerMessage.c_str(), infamy_split_message.c_str());
+		std::string infamy_split_message = fmt::format("[+%u infamy split %u way%s]", infamy_stolen, num_killers, num_killers > 1 ? "s" : "");
+		pvpmsg = fmt::format("[%s] %s has been slain by %s %s", zone_name, victimMessage.c_str(), killerMessage.c_str(), infamy_split_message.c_str());
 	}
 	else
-		pvpmsg = StringFormat("[%s] %s has been slain by %s (No reward)", zone_name, victimMessage.c_str(), killerMessage.c_str());
+		pvpmsg = fmt::format("[%s] %s has been slain by %s (No reward)", zone_name, victimMessage.c_str(), killerMessage.c_str());
 
 	worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
 	QServ->SendDiscordMessage(DiscordBot::Channel::OOC, pvpmsg, DiscordBot::Color::Red);
@@ -11398,7 +11398,7 @@ void Client::ReconnectUCS()
 			break;
 	}
 
-	buffer = StringFormat(
+	buffer = fmt::format(
 		"%s,%i,%s.%s,%c%s",
 		Config->ChatHost.c_str(),
 		Config->ChatPort,
@@ -11425,7 +11425,7 @@ void Client::ReconnectUCS()
 			break;
 	}
 
-	buffer = StringFormat(
+	buffer = fmt::format(
 		"%s,%i,%s.%s,%c%s",
 		Config->MailHost.c_str(),
 		Config->MailPort,

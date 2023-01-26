@@ -136,7 +136,7 @@ int main(int argc, char **argv)
 	if (database.GetVariable("hotfix_name", db_hotfix_name)) {
 		if (!db_hotfix_name.empty() && strcasecmp("hotfix_", db_hotfix_name.c_str()) == 0) {
 			LogInfo("Current hotfix in variables is the default [{}], clearing out variable", db_hotfix_name.c_str());
-			std::string query = StringFormat("UPDATE `variables` SET `value`='' WHERE (`varname`='hotfix_name')");
+			std::string query = fmt::format("UPDATE `variables` SET `value`='' WHERE (`varname`='hotfix_name')");
 			database.QueryDatabase(query);
 		}
 	}

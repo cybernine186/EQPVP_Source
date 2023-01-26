@@ -830,7 +830,7 @@ void Client::CompleteConnect()
 		parse->EventPlayer(EVENT_CONNECT, this, "", 0);
 		/* QS: PlayerLogConnectDisconnect */
 		if (RuleB(QueryServ, PlayerLogConnectDisconnect)) {
-			std::string event_desc = StringFormat("Connect :: Logged into zoneid:%i instid:%i", GetZoneID(), GetInstanceID());
+			std::string event_desc = fmt::format("Connect :: Logged into zoneid:%i instid:%i", GetZoneID(), GetInstanceID());
 			QServ->PlayerLogEvent(Player_Log_Connect_State, CharacterID(), event_desc);
 		}
 
@@ -838,7 +838,7 @@ void Client::CompleteConnect()
 		 * Update last login since this doesn't get updated until a late save later so we can update online status
 		 */
 		database.QueryDatabase(
-			StringFormat(
+			fmt::format(
 				"UPDATE `character_data` SET `last_login` = UNIX_TIMESTAMP() WHERE id = %u",
 				CharacterID()
 			)
@@ -1257,7 +1257,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	database.LoadCharacterFactionValues(cid, factionvalues);
 
 	/* Load Character Account Data: Temp until I move */
-	query = StringFormat("SELECT `status`, `name`, `ls_id`, `lsaccount_id`, `gmspeed`, `revoked`, `hideme`, `time_creation` FROM `account` WHERE `id` = %u", AccountID());
+	query = fmt::format("SELECT `status`, `name`, `ls_id`, `lsaccount_id`, `gmspeed`, `revoked`, `hideme`, `time_creation` FROM `account` WHERE `id` = %u", AccountID());
 	auto results = database.QueryDatabase(query);
 	for (auto row = results.begin(); row != results.end(); ++row) {
 		admin = atoi(row[0]);
@@ -1271,7 +1271,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	}
 
 	/* Load Character Data */
-	query = StringFormat("SELECT `lfp`, `lfg`, `xtargets`, `firstlogon`, `guild_id`, `rank` FROM `character_data` LEFT JOIN `guild_members` ON `id` = `char_id` WHERE `id` = %i", cid);
+	query = fmt::format("SELECT `lfp`, `lfg`, `xtargets`, `firstlogon`, `guild_id`, `rank` FROM `character_data` LEFT JOIN `guild_members` ON `id` = `char_id` WHERE `id` = %i", cid);
 	results = database.QueryDatabase(query);
 	for (auto row = results.begin(); row != results.end(); ++row) {
 		if (row[4] && atoi(row[4]) > 0) {
@@ -1785,7 +1785,7 @@ void Client::Handle_Connect_OP_ZoneEntry(const EQApplicationPacket *app)
 	 * DevTools Load Settings
 	 */
 	if (Admin() >= EQ::DevTools::GM_ACCOUNT_STATUS_LEVEL) {
-		std::string dev_tools_window_key = StringFormat("%i-dev-tools-window-disabled", AccountID());
+		std::string dev_tools_window_key = fmt::format("%i-dev-tools-window-disabled", AccountID());
 		if (DataBucket::GetData(dev_tools_window_key) == "true") {
 			dev_tools_window_enabled = false;
 		}
@@ -2627,7 +2627,7 @@ void Client::Handle_OP_AltCurrencyPurchase(const EQApplicationPacket *app)
 
 		/* QS: PlayerLogAlternateCurrencyTransactions :: Merchant Purchase */
 		if (RuleB(QueryServ, PlayerLogAlternateCurrencyTransactions)) {
-			std::string event_desc = StringFormat("Merchant Purchase :: Spent alt_currency_id:%i cost:%i for itemid:%i in zoneid:%i instid:%i", alt_cur_id, cost, item->ID, GetZoneID(), GetInstanceID());
+			std::string event_desc = fmt::format("Merchant Purchase :: Spent alt_currency_id:%i cost:%i for itemid:%i in zoneid:%i instid:%i", alt_cur_id, cost, item->ID, GetZoneID(), GetInstanceID());
 			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, CharacterID(), event_desc);
 		}
 
@@ -2673,7 +2673,7 @@ void Client::Handle_OP_AltCurrencyReclaim(const EQApplicationPacket *app)
 
 			/* QS: PlayerLogAlternateCurrencyTransactions :: Item to Currency */
 			if (RuleB(QueryServ, PlayerLogAlternateCurrencyTransactions)) {
-				std::string event_desc = StringFormat("Reclaim :: Item to Currency :: alt_currency_id:%i amount:%i to currency tab in zoneid:%i instid:%i", reclaim->currency_id, removed, GetZoneID(), GetInstanceID());
+				std::string event_desc = fmt::format("Reclaim :: Item to Currency :: alt_currency_id:%i amount:%i to currency tab in zoneid:%i instid:%i", reclaim->currency_id, removed, GetZoneID(), GetInstanceID());
 				QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, CharacterID(), event_desc);
 			}
 		}
@@ -2696,7 +2696,7 @@ void Client::Handle_OP_AltCurrencyReclaim(const EQApplicationPacket *app)
 		}
 		/* QS: PlayerLogAlternateCurrencyTransactions :: Cursor to Item Storage */
 		if (RuleB(QueryServ, PlayerLogAlternateCurrencyTransactions)) {
-			std::string event_desc = StringFormat("Reclaim :: Cursor to Item :: alt_currency_id:%i amount:-%i in zoneid:%i instid:%i", reclaim->currency_id, reclaim->count, GetZoneID(), GetInstanceID());
+			std::string event_desc = fmt::format("Reclaim :: Cursor to Item :: alt_currency_id:%i amount:-%i in zoneid:%i instid:%i", reclaim->currency_id, reclaim->count, GetZoneID(), GetInstanceID());
 			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, CharacterID(), event_desc);
 		}
 	}
@@ -2792,7 +2792,7 @@ void Client::Handle_OP_AltCurrencySell(const EQApplicationPacket *app)
 
 		/* QS: PlayerLogAlternateCurrencyTransactions :: Sold to Merchant*/
 		if (RuleB(QueryServ, PlayerLogAlternateCurrencyTransactions)) {
-			std::string event_desc = StringFormat("Sold to Merchant :: itemid:%u npcid:%u alt_currency_id:%u cost:%u in zoneid:%u instid:%i", item->ID, npc_id, alt_cur_id, cost, GetZoneID(), GetInstanceID());
+			std::string event_desc = fmt::format("Sold to Merchant :: itemid:%u npcid:%u alt_currency_id:%u cost:%u in zoneid:%u instid:%i", item->ID, npc_id, alt_cur_id, cost, GetZoneID(), GetInstanceID());
 			QServ->PlayerLogEvent(Player_Log_Alternate_Currency_Transactions, CharacterID(), event_desc);
 		}
 
@@ -4495,7 +4495,7 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 		anticheat_report_timer.Start();
 	} 
 	else if (anticheat_report_timer.Enabled()) {
-		std::string info = StringFormat("Anticheat_Reporting: Anti-Cheat reporting cheat detected for [%s], last cheat [%d]", GetCleanName(), ppu->padding0041);
+		std::string info = fmt::format("Anticheat_Reporting: Anti-Cheat reporting cheat detected for [%s], last cheat [%d]", GetCleanName(), ppu->padding0041);
 		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), Strings::Escape(info).c_str());
 		anticheat_report_timer.Disable();
 	}
@@ -6605,7 +6605,7 @@ void Client::Handle_OP_GMSearchCorpse(const EQApplicationPacket *app)
 	auto escSearchString = new char[129];
 	database.DoStrings::Escape(escSearchString, gmscs->Name, strlen(gmscs->Name));
 
-	std::string query = StringFormat("SELECT charname, zone_id, x, y, z, time_of_death, is_rezzed, is_buried "
+	std::string query = fmt::format("SELECT charname, zone_id, x, y, z, time_of_death, is_rezzed, is_buried "
 		"FROM character_corpses WheRE charname LIKE '%%%s%%' ORDER BY charname LIMIT %i",
 		escSearchString, maxResults);
 	safe_delete_array(escSearchString);
@@ -6642,7 +6642,7 @@ void Client::Handle_OP_GMSearchCorpse(const EQApplicationPacket *app)
 		bool corpseRezzed = atoi(row[6]);
 		bool corpseBuried = atoi(row[7]);
 
-		popupText += StringFormat("<tr><td>%s</td><td>%s</td><td>%8.0f</td><td>%8.0f</td><td>%8.0f</td><td>%s</td><td>%s</td><td>%s</td></tr>",
+		popupText += fmt::format("<tr><td>%s</td><td>%s</td><td>%8.0f</td><td>%8.0f</td><td>%8.0f</td><td>%s</td><td>%s</td><td>%s</td></tr>",
 			charName, StaticGetZoneName(ZoneID), CorpseX, CorpseY, CorpseZ, time_of_death,
 			corpseRezzed ? "Yes" : "No", corpseBuried ? "Yes" : "No");
 
@@ -8467,7 +8467,7 @@ void Client::Handle_OP_ItemLinkClick(const EQApplicationPacket *app)
 		int sayid = silentsaylink ? ivrs->augments[1] : ivrs->augments[0];
 
 		if (sayid > 0) {
-			std::string query = StringFormat("SELECT `phrase` FROM saylink WHERE `id` = '%i'", sayid);
+			std::string query = fmt::format("SELECT `phrase` FROM saylink WHERE `id` = '%i'", sayid);
 			auto results = database.QueryDatabase(query);
 			if (!results.Success()) {
 				Message(Chat::Red, "Error: The saylink (%s) was not found in the database.", response.c_str());
@@ -11277,7 +11277,7 @@ void Client::Handle_OP_QueryUCSServerStatus(const EQApplicationPacket *app)
 			break;
 		}
 
-		buffer = StringFormat("%s,%i,%s.%s,%c%s",
+		buffer = fmt::format("%s,%i,%s.%s,%c%s",
 			Config->ChatHost.c_str(),
 			Config->ChatPort,
 			Config->ShortName.c_str(),
@@ -11303,7 +11303,7 @@ void Client::Handle_OP_QueryUCSServerStatus(const EQApplicationPacket *app)
 			break;
 		}
 
-		buffer = StringFormat("%s,%i,%s.%s,%c%s",
+		buffer = fmt::format("%s,%i,%s.%s,%c%s",
 			Config->MailHost.c_str(),
 			Config->MailPort,
 			Config->ShortName.c_str(),
@@ -12033,11 +12033,11 @@ void Client::Handle_OP_RecipesFavorite(const EQApplicationPacket *app)
 	std::string containers;
 	uint32 combineObjectSlots;
 	if (tsf->some_id == 0) {
-		containers += StringFormat(" = %u ", tsf->object_type); // world combiner so no item number
+		containers += fmt::format(" = %u ", tsf->object_type); // world combiner so no item number
 		combineObjectSlots = 10;
 	}
 	else {
-		containers += StringFormat(" in (%u, %u) ", tsf->object_type, tsf->some_id); // container in inventory
+		containers += fmt::format(" in (%u, %u) ", tsf->object_type, tsf->some_id); // container in inventory
 		auto item = database.GetItem(tsf->some_id);
 		if (!item)
 		{
@@ -12058,18 +12058,18 @@ void Client::Handle_OP_RecipesFavorite(const EQApplicationPacket *app)
 			continue;
 
 		if (first) {
-			favoriteIDs += StringFormat("%u", tsf->favorite_recipes[favoriteIndex]);
+			favoriteIDs += fmt::format("%u", tsf->favorite_recipes[favoriteIndex]);
 			first = false;
 		}
 		else
-			favoriteIDs += StringFormat(",%u", tsf->favorite_recipes[favoriteIndex]);
+			favoriteIDs += fmt::format(",%u", tsf->favorite_recipes[favoriteIndex]);
 	}
 
 	if (first)	//no favorites....
 		return;
 
 	// TODO: Clean this up
-	const std::string query = StringFormat(
+	const std::string query = fmt::format(
 		SQL (
 			SELECT
 			tr.id,
@@ -12158,7 +12158,7 @@ void Client::Handle_OP_RecipesSearch(const EQApplicationPacket *app)
 	if (p_recipes_search_struct->query[0] != 0) {
 		char buf[120];	//larger than 2X rss->query
 		database.DoStrings::Escape(buf, p_recipes_search_struct->query, strlen(p_recipes_search_struct->query));
-		search_clause = StringFormat("name rlike '%s' AND", buf);
+		search_clause = fmt::format("name rlike '%s' AND", buf);
 	}
 
 	//arbitrary limit of 200 recipes, makes sense to me.
@@ -15109,14 +15109,14 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 			std::string info;
 			if (hax->cheat_detection < 0 || hax->cheat_detection > CHEAT_DETECTION_MAX)
 			{
-				info = StringFormat("User sent cheat_detection with out of bounds cheat_detection type of [{}]", cheat_detection_desc(hax->cheat_detection));
+				info = fmt::format("User sent cheat_detection with out of bounds cheat_detection type of [{}]", cheat_detection_desc(hax->cheat_detection));
 				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), info.c_str());
 				return true;
 			}
 
 			int type = static_cast<cheat_detection>(hax->cheat_detection);
 			simple_decrypt((unsigned char*)hax->info, sizeof(hax->info));
-			info = StringFormat("Cheat Type: [%s] Info: [%s]", cheat_detection_desc(hax->cheat_detection), hax->info);
+			info = fmt::format("Cheat Type: [%s] Info: [%s]", cheat_detection_desc(hax->cheat_detection), hax->info);
 			QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), Strings::Escape(info).c_str());
 		}
 		return true;
@@ -15137,7 +15137,7 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 				LogAntiCheatDetail("Anticheat_Reporting File Checksum Updated: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
 			}
 			else {
-				std::string info = StringFormat("File Checksum Mismatch: Zone [%s], checksum: [%d]", checksum->file, checksum->checksum);
+				std::string info = fmt::format("File Checksum Mismatch: Zone [%s], checksum: [%d]", checksum->file, checksum->checksum);
 				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), Strings::Escape(info).c_str());
 				LogAntiCheatDetail("Anticheat_Reporting File Checksum: {}", info);
 			}

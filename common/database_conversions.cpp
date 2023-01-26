@@ -496,7 +496,7 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 	int runconvert = 0;
 
 	/* Check For Legacy Storage Method */
-	std::string rquery = StringFormat("SHOW TABLES LIKE 'character_'");
+	std::string rquery = fmt::format("SHOW TABLES LIKE 'character_'");
 	auto results = QueryDatabase(rquery);
 	if (results.RowCount() == 1){
 		runconvert = 1;
@@ -517,7 +517,7 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 	if (runconvert == 1){
 		printf("Running character binary blob to database conversion... \n");
 		/* Get the number of characters */
-		rquery = StringFormat("SELECT COUNT(`id`) FROM `character_`");
+		rquery = fmt::format("SELECT COUNT(`id`) FROM `character_`");
 		results = QueryDatabase(rquery);
 		for (auto row = results.begin(); row != results.end(); ++row) {
 			number_of_characters = atoi(row[0]);
@@ -525,11 +525,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 		}
 
 		/* Check for table `character_data` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_data'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_data'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_data` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_data` (									"
 				"`id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,						"
 				"`account_id` int(11) NOT NULL DEFAULT '0',							"
@@ -638,11 +638,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_currency` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_currency'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_currency'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_currency` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				" CREATE TABLE `character_currency` (                                  "
 				" 	`id` int(11) UNSIGNED NOT NULL DEFAULT 0,                              "
 				" 	`platinum` int(11) UNSIGNED NOT NULL DEFAULT 0,                    "
@@ -669,11 +669,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_alternate_abilities` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_alternate_abilities'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_alternate_abilities'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_alternate_abilities` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				" CREATE TABLE `character_alternate_abilities` (						"
 				" `id` int(11) UNSIGNED NOT NULL DEFAULT 0,									"
 				" `slot` smallint(11) UNSIGNED NOT NULL DEFAULT 0,						"
@@ -687,11 +687,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_bind` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_bind'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_bind'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_bind` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_bind` (							   "
 				"`id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,				   "
 				"`is_home` tinyint(11) UNSIGNED NOT NULL DEFAULT '0',		   "
@@ -709,11 +709,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_languages` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_languages'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_languages'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_languages` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_languages` (						   "
 				"`id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,				   "
 				"`lang_id` smallint(11) UNSIGNED NOT NULL DEFAULT '0',		   "
@@ -726,11 +726,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_skills` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_skills'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_skills'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_skills` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_skills` (							   "
 				"`id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,				   "
 				"`skill_id` smallint(11) UNSIGNED NOT NULL DEFAULT '0',		   "
@@ -743,11 +743,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_spells` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_spells'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_spells'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_spells` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_spells` (							   "
 				"`id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,				   "
 				"`slot_id` smallint(11) UNSIGNED NOT NULL DEFAULT '0',		   "
@@ -760,11 +760,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_memmed_spells` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_memmed_spells'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_memmed_spells'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_memmed_spells` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_memmed_spells` (							   "
 				"`id` int(11) UNSIGNED NOT NULL DEFAULT 0,				   "
 				"`slot_id` smallint(11) UNSIGNED NOT NULL DEFAULT '0',		   "
@@ -777,11 +777,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_disciplines` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_disciplines'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_disciplines'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_disciplines` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				" CREATE TABLE `character_disciplines` (						  "
 				" `id` int(11) UNSIGNED NOT NULL DEFAULT 0,				  "
 				" `slot_id` smallint(11) UNSIGNED NOT NULL DEFAULT '0',			  "
@@ -794,11 +794,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_material` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_material'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_material'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_material` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_material` ( "
 				"`id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,"
 				"`slot` tinyint(11) UNSIGNED NOT NULL DEFAULT '0',"
@@ -815,11 +815,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_tribute` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_tribute'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_tribute'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_tribute` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_tribute` (							   "
 				"`id` int(11) unsigned NOT NULL DEFAULT 0,				   "
 				"`tier` tinyint(11) unsigned NOT NULL DEFAULT '0',			   "
@@ -831,11 +831,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_bandolier` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_bandolier'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_bandolier'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_bandolier` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_bandolier` (							"
 				"`id` int(11) unsigned NOT NULL DEFAULT 0,					"
 				"`bandolier_id` tinyint(11) unsigned NOT NULL DEFAULT '0',		"
@@ -851,11 +851,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_potionbelt` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_potionbelt'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_potionbelt'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_potionbelt` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_potionbelt` (						  "
 				"`id` int(11) unsigned NOT NULL DEFAULT 0,				  "
 				"`potion_id` tinyint(11) unsigned NOT NULL DEFAULT '0',		  "
@@ -869,11 +869,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_potionbelt` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_inspect_messages'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_inspect_messages'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_inspect_messages` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_inspect_messages` (					  "
 				"`id` int(11) unsigned NOT NULL DEFAULT 0,				  "
 				"`inspect_message` varchar(255) NOT NULL DEFAULT '',			  "
@@ -885,11 +885,11 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 			printf(" done...\n");
 		}
 		/* Check for table `character_leadership_abilities` */
-		rquery = StringFormat("SHOW TABLES LIKE 'character_leadership_abilities'");
+		rquery = fmt::format("SHOW TABLES LIKE 'character_leadership_abilities'");
 		results = QueryDatabase(rquery);
 		if (results.RowCount() == 0){
 			printf("Table: `character_leadership_abilities` doesn't exist... creating...");
-			rquery = StringFormat(
+			rquery = fmt::format(
 				"CREATE TABLE `character_leadership_abilities` ("
 				"`id` int(11) UNSIGNED NOT NULL DEFAULT 0, "
 				"`slot` smallint(11) UNSIGNED NOT NULL DEFAULT 0, "
@@ -907,7 +907,7 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 
 
 		int char_iter_count = 0;
-		rquery = StringFormat("SELECT `id` FROM `character_`");
+		rquery = fmt::format("SELECT `id` FROM `character_`");
 		results = QueryDatabase(rquery);
 
 		uint8 firstlogon = 0;
@@ -919,7 +919,7 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 
 		for (auto row = results.begin(); row != results.end(); ++row) {
 			char_iter_count++;
-			squery = StringFormat("SELECT `id`, `profile`, `name`, `level`, `account_id`, `firstlogon`, `lfg`, `lfp`, `mailkey`, `xtargets`, `inspectmessage`, `extprofile` FROM `character_` WHERE `id` = %i", atoi(row[0]));
+			squery = fmt::format("SELECT `id`, `profile`, `name`, `level`, `account_id`, `firstlogon`, `lfg`, `lfp`, `mailkey`, `xtargets`, `inspectmessage`, `extprofile` FROM `character_` WHERE `id` = %i", atoi(row[0]));
 			auto results2 = QueryDatabase(squery);
 			auto row2 = results2.begin();
 			pp = (Convert::PlayerProfile_Struct*)row2[1];
@@ -958,7 +958,7 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 
 				/* Run inspect message convert  */
 				if (inspectmessage != ""){
-					std::string rquery = StringFormat("REPLACE INTO `character_inspect_messages` (id, inspect_message)"
+					std::string rquery = fmt::format("REPLACE INTO `character_inspect_messages` (id, inspect_message)"
 						"VALUES (%u, '%s')",
 						character_id,
 						Strings::Escape(inspectmessage).c_str()
@@ -967,7 +967,7 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				}
 
 				/* Run Currency Convert */
-				std::string rquery = StringFormat("REPLACE INTO `character_currency` (id, platinum, gold, silver, copper,"
+				std::string rquery = fmt::format("REPLACE INTO `character_currency` (id, platinum, gold, silver, copper,"
 					"platinum_bank, gold_bank, silver_bank, copper_bank,"
 					"platinum_cursor, gold_cursor, silver_cursor, copper_cursor, "
 					"radiant_crystals, career_radiant_crystals, ebon_crystals, career_ebon_crystals)"
@@ -995,7 +995,7 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				if (pp->tribute_time_remaining < 0 || pp->tribute_time_remaining == 4294967295){ pp->tribute_time_remaining = 0; }
 
 				/* Run Character Data Convert */
-				rquery = StringFormat(
+				rquery = fmt::format(
 					"REPLACE INTO `character_data` ("
 					"id,"
 					"account_id,"
@@ -1311,12 +1311,12 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = 0; i < MAX_PP_AA_ARRAY; i++){
 					if (pp->aa_array[i].AA > 0 && pp->aa_array[i].value > 0){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_alternate_abilities` (id, slot, aa_id, aa_value)"
+							rquery = fmt::format("REPLACE INTO `character_alternate_abilities` (id, slot, aa_id, aa_value)"
 								" VALUES (%u, %u, %u, %u)", character_id, i, pp->aa_array[i].AA, pp->aa_array[i].value);
 							first_entry = 1;
 						}
 						else {
-							rquery = rquery + StringFormat(", (%u, %u, %u, %u)", character_id, i, pp->aa_array[i].AA, pp->aa_array[i].value);
+							rquery = rquery + fmt::format(", (%u, %u, %u, %u)", character_id, i, pp->aa_array[i].AA, pp->aa_array[i].value);
 						}
 					}
 				}
@@ -1324,7 +1324,7 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 
 				/* Run Bind Home Convert */
 				if (pp->binds[4].zoneId < 999 && !_ISNAN_(pp->binds[4].x) && !_ISNAN_(pp->binds[4].y) && !_ISNAN_(pp->binds[4].z) && !_ISNAN_(pp->binds[4].heading)) {
-					rquery = StringFormat("REPLACE INTO `character_bind` (id, zone_id, instance_id, x, y, z, heading, is_home)"
+					rquery = fmt::format("REPLACE INTO `character_bind` (id, zone_id, instance_id, x, y, z, heading, is_home)"
 						" VALUES (%u, %u, %u, %f, %f, %f, %f, 1)",
 						character_id, pp->binds[4].zoneId, 0, pp->binds[4].x, pp->binds[4].y, pp->binds[4].z, pp->binds[4].heading);
 					if (rquery != ""){ results = QueryDatabase(rquery); }
@@ -1332,7 +1332,7 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 
 				/* Run Bind Convert */
 				if (pp->binds[0].zoneId < 999 && !_ISNAN_(pp->binds[0].x) && !_ISNAN_(pp->binds[0].y) && !_ISNAN_(pp->binds[0].z) && !_ISNAN_(pp->binds[0].heading)) {
-					rquery = StringFormat("REPLACE INTO `character_bind` (id, zone_id, instance_id, x, y, z, heading, is_home)"
+					rquery = fmt::format("REPLACE INTO `character_bind` (id, zone_id, instance_id, x, y, z, heading, is_home)"
 						" VALUES (%u, %u, %u, %f, %f, %f, %f, 0)",
 						character_id, pp->binds[0].zoneId, 0, pp->binds[0].x, pp->binds[0].y, pp->binds[0].z, pp->binds[0].heading);
 					if (rquery != ""){ results = QueryDatabase(rquery); }
@@ -1342,10 +1342,10 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = 0; i < MAX_PP_LANGUAGE; i++){
 					if (pp->languages[i] > 0){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_languages` (id, lang_id, value) VALUES (%u, %u, %u)", character_id, i, pp->languages[i]);
+							rquery = fmt::format("REPLACE INTO `character_languages` (id, lang_id, value) VALUES (%u, %u, %u)", character_id, i, pp->languages[i]);
 							first_entry = 1;
 						}
-						rquery = rquery + StringFormat(", (%u, %u, %u)", character_id, i, pp->languages[i]);
+						rquery = rquery + fmt::format(", (%u, %u, %u)", character_id, i, pp->languages[i]);
 					}
 				}
 				if (rquery != ""){ results = QueryDatabase(rquery); }
@@ -1354,10 +1354,10 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = 0; i < MAX_PP_SKILL; i++){
 					if (pp->skills[i] > 0){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_skills` (id, skill_id, value) VALUES (%u, %u, %u)", character_id, i, pp->skills[i]);
+							rquery = fmt::format("REPLACE INTO `character_skills` (id, skill_id, value) VALUES (%u, %u, %u)", character_id, i, pp->skills[i]);
 							first_entry = 1;
 						}
-						rquery = rquery + StringFormat(", (%u, %u, %u)", character_id, i, pp->skills[i]);
+						rquery = rquery + fmt::format(", (%u, %u, %u)", character_id, i, pp->skills[i]);
 					}
 				}
 				if (rquery != ""){ results = QueryDatabase(rquery); }
@@ -1366,10 +1366,10 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = 0; i < 480; i++){
 					if (pp->spell_book[i] > 0 && pp->spell_book[i] != 4294967295 && pp->spell_book[i] < 40000 && pp->spell_book[i] != 1){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_spells` (id, slot_id, spell_id) VALUES (%u, %u, %u)", character_id, i, pp->spell_book[i]);
+							rquery = fmt::format("REPLACE INTO `character_spells` (id, slot_id, spell_id) VALUES (%u, %u, %u)", character_id, i, pp->spell_book[i]);
 							first_entry = 1;
 						}
-						rquery = rquery + StringFormat(", (%u, %u, %u)", character_id, i, pp->spell_book[i]);
+						rquery = rquery + fmt::format(", (%u, %u, %u)", character_id, i, pp->spell_book[i]);
 					}
 				}
 				if (rquery != ""){ results = QueryDatabase(rquery); }
@@ -1378,10 +1378,10 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = 0; i < 9; i++){
 					if (pp->mem_spells[i] > 0 && pp->mem_spells[i] != 65535 && pp->mem_spells[i] != 4294967295){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_memmed_spells` (id, slot_id, spell_id) VALUES (%u, %u, %u)", character_id, i, pp->mem_spells[i]);
+							rquery = fmt::format("REPLACE INTO `character_memmed_spells` (id, slot_id, spell_id) VALUES (%u, %u, %u)", character_id, i, pp->mem_spells[i]);
 							first_entry = 1;
 						}
-						rquery = rquery + StringFormat(", (%u, %u, %u)", character_id, i, pp->mem_spells[i]);
+						rquery = rquery + fmt::format(", (%u, %u, %u)", character_id, i, pp->mem_spells[i]);
 					}
 				}
 				if (rquery != ""){ results = QueryDatabase(rquery); }
@@ -1390,10 +1390,10 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = 0; i < MAX_PP_DISCIPLINES; i++){
 					if (pp->disciplines.values[i] > 0 && pp->disciplines.values[i] < 60000){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_disciplines` (id, slot_id, disc_id) VALUES (%u, %u, %u)", character_id, i, pp->disciplines.values[i]);
+							rquery = fmt::format("REPLACE INTO `character_disciplines` (id, slot_id, disc_id) VALUES (%u, %u, %u)", character_id, i, pp->disciplines.values[i]);
 							first_entry = 1;
 						}
-						rquery = rquery + StringFormat(", (%u, %u, %u)", character_id, i, pp->disciplines.values[i]);
+						rquery = rquery + fmt::format(", (%u, %u, %u)", character_id, i, pp->disciplines.values[i]);
 					}
 				}
 				if (rquery != ""){ results = QueryDatabase(rquery); }
@@ -1402,10 +1402,10 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = EQ::textures::textureBegin; i < EQ::textures::materialCount; i++){
 					if (pp->item_tint[i].color > 0){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_material` (id, slot, blue, green, red, use_tint, color) VALUES (%u, %u, %u, %u, %u, %u, %u)", character_id, i, pp->item_tint[i].rgb.blue, pp->item_tint[i].rgb.green, pp->item_tint[i].rgb.red, pp->item_tint[i].rgb.use_tint, pp->item_tint[i].color);
+							rquery = fmt::format("REPLACE INTO `character_material` (id, slot, blue, green, red, use_tint, color) VALUES (%u, %u, %u, %u, %u, %u, %u)", character_id, i, pp->item_tint[i].rgb.blue, pp->item_tint[i].rgb.green, pp->item_tint[i].rgb.red, pp->item_tint[i].rgb.use_tint, pp->item_tint[i].color);
 							first_entry = 1;
 						}
-						rquery = rquery + StringFormat(", (%u, %u, %u, %u, %u, %u, %u)", character_id, i, pp->item_tint[i].rgb.blue, pp->item_tint[i].rgb.green, pp->item_tint[i].rgb.red, pp->item_tint[i].rgb.use_tint, pp->item_tint[i].color);
+						rquery = rquery + fmt::format(", (%u, %u, %u, %u, %u, %u, %u)", character_id, i, pp->item_tint[i].rgb.blue, pp->item_tint[i].rgb.green, pp->item_tint[i].rgb.red, pp->item_tint[i].rgb.use_tint, pp->item_tint[i].color);
 					}
 				}
 				if (rquery != ""){ results = QueryDatabase(rquery); }
@@ -1414,10 +1414,10 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = 0; i < 5; i++){
 					if (pp->tributes[i].tribute > 0 && pp->tributes[i].tribute != 4294967295){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_tribute` (id, tier, tribute) VALUES (%u, %u, %u)", character_id, pp->tributes[i].tier, pp->tributes[i].tribute);
+							rquery = fmt::format("REPLACE INTO `character_tribute` (id, tier, tribute) VALUES (%u, %u, %u)", character_id, pp->tributes[i].tier, pp->tributes[i].tribute);
 							first_entry = 1;
 						}
-						rquery = rquery + StringFormat(", (%u, %u, %u)", character_id, pp->tributes[i].tier, pp->tributes[i].tribute);
+						rquery = rquery + fmt::format(", (%u, %u, %u)", character_id, pp->tributes[i].tier, pp->tributes[i].tribute);
 					}
 				}
 				if (rquery != ""){ results = QueryDatabase(rquery); }
@@ -1428,10 +1428,10 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 						for (int si = 0; si < Convert::BANDOLIER_ITEM_COUNT; si++){
 							if (pp->bandoliers[i].Items[si].ID > 0){
 								if (first_entry != 1) {
-									rquery = StringFormat("REPLACE INTO `character_bandolier` (id, bandolier_id, bandolier_slot, item_id, icon, bandolier_name) VALUES (%i, %u, %i, %u, %u, '%s')", character_id, i, si, pp->bandoliers[i].Items[si].ID, pp->bandoliers[i].Items[si].Icon, pp->bandoliers[i].Name);
+									rquery = fmt::format("REPLACE INTO `character_bandolier` (id, bandolier_id, bandolier_slot, item_id, icon, bandolier_name) VALUES (%i, %u, %i, %u, %u, '%s')", character_id, i, si, pp->bandoliers[i].Items[si].ID, pp->bandoliers[i].Items[si].Icon, pp->bandoliers[i].Name);
 									first_entry = 1;
 								}
-								rquery = rquery + StringFormat(", (%i, %u, %i, %u, %u, '%s')", character_id, i, si, pp->bandoliers[i].Items[si].ID, pp->bandoliers[i].Items[si].Icon, pp->bandoliers[i].Name);
+								rquery = rquery + fmt::format(", (%i, %u, %i, %u, %u, '%s')", character_id, i, si, pp->bandoliers[i].Items[si].ID, pp->bandoliers[i].Items[si].Icon, pp->bandoliers[i].Name);
 							}
 						}
 					}
@@ -1442,10 +1442,10 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = 0; i < Convert::POTION_BELT_ITEM_COUNT; i++){
 					if (pp->potionbelt.Items[i].ID > 0){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_potionbelt` (id, potion_id, item_id, icon) VALUES (%i, %u, %u, %u)", character_id, i, pp->potionbelt.Items[i].ID, pp->potionbelt.Items[i].Icon);
+							rquery = fmt::format("REPLACE INTO `character_potionbelt` (id, potion_id, item_id, icon) VALUES (%i, %u, %u, %u)", character_id, i, pp->potionbelt.Items[i].ID, pp->potionbelt.Items[i].Icon);
 							first_entry = 1;
 						}
-						rquery = rquery + StringFormat(", (%i, %u, %u, %u)", character_id, i, pp->potionbelt.Items[i].ID, pp->potionbelt.Items[i].Icon);
+						rquery = rquery + fmt::format(", (%i, %u, %u, %u)", character_id, i, pp->potionbelt.Items[i].ID, pp->potionbelt.Items[i].Icon);
 
 					}
 				}
@@ -1455,17 +1455,17 @@ bool Database::CheckDatabaseConvertPPDeblob(){
 				for (i = 0; i < MAX_LEADERSHIP_AA_ARRAY; i++){
 					if (pp->leader_abilities.ranks[i] > 0 && pp->leader_abilities.ranks[i] < 6){
 						if (first_entry != 1){
-							rquery = StringFormat("REPLACE INTO `character_leadership_abilities` (id, slot, rank) VALUES (%i, %u, %u)", character_id, i, pp->leader_abilities.ranks[i]);
+							rquery = fmt::format("REPLACE INTO `character_leadership_abilities` (id, slot, rank) VALUES (%i, %u, %u)", character_id, i, pp->leader_abilities.ranks[i]);
 							first_entry = 1;
 						}
-						rquery = rquery + StringFormat(", (%i, %u, %u)", character_id, i, pp->leader_abilities.ranks[i]);
+						rquery = rquery + fmt::format(", (%i, %u, %u)", character_id, i, pp->leader_abilities.ranks[i]);
 					}
 				}
 				if (rquery != ""){ results = QueryDatabase(rquery); }
 			}
 		}
 		if (runconvert == 1){
-			std::string rquery = StringFormat("RENAME TABLE `character_` TO `character_old`"); QueryDatabase(rquery);
+			std::string rquery = fmt::format("RENAME TABLE `character_` TO `character_old`"); QueryDatabase(rquery);
 			printf("\n\nRenaming `character_` table to `character_old`, this is a LARGE table so when you don't need it anymore, I would suggest deleting it yourself...\n");
 			printf("\n\nCharacter blob conversion complete, continuing world bootup...\n");
 		}
@@ -1482,10 +1482,10 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 	std::string scquery;
 	int8 first_entry = 0;
 
-	std::string query = StringFormat("SHOW TABLES LIKE 'player_corpses'");
+	std::string query = fmt::format("SHOW TABLES LIKE 'player_corpses'");
 	auto results = QueryDatabase(query);
 	if (results.RowCount() != 0){
-		query = StringFormat(
+		query = fmt::format(
 			"CREATE TABLE `character_corpse_items` (	  "
 			"`corpse_id` int(11) unsigned NOT NULL,		  "
 			"`equip_slot` int(11) unsigned NOT NULL,	  "
@@ -1502,9 +1502,9 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 			") ENGINE = InnoDB DEFAULT CHARSET = latin1;  "
 			);
 		results = QueryDatabase(query);
-		query = StringFormat("RENAME TABLE `player_corpses` TO `character_corpses`");
+		query = fmt::format("RENAME TABLE `player_corpses` TO `character_corpses`");
 		results = QueryDatabase(query);
-		query = StringFormat(
+		query = fmt::format(
 			" ALTER TABLE `character_corpses`																				\n"
 			" ADD COLUMN `is_locked`  		   tinyint(11) NULL DEFAULT 0 AFTER `WasAtGraveyard`,							\n"
 			" ADD COLUMN `exp`  			       int(11) UNSIGNED NULL DEFAULT 0,											\n"
@@ -1547,20 +1547,20 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 
 			);
 		results = QueryDatabase(query);
-		query = StringFormat(
+		query = fmt::format(
 			" ALTER TABLE `character_corpses`																	 \n"
 			" CHANGE COLUMN `WasAtGraveyard` `was_at_graveyard`  tinyint(3) NOT NULL DEFAULT 0 AFTER `is_buried` \n"
 			);
 		results = QueryDatabase(query);
 	}
 
-	std::string rquery = StringFormat("SHOW COLUMNS FROM `character_corpses` LIKE 'data'");
+	std::string rquery = fmt::format("SHOW COLUMNS FROM `character_corpses` LIKE 'data'");
 	results = QueryDatabase(rquery);
 	if (results.RowCount() != 0){
-		rquery = StringFormat("SELECT DISTINCT charid FROM character_corpses");
+		rquery = fmt::format("SELECT DISTINCT charid FROM character_corpses");
 		results = QueryDatabase(rquery);
 		for (auto row = results.begin(); row != results.end(); ++row) {
-			std::string squery = StringFormat("SELECT id, charname, data, time_of_death, is_rezzed FROM character_corpses WHERE `charid` = %i", atoi(row[0]));
+			std::string squery = fmt::format("SELECT id, charname, data, time_of_death, is_rezzed FROM character_corpses WHERE `charid` = %i", atoi(row[0]));
 			auto results2 = QueryDatabase(squery);
 			for (auto row2 = results2.begin(); row2 != results2.end(); ++row2) {
 				in_datasize = results2.LengthOfColumn(2);
@@ -1595,7 +1595,7 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 				std::cout << "Converting Corpse: [OK] [" << c_type << "]: " << "ID: " << atoi(row2[0]) << std::endl;
 
 				if (is_sof){
-					scquery = StringFormat("UPDATE `character_corpses` SET \n"
+					scquery = fmt::format("UPDATE `character_corpses` SET \n"
 						"`is_locked` =          %d,\n"
 						"`exp` =                 %u,\n"
 						"`size` =               %f,\n"
@@ -1672,7 +1672,7 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 					/* Print Items */
 					for (unsigned int i = 0; i < dbpc->itemcount; i++) {
 						if (first_entry != 1){
-							scquery = StringFormat("REPLACE INTO `character_corpse_items` \n"
+							scquery = fmt::format("REPLACE INTO `character_corpse_items` \n"
 								" (corpse_id, equip_slot, item_id, charges, aug_1, aug_2, aug_3, aug_4, aug_5, aug_6, attuned) \n"
 								" VALUES (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
 								atoi(row2[0]),
@@ -1690,7 +1690,7 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 							first_entry = 1;
 						}
 						else{
-							scquery = scquery + StringFormat(", (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
+							scquery = scquery + fmt::format(", (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
 								atoi(row2[0]),
 								dbpc->items[i].equipSlot,
 								dbpc->items[i].item_id,
@@ -1709,7 +1709,7 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 				}
 				else{
 					/* Classic Converter */
-					scquery = StringFormat("UPDATE `character_corpses` SET \n"
+					scquery = fmt::format("UPDATE `character_corpses` SET \n"
 						"`is_locked` =          %d,\n"
 						"`exp` =                %u,\n"
 						"`size` =               %f,\n"
@@ -1781,7 +1781,7 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 					/* Print Items */
 					for (unsigned int i = 0; i < dbpc_c->itemcount; i++) {
 						if (first_entry != 1){
-							scquery = StringFormat("REPLACE INTO `character_corpse_items` \n"
+							scquery = fmt::format("REPLACE INTO `character_corpse_items` \n"
 								" (corpse_id, equip_slot, item_id, charges, aug_1, aug_2, aug_3, aug_4, aug_5, aug_6, attuned) \n"
 								" VALUES (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
 								atoi(row2[0]),
@@ -1799,7 +1799,7 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 							first_entry = 1;
 						}
 						else{
-							scquery = scquery + StringFormat(", (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
+							scquery = scquery + fmt::format(", (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
 								atoi(row2[0]),
 								dbpc_c->items[i].equipSlot,
 								dbpc_c->items[i].item_id,
@@ -1818,7 +1818,7 @@ bool Database::CheckDatabaseConvertCorpseDeblob(){
 				}
 			}
 		}
-		QueryDatabase(StringFormat("ALTER TABLE `character_corpses` DROP COLUMN `data`"));
+		QueryDatabase(fmt::format("ALTER TABLE `character_corpses` DROP COLUMN `data`"));
 	}
 	return true;
 }

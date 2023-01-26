@@ -213,7 +213,7 @@ void ImportSkillCaps(SharedDatabase *db) {
 		level = atoi(split[2].c_str());
 		cap = atoi(split[3].c_str());
 
-		std::string sql = StringFormat("INSERT INTO skill_caps(class, skillID, level, cap) VALUES(%d, %d, %d, %d)",
+		std::string sql = fmt::format("INSERT INTO skill_caps(class, skillID, level, cap) VALUES(%d, %d, %d, %d)",
 			class_id, skill_id, level, cap);
 
 		db->QueryDatabase(sql);
@@ -257,7 +257,7 @@ void ImportBaseData(SharedDatabase *db) {
 		mana_fac = atof(split[8].c_str());
 		end_fac = atof(split[9].c_str());
 
-		sql = StringFormat("INSERT INTO base_data(level, class, hp, mana, end, unk1, unk2, hp_fac, "
+		sql = fmt::format("INSERT INTO base_data(level, class, hp, mana, end, unk1, unk2, hp_fac, "
 			"mana_fac, end_fac) VALUES(%d, %d, %f, %f, %f, %f, %f, %f, %f, %f)",
 			level, class_id, hp, mana, end, unk1, unk2, hp_fac, mana_fac, end_fac);
 
@@ -311,7 +311,7 @@ void ImportDBStrings(SharedDatabase *db) {
 			value = ::Strings::Escape(split[2]);
 		}
 
-		sql = StringFormat("INSERT INTO db_str(id, type, value) VALUES(%u, %u, '%s')",
+		sql = fmt::format("INSERT INTO db_str(id, type, value) VALUES(%u, %u, '%s')",
 						   id, type, value.c_str());
 
 		db->QueryDatabase(sql);

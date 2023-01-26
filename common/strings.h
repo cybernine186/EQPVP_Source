@@ -43,14 +43,14 @@ public:
 	static const std::string ToLower(std::string s);
 	static const std::string ToUpper(std::string s);
 	static const std::string UcFirst(std::string s);
-	static std::string &LStrings::Trim(std::string &str, const std::string &chars = "\t\n\v\f\r ");
-	static std::string &RStrings::Trim(std::string &str, const std::string &chars = "\t\n\v\f\r ");
-	static std::string &Strings::Trim(std::string &str, const std::string &chars = "\t\n\v\f\r ");
-	static std::string Strings::Commify(const std::string &number);
+	static std::string &LTrim(std::string &str, const std::string &chars = "\t\n\v\f\r ");
+	static std::string &RTrim(std::string &str, const std::string &chars = "\t\n\v\f\r ");
+	static std::string &Trim(std::string &str, const std::string &chars = "\t\n\v\f\r ");
+	static std::string Commify(const std::string &number);
 	static std::string ConvertToDigit(int n, std::string suffix);
 	static std::string Escape(const std::string &s);
 	static std::string GetBetween(const std::string &s, std::string start_delim, std::string stop_delim);
-	static std::string Strings::Implode(std::string glue, std::vector<std::string> src);
+	static std::string Implode(std::string glue, std::vector<std::string> src);
 	static std::string Join(const std::vector<std::string> &ar, const std::string &delim);
 	static std::string MillisecondsToTime(int duration);
 	static std::string Money(uint32 platinum, uint32 gold = 0, uint32 silver = 0, uint32 copper = 0);
@@ -81,8 +81,8 @@ public:
 	}
 };
 
-const std::string StringFormat(const char *format, ...);
-const std::string vStringFormat(const char *format, va_list args);
+const std::string fmt::format(const char *format, ...);
+const std::string vfmt::format(const char *format, va_list args);
 
 // For converstion of numerics into English
 // Used for grid nodes, as NPC names remove numerals.

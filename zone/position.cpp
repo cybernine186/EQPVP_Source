@@ -8,15 +8,15 @@
 static const float position_eps = 0.0001f;
 
 std::string to_string(const glm::vec4 &position) {
-	return StringFormat("(%.3f, %.3f, %.3f, %.3f)", position.x,position.y,position.z,position.w);
+	return fmt::format("(%.3f, %.3f, %.3f, %.3f)", position.x,position.y,position.z,position.w);
 }
 
 std::string to_string(const glm::vec3 &position){
-	return StringFormat("(%.3f, %.3f, %.3f)", position.x,position.y,position.z);
+	return fmt::format("(%.3f, %.3f, %.3f)", position.x,position.y,position.z);
 }
 
 std::string to_string(const glm::vec2 &position){
-	return StringFormat("(%.3f, %.3f)", position.x,position.y);
+	return fmt::format("(%.3f, %.3f)", position.x,position.y);
 }
 
 bool IsOrigin(const glm::vec2 &position) {

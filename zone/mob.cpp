@@ -4314,7 +4314,7 @@ void Mob::DelGlobal(const char *varname) {
 	else
 		qgCharid = -qgNpcid;		// make char id negative npc id as a fudge
 
-    std::string query = StringFormat("DELETE FROM quest_globals "
+    std::string query = fmt::format("DELETE FROM quest_globals "
                                     "WHERE name='%s' && (npcid=0 || npcid=%i) "
                                     "&& (charid=0 || charid=%i) "
                                     "&& (zoneid=%i || zoneid=0)",
@@ -4354,7 +4354,7 @@ void Mob::InsertQuestGlobal(int charid, int npcid, int zoneid, const char *varna
 	//NOTE: this should be escaping the contents of arglist
 	//npcwise a malicious script can arbitrarily alter the DB
 	uint32 last_id = 0;
-	std::string query = StringFormat("REPLACE INTO quest_globals "
+	std::string query = fmt::format("REPLACE INTO quest_globals "
                                     "(charid, npcid, zoneid, name, value, expdate)"
                                     "VALUES (%i, %i, %i, '%s', '%s', %s)",
                                     charid, npcid, zoneid, varname, varvalue, duration_ss.str().c_str());

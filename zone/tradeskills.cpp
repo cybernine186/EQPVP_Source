@@ -544,7 +544,7 @@ void Object::HandleAutoCombine(Client* user, const RecipeAutoCombine_Struct* rac
 	}
 
     //pull the list of components
-	std::string query = StringFormat("SELECT tre.item_id, tre.componentcount "
+	std::string query = fmt::format("SELECT tre.item_id, tre.componentcount "
                                     "FROM tradeskill_recipe_entries AS tre "
                                     "WHERE tre.componentcount > 0 AND tre.recipe_id = %u",
                                     rac->recipe_id);
@@ -837,7 +837,7 @@ void Client::SendTradeskillSearchResults(
 
 void Client::SendTradeskillDetails(uint32 recipe_id) {
 
-	std::string query = StringFormat("SELECT tre.item_id,tre.componentcount,i.icon,i.Name "
+	std::string query = fmt::format("SELECT tre.item_id,tre.componentcount,i.icon,i.Name "
                                     "FROM tradeskill_recipe_entries AS tre "
                                     "LEFT JOIN items AS i ON tre.item_id = i.id "
                                     "WHERE tre.componentcount > 0 AND tre.recipe_id = %u",
@@ -1090,7 +1090,7 @@ bool Client::TradeskillExecute(DBTradeskillRecipe_Struct *spec) {
 				Log(
 					Logs::General,
 					Logs::Tradeskills,
-					StringFormat(
+					fmt::format(
 						"Failure (null item pointer [id: %u, qty: %u]) :: recipe_id:%i tskillid:%i trivial:%i chance:%4.2f  in zoneid:%i instid:%i",
 						itr->first,
 						itr->second,
@@ -1107,7 +1107,7 @@ bool Client::TradeskillExecute(DBTradeskillRecipe_Struct *spec) {
 			/* QS: Player_Log_Trade_Skill_Events */
 			if (RuleB(QueryServ, PlayerLogTradeSkillEvents)) {
 
-				std::string event_desc = StringFormat("Success :: fashioned recipe_id:%i tskillid:%i trivial:%i chance:%4.2f  in zoneid:%i instid:%i", spec->recipe_id, spec->tradeskill, spec->trivial, chance, this->GetZoneID(), this->GetInstanceID());
+				std::string event_desc = fmt::format("Success :: fashioned recipe_id:%i tskillid:%i trivial:%i chance:%4.2f  in zoneid:%i instid:%i", spec->recipe_id, spec->tradeskill, spec->trivial, chance, this->GetZoneID(), this->GetInstanceID());
 				QServ->PlayerLogEvent(Player_Log_Trade_Skill_Events, this->CharacterID(), event_desc);
 			}
 
@@ -1137,7 +1137,7 @@ bool Client::TradeskillExecute(DBTradeskillRecipe_Struct *spec) {
 
 		/* QS: Player_Log_Trade_Skill_Events */
 		if (RuleB(QueryServ, PlayerLogTradeSkillEvents)){
-			std::string event_desc = StringFormat("Failed :: recipe_id:%i tskillid:%i trivial:%i chance:%4.2f  in zoneid:%i instid:%i", spec->recipe_id, spec->tradeskill, spec->trivial, chance, this->GetZoneID(), this->GetInstanceID());
+			std::string event_desc = fmt::format("Failed :: recipe_id:%i tskillid:%i trivial:%i chance:%4.2f  in zoneid:%i instid:%i", spec->recipe_id, spec->tradeskill, spec->trivial, chance, this->GetZoneID(), this->GetInstanceID());
 			QServ->PlayerLogEvent(Player_Log_Trade_Skill_Events, this->CharacterID(), event_desc);
 		}
 
@@ -1227,10 +1227,10 @@ bool ZoneDatabase::GetTradeRecipe(
 
 	std::string containers;// make where clause segment for container(s)
 	if (some_id == 0) {
-		containers = StringFormat("= %u", c_type); // world combiner so no item number
+		containers = fmt::format("= %u", c_type); // world combiner so no item number
 	}
 	else {
-		containers = StringFormat("IN (%u,%u)", c_type, some_id);
+		containers = fmt::format("IN (%u,%u)", c_type, some_id);
 	} // container in inventory
 
 	//Could prolly watch for stacks in this loop and handle them properly...
@@ -1254,11 +1254,11 @@ bool ZoneDatabase::GetTradeRecipe(
 		}
 
 		if (first) {
-			buf2 += StringFormat("%d", item->ID);
+			buf2 += fmt::format("%d", item->ID);
 			first = false;
 		}
 		else {
-			buf2 += StringFormat(",%d", item->ID);
+			buf2 += fmt::format(",%d", item->ID);
 		}
 
 		sum += item->ID;
@@ -1277,7 +1277,7 @@ bool ZoneDatabase::GetTradeRecipe(
 		return false;
 	}
 
-	std::string query = StringFormat("SELECT tre.recipe_id "
+	std::string query = fmt::format("SELECT tre.recipe_id "
                                     "FROM tradeskill_recipe_entries AS tre "
                                     "INNER JOIN tradeskill_recipe AS tr ON (tre.recipe_id = tr.id) "
                                     "WHERE tr.enabled AND (( tre.item_id IN(%s) AND tre.componentcount > 0) "
@@ -1302,10 +1302,10 @@ bool ZoneDatabase::GetTradeRecipe(
         for (auto row = results.begin(); row != results.end(); ++row, ++index) {
             uint32 recipeid = (uint32)atoi(row[0]);
             if(first) {
-                buf2 += StringFormat("%u", recipeid);
+                buf2 += fmt::format("%u", recipeid);
                 first = false;
             } else
-                buf2 += StringFormat(",%u", recipeid);
+                buf2 += fmt::format(",%u", recipeid);
 
             //length limit on buf2
             if(index == 214) { //Maximum number of recipe matches (19 * 215 = 4096)
@@ -1314,7 +1314,7 @@ bool ZoneDatabase::GetTradeRecipe(
             }
         }
 
-        query = StringFormat("SELECT tre.recipe_id "
+        query = fmt::format("SELECT tre.recipe_id "
                             "FROM tradeskill_recipe_entries AS tre "
 							 "WHERE tre.recipe_id IN (%s) "
 							 "GROUP BY tre.recipe_id HAVING sum(tre.componentcount) = %u "
@@ -1345,7 +1345,7 @@ bool ZoneDatabase::GetTradeRecipe(
 			return false;
 		}
 
-		query   = StringFormat(
+		query   = fmt::format(
 			"SELECT tre.recipe_id "
 			"FROM tradeskill_recipe_entries AS tre "
 			"WHERE tre.recipe_id IN (%s) "
@@ -1379,7 +1379,7 @@ bool ZoneDatabase::GetTradeRecipe(
 	//instead of part which is possible with experimentation.
 	//This is here because something's up with the query above.. it needs to be rethought out
 	bool has_components = true;
-	query = StringFormat("SELECT item_id, componentcount "
+	query = fmt::format("SELECT item_id, componentcount "
                         "FROM tradeskill_recipe_entries "
                         "WHERE recipe_id = %i AND componentcount > 0",
                         recipe_id);
@@ -1436,14 +1436,14 @@ bool ZoneDatabase::GetTradeRecipe(
 	std::string container_where_filter;
 	if (some_id == 0) {
 		// world combiner so no item number
-		container_where_filter = StringFormat("= %u", c_type);
+		container_where_filter = fmt::format("= %u", c_type);
 	}
 	else {
 		// container in inventory
-		container_where_filter = StringFormat("IN (%u,%u)", c_type, some_id);
+		container_where_filter = fmt::format("IN (%u,%u)", c_type, some_id);
 	}
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		SQL (
 			SELECT
 			tradeskill_recipe.id,
@@ -1508,7 +1508,7 @@ bool ZoneDatabase::GetTradeRecipe(
 	}
 
 	//Pull the on-success items...
-	query = StringFormat("SELECT item_id,successcount FROM tradeskill_recipe_entries "
+	query = fmt::format("SELECT item_id,successcount FROM tradeskill_recipe_entries "
                         "WHERE successcount > 0 AND recipe_id = %u", recipe_id);
     results = QueryDatabase(query);
 	if (!results.Success()) {
@@ -1529,7 +1529,7 @@ bool ZoneDatabase::GetTradeRecipe(
 
     spec->onfail.clear();
 	//Pull the on-fail items...
-	query   = StringFormat(
+	query   = fmt::format(
 		"SELECT item_id, failcount FROM tradeskill_recipe_entries "
 		"WHERE failcount > 0 AND recipe_id = %u", recipe_id
 	);
@@ -1550,7 +1550,7 @@ bool ZoneDatabase::GetTradeRecipe(
 	}
 
 	// Pull the salvage list
-	query = StringFormat(
+	query = fmt::format(
 		"SELECT item_id, salvagecount "
 		"FROM tradeskill_recipe_entries "
 		"WHERE salvagecount > 0 AND recipe_id = %u", recipe_id
@@ -1570,7 +1570,7 @@ bool ZoneDatabase::GetTradeRecipe(
 
 void ZoneDatabase::UpdateRecipeMadecount(uint32 recipe_id, uint32 char_id, uint32 madeCount)
 {
-	std::string query = StringFormat("INSERT INTO char_recipe_list "
+	std::string query = fmt::format("INSERT INTO char_recipe_list "
                                     "SET recipe_id = %u, char_id = %u, madecount = %u "
                                     "ON DUPLICATE KEY UPDATE madecount = %u;",
                                     recipe_id, char_id, madeCount, madeCount);
@@ -1673,7 +1673,7 @@ bool Client::CanIncreaseTradeskill(EQ::skills::SkillType tradeskill) {
 
 bool ZoneDatabase::EnableRecipe(uint32 recipe_id)
 {
-	std::string query = StringFormat("UPDATE tradeskill_recipe SET enabled = 1 "
+	std::string query = fmt::format("UPDATE tradeskill_recipe SET enabled = 1 "
                                     "WHERE id = %u;", recipe_id);
     auto results = QueryDatabase(query);
 	if (!results.Success())
@@ -1685,7 +1685,7 @@ bool ZoneDatabase::EnableRecipe(uint32 recipe_id)
 
 bool ZoneDatabase::DisableRecipe(uint32 recipe_id)
 {
-	std::string query = StringFormat("UPDATE tradeskill_recipe SET enabled = 0 "
+	std::string query = fmt::format("UPDATE tradeskill_recipe SET enabled = 0 "
                                     "WHERE id = %u;", recipe_id);
     auto results = QueryDatabase(query);
 	if (!results.Success())

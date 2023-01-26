@@ -95,7 +95,7 @@ void Raid::AddMember(Client *c, uint32 group, bool rleader, bool groupleader, bo
 	if(!c)
 		return;
 
-	std::string query = StringFormat("INSERT INTO raid_members SET raidid = %lu, charid = %lu, "
+	std::string query = fmt::format("INSERT INTO raid_members SET raidid = %lu, charid = %lu, "
                                     "groupid = %lu, _class = %d, level = %d, name = '%s', "
                                     "isgroupleader = %d, israidleader = %d, islooter = %d",
                                     (unsigned long)GetID(), (unsigned long)c->CharacterID(),
@@ -165,7 +165,7 @@ void Raid::AddMember(Client *c, uint32 group, bool rleader, bool groupleader, bo
 
 void Raid::RemoveMember(const char *characterName)
 {
-	std::string query = StringFormat("DELETE FROM raid_members where name='%s'", characterName);
+	std::string query = fmt::format("DELETE FROM raid_members where name='%s'", characterName);
 	auto results = database.QueryDatabase(query);
 
 	Client *client = entity_list.GetClientByName(characterName);
@@ -194,7 +194,7 @@ void Raid::RemoveMember(const char *characterName)
 
 void Raid::DisbandRaid()
 {
-	std::string query = StringFormat("DELETE FROM raid_members WHERE raidid = %lu", (unsigned long)GetID());
+	std::string query = fmt::format("DELETE FROM raid_members WHERE raidid = %lu", (unsigned long)GetID());
 	auto results = database.QueryDatabase(query);
 
 	LearnMembers();
@@ -215,7 +215,7 @@ void Raid::DisbandRaid()
 
 void Raid::MoveMember(const char *name, uint32 newGroup)
 {
-	std::string query = StringFormat("UPDATE raid_members SET groupid = %lu WHERE name = '%s'",
+	std::string query = fmt::format("UPDATE raid_members SET groupid = %lu WHERE name = '%s'",
                                     (unsigned long)newGroup, name);
     auto results = database.QueryDatabase(query);
 
@@ -235,7 +235,7 @@ void Raid::MoveMember(const char *name, uint32 newGroup)
 
 void Raid::SetGroupLeader(const char *who, bool glFlag)
 {
-	std::string query = StringFormat("UPDATE raid_members SET isgroupleader = %lu WHERE name = '%s'",
+	std::string query = fmt::format("UPDATE raid_members SET isgroupleader = %lu WHERE name = '%s'",
                                     (unsigned long)glFlag, who);
     auto results = database.QueryDatabase(query);
 
@@ -266,12 +266,12 @@ Client *Raid::GetGroupLeader(uint32 group_id)
 
 void Raid::SetRaidLeader(const char *wasLead, const char *name)
 {
-	std::string query = StringFormat("UPDATE raid_members SET israidleader = 0 WHERE name = '%s'", wasLead);
+	std::string query = fmt::format("UPDATE raid_members SET israidleader = 0 WHERE name = '%s'", wasLead);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
 		LogError("Set Raid Leader error: [{}]\n", results.ErrorMessage().c_str());
 
-	query = StringFormat("UPDATE raid_members SET israidleader = 1 WHERE name = '%s'", name);
+	query = fmt::format("UPDATE raid_members SET israidleader = 1 WHERE name = '%s'", name);
 	results = database.QueryDatabase(query);
 	if (!results.Success())
 		LogError("Set Raid Leader error: [{}]\n", results.ErrorMessage().c_str());
@@ -305,7 +305,7 @@ void Raid::SaveGroupLeaderAA(uint32 gid)
 
 	std::string query = "UPDATE raid_leaders SET leadershipaa = '";
 	query += queryBuffer;
-	query +=  StringFormat("' WHERE gid = %lu AND rid = %lu LIMIT 1", gid, GetID());
+	query +=  fmt::format("' WHERE gid = %lu AND rid = %lu LIMIT 1", gid, GetID());
 	safe_delete_array(queryBuffer);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
@@ -319,7 +319,7 @@ void Raid::SaveRaidLeaderAA()
 
 	std::string query = "UPDATE raid_leaders SET leadershipaa = '";
 	query += queryBuffer;
-	query +=  StringFormat("' WHERE gid = %lu AND rid = %lu LIMIT 1", RAID_GROUPLESS, GetID());
+	query +=  fmt::format("' WHERE gid = %lu AND rid = %lu LIMIT 1", RAID_GROUPLESS, GetID());
 	safe_delete_array(queryBuffer);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
@@ -368,7 +368,7 @@ bool Raid::IsGroupLeader(const char *who)
 
 void Raid::UpdateLevel(const char *name, int newLevel)
 {
-	std::string query = StringFormat("UPDATE raid_members SET level = %lu WHERE name = '%s'",
+	std::string query = fmt::format("UPDATE raid_members SET level = %lu WHERE name = '%s'",
                                     (unsigned long)newLevel, name);
     auto results = database.QueryDatabase(query);
 
@@ -892,7 +892,7 @@ void Raid::TeleportRaid(Mob* sender, uint32 zoneID, uint16 instance_id, float x,
 
 void Raid::ChangeLootType(uint32 type)
 {
-	std::string query = StringFormat("UPDATE raid_details SET loottype = %lu WHERE raidid = %lu",
+	std::string query = fmt::format("UPDATE raid_details SET loottype = %lu WHERE raidid = %lu",
                                     (unsigned long)type, (unsigned long)GetID());
     auto results = database.QueryDatabase(query);
 	LootType = type;
@@ -900,7 +900,7 @@ void Raid::ChangeLootType(uint32 type)
 
 void Raid::AddRaidLooter(const char* looter)
 {
-	std::string query = StringFormat("UPDATE raid_members SET islooter = 1 WHERE name = '%s'", looter);
+	std::string query = fmt::format("UPDATE raid_members SET islooter = 1 WHERE name = '%s'", looter);
 	auto results = database.QueryDatabase(query);
 
 	for(int x = 0; x < MAX_RAID_MEMBERS; x++)
@@ -922,7 +922,7 @@ void Raid::AddRaidLooter(const char* looter)
 
 void Raid::RemoveRaidLooter(const char* looter)
 {
-	std::string query = StringFormat("UPDATE raid_members SET islooter = 0 WHERE name = '%s'", looter);
+	std::string query = fmt::format("UPDATE raid_members SET islooter = 0 WHERE name = '%s'", looter);
 	auto results = database.QueryDatabase(query);
 
 	for(int x = 0; x < MAX_RAID_MEMBERS; x++)
@@ -1431,7 +1431,7 @@ void Raid::SendAllRaidLeadershipAA()
 
 void Raid::LockRaid(bool lockFlag)
 {
-	std::string query = StringFormat("UPDATE raid_details SET locked = %d WHERE raidid = %lu",
+	std::string query = fmt::format("UPDATE raid_details SET locked = %d WHERE raidid = %lu",
                                     lockFlag, (unsigned long)GetID());
     auto results = database.QueryDatabase(query);
 
@@ -1453,14 +1453,14 @@ void Raid::LockRaid(bool lockFlag)
 
 void Raid::SetRaidDetails()
 {
-	std::string query = StringFormat("INSERT INTO raid_details SET raidid = %lu, loottype = 4, locked = 0, motd = ''",
+	std::string query = fmt::format("INSERT INTO raid_details SET raidid = %lu, loottype = 4, locked = 0, motd = ''",
                                     (unsigned long)GetID());
     auto results = database.QueryDatabase(query);
 }
 
 void Raid::GetRaidDetails()
 {
-	std::string query = StringFormat("SELECT locked, loottype, motd FROM raid_details WHERE raidid = %lu",
+	std::string query = fmt::format("SELECT locked, loottype, motd FROM raid_details WHERE raidid = %lu",
                                     (unsigned long)GetID());
     auto results = database.QueryDatabase(query);
     if (!results.Success())
@@ -1484,7 +1484,7 @@ void Raid::GetRaidDetails()
 
 void Raid::SaveRaidMOTD()
 {
-	std::string query = StringFormat("UPDATE raid_details SET motd = '%s' WHERE raidid = %lu",
+	std::string query = fmt::format("UPDATE raid_details SET motd = '%s' WHERE raidid = %lu",
 			Strings::Escape(motd).c_str(), (unsigned long)GetID());
 
 	auto results = database.QueryDatabase(query);
@@ -1494,7 +1494,7 @@ bool Raid::LearnMembers()
 {
 	memset(members, 0, (sizeof(RaidMember)*MAX_RAID_MEMBERS));
 
-	std::string query = StringFormat("SELECT name, groupid, _class, level, "
+	std::string query = fmt::format("SELECT name, groupid, _class, level, "
                                     "isgroupleader, israidleader, islooter "
                                     "FROM raid_members WHERE raidid = %lu",
                                     (unsigned long)GetID());
@@ -1771,7 +1771,7 @@ void Raid::SetGroupMentor(uint32 group_id, int percent, char *name)
 	Client *client = entity_list.GetClientByName(name);
 	group_mentor[group_id].mentoree = client ? client : nullptr;
 
-	std::string query = StringFormat("UPDATE raid_leaders SET mentoree = '%s', mentor_percent = %i WHERE gid = %i AND rid = %i LIMIT 1",
+	std::string query = fmt::format("UPDATE raid_leaders SET mentoree = '%s', mentor_percent = %i WHERE gid = %i AND rid = %i LIMIT 1",
 			name, percent, group_id, GetID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
@@ -1786,7 +1786,7 @@ void Raid::ClearGroupMentor(uint32 group_id)
 	group_mentor[group_id].mentor_percent = 0;
 	group_mentor[group_id].mentoree = nullptr;
 
-	std::string query = StringFormat("UPDATE raid_leaders SET mentoree = '', mentor_percent = 0 WHERE gid = %i AND rid = %i LIMIT 1",
+	std::string query = fmt::format("UPDATE raid_leaders SET mentoree = '', mentor_percent = 0 WHERE gid = %i AND rid = %i LIMIT 1",
 			group_id, GetID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())

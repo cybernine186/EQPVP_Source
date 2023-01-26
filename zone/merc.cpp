@@ -6160,7 +6160,7 @@ void Client::SendMercAssignPacket(uint32 entityID, uint32 unk01, uint32 unk02) {
 
 void NPC::LoadMercTypes() {
 
-	std::string query = StringFormat("SELECT DISTINCT MTyp.dbstring, MTyp.clientversion "
+	std::string query = fmt::format("SELECT DISTINCT MTyp.dbstring, MTyp.clientversion "
 		"FROM merc_merchant_entries MME, merc_merchant_template_entries MMTE, "
 		"merc_types MTyp, merc_templates MTem "
 		"WHERE MME.merchant_id = %i "
@@ -6188,7 +6188,7 @@ void NPC::LoadMercTypes() {
 
 void NPC::LoadMercs() {
 
-	std::string query = StringFormat("SELECT DISTINCT MTem.merc_template_id, MTyp.dbstring AS merc_type_id, "
+	std::string query = fmt::format("SELECT DISTINCT MTem.merc_template_id, MTyp.dbstring AS merc_type_id, "
 		"MTem.dbstring AS merc_subtype_id, 0 AS CostFormula, "
 		"CASE WHEN MTem.clientversion > MTyp.clientversion "
 		"THEN MTem.clientversion "

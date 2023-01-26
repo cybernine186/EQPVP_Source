@@ -327,7 +327,7 @@ void Mob::MakePoweredPet(uint16 spell_id, const char* pettype, int16 petpower,
 		uint32 monsterid = 0;
 
 		// get a random npc id from the spawngroups assigned to this zone
-		auto query = StringFormat("SELECT npcID "
+		auto query = fmt::format("SELECT npcID "
 									"FROM (spawnentry INNER JOIN spawn2 ON spawn2.spawngroupID = spawnentry.spawngroupID) "
 									"INNER JOIN npc_types ON npc_types.id = spawnentry.npcID "
 									"WHERE spawn2.zone = '%s' AND npc_types.bodytype NOT IN (11, 33, 66, 67) "
@@ -435,10 +435,10 @@ bool ZoneDatabase::GetPoweredPetEntry(const char *pet_type, int16 petpower, PetR
 	std::string query;
 
 	if (petpower <= 0)
-		query = StringFormat("SELECT npcID, temp, petpower, petcontrol, petnaming, monsterflag, equipmentset "
+		query = fmt::format("SELECT npcID, temp, petpower, petcontrol, petnaming, monsterflag, equipmentset "
 							"FROM pets WHERE type='%s' AND petpower<=0", pet_type);
 	else
-		query = StringFormat("SELECT npcID, temp, petpower, petcontrol, petnaming, monsterflag, equipmentset "
+		query = fmt::format("SELECT npcID, temp, petpower, petcontrol, petnaming, monsterflag, equipmentset "
 							"FROM pets WHERE type='%s' AND petpower<=%d ORDER BY petpower DESC LIMIT 1",
 							pet_type, petpower);
 
@@ -657,7 +657,7 @@ bool ZoneDatabase::GetBasePetItems(int32 equipmentset, uint32 *items) {
 	// all of the result rows. Check if we have something in the slot
 	// already. If no, add the item id to the equipment array.
 	while (curset >= 0 && depth < 5) {
-		std::string  query = StringFormat("SELECT nested_set FROM pets_equipmentset WHERE set_id = '%d'", curset);
+		std::string  query = fmt::format("SELECT nested_set FROM pets_equipmentset WHERE set_id = '%d'", curset);
 		auto results = QueryDatabase(query);
 		if (!results.Success()) {
 			return false;
@@ -672,7 +672,7 @@ bool ZoneDatabase::GetBasePetItems(int32 equipmentset, uint32 *items) {
 		auto row = results.begin();
 		nextset = atoi(row[0]);
 
-		query = StringFormat("SELECT slot, item_id FROM pets_equipmentset_entries WHERE set_id='%d'", curset);
+		query = fmt::format("SELECT slot, item_id FROM pets_equipmentset_entries WHERE set_id='%d'", curset);
 		results = QueryDatabase(query);
 		if (results.Success()) {
 			for (row = results.begin(); row != results.end(); ++row)

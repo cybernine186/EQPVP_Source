@@ -147,7 +147,7 @@ void NpcScaleManager::ScaleNPC(NPC *npc)
 		std::string scale_log;
 
 		for (const auto &stat : scaling_stats) {
-			std::string variable = StringFormat("modify_stat_%s", stat.c_str());
+			std::string variable = fmt::format("modify_stat_%s", stat.c_str());
 			if (npc->EntityVariableExists(variable.c_str())) {
 				scale_log += stat + ": " + npc->GetEntityVariable(variable.c_str()) + " ";
 			}
@@ -492,7 +492,7 @@ bool NpcScaleManager::ApplyGlobalBaseScalingToNPCStatically(NPC *&npc)
 		return false;
 	}
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"UPDATE `npc_types` SET "
 		"AC = %i, "
 		"hp = %i, "
@@ -581,7 +581,7 @@ bool NpcScaleManager::ApplyGlobalBaseScalingToNPCDynamically(NPC *&npc, int leve
 
 	if(level_change == 0)
 	{
-		query = StringFormat(
+		query = fmt::format(
 			"UPDATE `npc_types` SET "
 			"AC = 0, "
 			"hp = 0, "
@@ -615,7 +615,7 @@ bool NpcScaleManager::ApplyGlobalBaseScalingToNPCDynamically(NPC *&npc, int leve
 	}
 	else
 	{
-		query = StringFormat(
+		query = fmt::format(
 			"UPDATE `npc_types` SET "
 			"AC = 0, "
 			"hp = 0, "

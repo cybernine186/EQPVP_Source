@@ -35,7 +35,7 @@ std::string SanitizeWorldServerName(std::string server_long_name)
 		), server_long_name.end()
 	);
 
-	server_long_name = Strings::Strings::Trim(server_long_name);
+	server_long_name = Strings::Trim(server_long_name);
 
 	// bad word filter
 	for (auto &piece: Strings::Split(server_long_name, " ")) {

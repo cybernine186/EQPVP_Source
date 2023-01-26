@@ -314,12 +314,12 @@ EQ::InventorySlot EQ::InventorySlot::ToOwner() const
 
 const std::string EQ::InventorySlot::ToString() const
 {
-	return StringFormat("(%i%s, %i, %i, %i)", _type_index, (_typeless ? " [typeless]" : ""), _slot_index, _container_index, _socket_index);
+	return fmt::format("(%i%s, %i, %i, %i)", _type_index, (_typeless ? " [typeless]" : ""), _slot_index, _container_index, _socket_index);
 }
 
 const std::string EQ::InventorySlot::ToName() const
 {
-	return StringFormat("InventorySlot - _type_index: %i%s, _slot_index: %i, _container_index: %i, _socket_index: %i", _type_index, (_typeless ? " [typeless]" : ""), _slot_index, _container_index, _socket_index);
+	return fmt::format("InventorySlot - _type_index: %i%s, _slot_index: %i, _container_index: %i, _socket_index: %i", _type_index, (_typeless ? " [typeless]" : ""), _slot_index, _container_index, _socket_index);
 }
 
 void EQ::InventorySlot::SetInvalidSlot()

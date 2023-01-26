@@ -101,7 +101,7 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 
 		database.InsertHackerFlag(QS);
 
-		std::string hacked = StringFormat("Account: [%s], Character [%s], Zone [%s], Hacked [%s]", QS->AccountName, QS->CharacterName, QS->Zone, QS->Hacked);
+		std::string hacked = fmt::format("Account: [%s], Character [%s], Zone [%s], Hacked [%s]", QS->AccountName, QS->CharacterName, QS->Zone, QS->Hacked);
 
 		if (DiscordToken != "") {
 			DiscordBot::SendDiscordMessage(DiscordToken, DiscordBot::Channel::Cheat, hacked.c_str());

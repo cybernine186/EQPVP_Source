@@ -52,7 +52,7 @@ bool EQ::saylink::DegenerateLinkBody(SayLinkBody_Struct &say_link_body_struct, c
 
 bool EQ::saylink::GenerateLinkBody(std::string &say_link_body, const SayLinkBody_Struct &say_link_body_struct)
 {
-	say_link_body = StringFormat(
+	say_link_body = fmt::format(
 		"%1X" "%05X" "%05X" "%05X" "%05X" "%05X" "%05X" "%05X" "%1X" "%04X" "%02X" "%05X" "%08X",
 		(0x0F & say_link_body_struct.action_id),
 		(0x000FFFFF & say_link_body_struct.item_id),
@@ -239,7 +239,7 @@ void EQ::SayLinkEngine::generate_body()
 		m_LinkBodyStruct.hash = 0x14505DC2;
 	}
 
-	m_LinkBody = StringFormat(
+	m_LinkBody = fmt::format(
 		"%1X" "%05X" "%05X" "%05X" "%05X" "%05X" "%05X" "%05X" "%1X" "%04X" "%02X" "%05X" "%08X",
 		(0x0F & m_LinkBodyStruct.action_id),
 		(0x000FFFFF & m_LinkBodyStruct.item_id),
@@ -298,7 +298,7 @@ std::string EQ::SayLinkEngine::GenerateQuestSaylink(std::string saylink_text, bo
 	/**
 	 * Query for an existing phrase and id in the saylink table
 	 */
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"SELECT `id` FROM `saylink` WHERE `phrase` = '%s' LIMIT 1",
 		Strings::Escape(saylink_text).c_str());
 
@@ -310,7 +310,7 @@ std::string EQ::SayLinkEngine::GenerateQuestSaylink(std::string saylink_text, bo
 				saylink_id = static_cast<uint32>(atoi(row[0]));
 		}
 		else {
-			std::string insert_query = StringFormat(
+			std::string insert_query = fmt::format(
 				"INSERT INTO `saylink` (`phrase`) VALUES ('%s')",
 				Strings::Escape(saylink_text).c_str());
 

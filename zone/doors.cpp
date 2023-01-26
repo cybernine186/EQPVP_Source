@@ -611,7 +611,7 @@ void Doors::ToggleState(Mob *sender)
 
 int32 ZoneDatabase::GetDoorsCount(uint32* oMaxID, const char *zone_name, int16 version) {
 
-	std::string query = StringFormat("SELECT MAX(id), count(*) FROM doors "
+	std::string query = fmt::format("SELECT MAX(id), count(*) FROM doors "
                                     "WHERE zone = '%s' AND (version = %u OR version = -1)",
                                     zone_name, version);
     auto results = QueryDatabase(query);
@@ -637,7 +637,7 @@ int32 ZoneDatabase::GetDoorsCount(uint32* oMaxID, const char *zone_name, int16 v
 }
 
 int32 ZoneDatabase::GetDoorsCountPlusOne(const char *zone_name, int16 version) {
-    std::string query = StringFormat(
+    std::string query = fmt::format(
     		"SELECT MAX(id) FROM doors WHERE zone = '%s' AND version = %u",
 		    zone_name,
 		    version
@@ -662,7 +662,7 @@ int32 ZoneDatabase::GetDoorsDBCountPlusOne(const char *zone_name, int16 version)
 
 	uint32 oMaxID = 0;
 
-    std::string query = StringFormat("SELECT MAX(doorid) FROM doors "
+    std::string query = fmt::format("SELECT MAX(doorid) FROM doors "
                                     "WHERE zone = '%s' AND (version = %u OR version = -1)",
                                     zone_name, version);
 	auto results = QueryDatabase(query);

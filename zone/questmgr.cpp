@@ -1518,7 +1518,7 @@ void QuestManager::setglobal(const char *varname, const char *newvalue, int opti
 
 	/* QS: PlayerLogQGlobalUpdate */
 	if (RuleB(QueryServ, PlayerLogQGlobalUpdate) && qgCharid && qgCharid > 0 && initiator && initiator->IsClient()){
-		std::string event_desc = StringFormat("Update :: qglobal:%s to qvalue:%s zoneid:%i instid:%i", varname, newvalue, initiator->GetZoneID(), initiator->GetInstanceID());
+		std::string event_desc = fmt::format("Update :: qglobal:%s to qvalue:%s zoneid:%i instid:%i", varname, newvalue, initiator->GetZoneID(), initiator->GetInstanceID());
 		QServ->PlayerLogEvent(Player_Log_QGlobal_Update, qgCharid, event_desc);
 	}
 }
@@ -1527,14 +1527,14 @@ void QuestManager::setglobal(const char *varname, const char *newvalue, int opti
 int QuestManager::InsertQuestGlobal(int charid, int npcid, int zoneid, const char *varname, const char *varvalue, int duration) {
 
 	// Make duration string either "unix_timestamp(now()) + xxx" or "NULL"
-	std::string durationText = (duration == INT_MAX)? "NULL": StringFormat("unix_timestamp(now()) + %i", duration);
+	std::string durationText = (duration == INT_MAX)? "NULL": fmt::format("unix_timestamp(now()) + %i", duration);
 
 	/*
 		NOTE: this should be escaping the contents of arglist
 		npcwise a malicious script can arbitrarily alter the DB
 	*/
 
-	std::string query = StringFormat("REPLACE INTO quest_globals "
+	std::string query = fmt::format("REPLACE INTO quest_globals "
                                     "(charid, npcid, zoneid, name, value, expdate)"
                                     "VALUES (%i, %i, %i, '%s', '%s', %s)",
                                     charid, npcid, zoneid, varname, varvalue, durationText.c_str());
@@ -1609,11 +1609,11 @@ void QuestManager::delglobal(const char *varname) {
 
 	/* QS: PlayerLogQGlobalUpdate */
 	if (RuleB(QueryServ, PlayerLogQGlobalUpdate) && qgCharid && qgCharid > 0 && initiator && initiator->IsClient()){
-		std::string event_desc = StringFormat("Deleted :: qglobal:%s zoneid:%i instid:%i", varname, initiator->GetZoneID(), initiator->GetInstanceID());
+		std::string event_desc = fmt::format("Deleted :: qglobal:%s zoneid:%i instid:%i", varname, initiator->GetZoneID(), initiator->GetInstanceID());
 		QServ->PlayerLogEvent(Player_Log_QGlobal_Update, qgCharid, event_desc);
 	}
 
-    std::string query = StringFormat("DELETE FROM quest_globals "
+    std::string query = fmt::format("DELETE FROM quest_globals "
                                     "WHERE name = '%s' "
                                     "&& (npcid=0 || npcid=%i) "
                                     "&& (charid=0 || charid=%i) "
@@ -1866,7 +1866,7 @@ void QuestManager::showgrid(int grid) {
 	pts.push_back(pt);
 
 	// Retrieve all waypoints for this grid
-	std::string query = StringFormat("SELECT `x`,`y`,`z` FROM grid_entries "
+	std::string query = fmt::format("SELECT `x`,`y`,`z` FROM grid_entries "
                                     "WHERE `gridid` = %i AND `zoneid` = %i "
                                     "ORDER BY `number`", grid, zone->GetZoneID());
     auto results = database.QueryDatabase(query);
@@ -2423,7 +2423,7 @@ void QuestManager::clearspawntimers() {
     LinkedListIterator<Spawn2*> iterator(zone->spawn2_list);
 	iterator.Reset();
 	while (iterator.MoreElements()) {
-		std::string query = StringFormat("DELETE FROM respawn_times "
+		std::string query = fmt::format("DELETE FROM respawn_times "
                                         "WHERE id = %lu AND instance_id = %lu",
                                         (unsigned long)iterator.GetData()->GetID(),
                                         (unsigned long)zone->GetInstanceID());
@@ -2744,7 +2744,7 @@ void QuestManager::DestroyInstance(uint16 instance_id)
 
 void QuestManager::UpdateInstanceTimer(uint16 instance_id, uint32 new_duration)
 {
-	std::string query = StringFormat("UPDATE instance_list SET duration = %lu, start_time = UNIX_TIMESTAMP() WHERE id = %lu",
+	std::string query = fmt::format("UPDATE instance_list SET duration = %lu, start_time = UNIX_TIMESTAMP() WHERE id = %lu",
 		(unsigned long)new_duration, (unsigned long)instance_id);
 	auto results = database.QueryDatabase(query);
 
@@ -2770,7 +2770,7 @@ uint32 QuestManager::GetInstanceTimerByID(uint16 instance_id) {
 	if (instance_id == 0)
 		return 0;
 
-	std::string query = StringFormat("SELECT ((start_time + duration) - UNIX_TIMESTAMP()) AS `remaining` FROM `instance_list` WHERE `id` = %lu", (unsigned long)instance_id);
+	std::string query = fmt::format("SELECT ((start_time + duration) - UNIX_TIMESTAMP()) AS `remaining` FROM `instance_list` WHERE `id` = %lu", (unsigned long)instance_id);
 	auto results = database.QueryDatabase(query);
 
 	if (results.Success()) {

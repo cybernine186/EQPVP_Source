@@ -62,7 +62,7 @@ bool TaskManager::LoadTaskSets()
 	for (int i = 0; i < MAXTASKSETS; i++)
 		TaskSets[i].clear();
 
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"SELECT `id`, `taskid` from `tasksets` "
 		"WHERE `id` > 0 AND `id` < %i "
 		"AND `taskid` >= 0 AND `taskid` < %i "
@@ -119,12 +119,12 @@ bool TaskManager::LoadTasks(int singleTask)
 		if (!LoadTaskSets())
 			Log(Logs::Detail, Logs::Tasks, "TaskManager::LoadTasks LoadTaskSets failed");
 
-		query = StringFormat("SELECT `id`, `type`, `duration`, `duration_code`, `title`, `description`, "
+		query = fmt::format("SELECT `id`, `type`, `duration`, `duration_code`, `title`, `description`, "
 				     "`reward`, `rewardid`, `cashreward`, `xpreward`, `rewardmethod`, `faction_reward`,"
 				     "`minlevel`, `maxlevel`, `repeatable`, `completion_emote` FROM `tasks` WHERE `id` < %i",
 				     MAXTASKS);
 	} else
-		query = StringFormat("SELECT `id`, `type`, `duration`, `duration_code`, `title`, `description`, "
+		query = fmt::format("SELECT `id`, `type`, `duration`, `duration_code`, `title`, `description`, "
 				     "`reward`, `rewardid`, `cashreward`, `xpreward`, `rewardmethod`, `faction_reward`,"
 				     "`minlevel`, `maxlevel`, `repeatable`, `completion_emote` FROM `tasks` WHERE `id` = %i",
 				     singleTask);
@@ -176,14 +176,14 @@ bool TaskManager::LoadTasks(int singleTask)
 
 	if (singleTask == 0)
 		query =
-		    StringFormat("SELECT `taskid`, `step`, `activityid`, `activitytype`, `target_name`, `item_list`, "
+		    fmt::format("SELECT `taskid`, `step`, `activityid`, `activitytype`, `target_name`, `item_list`, "
 				 "`skill_list`, `spell_list`, `description_override`, `goalid`, `goalmethod`, "
 				 "`goalcount`, `delivertonpc`, `zones`, `optional` FROM `task_activities` WHERE `taskid` < "
 				 "%i AND `activityid` < %i ORDER BY taskid, activityid ASC",
 				 MAXTASKS, MAXACTIVITIESPERTASK);
 	else
 		query =
-		    StringFormat("SELECT `taskid`, `step`, `activityid`, `activitytype`, `target_name`, `item_list`, "
+		    fmt::format("SELECT `taskid`, `step`, `activityid`, `activitytype`, `target_name`, `item_list`, "
 				 "`skill_list`, `spell_list`, `description_override`, `goalid`, `goalmethod`, "
 				 "`goalcount`, `delivertonpc`, `zones`, `optional` FROM `task_activities` WHERE `taskid` = "
 				 "%i AND `activityid` < %i ORDER BY taskid, activityid ASC",
@@ -308,7 +308,7 @@ bool TaskManager::SaveClientState(Client *c, ClientTaskState *state)
 				    "%i TaskID %i",
 				    characterID, slot, taskID);
 
-				std::string query = StringFormat(
+				std::string query = fmt::format(
 				    "REPLACE INTO character_tasks (charid, taskid, slot, type, acceptedtime) "
 				    "VALUES (%i, %i, %i, %i, %i)",
 				    characterID, taskID, slot, static_cast<int>(Tasks[taskID]->type),
@@ -338,13 +338,13 @@ bool TaskManager::SaveClientState(Client *c, ClientTaskState *state)
 
 				if (updatedActivityCount == 0)
 					query +=
-					    StringFormat("(%i, %i, %i, %i, %i)", characterID, taskID, activityIndex,
+					    fmt::format("(%i, %i, %i, %i, %i)", characterID, taskID, activityIndex,
 							 state->ActiveTasks[task].Activity[activityIndex].DoneCount,
 							 state->ActiveTasks[task].Activity[activityIndex].State ==
 							     ActivityCompleted);
 				else
 					query +=
-					    StringFormat(", (%i, %i, %i, %i, %i)", characterID, taskID, activityIndex,
+					    fmt::format(", (%i, %i, %i, %i, %i)", characterID, taskID, activityIndex,
 							 state->ActiveTasks[task].Activity[activityIndex].DoneCount,
 							 state->ActiveTasks[task].Activity[activityIndex].State ==
 							     ActivityCompleted);
@@ -392,7 +392,7 @@ bool TaskManager::SaveClientState(Client *c, ClientTaskState *state)
 		// none optional activities were completed.
 		//
 		std::string query =
-		    StringFormat(completedTaskQuery, characterID, state->CompletedTasks[i].CompletedTime, taskID, -1);
+		    fmt::format(completedTaskQuery, characterID, state->CompletedTasks[i].CompletedTime, taskID, -1);
 		auto results = database.QueryDatabase(query);
 		if (!results.Success()) {
 			LogError(ERR_MYSQLERROR, results.ErrorMessage().c_str());
@@ -409,7 +409,7 @@ bool TaskManager::SaveClientState(Client *c, ClientTaskState *state)
 			if (!Tasks[taskID]->Activity[j].Optional || !state->CompletedTasks[i].ActivityDone[j])
 				continue;
 
-			query = StringFormat(completedTaskQuery, characterID, state->CompletedTasks[i].CompletedTime,
+			query = fmt::format(completedTaskQuery, characterID, state->CompletedTasks[i].CompletedTime,
 					     taskID, j);
 			results = database.QueryDatabase(query);
 			if (!results.Success())
@@ -458,7 +458,7 @@ bool TaskManager::LoadClientState(Client *c, ClientTaskState *state)
 
 	Log(Logs::General, Logs::Tasks, "[CLIENTLOAD] TaskManager::LoadClientState for character ID %d", characterID);
 
-	std::string query = StringFormat("SELECT `taskid`, `slot`,`type`, `acceptedtime` "
+	std::string query = fmt::format("SELECT `taskid`, `slot`,`type`, `acceptedtime` "
 					 "FROM `character_tasks` "
 					 "WHERE `charid` = %i ORDER BY acceptedtime",
 					 characterID);
@@ -514,7 +514,7 @@ bool TaskManager::LoadClientState(Client *c, ClientTaskState *state)
 	Log(Logs::General, Logs::Tasks, "[CLIENTLOAD] LoadClientState. Loading activities for character ID %d",
 	    characterID);
 
-	query = StringFormat("SELECT `taskid`, `activityid`, `donecount`, `completed` "
+	query = fmt::format("SELECT `taskid`, `activityid`, `donecount`, `completed` "
 			     "FROM `character_activities` "
 			     "WHERE `charid` = %i "
 			     "ORDER BY `taskid` ASC, `activityid` ASC",
@@ -574,7 +574,7 @@ bool TaskManager::LoadClientState(Client *c, ClientTaskState *state)
 	}
 
 	if (RuleB(TaskSystem, RecordCompletedTasks)) {
-		query = StringFormat("SELECT `taskid`, `activityid`, `completedtime` "
+		query = fmt::format("SELECT `taskid`, `activityid`, `completedtime` "
 				     "FROM `completed_tasks` "
 				     "WHERE `charid` = %i ORDER BY completedtime, taskid, activityid",
 				     characterID);
@@ -643,7 +643,7 @@ bool TaskManager::LoadClientState(Client *c, ClientTaskState *state)
 		state->LastCompletedTaskLoaded = state->CompletedTasks.size();
 	}
 
-	query = StringFormat("SELECT `taskid` FROM character_enabledtasks "
+	query = fmt::format("SELECT `taskid` FROM character_enabledtasks "
 			     "WHERE `charid` = %i AND `taskid` >0 AND `taskid` < %i "
 			     "ORDER BY `taskid` ASC",
 			     characterID, MAXTASKS);
@@ -744,7 +744,7 @@ void ClientTaskState::EnableTask(int characterID, int taskCount, int *tasks) {
 	std::stringstream queryStream;
 	queryStream << "REPLACE INTO character_enabledtasks (charid, taskid) VALUES ";
 	for(unsigned int i=0; i<tasksEnabled.size(); i++)
-		queryStream << (i ? ", " : "") <<  StringFormat("(%i, %i)", characterID, tasksEnabled[i]);
+		queryStream << (i ? ", " : "") <<  fmt::format("(%i, %i)", characterID, tasksEnabled[i]);
 
     std::string query = queryStream.str();
 
@@ -793,10 +793,10 @@ void ClientTaskState::DisableTask(int charID, int taskCount, int *taskList) {
         return;
 
 	std::stringstream queryStream;
-	queryStream << StringFormat("DELETE FROM character_enabledtasks WHERE charid = %i AND (", charID);
+	queryStream << fmt::format("DELETE FROM character_enabledtasks WHERE charid = %i AND (", charID);
 
 	for(unsigned int i=0; i<tasksDisabled.size(); i++)
-        queryStream << (i ? StringFormat("taskid = %i ", tasksDisabled[i]) : StringFormat("OR taskid = %i ", tasksDisabled[i]));
+        queryStream << (i ? fmt::format("taskid = %i ", tasksDisabled[i]) : fmt::format("OR taskid = %i ", tasksDisabled[i]));
 
 	queryStream << ")";
 
@@ -1322,7 +1322,7 @@ static void DeleteCompletedTaskFromDatabase(int charID, int taskID) {
 
     Log(Logs::General, Logs::Tasks, "[UPDATE] DeleteCompletedTasksFromDatabase. CharID = %i, TaskID = %i", charID, taskID);
 
-    const std::string query = StringFormat("DELETE FROM completed_tasks WHERE charid=%i AND taskid = %i", charID, taskID);
+    const std::string query = fmt::format("DELETE FROM completed_tasks WHERE charid=%i AND taskid = %i", charID, taskID);
     auto results = database.QueryDatabase(query);
 	if(!results.Success()) {
 		return;
@@ -1945,7 +1945,7 @@ void ClientTaskState::IncrementDoneCount(Client *c, TaskInformation *Task, int T
 			}
 			/* QS: PlayerLogTaskUpdates :: Update */
 			if (RuleB(QueryServ, PlayerLogTaskUpdates)){
-				std::string event_desc = StringFormat("Task Stage Complete :: taskid:%i activityid:%i donecount:%i in zoneid:%i instid:%i", info->TaskID, info->Activity[ActivityID].ActivityID, info->Activity[ActivityID].DoneCount, c->GetZoneID(), c->GetInstanceID());
+				std::string event_desc = fmt::format("Task Stage Complete :: taskid:%i activityid:%i donecount:%i in zoneid:%i instid:%i", info->TaskID, info->Activity[ActivityID].ActivityID, info->Activity[ActivityID].DoneCount, c->GetZoneID(), c->GetInstanceID());
 				QServ->PlayerLogEvent(Player_Log_Task_Updates, c->CharacterID(), event_desc);
 			}
 		}
@@ -1961,7 +1961,7 @@ void ClientTaskState::IncrementDoneCount(Client *c, TaskInformation *Task, int T
 
 			/* QS: PlayerLogTaskUpdates :: Complete */
 			if (RuleB(QueryServ, PlayerLogTaskUpdates)){
-				std::string event_desc = StringFormat("Task Complete :: taskid:%i activityid:%i donecount:%i in zoneid:%i instid:%i", info->TaskID, info->Activity[ActivityID].ActivityID, info->Activity[ActivityID].DoneCount, c->GetZoneID(), c->GetInstanceID());
+				std::string event_desc = fmt::format("Task Complete :: taskid:%i activityid:%i donecount:%i in zoneid:%i instid:%i", info->TaskID, info->Activity[ActivityID].ActivityID, info->Activity[ActivityID].DoneCount, c->GetZoneID(), c->GetInstanceID());
 				QServ->PlayerLogEvent(Player_Log_Task_Updates, c->CharacterID(), event_desc);
 			}
 
@@ -3165,7 +3165,7 @@ void ClientTaskState::RemoveTask(Client *c, int sequenceNumber, TaskType type)
 		break;
 	}
 
-	std::string query = StringFormat("DELETE FROM character_activities WHERE charid=%i AND taskid = %i",
+	std::string query = fmt::format("DELETE FROM character_activities WHERE charid=%i AND taskid = %i",
 					 characterID, task_id);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
@@ -3175,7 +3175,7 @@ void ClientTaskState::RemoveTask(Client *c, int sequenceNumber, TaskType type)
 	}
 	Log(Logs::General, Logs::Tasks, "[UPDATE] CancelTask: %s", query.c_str());
 
-	query = StringFormat("DELETE FROM character_tasks WHERE charid=%i AND taskid = %i AND type=%i", characterID,
+	query = fmt::format("DELETE FROM character_tasks WHERE charid=%i AND taskid = %i AND type=%i", characterID,
 			     task_id, static_cast<int>(type));
 	results = database.QueryDatabase(query);
 	if (!results.Success())
@@ -3386,7 +3386,7 @@ bool TaskGoalListManager::LoadLists()
 
 		int listID = TaskGoalLists[listIndex].ListID;
 		auto size = TaskGoalLists[listIndex].GoalItemEntries.capacity(); // this was only done for manual memory management, shouldn't need to do this
-		query = StringFormat("SELECT `entry` from `goallists` "
+		query = fmt::format("SELECT `entry` from `goallists` "
 				     "WHERE `listid` = %i "
 				     "ORDER BY `entry` ASC LIMIT %i",
 				     listID, size);
@@ -3491,7 +3491,7 @@ bool TaskProximityManager::LoadProximities(int zoneID) {
 	Log(Logs::General, Logs::Tasks, "[GLOBALLOAD] TaskProximityManager::LoadProximities Called for zone %i", zoneID);
 	TaskProximities.clear();
 
-    std::string query = StringFormat("SELECT `exploreid`, `minx`, `maxx`, "
+    std::string query = fmt::format("SELECT `exploreid`, `minx`, `maxx`, "
                                     "`miny`, `maxy`, `minz`, `maxz` "
                                     "FROM `proximities` WHERE `zoneid` = %i "
                                     "ORDER BY `zoneid` ASC", zoneID);

@@ -1738,9 +1738,9 @@ bool Client::SwapItem(MoveItem_Struct* move_in) {
 				ndh_item_data.append("[nullptr on ItemData*]");
 			}
 			else {
-				ndh_item_data.append(StringFormat("name=%s", ndh_item->Name));
-				ndh_item_data.append(StringFormat(", id=%u", ndh_item->ID));
-				ndh_item_data.append(StringFormat(", nodrop=%s(%u)", (ndh_item->NoDrop == 0 ? "true" : "false"), ndh_item->NoDrop));
+				ndh_item_data.append(fmt::format("name=%s", ndh_item->Name));
+				ndh_item_data.append(fmt::format(", id=%u", ndh_item->ID));
+				ndh_item_data.append(fmt::format(", nodrop=%s(%u)", (ndh_item->NoDrop == 0 ? "true" : "false"), ndh_item->NoDrop));
 			}
 		}
 		LogCheat("WorldKick() of Player [{}](id:[{}], acct:[{}]) due to 'NoDrop Hack' detection >> SlotID:[{}], ItemData:[{}]", GetName(), CharacterID(), AccountID(), src_slot_id, ndh_item_data.c_str());
@@ -3537,9 +3537,9 @@ void Client::InterrogateInventory_(bool errorcheck, Client* requester, int16 hea
 		std::string p;
 		std::string e;
 
-		if (inst) { i = StringFormat("%s (id: %u, cls: %u, aug_t: %u)", inst->GetItem()->Name, inst->GetItem()->ID, inst->GetItem()->ItemClass, inst->GetItem()->AugType); }
+		if (inst) { i = fmt::format("%s (id: %u, cls: %u, aug_t: %u)", inst->GetItem()->Name, inst->GetItem()->ID, inst->GetItem()->ItemClass, inst->GetItem()->AugType); }
 		else { i = "NONE"; }
-		if (parent) { p = StringFormat("%s (id: %u, cls: %u, aug_t: %u), index: %i", parent->GetItem()->Name, parent->GetItem()->ID, parent->GetItem()->ItemClass, parent->GetItem()->AugType, index); }
+		if (parent) { p = fmt::format("%s (id: %u, cls: %u, aug_t: %u), index: %i", parent->GetItem()->Name, parent->GetItem()->ID, parent->GetItem()->ItemClass, parent->GetItem()->AugType, index); }
 		else { p = "NONE"; }
 		if (localerror) { e = " [ERROR]"; }
 		else { e = ""; }

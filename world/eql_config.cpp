@@ -39,7 +39,7 @@ void EQLConfig::LoadSettings() {
 	database.DoStrings::Escape(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 
-    std::string query = StringFormat("SELECT dynamics FROM launcher WHERE name = '%s'", namebuf);
+    std::string query = fmt::format("SELECT dynamics FROM launcher WHERE name = '%s'", namebuf);
     auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		LogError("EQLConfig::LoadSettings: {}", results.ErrorMessage().c_str());
@@ -49,7 +49,7 @@ void EQLConfig::LoadSettings() {
         m_dynamics = atoi(row[0]);
     }
 
-	query = StringFormat("SELECT zone, port FROM launcher_zones WHERE launcher = '%s'", namebuf);
+	query = fmt::format("SELECT zone, port FROM launcher_zones WHERE launcher = '%s'", namebuf);
 	results = database.QueryDatabase(query);
 	if (!results.Success()) {
         LogError("EQLConfig::LoadSettings: {}", results.ErrorMessage().c_str());
@@ -71,7 +71,7 @@ EQLConfig *EQLConfig::CreateLauncher(const char *name, uint8 dynamic_count) {
 	database.DoStrings::Escape(namebuf, name, strlen(name)&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 
-    std::string query = StringFormat("INSERT INTO launcher (name, dynamics) VALUES('%s', %d)", namebuf, dynamic_count);
+    std::string query = fmt::format("INSERT INTO launcher (name, dynamics) VALUES('%s', %d)", namebuf, dynamic_count);
     auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		return nullptr;
@@ -115,13 +115,13 @@ void EQLConfig::DeleteLauncher() {
 	database.DoStrings::Escape(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 
-    std::string query = StringFormat("DELETE FROM launcher WHERE name = '%s'", namebuf);
+    std::string query = fmt::format("DELETE FROM launcher WHERE name = '%s'", namebuf);
     auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		return;
 	}
 
-    query = StringFormat("DELETE FROM launcher_zones WHERE launcher = '%s'", namebuf);
+    query = fmt::format("DELETE FROM launcher_zones WHERE launcher = '%s'", namebuf);
     results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		return;
@@ -167,7 +167,7 @@ bool EQLConfig::BootStaticZone(Const_char *short_name, uint16 port) {
 	database.DoStrings::Escape(zonebuf, short_name, strlen(short_name)&0xF);	//limit len to 16
 	zonebuf[31] = '\0';
 
-    std::string query = StringFormat("INSERT INTO launcher_zones (launcher, zone, port) "
+    std::string query = fmt::format("INSERT INTO launcher_zones (launcher, zone, port) "
                                     "VALUES('%s', '%s', %d)", namebuf, zonebuf, port);
     auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
@@ -210,7 +210,7 @@ bool EQLConfig::ChangeStaticZone(Const_char *short_name, uint16 port) {
 	database.DoStrings::Escape(zonebuf, short_name, strlen(short_name)&0xF);	//limit len to 16
 	zonebuf[31] = '\0';
 
-    std::string query = StringFormat("UPDATE launcher_zones SET port=%d WHERE "
+    std::string query = fmt::format("UPDATE launcher_zones SET port=%d WHERE "
                                     "launcher = '%s' AND zone = '%s'",port, namebuf, zonebuf);
     auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
@@ -246,7 +246,7 @@ bool EQLConfig::DeleteStaticZone(Const_char *short_name) {
 	database.DoStrings::Escape(zonebuf, short_name, strlen(short_name)&0xF);	//limit len to 16
 	zonebuf[31] = '\0';
 
-    std::string query = StringFormat("DELETE FROM launcher_zones WHERE "
+    std::string query = fmt::format("DELETE FROM launcher_zones WHERE "
                                     "launcher = '%s' AND zone = '%s'", namebuf, zonebuf);
     auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
@@ -271,7 +271,7 @@ bool EQLConfig::SetDynamicCount(int count) {
 	database.DoStrings::Escape(namebuf, m_name.c_str(), m_name.length()&0x3F);	//limit len to 64
 	namebuf[127] = '\0';
 
-    std::string query = StringFormat("UPDATE launcher SET dynamics=%d WHERE name='%s'", count, namebuf);
+    std::string query = fmt::format("UPDATE launcher SET dynamics=%d WHERE name='%s'", count, namebuf);
     auto results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		return false;

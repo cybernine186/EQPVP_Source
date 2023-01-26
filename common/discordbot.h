@@ -29,19 +29,19 @@ namespace DiscordBot
 		switch (color)
 		{
 		case Color::Grey:
-			body["content"] = StringFormat("```diff\n---%s\n```", Message.c_str());
+			body["content"] = fmt::format("```diff\n---%s\n```", Message.c_str());
 			break;
 		case Color::Green:
-			body["content"] = StringFormat("```diff\n+%s\n```", Message.c_str());
+			body["content"] = fmt::format("```diff\n+%s\n```", Message.c_str());
 			break;
 		case Color::Red:
-			body["content"] = StringFormat("```diff\n-%s\n```", Message.c_str());
+			body["content"] = fmt::format("```diff\n-%s\n```", Message.c_str());
 			break;
 		case Color::Blue:
-			body["content"] = StringFormat("```yaml\n%s\n```", Message.c_str());
+			body["content"] = fmt::format("```yaml\n%s\n```", Message.c_str());
 			break;
 		case Color::Box:
-			body["content"] = StringFormat("```\n%s\n```", Message.c_str());
+			body["content"] = fmt::format("```\n%s\n```", Message.c_str());
 			break;
 		case Color::Default:
 		default:

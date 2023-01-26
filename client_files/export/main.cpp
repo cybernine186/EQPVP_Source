@@ -133,7 +133,7 @@ bool SkillUsable(SharedDatabase *db, int skill_id, int class_id) {
 
 	bool res = false;
 
-	std::string query = StringFormat("SELECT max(cap) FROM skill_caps WHERE class=%d AND skillID=%d",
+	std::string query = fmt::format("SELECT max(cap) FROM skill_caps WHERE class=%d AND skillID=%d",
                                     class_id, skill_id);
 	auto results = db->QueryDatabase(query);
 	if(!results.Success()) {
@@ -152,7 +152,7 @@ bool SkillUsable(SharedDatabase *db, int skill_id, int class_id) {
 
 int GetSkill(SharedDatabase *db, int skill_id, int class_id, int level) {
 
-	std::string query = StringFormat("SELECT cap FROM skill_caps WHERE class=%d AND skillID=%d AND level=%d",
+	std::string query = fmt::format("SELECT cap FROM skill_caps WHERE class=%d AND skillID=%d AND level=%d",
                                     class_id, skill_id, level);
     auto results = db->QueryDatabase(query);
     if (!results.Success()) {

@@ -6871,7 +6871,7 @@ bool Client::SpellGlobalCheck(uint16 spell_id, uint32 char_id) {
 	std::string spell_global_name;
 	int spell_global_value;
 	int global_value;
-	std::string query = StringFormat("SELECT qglobal, value FROM spell_globals WHERE spellid = %i", spell_id);
+	std::string query = fmt::format("SELECT qglobal, value FROM spell_globals WHERE spellid = %i", spell_id);
     auto results = database.QueryDatabase(query);
     if (!results.Success()) {
 		return false; // Query failed, so prevent spell from scribing just in case
@@ -6887,7 +6887,7 @@ bool Client::SpellGlobalCheck(uint16 spell_id, uint32 char_id) {
 	if (spell_global_name.empty())
         return true; // If the entry in the spell_globals table has nothing set for the qglobal name
 
-    query = StringFormat("SELECT value FROM quest_globals "
+    query = fmt::format("SELECT value FROM quest_globals "
                         "WHERE charid = %i AND name = '%s'",
 						 char_id, spell_global_name.c_str());
 	results = database.QueryDatabase(query);
@@ -6939,7 +6939,7 @@ bool Client::SpellBucketCheck(uint16 spell_id, uint32 char_id) {
 	std::string spell_bucket_name;
 	int spell_bucket_value;
 	int bucket_value;
-	std::string query = StringFormat("SELECT `key`, value FROM spell_buckets WHERE spellid = %i", spell_id);
+	std::string query = fmt::format("SELECT `key`, value FROM spell_buckets WHERE spellid = %i", spell_id);
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
 		return false;
@@ -6953,7 +6953,7 @@ bool Client::SpellBucketCheck(uint16 spell_id, uint32 char_id) {
 	if (spell_bucket_name.empty())
 		return true;
 
-	query   = StringFormat("SELECT value FROM data_buckets WHERE `key` = '%i-%s'", char_id, spell_bucket_name.c_str());
+	query   = fmt::format("SELECT value FROM data_buckets WHERE `key` = '%i-%s'", char_id, spell_bucket_name.c_str());
 	results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		LogError(

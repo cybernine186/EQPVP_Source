@@ -210,13 +210,13 @@ void PetitionList::UpdatePetition(Petition* pet) {
 
 void ZoneDatabase::DeletePetitionFromDB(Petition* wpet) {
 
-    std::string query = StringFormat("DELETE FROM petitions WHERE petid = %i", wpet->GetID());
+    std::string query = fmt::format("DELETE FROM petitions WHERE petid = %i", wpet->GetID());
     auto results = QueryDatabase(query);
 }
 
 void ZoneDatabase::UpdatePetitionToDB(Petition* wpet) {
 
-	std::string query = StringFormat("UPDATE petitions SET gmtext = '%s', lastgm = '%s', urgency = %i, "
+	std::string query = fmt::format("UPDATE petitions SET gmtext = '%s', lastgm = '%s', urgency = %i, "
                                     "checkouts = %i, unavailables = %i, ischeckedout = %i "
                                     "WHERE petid = %i",
                                     wpet->GetGMText(), wpet->GetLastGM(), wpet->GetUrgency(),
@@ -233,7 +233,7 @@ void ZoneDatabase::InsertPetitionToDB(Petition* wpet)
 	memset(petitiontext, 0, 2*len+1);
 	DoStrings::Escape(petitiontext, wpet->GetPetitionText(), len);
 
-	std::string query = StringFormat("INSERT INTO petitions "
+	std::string query = fmt::format("INSERT INTO petitions "
                                     "(petid, charname, accountname, lastgm, "
                                     "petitiontext, zone, urgency, charclass, "
                                     "charrace, charlevel, checkouts, unavailables, "

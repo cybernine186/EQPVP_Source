@@ -1167,7 +1167,7 @@ void Group::TeleportGroup(Mob* sender, uint32 zoneID, uint16 instance_id, float 
 }
 
 bool Group::LearnMembers() {
-	std::string query = StringFormat("SELECT name FROM group_id WHERE groupid = %lu", (unsigned long)GetID());
+	std::string query = fmt::format("SELECT name FROM group_id WHERE groupid = %lu", (unsigned long)GetID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
         return false;
@@ -1562,7 +1562,7 @@ void Group::DelegateMainTank(const char *NewMainTankName, uint8 toggle)
 
 	if(updateDB) {
 
-		std::string query = StringFormat("UPDATE group_leaders SET maintank = '%s' WHERE gid = %i LIMIT 1",
+		std::string query = fmt::format("UPDATE group_leaders SET maintank = '%s' WHERE gid = %i LIMIT 1",
                                         MainTankName.c_str(), GetID());
         auto results = database.QueryDatabase(query);
 		if (!results.Success())
@@ -1608,7 +1608,7 @@ void Group::DelegateMainAssist(const char *NewMainAssistName, uint8 toggle)
 
 	if(updateDB) {
 
-		std::string query = StringFormat("UPDATE group_leaders SET assist = '%s' WHERE gid = %i LIMIT 1",
+		std::string query = fmt::format("UPDATE group_leaders SET assist = '%s' WHERE gid = %i LIMIT 1",
                                         MainAssistName.c_str(), GetID());
         auto results = database.QueryDatabase(query);
 		if (!results.Success())
@@ -1655,7 +1655,7 @@ void Group::DelegatePuller(const char *NewPullerName, uint8 toggle)
 
 	if(updateDB) {
 
-		std::string query = StringFormat("UPDATE group_leaders SET puller = '%s' WHERE gid = %i LIMIT 1",
+		std::string query = fmt::format("UPDATE group_leaders SET puller = '%s' WHERE gid = %i LIMIT 1",
                                         PullerName.c_str(), GetID());
         auto results = database.QueryDatabase(query);
 		if (!results.Success())
@@ -1807,7 +1807,7 @@ void Group::UnDelegateMainTank(const char *OldMainTankName, uint8 toggle)
 	//
 	if(OldMainTankName == MainTankName) {
 
-		std::string query = StringFormat("UPDATE group_leaders SET maintank = '' WHERE gid = %i LIMIT 1", GetID());
+		std::string query = fmt::format("UPDATE group_leaders SET maintank = '' WHERE gid = %i LIMIT 1", GetID());
 		auto results = database.QueryDatabase(query);
 		if (!results.Success())
 			LogError("Unable to clear group main tank: [{}]\n", results.ErrorMessage().c_str());
@@ -1856,7 +1856,7 @@ void Group::UnDelegateMainAssist(const char *OldMainAssistName, uint8 toggle)
 
 		safe_delete(outapp);
 
-		std::string query = StringFormat("UPDATE group_leaders SET assist = '' WHERE gid = %i LIMIT 1", GetID());
+		std::string query = fmt::format("UPDATE group_leaders SET assist = '' WHERE gid = %i LIMIT 1", GetID());
         auto results = database.QueryDatabase(query);
 		if (!results.Success())
 			LogError("Unable to clear group main assist: [{}]\n", results.ErrorMessage().c_str());
@@ -1884,7 +1884,7 @@ void Group::UnDelegatePuller(const char *OldPullerName, uint8 toggle)
 	//
 	if(OldPullerName == PullerName) {
 
-		std::string query = StringFormat("UPDATE group_leaders SET puller = '' WHERE gid = %i LIMIT 1", GetID());
+		std::string query = fmt::format("UPDATE group_leaders SET puller = '' WHERE gid = %i LIMIT 1", GetID());
         auto results = database.QueryDatabase(query);
 		if (!results.Success())
 			LogError("Unable to clear group main puller: [{}]\n", results.ErrorMessage().c_str());
@@ -1966,7 +1966,7 @@ void Group::SetGroupMentor(int percent, char *name)
 	Client *client = entity_list.GetClientByName(name);
 
 	mentoree = client ? client : nullptr;
-	std::string query = StringFormat("UPDATE group_leaders SET mentoree = '%s', mentor_percent = %i WHERE gid = %i LIMIT 1",
+	std::string query = fmt::format("UPDATE group_leaders SET mentoree = '%s', mentor_percent = %i WHERE gid = %i LIMIT 1",
 			mentoree_name.c_str(), mentor_percent, GetID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
@@ -1978,7 +1978,7 @@ void Group::ClearGroupMentor()
 	mentoree_name.clear();
 	mentor_percent = 0;
 	mentoree = nullptr;
-	std::string query = StringFormat("UPDATE group_leaders SET mentoree = '', mentor_percent = 0 WHERE gid = %i LIMIT 1", GetID());
+	std::string query = fmt::format("UPDATE group_leaders SET mentoree = '', mentor_percent = 0 WHERE gid = %i LIMIT 1", GetID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
 		LogError("Unable to clear group mentor: [{}]\n", results.ErrorMessage().c_str());
@@ -2047,7 +2047,7 @@ void Group::DelegateMarkNPC(const char *NewNPCMarkerName)
 		if(members[i] && members[i]->IsClient())
 			NotifyMarkNPC(members[i]->CastToClient());
 
-	std::string query = StringFormat("UPDATE group_leaders SET marknpc = '%s' WHERE gid = %i LIMIT 1",
+	std::string query = fmt::format("UPDATE group_leaders SET marknpc = '%s' WHERE gid = %i LIMIT 1",
                                     NewNPCMarkerName, GetID());
     auto results = database.QueryDatabase(query);
 	if (!results.Success())
@@ -2129,7 +2129,7 @@ void Group::UnDelegateMarkNPC(const char *OldNPCMarkerName)
 	NPCMarkerName.clear();
 
 
-	std::string query = StringFormat("UPDATE group_leaders SET marknpc = '' WHERE gid = %i LIMIT 1", GetID());
+	std::string query = fmt::format("UPDATE group_leaders SET marknpc = '' WHERE gid = %i LIMIT 1", GetID());
     auto results = database.QueryDatabase(query);
 	if (!results.Success())
 		LogError("Unable to clear group marknpc: [{}]\n", results.ErrorMessage().c_str());
@@ -2145,7 +2145,7 @@ void Group::SaveGroupLeaderAA()
 
 	std::string query = "UPDATE group_leaders SET leadershipaa = '";
 	query += queryBuffer;
-	query +=  StringFormat("' WHERE gid = %i LIMIT 1", GetID());
+	query +=  fmt::format("' WHERE gid = %i LIMIT 1", GetID());
 	safe_delete_array(queryBuffer);
     auto results = database.QueryDatabase(query);
 	if (!results.Success())

@@ -2385,7 +2385,7 @@ namespace Titanium
 		const char *protection      = "\\\\\\\\\\";
 		const EQ::ItemData *item = inst->GetUnscaledItem();
 
-		ob << StringFormat(
+		ob << fmt::format(
 			"%.*s%s",
 			(depth ? (depth - 1) : 0),
 			protection,
@@ -2407,7 +2407,7 @@ namespace Titanium
 		ob << '|' << itoa(0); // unknown
 		ob << '|';
 
-		ob << StringFormat("%.*s\"", depth, protection); // Quotes (and protection, if needed) around static data
+		ob << fmt::format("%.*s\"", depth, protection); // Quotes (and protection, if needed) around static data
 
 		// Item data
 		ob << itoa(item->ItemClass);
@@ -2483,7 +2483,7 @@ namespace Titanium
 		ob << '|' << itoa(item->MaxCharges);
 		ob << '|' << itoa(item->ItemType);
 		ob << '|' << itoa(item->Material);
-		ob << '|' << StringFormat("%f", item->SellRate);
+		ob << '|' << fmt::format("%f", item->SellRate);
 
 		ob << '|' << "0";
 		ob << '|' << itoa(item->CastTime_);
@@ -2607,7 +2607,7 @@ namespace Titanium
 		ob << '|' << itoa(item->Scroll.Level);
 		ob << '|' << "0"; // Scroll name
 
-		ob << StringFormat("%.*s\"", depth, protection); // Quotes (and protection, if needed) around static data
+		ob << fmt::format("%.*s\"", depth, protection); // Quotes (and protection, if needed) around static data
 
 		// Sub data
 		for (int index = EQ::invbag::SLOT_BEGIN; index <= invbag::SLOT_END; ++index) {
@@ -2620,7 +2620,7 @@ namespace Titanium
 			SerializeItem(ob, sub, 0, (depth + 1));
 		}
 
-		ob << StringFormat(
+		ob << fmt::format(
 			"%.*s%s",
 			(depth ? (depth - 1) : 0),
 			protection,

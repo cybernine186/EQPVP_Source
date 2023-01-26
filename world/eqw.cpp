@@ -320,7 +320,7 @@ int EQW::CountBugs() {
 
 std::vector<std::string> EQW::ListBugs(uint32 offset) {
 	std::vector<std::string> res;
-	std::string query = StringFormat("SELECT id FROM bugs WHERE status = 0 limit %d, 30", offset);
+	std::string query = fmt::format("SELECT id FROM bugs WHERE status = 0 limit %d, 30", offset);
 	auto results = database.QueryDatabase(query);
 
     if (!results.Success())
@@ -334,7 +334,7 @@ std::vector<std::string> EQW::ListBugs(uint32 offset) {
 
 std::map<std::string,std::string> EQW::GetBugDetails(Const_char *id) {
 	std::map<std::string,std::string> res;
-	std::string query = StringFormat("SELECT name, zone, x, y, z, target, bug FROM bugs WHERE id = %s", id);
+	std::string query = fmt::format("SELECT name, zone, x, y, z, target, bug FROM bugs WHERE id = %s", id);
 	auto results = database.QueryDatabase(query);
 
 	if (!results.Success())
@@ -355,7 +355,7 @@ std::map<std::string,std::string> EQW::GetBugDetails(Const_char *id) {
 
 void EQW::ResolveBug(const char *id) {
 	std::vector<std::string> res;
-	std::string query = StringFormat("UPDATE bugs SET status=1 WHERE id=%s", id);
+	std::string query = fmt::format("UPDATE bugs SET status=1 WHERE id=%s", id);
 	database.QueryDatabase(query);
 }
 

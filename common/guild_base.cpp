@@ -109,7 +109,7 @@ bool BaseGuildManager::RefreshGuild(uint32 guild_id) {
 		return(false);
 	}
 
-	std::string query = StringFormat("SELECT name, leader, minstatus, motd, motd_setter, channel,url FROM guilds WHERE id=%lu", (unsigned long)guild_id);
+	std::string query = fmt::format("SELECT name, leader, minstatus, motd, motd_setter, channel,url FROM guilds WHERE id=%lu", (unsigned long)guild_id);
 	std::map<uint32, GuildInfo *>::iterator res;
 	GuildInfo *info;
 
@@ -131,7 +131,7 @@ bool BaseGuildManager::RefreshGuild(uint32 guild_id) {
 
 	info = _CreateGuild(guild_id, row[0], atoi(row[1]), atoi(row[2]), row[3], row[4], row[5], row[6]);
 
-    query = StringFormat("SELECT guild_id, rank, title, can_hear, can_speak, can_invite, can_remove, can_promote, can_demote, can_motd, can_warpeace "
+    query = fmt::format("SELECT guild_id, rank, title, can_hear, can_speak, can_invite, can_remove, can_promote, can_demote, can_motd, can_warpeace "
                         "FROM guild_ranks WHERE guild_id=%lu", (unsigned long)guild_id);
 	results = m_db->QueryDatabase(query);
 
@@ -226,13 +226,13 @@ bool BaseGuildManager::_StoreGuildDB(uint32 guild_id) {
 	}
 	GuildInfo *info = res->second;
 
-	std::string query = StringFormat("DELETE FROM guilds WHERE id=%lu", (unsigned long)guild_id);
+	std::string query = fmt::format("DELETE FROM guilds WHERE id=%lu", (unsigned long)guild_id);
 
 	//clear out old `guilds` entry
 	auto results = m_db->QueryDatabase(query);
 
 	//clear out old `guild_ranks` entries
-	query = StringFormat("DELETE FROM guild_ranks WHERE guild_id=%lu", (unsigned long)guild_id);
+	query = fmt::format("DELETE FROM guild_ranks WHERE guild_id=%lu", (unsigned long)guild_id);
 	results = m_db->QueryDatabase(query);
 
 	//escape our strings.
@@ -244,7 +244,7 @@ bool BaseGuildManager::_StoreGuildDB(uint32 guild_id) {
 	m_db->DoStrings::Escape(motd_set_esc, info->motd_setter.c_str(), info->motd_setter.length());
 
 	//insert the new `guilds` entry
-	query = StringFormat("INSERT INTO guilds (id,name,leader,minstatus,motd,motd_setter) VALUES(%lu,'%s',%lu,%d,'%s', '%s')",
+	query = fmt::format("INSERT INTO guilds (id,name,leader,minstatus,motd,motd_setter) VALUES(%lu,'%s',%lu,%d,'%s', '%s')",
 		(unsigned long)guild_id, name_esc, (unsigned long)info->leader_char_id, info->minstatus, motd_esc, motd_set_esc);
 	results = m_db->QueryDatabase(query);
 
@@ -267,7 +267,7 @@ bool BaseGuildManager::_StoreGuildDB(uint32 guild_id) {
 		auto title_esc = new char[rankInfo.name.length() * 2 + 1];
 		m_db->DoStrings::Escape(title_esc, rankInfo.name.c_str(), rankInfo.name.length());
 
-        query = StringFormat("INSERT INTO guild_ranks "
+        query = fmt::format("INSERT INTO guild_ranks "
         "(guild_id,rank,title,can_hear,can_speak,can_invite,can_remove,can_promote,can_demote,can_motd,can_warpeace)"
 		" VALUES(%d,%d,'%s',%d,%d,%d,%d,%d,%d,%d,%d)",
 			guild_id, rank, title_esc,
@@ -320,7 +320,7 @@ uint32 BaseGuildManager::_GetFreeGuildID() {
 
 	for (auto index = 1; index < MAX_NUMBER_GUILDS; ++index)
 	{
-        query = StringFormat("SELECT id FROM guilds where id=%i;", index);
+        query = fmt::format("SELECT id FROM guilds where id=%i;", index);
 		auto results = m_db->QueryDatabase(query);
 
 		if (!results.Success())
@@ -530,19 +530,19 @@ bool BaseGuildManager::DBDeleteGuild(uint32 guild_id) {
 	}
 
 	//clear out old `guilds` entry
-	std::string query = StringFormat("DELETE FROM guilds WHERE id=%lu", (unsigned long)guild_id);
+	std::string query = fmt::format("DELETE FROM guilds WHERE id=%lu", (unsigned long)guild_id);
 	QueryWithLogging(query, "clearing old guild record");
 
 	//clear out old `guild_ranks` entries
-	query = StringFormat("DELETE FROM guild_ranks WHERE guild_id=%lu", (unsigned long)guild_id);
+	query = fmt::format("DELETE FROM guild_ranks WHERE guild_id=%lu", (unsigned long)guild_id);
 	QueryWithLogging(query, "clearing old guild_ranks records");
 
 	//clear out people belonging to this guild.
-	query = StringFormat("DELETE FROM guild_members WHERE guild_id=%lu", (unsigned long)guild_id);
+	query = fmt::format("DELETE FROM guild_members WHERE guild_id=%lu", (unsigned long)guild_id);
 	QueryWithLogging(query, "clearing chars in guild");
 
 	// Delete the guild bank
-	query = StringFormat("DELETE FROM guild_bank WHERE guildid=%lu", (unsigned long)guild_id);
+	query = fmt::format("DELETE FROM guild_bank WHERE guildid=%lu", (unsigned long)guild_id);
 	QueryWithLogging(query, "deleting guild bank");
 
 	LogGuilds("Deleted guild [{}] from the database", guild_id);
@@ -568,7 +568,7 @@ bool BaseGuildManager::DBRenameGuild(uint32 guild_id, const char* name) {
 	m_db->DoStrings::Escape(esc, name, len);
 
 	//insert the new `guilds` entry
-	std::string query = StringFormat("UPDATE guilds SET name='%s' WHERE id=%d", esc, guild_id);
+	std::string query = fmt::format("UPDATE guilds SET name='%s' WHERE id=%d", esc, guild_id);
 	auto results = m_db->QueryDatabase(query);
 
 	if (!results.Success())
@@ -599,7 +599,7 @@ bool BaseGuildManager::DBSetGuildLeader(uint32 guild_id, uint32 leader) {
 	GuildInfo *info = res->second;
 
 	//insert the new `guilds` entry
-    std::string query = StringFormat("UPDATE guilds SET leader='%d' WHERE id=%d",leader, guild_id);
+    std::string query = fmt::format("UPDATE guilds SET leader='%d' WHERE id=%d",leader, guild_id);
 	auto results = m_db->QueryDatabase(query);
 
 	if (!results.Success())
@@ -642,7 +642,7 @@ bool BaseGuildManager::DBSetGuildMOTD(uint32 guild_id, const char* motd, const c
 	m_db->DoStrings::Escape(esc_set, setter, len2);
 
 	//insert the new `guilds` entry
-	std::string query = StringFormat("UPDATE guilds SET motd='%s',motd_setter='%s' WHERE id=%d", esc, esc_set, guild_id);
+	std::string query = fmt::format("UPDATE guilds SET motd='%s',motd_setter='%s' WHERE id=%d", esc, esc_set, guild_id);
 	auto results = m_db->QueryDatabase(query);
 
 	if (!results.Success())
@@ -678,7 +678,7 @@ bool BaseGuildManager::DBSetGuildURL(uint32 GuildID, const char* URL)
 	auto esc = new char[len * 2 + 1];
 	m_db->DoStrings::Escape(esc, URL, len);
 
-    std::string query = StringFormat("UPDATE guilds SET url='%s' WHERE id=%d", esc, GuildID);
+    std::string query = fmt::format("UPDATE guilds SET url='%s' WHERE id=%d", esc, GuildID);
 	auto results = m_db->QueryDatabase(query);
 
 	if (!results.Success())
@@ -712,7 +712,7 @@ bool BaseGuildManager::DBSetGuildChannel(uint32 GuildID, const char* Channel)
 	auto esc = new char[len * 2 + 1];
 	m_db->DoStrings::Escape(esc, Channel, len);
 
-    std::string query = StringFormat("UPDATE guilds SET channel='%s' WHERE id=%d", esc, GuildID);
+    std::string query = fmt::format("UPDATE guilds SET channel='%s' WHERE id=%d", esc, GuildID);
     auto results = m_db->QueryDatabase(query);
 
 	if (!results.Success())
@@ -738,7 +738,7 @@ bool BaseGuildManager::DBSetGuild(uint32 charid, uint32 guild_id, uint8 rank) {
 	std::string query;
 
 	if(guild_id != GUILD_NONE) {
-        query = StringFormat("REPLACE INTO guild_members (char_id,guild_id,rank,public_note) VALUES(%d,%d,%d,'')", charid, guild_id, rank);
+        query = fmt::format("REPLACE INTO guild_members (char_id,guild_id,rank,public_note) VALUES(%d,%d,%d,'')", charid, guild_id, rank);
         auto results = m_db->QueryDatabase(query);
 
 		if (!results.Success()) {
@@ -746,7 +746,7 @@ bool BaseGuildManager::DBSetGuild(uint32 charid, uint32 guild_id, uint8 rank) {
 		}
 
 	} else {
-        query = StringFormat("DELETE FROM guild_members WHERE char_id=%d", charid);
+        query = fmt::format("DELETE FROM guild_members WHERE char_id=%d", charid);
         auto results = m_db->QueryDatabase(query);
         if (!results.Success())
 		{
@@ -758,12 +758,12 @@ bool BaseGuildManager::DBSetGuild(uint32 charid, uint32 guild_id, uint8 rank) {
 }
 
 bool BaseGuildManager::DBSetGuildRank(uint32 charid, uint8 rank) {
-	std::string query = StringFormat("UPDATE guild_members SET rank=%d WHERE char_id=%d", rank, charid);
+	std::string query = fmt::format("UPDATE guild_members SET rank=%d WHERE char_id=%d", rank, charid);
 	return(QueryWithLogging(query, "setting a guild member's rank"));
 }
 
 bool BaseGuildManager::DBSetBankerFlag(uint32 charid, bool is_banker) {
-	std::string query = StringFormat("UPDATE guild_members SET banker=%d WHERE char_id=%d",
+	std::string query = fmt::format("UPDATE guild_members SET banker=%d WHERE char_id=%d",
 		is_banker? 1: 0, charid);
 	return(QueryWithLogging(query, "setting a guild member's banker flag"));
 }
@@ -773,7 +773,7 @@ bool BaseGuildManager::GetBankerFlag(uint32 CharID)
 	if(!m_db)
 		return false;
 
-    std::string query = StringFormat("select `banker` from `guild_members` where char_id=%i LIMIT 1", CharID);
+    std::string query = fmt::format("select `banker` from `guild_members` where char_id=%i LIMIT 1", CharID);
     auto results = m_db->QueryDatabase(query);
 	if(!results.Success())
 	{
@@ -792,7 +792,7 @@ bool BaseGuildManager::GetBankerFlag(uint32 CharID)
 
 bool BaseGuildManager::DBSetAltFlag(uint32 charid, bool is_alt)
 {
-	std::string query = StringFormat("UPDATE guild_members SET alt=%d WHERE char_id=%d",
+	std::string query = fmt::format("UPDATE guild_members SET alt=%d WHERE char_id=%d",
 		is_alt ? 1: 0, charid);
 
 	return(QueryWithLogging(query, "setting a guild member's alt flag"));
@@ -803,7 +803,7 @@ bool BaseGuildManager::GetAltFlag(uint32 CharID)
     if(!m_db)
 		return false;
 
-    std::string query = StringFormat("SELECT `alt` FROM `guild_members` WHERE char_id=%i LIMIT 1", CharID);
+    std::string query = fmt::format("SELECT `alt` FROM `guild_members` WHERE char_id=%i LIMIT 1", CharID);
     auto results = m_db->QueryDatabase(query);
 	if(!results.Success())
 	{
@@ -821,7 +821,7 @@ bool BaseGuildManager::GetAltFlag(uint32 CharID)
 }
 
 bool BaseGuildManager::DBSetTributeFlag(uint32 charid, bool enabled) {
-	std::string query = StringFormat("UPDATE guild_members SET tribute_enable=%d WHERE char_id=%d",
+	std::string query = fmt::format("UPDATE guild_members SET tribute_enable=%d WHERE char_id=%d",
 		enabled ? 1: 0, charid);
 	return(QueryWithLogging(query, "setting a guild member's tribute flag"));
 }
@@ -836,7 +836,7 @@ bool BaseGuildManager::DBSetPublicNote(uint32 charid, const char* note) {
 	m_db->DoStrings::Escape(esc, note, len);
 
 	//insert the new `guilds` entry
-	std::string query = StringFormat("UPDATE guild_members SET public_note='%s' WHERE char_id=%d", esc, charid);
+	std::string query = fmt::format("UPDATE guild_members SET public_note='%s' WHERE char_id=%d", esc, charid);
 	safe_delete_array(esc);
 	auto results = m_db->QueryDatabase(query);
 
@@ -904,7 +904,7 @@ bool BaseGuildManager::GetEntireGuild(uint32 guild_id, std::vector<CharGuildInfo
 		return(false);
 
 	//load up the rank info for each guild.
-	std::string query = StringFormat(GuildMemberBaseQuery " WHERE g.guild_id=%d AND c.deleted_at IS NULL", guild_id);
+	std::string query = fmt::format(GuildMemberBaseQuery " WHERE g.guild_id=%d AND c.deleted_at IS NULL", guild_id);
 	auto results = m_db->QueryDatabase(query);
 	if (!results.Success()) {
 		return false;
@@ -933,7 +933,7 @@ bool BaseGuildManager::GetCharInfo(const char *char_name, CharGuildInfo &into) {
 	m_db->DoStrings::Escape(esc, char_name, nl);
 
 	//load up the rank info for each guild.
-    std::string query = StringFormat(GuildMemberBaseQuery " WHERE c.name='%s' AND c.deleted_at IS NULL", esc);
+    std::string query = fmt::format(GuildMemberBaseQuery " WHERE c.name='%s' AND c.deleted_at IS NULL", esc);
     safe_delete_array(esc);
     auto results = m_db->QueryDatabase(query);
 	if (!results.Success()) {
@@ -960,7 +960,7 @@ bool BaseGuildManager::GetCharInfo(uint32 char_id, CharGuildInfo &into) {
 
 	//load up the rank info for each guild.
 	std::string query;
-    query = StringFormat(GuildMemberBaseQuery " WHERE c.id=%d AND c.deleted_at IS NULL", char_id);
+    query = fmt::format(GuildMemberBaseQuery " WHERE c.id=%d AND c.deleted_at IS NULL", char_id);
 	
     auto results = m_db->QueryDatabase(query);
 	if (!results.Success()) {
@@ -1202,7 +1202,7 @@ BaseGuildManager::GuildInfo::GuildInfo() {
 
 uint32 BaseGuildManager::DoesAccountContainAGuildLeader(uint32 AccountID)
 {
-	std::string query = StringFormat("SELECT guild_id FROM guild_members WHERE char_id IN "
+	std::string query = fmt::format("SELECT guild_id FROM guild_members WHERE char_id IN "
 		"(SELECT id FROM `character_data` WHERE account_id = %i) AND rank = 2",
                                     AccountID);
     auto results = m_db->QueryDatabase(query);

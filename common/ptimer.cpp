@@ -129,7 +129,7 @@ bool PersistentTimer::Load(Database *db) {
 #ifdef DEBUG_PTIMERS
 	printf("Loading timer: char %lu of type %u\n", (unsigned long)_char_id, _type);
 #endif
-    std::string query = StringFormat("SELECT start, duration, enable "
+    std::string query = fmt::format("SELECT start, duration, enable "
                                     "FROM timers WHERE char_id=%lu AND type=%u",
                                     (unsigned long)_char_id, _type);
     auto results = db->QueryDatabase(query);
@@ -153,7 +153,7 @@ bool PersistentTimer::Store(Database *db) {
 	if(Expired(db, false))	//dont need to store expired timers.
 		return true;
 
-	std::string query = StringFormat("REPLACE INTO timers "
+	std::string query = fmt::format("REPLACE INTO timers "
                                     " (char_id, type, start, duration, enable) "
                                     " VALUES (%lu, %u, %lu, %lu, %d)",
                                     (unsigned long)_char_id, _type, (unsigned long)start_time,
@@ -172,7 +172,7 @@ bool PersistentTimer::Store(Database *db) {
 
 bool PersistentTimer::Clear(Database *db) {
 
-    std::string query = StringFormat("DELETE FROM timers "
+    std::string query = fmt::format("DELETE FROM timers "
                                     "WHERE char_id = %lu AND type = %u ",
                                     (unsigned long)_char_id, _type);
 #ifdef DEBUG_PTIMERS
@@ -273,7 +273,7 @@ bool PTimerList::Load(Database *db) {
 #ifdef DEBUG_PTIMERS
 	printf("Loading all timers for char %lu\n", (unsigned long)_char_id);
 #endif
-	std::string query = StringFormat("SELECT type, start, duration, enable "
+	std::string query = fmt::format("SELECT type, start, duration, enable "
                                     "FROM timers WHERE char_id = %lu",
                                     (unsigned long)_char_id);
     auto results = db->QueryDatabase(query);
@@ -328,7 +328,7 @@ bool PTimerList::Store(Database *db) {
 bool PTimerList::Clear(Database *db) {
 	_list.clear();
 
-	std::string query = StringFormat("DELETE FROM timers WHERE char_id=%lu ", (unsigned long)_char_id);
+	std::string query = fmt::format("DELETE FROM timers WHERE char_id=%lu ", (unsigned long)_char_id);
 #ifdef DEBUG_PTIMERS
 	printf("Storing all timers for char %lu: '%s'\n", (unsigned long)_char_id, query.c_str());
 #endif
@@ -416,7 +416,7 @@ void PTimerList::ToVector(std::vector< std::pair<pTimerType, PersistentTimer *> 
 
 bool PTimerList::ClearOffline(Database *db, uint32 char_id, pTimerType type) {
 
-	std::string query = StringFormat("DELETE FROM timers WHERE char_id=%lu AND type=%u ",(unsigned long)char_id, type);
+	std::string query = fmt::format("DELETE FROM timers WHERE char_id=%lu AND type=%u ",(unsigned long)char_id, type);
 
 #ifdef DEBUG_PTIMERS
 	printf("Clearing timer (offline): char %lu of type %u: '%s'\n", (unsigned long)char_id, type, query.c_str());

@@ -904,7 +904,7 @@ void Mob::MakeAura(uint16 spell_id)
 
 bool ZoneDatabase::GetAuraEntry(uint16 spell_id, AuraRecord &record)
 {
-	auto query = StringFormat(
+	auto query = fmt::format(
 		"SELECT npc_type, name, spell_id, distance, aura_type, spawn_type, movement, "
 		"duration, icon, cast_time FROM auras WHERE type='%d'",
 		spell_id
@@ -1074,7 +1074,7 @@ void Mob::RemoveAura(int spawn_id, bool skip_strip, bool expired)
 				// TODO: verify color
 				CastToClient()->SendColoredText(
 					Chat::Yellow,
-					StringFormat("%s has expired.", aura.name)
+					fmt::format("%s has expired.", aura.name)
 				);
 				// need to update client UI too
 				auto app = new EQApplicationPacket(OP_UpdateAura, sizeof(AuraDestory_Struct));
@@ -1105,7 +1105,7 @@ void Mob::RemoveAura(int spawn_id, bool skip_strip, bool expired)
 			}
 			if (expired && IsClient()) {
 				CastToClient()->SendColoredText(
-					Chat::Yellow, StringFormat("%s has expired.", aura.name));
+					Chat::Yellow, fmt::format("%s has expired.", aura.name));
 			} // TODO: verify color
 			while (trap_mgr.count - 1 > i) {
 				i++;

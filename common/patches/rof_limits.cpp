@@ -246,7 +246,7 @@ const char* RoF::invslot::GetInvSlotName(int16 inv_type, int16 inv_slot)
 		return "Unknown Slot";
 
 	static std::string ret_str;
-	ret_str = StringFormat("Slot %i", (inv_slot + 1));
+	ret_str = fmt::format("Slot %i", (inv_slot + 1));
 
 	return ret_str.c_str();
 }
@@ -260,7 +260,7 @@ const char* RoF::invbag::GetInvBagIndexName(int16 bag_index)
 		return "Unknown Bag";
 
 	static std::string ret_str;
-	ret_str = StringFormat("Bag %i", (bag_index + 1));
+	ret_str = fmt::format("Bag %i", (bag_index + 1));
 
 	return ret_str.c_str();
 }
@@ -274,7 +274,7 @@ const char* RoF::invaug::GetInvAugIndexName(int16 aug_index)
 		return "Unknown Augment";
 
 	static std::string ret_str;
-	ret_str = StringFormat("Augment %i", (aug_index + 1));
+	ret_str = fmt::format("Augment %i", (aug_index + 1));
 
 	return ret_str.c_str();
 }

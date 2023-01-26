@@ -116,7 +116,7 @@ void Database::AddSpeech(
 	DoStrings::Escape(escapedTo, to, strlen(to));
 	DoStrings::Escape(escapedMessage, message, strlen(message));
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"INSERT INTO `qs_player_speech` "
 		"SET `from` = '%s', `to` = '%s', `message`='%s', "
 		"`minstatus`='%i', `guilddbid`='%i', `type`='%i'",
@@ -137,7 +137,7 @@ void Database::AddSpeech(
 void Database::LogPlayerDropItem(QSPlayerDropItem_Struct *QS)
 {
 
-	std::string query = StringFormat(
+	std::string query = fmt::format(
 		"INSERT INTO `qs_player_drop_record` SET `time` = NOW(), "
 		"`char_id` = '%i', `pickup` = '%i', "
 		"`zone_id` = '%i', `x` = '%i', `y` = '%i', `z` = '%i' ",
@@ -157,7 +157,7 @@ void Database::LogPlayerDropItem(QSPlayerDropItem_Struct *QS)
 	int lastIndex = results.LastInsertedID();
 
 	for (int i = 0; i < QS->_detail_count; i++) {
-		query   = StringFormat(
+		query   = fmt::format(
 			"INSERT INTO `qs_player_drop_record_entries` SET `event_id` = '%i', "
 			"`item_id` = '%i', `charges` = '%i', `aug_1` = '%i', `aug_2` = '%i', "
 			"`aug_3` = '%i', `aug_4` = '%i', `aug_5` = '%i'",
@@ -176,7 +176,7 @@ void Database::LogPlayerDropItem(QSPlayerDropItem_Struct *QS)
 void Database::LogPlayerTrade(QSPlayerLogTrade_Struct *QS, uint32 detailCount)
 {
 
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"INSERT INTO `qs_player_trade_record` SET `time` = NOW(), "
 		"`char1_id` = '%i', `char1_pp` = '%i', `char1_gp` = '%i', "
 		"`char1_sp` = '%i', `char1_cp` = '%i', `char1_items` = '%i', "
@@ -200,7 +200,7 @@ void Database::LogPlayerTrade(QSPlayerLogTrade_Struct *QS, uint32 detailCount)
 	int lastIndex = results.LastInsertedID();
 
 	for (int i = 0; i < detailCount; i++) {
-		query   = StringFormat(
+		query   = fmt::format(
 			"INSERT INTO `qs_player_trade_record_entries` SET `event_id` = '%i', "
 			"`from_id` = '%i', `from_slot` = '%i', `to_id` = '%i', `to_slot` = '%i', "
 			"`item_id` = '%i', `charges` = '%i', `aug_1` = '%i', `aug_2` = '%i', "
@@ -223,7 +223,7 @@ void Database::LogPlayerTrade(QSPlayerLogTrade_Struct *QS, uint32 detailCount)
 void Database::LogPlayerHandin(QSPlayerLogHandin_Struct *QS, uint32 detailCount)
 {
 
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"INSERT INTO `qs_player_handin_record` SET `time` = NOW(), "
 		"`quest_id` = '%i', `char_id` = '%i', `char_pp` = '%i', "
 		"`char_gp` = '%i', `char_sp` = '%i', `char_cp` = '%i', "
@@ -249,7 +249,7 @@ void Database::LogPlayerHandin(QSPlayerLogHandin_Struct *QS, uint32 detailCount)
 	int lastIndex = results.LastInsertedID();
 
 	for (int i = 0; i < detailCount; i++) {
-		query = StringFormat(
+		query = fmt::format(
 			"INSERT INTO `qs_player_handin_record_entries` SET `event_id` = '%i', "
 			"`action_type` = '%s', `char_slot` = '%i', `item_id` = '%i', "
 			"`charges` = '%i', `aug_1` = '%i', `aug_2` = '%i', `aug_3` = '%i', "
@@ -271,7 +271,7 @@ void Database::LogPlayerHandin(QSPlayerLogHandin_Struct *QS, uint32 detailCount)
 void Database::LogPlayerNPCKill(QSPlayerLogNPCKill_Struct *QS, uint32 members)
 {
 
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"INSERT INTO `qs_player_npc_kill_record` "
 		"SET `npc_id` = '%i', `type` = '%i', "
 		"`zone_id` = '%i', `time` = NOW()",
@@ -290,7 +290,7 @@ void Database::LogPlayerNPCKill(QSPlayerLogNPCKill_Struct *QS, uint32 members)
 	int lastIndex = results.LastInsertedID();
 
 	for (int i = 0; i < members; i++) {
-		query = StringFormat(
+		query = fmt::format(
 			"INSERT INTO `qs_player_npc_kill_record_entries` "
 			"SET `event_id` = '%i', `char_id` = '%i'",
 			lastIndex, QS->Chars[i].char_id
@@ -308,7 +308,7 @@ void Database::LogPlayerNPCKill(QSPlayerLogNPCKill_Struct *QS, uint32 members)
 void Database::LogPlayerDelete(QSPlayerLogDelete_Struct *QS, uint32 items)
 {
 
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"INSERT INTO `qs_player_delete_record` SET `time` = NOW(), "
 		"`char_id` = '%i', `stack_size` = '%i', `char_items` = '%i'",
 		QS->char_id, QS->stack_size, QS->char_count, QS->char_count
@@ -326,7 +326,7 @@ void Database::LogPlayerDelete(QSPlayerLogDelete_Struct *QS, uint32 items)
 	int lastIndex = results.LastInsertedID();
 
 	for (int i = 0; i < items; i++) {
-		query   = StringFormat(
+		query   = fmt::format(
 			"INSERT INTO `qs_player_delete_record_entries` SET `event_id` = '%i', "
 			"`char_slot` = '%i', `item_id` = '%i', `charges` = '%i', `aug_1` = '%i', "
 			"`aug_2` = '%i', `aug_3` = '%i', `aug_4` = '%i', `aug_5` = '%i'",
@@ -348,7 +348,7 @@ void Database::LogPlayerMove(QSPlayerLogMove_Struct *QS, uint32 items)
 {
 	/* These are item moves */
 
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"INSERT INTO `qs_player_move_record` SET `time` = NOW(), "
 		"`char_id` = '%i', `from_slot` = '%i', `to_slot` = '%i', "
 		"`stack_size` = '%i', `char_items` = '%i', `postaction` = '%i'",
@@ -368,7 +368,7 @@ void Database::LogPlayerMove(QSPlayerLogMove_Struct *QS, uint32 items)
 	int lastIndex = results.LastInsertedID();
 
 	for (int i = 0; i < items; i++) {
-		query   = StringFormat(
+		query   = fmt::format(
 			"INSERT INTO `qs_player_move_record_entries` SET `event_id` = '%i', "
 			"`from_slot` = '%i', `to_slot` = '%i', `item_id` = '%i', `charges` = '%i', "
 			"`aug_1` = '%i', `aug_2` = '%i', `aug_3` = '%i', `aug_4` = '%i', `aug_5` = '%i'",
@@ -387,7 +387,7 @@ void Database::LogPlayerMove(QSPlayerLogMove_Struct *QS, uint32 items)
 void Database::LogMerchantTransaction(QSMerchantLogTransaction_Struct *QS, uint32 items)
 {
 	/* Merchant transactions are from the perspective of the merchant, not the player */
-	std::string query   = StringFormat(
+	std::string query   = fmt::format(
 		"INSERT INTO `qs_merchant_transaction_record` SET `time` = NOW(), "
 		"`zone_id` = '%i', `merchant_id` = '%i', `merchant_pp` = '%i', "
 		"`merchant_gp` = '%i', `merchant_sp` = '%i', `merchant_cp` = '%i', "
@@ -413,7 +413,7 @@ void Database::LogMerchantTransaction(QSMerchantLogTransaction_Struct *QS, uint3
 	int lastIndex = results.LastInsertedID();
 
 	for (int i = 0; i < items; i++) {
-		query   = StringFormat(
+		query   = fmt::format(
 			"INSERT INTO `qs_merchant_transaction_record_entries` SET `event_id` = '%i', "
 			"`char_slot` = '%i', `item_id` = '%i', `charges` = '%i', `aug_1` = '%i', "
 			"`aug_2` = '%i', `aug_3` = '%i', `aug_4` = '%i', `aug_5` = '%i'",
@@ -467,6 +467,6 @@ std::string Database::GetDiscordAuthorization()
 
 void Database::InsertHackerFlag(AntiCheatReportCheaters_Struct *cheat) {
 
-	std::string query = StringFormat("INSERT INTO `qs_hackers` (`account`, `name`, `hacked`, `zone` ) values('%s','%s','%s', '%s')", cheat->AccountName, cheat->CharacterName, cheat->Hacked, cheat->Zone);
+	std::string query = fmt::format("INSERT INTO `qs_hackers` (`account`, `name`, `hacked`, `zone` ) values('%s','%s','%s', '%s')", cheat->AccountName, cheat->CharacterName, cheat->Hacked, cheat->Zone);
 	auto results = QueryDatabase(query);
 }
