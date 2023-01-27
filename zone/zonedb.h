@@ -281,9 +281,6 @@ public:
 	 ************************************************
 	 */
 
-	bool	SetServerFilters(char* name, ServerSideFilters_Struct *ssfs);
-	uint32	GetServerFilters(char* name, ServerSideFilters_Struct *ssfs);
-
 	void SaveBuffs(Client *c);
 	void LoadBuffs(Client *c);
 	void SaveAuras(Client *c);
@@ -291,8 +288,8 @@ public:
 	void LoadPetInfo(Client *c);
 	void SavePetInfo(Client *c);
 	void RemoveTempFactions(Client *c);
-	void UpdateItemRecastTimestamps(uint32 char_id, uint32 recast_type, uint32 timestamp);
-
+	void UpdateItemRecast(uint32 char_id, uint32 recast_type, uint32 timestamp);
+	void DeleteItemRecast(uint32 char_id, uint32 recast_type);
 	void ClearBuffsAndCoin(std::string name);
 	
 	std::string GetGuildName(std::string character);
@@ -602,9 +599,6 @@ public:
 	*/
 	uint32	GetKarma(uint32 acct_id);
 	void	UpdateKarma(uint32 acct_id, uint32 amount);
-
-	/* Things which really dont belong here... */
-	int16	CommandRequirement(const char* commandname);
 
 protected:
 	void ZDBInitVars();

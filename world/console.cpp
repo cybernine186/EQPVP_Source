@@ -238,7 +238,7 @@ void ConsoleMd5(
 	MD5::Generate((const uchar *) args[0].c_str(), strlen(args[0].c_str()), md5);
 
 	connection->SendLine(
-		fmt::format(
+		StringFormat(
 			"MD5: %02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x",
 			md5[0],
 			md5[1],
@@ -279,20 +279,33 @@ void ConsoleEmote(
 	join_args.erase(join_args.begin(), join_args.begin() + 2);
 
 	if (strcasecmp(args[0].c_str(), "world") == 0) {
-		zoneserver_list.SendEmoteMessageRaw(0, 0, 0, atoi(args[1].c_str()), JoinString(join_args, " ").c_str());
+		zoneserver_list.SendEmoteMessageRaw(
+			0,
+			0,
+			AccountStatus::Player,
+			atoi(args[1].c_str()),
+			Strings::Join(join_args, " ").c_str()
+		);
 	}
 	else {
 		ZoneServer *zs = zoneserver_list.FindByName(args[0].c_str());
 		if (zs != 0) {
-			zs->SendEmoteMessageRaw(0, 0, 0, atoi(args[1].c_str()), JoinString(join_args, " ").c_str());
+			zs->SendEmoteMessageRaw(
+				0,
+				0,
+				AccountStatus::Player,
+				atoi(args[1].c_str()),
+				Strings::Join(join_args, " ").c_str()
+			);
 		}
 		else {
 			zoneserver_list.SendEmoteMessageRaw(
 				args[0].c_str(),
 				0,
-				0,
+				AccountStatus::Player,
 				atoi(args[1].c_str()),
-				JoinString(join_args, " ").c_str());
+				Strings::Join(join_args, " ").c_str()
+			);
 		}
 	}
 }
@@ -347,7 +360,7 @@ void ConsoleTell(
 	auto join_args = args;
 	join_args.erase(join_args.begin(), join_args.begin() + 1);
 
-	zoneserver_list.SendChannelMessage(tmpname, to.c_str(), 7, 0, JoinString(join_args, " ").c_str());
+	zoneserver_list.SendChannelMessage(tmpname, to.c_str(), 7, 0, Strings::Join(join_args, " ").c_str());
 }
 
 /**
@@ -368,7 +381,7 @@ void ConsoleBroadcast(
 	char tmpname[64];
 	tmpname[0] = '*';
 	strcpy(&tmpname[1], connection->UserName().c_str());
-	zoneserver_list.SendChannelMessage(tmpname, 0, 6, 0, JoinString(args, " ").c_str());
+	zoneserver_list.SendChannelMessage(tmpname, 0, 6, 0, Strings::Join(args, " ").c_str());
 }
 
 /**
@@ -389,7 +402,7 @@ void ConsoleGMSay(
 	char tmpname[64];
 	tmpname[0] = '*';
 	strcpy(&tmpname[1], connection->UserName().c_str());
-	zoneserver_list.SendChannelMessage(tmpname, 0, 11, 0, JoinString(args, " ").c_str());
+	zoneserver_list.SendChannelMessage(tmpname, 0, 11, 0, Strings::Join(args, " ").c_str());
 }
 
 /**
@@ -410,7 +423,7 @@ void ConsoleOOC(
 	char tmpname[64];
 	tmpname[0] = '*';
 	strcpy(&tmpname[1], connection->UserName().c_str());
-	zoneserver_list.SendChannelMessage(tmpname, 0, 5, 0, JoinString(args, " ").c_str());
+	zoneserver_list.SendChannelMessage(tmpname, 0, 5, 0, Strings::Join(args, " ").c_str());
 }
 
 /**
@@ -431,7 +444,7 @@ void ConsoleAuction(
 	char tmpname[64];
 	tmpname[0] = '*';
 	strcpy(&tmpname[1], connection->UserName().c_str());
-	zoneserver_list.SendChannelMessage(tmpname, 0, 4, 0, JoinString(args, " ").c_str());
+	zoneserver_list.SendChannelMessage(tmpname, 0, 4, 0, Strings::Join(args, " ").c_str());
 }
 
 /**
@@ -636,7 +649,16 @@ void ConsoleZoneLock(
 		uint16 tmp = database.GetZoneID(args[1].c_str());
 		if (tmp) {
 			if (zoneserver_list.SetLockedZone(tmp, true)) {
-				zoneserver_list.SendEmoteMessage(0, 0, 80, 15, "Zone locked: %s", database.GetZoneName(tmp));
+				zoneserver_list.SendEmoteMessage(
+					0,
+					0,
+					AccountStatus::QuestTroupe,
+					Chat::Yellow,
+					fmt::format(
+						"Zone locked: {}",
+						database.GetZoneName(tmp)
+					).c_str()
+				);
 			}
 			else {
 				connection->SendLine("Failed to change lock");
@@ -654,7 +676,16 @@ void ConsoleZoneLock(
 		uint16 tmp = database.GetZoneID(args[1].c_str());
 		if (tmp) {
 			if (zoneserver_list.SetLockedZone(tmp, false)) {
-				zoneserver_list.SendEmoteMessage(0, 0, 80, 15, "Zone unlocked: %s", database.GetZoneName(tmp));
+				zoneserver_list.SendEmoteMessage(
+					0,
+					0,
+					AccountStatus::QuestTroupe,
+					Chat::Yellow,
+					fmt::format(
+						"Zone unlocked: {}",
+						database.GetZoneName(tmp)
+					).c_str()
+				);
 			}
 			else {
 				connection->SendLine("Failed to change lock");
@@ -720,7 +751,7 @@ void ConsoleSetPass(
 		connection->SendLine("Format: setpass accountname password");
 	}
 	else {
-		std::string prefix   = "eqemu";
+		std::string prefix = "eqemu";
 		std::string raw_user = "";
 
 		ParseAccountString(args[0], raw_user, prefix);
@@ -745,10 +776,10 @@ void ConsoleVersion(
 	const std::vector<std::string> &args
 )
 {
-	connection->SendLine(fmt::format("Current version information."));
-	connection->SendLine(fmt::format("  %s", CURRENT_VERSION));
-	connection->SendLine(fmt::format("  Compiled on: %s at %s", COMPILE_DATE, COMPILE_TIME));
-	connection->SendLine(fmt::format("  Last modified on: %s", LAST_MODIFIED));
+	connection->SendLine(StringFormat("Current version information."));
+	connection->SendLine(StringFormat("  %s", CURRENT_VERSION));
+	connection->SendLine(StringFormat("  Compiled on: %s at %s", COMPILE_DATE, COMPILE_TIME));
+	connection->SendLine(StringFormat("  Last modified on: %s", LAST_MODIFIED));
 }
 
 /**
@@ -777,8 +808,14 @@ void ConsoleWorldShutdown(
 			zoneserver_list.WorldShutDown(0, 0);
 		}
 		else if (strcasecmp(args[0].c_str(), "disable") == 0) {
-			connection->SendLine("<SYSTEMWIDE MESSAGE>:SYSTEM MSG:World shutdown aborted.");
-			zoneserver_list.SendEmoteMessage(0, 0, 0, 15, "<SYSTEMWIDE MESSAGE>:SYSTEM MSG:World shutdown aborted.");
+			connection->SendLine("[SYSTEM] World shutdown has been aborted.");
+			zoneserver_list.SendEmoteMessage(
+				0,
+				0,
+				AccountStatus::Player,
+				Chat::Yellow,
+				"[SYSTEM] World shutdown has been aborted."
+			);
 			zoneserver_list.shutdowntimer->Disable();
 			zoneserver_list.reminder->Disable();
 		}
@@ -802,7 +839,7 @@ void ConsoleIpLookup(
 	const std::vector<std::string> &args
 )
 {
-	if (args.size() > 0) {
+	if (!args.empty()) {
 		WorldConsoleTCPConnection console_connection(connection);
 		client_list.SendCLEList(connection->Admin(), 0, &console_connection, args[0].c_str());
 	}
@@ -823,7 +860,7 @@ void ConsoleSignalCharByName(
 		return;
 	}
 
-	connection->SendLine(fmt::format("Signal Sent to %s with ID %i", (char *) args[0].c_str(), atoi(args[1].c_str())));
+	connection->SendLine(StringFormat("Signal Sent to %s with ID %i", (char *) args[0].c_str(), atoi(args[1].c_str())));
 	uint32 message_len = strlen((char *) args[0].c_str()) + 1;
 	auto pack = new ServerPacket(ServerOP_CZSignal, sizeof(CZSignal_Struct) + message_len);
 	CZSignal_Struct* CZS = (CZSignal_Struct*) pack->pBuffer;

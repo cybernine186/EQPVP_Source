@@ -4495,7 +4495,7 @@ void Client::Handle_OP_ClientUpdate(const EQApplicationPacket *app)
 		anticheat_report_timer.Start();
 	} 
 	else if (anticheat_report_timer.Enabled()) {
-		std::string info = fmt::format("Anticheat_Reporting: Anti-Cheat reporting cheat detected for [%s], last cheat [%d]", GetCleanName(), ppu->padding0041);
+		std::string info = fmt::format("Anticheat_Reporting: Anti-Cheat reporting cheat detected for [{}], last cheat [{}]", GetCleanName(), (uint32)ppu->padding0041);
 		QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), Strings::Escape(info).c_str());
 		anticheat_report_timer.Disable();
 	}
@@ -7789,16 +7789,30 @@ void Client::Handle_OP_GuildInviteAccept(const EQApplicationPacket *app)
 		{
 			//dont care if the check fails (since we dont know the rank), just want to clear the entry.
 			guild_mgr.VerifyAndClearInvite(CharacterID(), gj->guildeqid, gj->response);
-			worldserver.SendEmoteMessage(gj->inviter, 0, 0, "%s has declined to join the guild.", GetName());
+			worldserver.SendEmoteMessage(
+				gj->inviter,
+				0,
+				Chat::White,
+				fmt::format(
+					"{} has declined to join the guild.",
+					GetCleanName()
+				).c_str()
+			);
 			return;
 		}
 	}
 	if (gj->response == 5 || gj->response == 4) {
 		//dont care if the check fails (since we dont know the rank), just want to clear the entry.
 		guild_mgr.VerifyAndClearInvite(CharacterID(), gj->guildeqid, gj->response);
-
-		worldserver.SendEmoteMessage(gj->inviter, 0, 0, "%s has declined to join the guild.", GetName());
-
+		worldserver.SendEmoteMessage(
+			gj->inviter,
+			0,
+			Chat::White,
+			fmt::format(
+				"{} has declined to join the guild.",
+				GetCleanName()
+			).c_str()
+		);
 		return;
 	}
 
@@ -7830,7 +7844,15 @@ void Client::Handle_OP_GuildInviteAccept(const EQApplicationPacket *app)
 		//we dont really care a lot about what this packet means, as long as
 		//it has been authorized with the guild manager
 		if (!guild_mgr.VerifyAndClearInvite(CharacterID(), gj->guildeqid, guildrank)) {
-			worldserver.SendEmoteMessage(gj->inviter, 0, 0, "%s has sent an invalid response to your invite!", GetName());
+			worldserver.SendEmoteMessage(
+				gj->inviter,
+				0,
+				Chat::White,
+				fmt::format(
+					"{} has sent an invalid response to your invite!",
+					GetCleanName()
+				).c_str()
+			);
 			Message(Chat::Red, "Invalid invite response packet!");
 			return;
 		}
@@ -9599,20 +9621,6 @@ void Client::Handle_OP_ManaChange(const EQApplicationPacket *app)
 	}
 	return;
 }
-
-/*
-#if 0	// I dont think there's an op for this now, and we check this
-// when the client is sitting
-void Client::Handle_OP_Medding(const EQApplicationPacket *app)
-{
-if (app->pBuffer[0])
-medding = true;
-else
-medding = false;
-return;
-}
-#endif
-*/
 
 void Client::Handle_OP_MemorizeSpell(const EQApplicationPacket *app)
 {

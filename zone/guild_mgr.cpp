@@ -212,8 +212,14 @@ void ZoneGuildManager::ListGuilds(Client *c) const {
 void ZoneGuildManager::DescribeGuild(Client *c, uint32 guild_id) const {
 	std::map<uint32, GuildInfo *>::const_iterator res;
 	res = m_guilds.find(guild_id);
-	if(res == m_guilds.end()) {
-		c->Message(Chat::White, "Guild %d not found.", guild_id);
+	if (res == m_guilds.end()) {
+		c->Message(
+			Chat::White,
+			fmt::format(
+				"Guild ID {} could not be found.",
+				guild_id
+			).c_str()
+		);
 		return;
 	}
 
@@ -600,7 +606,7 @@ GuildBankManager::~GuildBankManager()
 bool GuildBankManager::Load(uint32 guildID)
 {
 
-	std::string query = fmt::format("SELECT `area`, `slot`, `itemid`, `qty`, `donator`, `permissions`, `whofor` "
+	std::string query = StringFormat("SELECT `area`, `slot`, `itemid`, `qty`, `donator`, `permissions`, `whofor` "
                                     "FROM `guild_bank` WHERE `guildid` = %i", guildID);
     auto results = database.QueryDatabase(query);
 	if(!results.Success()) {
@@ -907,7 +913,7 @@ bool GuildBankManager::AddItem(uint32 GuildID, uint8 Area, uint32 ItemID, int32 
 		return false;
 	}
 
-	std::string query = fmt::format("INSERT INTO `guild_bank` "
+	std::string query = StringFormat("INSERT INTO `guild_bank` "
                                     "(`guildid`, `area`, `slot`, `itemid`, `qty`, `donator`, `permissions`, `WhoFor`) "
                                     "VALUES (%i, %i, %i, %i, %i, '%s', %i, '%s')",
                                     GuildID, Area, Slot, ItemID, QtyOrCharges, Donator, Permissions, WhoFor);
@@ -972,7 +978,7 @@ int GuildBankManager::Promote(uint32 guildID, int slotID)
 	strn0cpy((*iter)->Items.MainArea[mainSlot].Donator, (*iter)->Items.DepositArea[slotID].Donator, sizeof((*iter)->Items.MainArea[mainSlot].Donator));
 	strn0cpy((*iter)->Items.MainArea[mainSlot].WhoFor, (*iter)->Items.DepositArea[slotID].WhoFor, sizeof((*iter)->Items.MainArea[mainSlot].WhoFor));
 
-	std::string query = fmt::format("UPDATE `guild_bank` SET `area` = 1, `slot` = %i "
+	std::string query = StringFormat("UPDATE `guild_bank` SET `area` = 1, `slot` = %i "
                                     "WHERE `guildid` = %i AND `area` = 0 AND `slot` = %i "
                                     "LIMIT 1", mainSlot, guildID, slotID);
     auto results = database.QueryDatabase(query);
@@ -1022,7 +1028,7 @@ void GuildBankManager::SetPermissions(uint32 guildID, uint16 slotID, uint32 perm
 	if((*iter)->Items.MainArea[slotID].ItemID == 0)
 		return;
 
-	std::string query = fmt::format("UPDATE `guild_bank` SET `permissions` = %i, `whofor` = '%s' "
+	std::string query = StringFormat("UPDATE `guild_bank` SET `permissions` = %i, `whofor` = '%s' "
                                 "WHERE `guildid` = %i AND `area` = 1 AND `slot` = %i LIMIT 1",
                                 permissions, memberName, guildID, slotID);
     auto results = database.QueryDatabase(query);
@@ -1172,7 +1178,7 @@ bool GuildBankManager::DeleteItem(uint32 guildID, uint16 area, uint16 slotID, ui
 	const EQ::ItemData *Item = database.GetItem(BankArea[slotID].ItemID);
 
 	if(!Item->Stackable || (quantity >= BankArea[slotID].Quantity)) {
-        std::string query = fmt::format("DELETE FROM `guild_bank` WHERE `guildid` = %i "
+        std::string query = StringFormat("DELETE FROM `guild_bank` WHERE `guildid` = %i "
                                         "AND `area` = %i AND `slot` = %i LIMIT 1",
                                         guildID, area, slotID);
         auto results = database.QueryDatabase(query);
@@ -1183,7 +1189,7 @@ bool GuildBankManager::DeleteItem(uint32 guildID, uint16 area, uint16 slotID, ui
 		BankArea[slotID].ItemID = 0;
 
 	} else {
-		std::string query = fmt::format("UPDATE `guild_bank` SET `qty` = %i WHERE `guildid` = %i "
+		std::string query = StringFormat("UPDATE `guild_bank` SET `qty` = %i WHERE `guildid` = %i "
                                         "AND `area` = %i AND `slot` = %i LIMIT 1",
                                         BankArea[slotID].Quantity - quantity, guildID, area, slotID);
         auto results = database.QueryDatabase(query);
@@ -1344,7 +1350,7 @@ void GuildBankManager::UpdateItemQuantity(uint32 guildID, uint16 area, uint16 sl
 {
 	// Helper method for MergeStacks. Assuming all passed parameters are valid.
 	//
-	std::string query = fmt::format("UPDATE `guild_bank` SET `qty` = %i "
+	std::string query = StringFormat("UPDATE `guild_bank` SET `qty` = %i "
                                     "WHERE `guildid` = %i AND `area` = %i "
                                     "AND `slot` = %i LIMIT 1",
                                     quantity, guildID, area, slotID);

@@ -157,13 +157,21 @@ void WorldServer::OnConnected() {
 	safe_delete(pack);
 
 	if (is_zone_loaded) {
-		this->SetZoneData(zone->GetZoneID(), zone->GetInstanceID());
+		SetZoneData(zone->GetZoneID(), zone->GetInstanceID());
 		entity_list.UpdateWho(true);
-		this->SendEmoteMessage(0, 0, 1, 15, "Zone connect: %s", zone->GetLongName());
+		SendEmoteMessage(
+			0,
+			0,
+			Chat::Yellow,
+			fmt::format(
+				"Zone Connected | {}",
+				zone->GetLongName()
+			).c_str()
+		);
 		zone->GetTimeSync();
 	}
 	else {
-		this->SetZoneData(0);
+		SetZoneData(0);
 	}
 
 	pack = new ServerPacket(ServerOP_LSZoneBoot, sizeof(ZoneBoot_Struct));
@@ -180,25 +188,21 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 	ServerPacket *pack = &tpack;
 
 	switch (opcode) {
-	case 0: {
-		break;
-	}
+	case 0:
 	case ServerOP_KeepAlive: {
-		// ignore this
 		break;
 	}
-							 // World is tellins us what port to use.
 	case ServerOP_SetConnectInfo: {
 		if (pack->size != sizeof(ServerConnectInfo))
 			break;
 		ServerConnectInfo* sci = (ServerConnectInfo*)pack->pBuffer;
 
 		if (sci->port == 0) {
-			LogCritical("World did not have a port to assign from this server, the port range was not large enough.");
+			LogError("World did not have a port to assign from this server, the port range was not large enough.");
 			Shutdown();
 		}
 		else {
-			LogInfo("World assigned Port: [{}] for this zone", sci->port);
+			LogInfo("World assigned Port [{}] for this zone", sci->port);
 			ZoneConfig::SetZonePort(sci->port);
 		}
 		break;
@@ -516,7 +520,15 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 			SetZoneData(0);
 		}
 		else {
-			SendEmoteMessage(0, 0, 1, 15, "Zone shutdown: %s", zone->GetLongName());
+			SendEmoteMessage(
+				0,
+				0,
+				Chat::Yellow,
+				fmt::format(
+					"Zone Shutdown | {}",
+					zone->GetLongName()
+				).c_str()
+			);
 
 			ServerZoneStateChange_struct* zst = (ServerZoneStateChange_struct *)pack->pBuffer;
 			std::cout << "Zone shutdown by " << zst->adminname << std::endl;
@@ -537,7 +549,15 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 				zone->StartShutdownTimer(AUTHENTICATION_TIMEOUT * 1000);
 			}
 			else {
-				SendEmoteMessage(zst->adminname, 0, 0, "Zone bootup failed: Already running '%s'", zone->GetShortName());
+				SendEmoteMessage(
+					zst->adminname,
+					0,
+					Chat::White,
+					fmt::format(
+						"Zone Bootup Failed | {} Already running",
+						zone->GetLongName()
+					).c_str()
+				);
 			}
 			break;
 		}
@@ -655,22 +675,17 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		}
 		break;
 	}
-
-							  //hand all the guild related packets to the guild manager for processing.
 	case ServerOP_OnlineGuildMembersResponse:
 	case ServerOP_RefreshGuild:
-		//	case ServerOP_GuildInvite:
 	case ServerOP_DeleteGuild:
 	case ServerOP_GuildCharRefresh:
 	case ServerOP_GuildMemberUpdate:
 	case ServerOP_GuildRankUpdate:
 	case ServerOP_LFGuildUpdate:
-		//	case ServerOP_GuildGMSet:
-		//	case ServerOP_GuildGMSetRank:
-		//	case ServerOP_GuildJoin:
+	{
 		guild_mgr.ProcessWorldPacket(pack);
 		break;
-
+	}
 	case ServerOP_FlagUpdate: {
 		Client* client = entity_list.GetClientByAccID(*((uint32*)pack->pBuffer));
 		if (client != 0) {
@@ -688,7 +703,19 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		ServerGMGoto_Struct* gmg = (ServerGMGoto_Struct*)pack->pBuffer;
 		Client* client = entity_list.GetClientByName(gmg->gotoname);
 		if (client != 0) {
-			SendEmoteMessage(gmg->myname, 0, 13, "Summoning you to: %s @ %s, %1.1f, %1.1f, %1.1f", client->GetName(), zone->GetShortName(), client->GetX(), client->GetY(), client->GetZ());
+			SendEmoteMessage(
+				gmg->myname,
+				0,
+				Chat::Red,
+				fmt::format(
+					"Summoning you to {} in {} at {:.2f}, {:.2f}, {:.2f}",
+					client->GetCleanName(),
+					zone->GetLongName(),
+					client->GetX(),
+					client->GetY(),
+					client->GetZ()
+				).c_str()
+			);
 			auto outpack = new ServerPacket(ServerOP_ZonePlayer, sizeof(ServerZonePlayer_Struct));
 			ServerZonePlayer_Struct* szp = (ServerZonePlayer_Struct*)outpack->pBuffer;
 			strcpy(szp->adminname, gmg->myname);
@@ -702,7 +729,15 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 			safe_delete(outpack);
 		}
 		else {
-			SendEmoteMessage(gmg->myname, 0, 13, "Error: %s not found", gmg->gotoname);
+			SendEmoteMessage(
+				gmg->myname,
+				0,
+				Chat::Red,
+				fmt::format(
+					"Error: {} not found.",
+					gmg->gotoname
+				).c_str()
+			);
 		}
 		break;
 	}
@@ -724,19 +759,17 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		}
 		ServerUptime_Struct* sus = (ServerUptime_Struct*)pack->pBuffer;
 		uint32 ms = Timer::GetCurrentTime();
-		uint32 d = ms / 86400000;
-		ms -= d * 86400000;
-		uint32 h = ms / 3600000;
-		ms -= h * 3600000;
-		uint32 m = ms / 60000;
-		ms -= m * 60000;
-		uint32 s = ms / 1000;
-		if (d)
-			this->SendEmoteMessage(sus->adminname, 0, 0, "Zone #%i Uptime: %02id %02ih %02im %02is", sus->zoneserverid, d, h, m, s);
-		else if (h)
-			this->SendEmoteMessage(sus->adminname, 0, 0, "Zone #%i Uptime: %02ih %02im %02is", sus->zoneserverid, h, m, s);
-		else
-			this->SendEmoteMessage(sus->adminname, 0, 0, "Zone #%i Uptime: %02im %02is", sus->zoneserverid, m, s);
+		std::string time_string = Strings::MillisecondsToTime(ms);
+		SendEmoteMessage(
+			sus->adminname,
+			0,
+			Chat::White,
+			fmt::format(
+				"Zoneserver {} | Uptime: {}",
+				sus->zoneserverid,
+				time_string
+			).c_str()
+		);
 	}
 	case ServerOP_Petition: {
 		std::cout << "Got Server Requested Petition List Refresh" << std::endl;
@@ -769,7 +802,7 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 				//pendingrezexp is the amount of XP on the corpse. Setting it to a value >= 0
 				//also serves to inform Client::OPRezzAnswer to expect a packet.
 				client->SetPendingRezzData(srs->exp, srs->dbid, srs->rez.spellid, srs->rez.corpse_name);
-				LogSpells("OP_RezzRequest in zone [{}] for [{}], spellid:[{}]",
+				LogSpells("[WorldServer::HandleMessage] OP_RezzRequest in zone [{}] for [{}] spellid [{}]",
 					zone->GetShortName(), client->GetName(), srs->rez.spellid);
 				auto outapp = new EQApplicationPacket(OP_RezzRequest,
 					sizeof(Resurrect_Struct));
@@ -784,10 +817,10 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 			// to the zone that the corpse is in.
 			Corpse* corpse = entity_list.GetCorpseByName(srs->rez.corpse_name);
 			if (corpse && corpse->IsCorpse()) {
-				LogSpells("OP_RezzComplete received in zone [{}] for corpse [{}]",
+				LogSpells("[WorldServer::HandleMessage] OP_RezzComplete received in zone [{}] for corpse [{}]",
 					zone->GetShortName(), srs->rez.corpse_name);
 
-				LogSpells("Found corpse. Marking corpse as rezzed if needed");
+				LogSpells("[WorldServer::HandleMessage] Found corpse. Marking corpse as rezzed if needed");
 				// I don't know why Rezzed is not set to true in CompleteRezz().
 				if (!IsEffectInSpell(srs->rez.spellid, SE_SummonToCorpse)) {
 					corpse->IsRezzed(true);
@@ -870,9 +903,18 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 	case ServerOP_Revoke: {
 		RevokeStruct* rev = (RevokeStruct*)pack->pBuffer;
 		Client* client = entity_list.GetClientByName(rev->name);
-		if (client)
-		{
-			SendEmoteMessage(rev->adminname, 0, 0, "%s: %srevoking %s", zone->GetShortName(), rev->toggle ? "" : "un", client->GetName());
+		if (client) {
+			SendEmoteMessage(
+				rev->adminname,
+				0,
+				Chat::White,
+				fmt::format(
+					"Zone {} | {} {}.",
+					zone->GetLongName(),
+					rev->toggle ? "Revoking" : "Unrevoking",
+					client->GetCleanName()
+				).c_str()
+			);
 			client->SetRevoked(rev->toggle);
 		}
 		break;
@@ -1830,7 +1872,6 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		}
 		break;
 	}
-
 	case ServerOP_AdventureLeaderboard:
 	{
 		Client *c = entity_list.GetClientByName((const char*)pack->pBuffer);
@@ -1843,7 +1884,17 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		}
 		break;
 	}
-	case ServerOP_ReloadRules: {
+	case ServerOP_ReloadLogs: {
+		LogSys.LoadLogDatabaseSettings();
+		break;
+	}
+	case ServerOP_ReloadPerlExportSettings:
+	{
+		parse->LoadPerlEventExportSettings(parse->perl_event_export_settings);
+		break;
+	}
+	case ServerOP_ReloadRules:
+	{
 		worldserver.SendEmoteMessage(
 			0, 0, 100, 15,
 			"Rules reloaded for Zone: '%s' Instance ID: %u",
@@ -1851,14 +1902,6 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 			(zone ? zone->GetInstanceID() : 0xFFFFFFFFF)
 		);
 		RuleManager::Instance()->LoadRules(&database, RuleManager::Instance()->GetActiveRuleset(), true);
-		break;
-	}
-	case ServerOP_ReloadLogs: {
-		LogSys.LoadLogDatabaseSettings();
-		break;
-	}
-	case ServerOP_ReloadPerlExportSettings: {
-		parse->LoadPerlEventExportSettings(parse->perl_event_export_settings);
 		break;
 	}
 	case ServerOP_CameraShake:
@@ -2182,12 +2225,12 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		CZSignal_Struct* CZS = (CZSignal_Struct*) pack->pBuffer;
 		uint8 update_type = CZS->update_type;
 		int update_identifier = CZS->update_identifier;
-		uint32 signal = CZS->signal;
+		int signal_id = CZS->signal;
 		const char* client_name = CZS->client_name;
 		if (update_type == CZUpdateType_Character) {
 			auto client = entity_list.GetClientByCharID(update_identifier);
 			if (client) {
-				client->Signal(signal);
+				client->Signal(signal_id);
 			}
 		} else if (update_type == CZUpdateType_Group) {
 			auto client_group = entity_list.GetGroupByID(update_identifier);
@@ -2195,7 +2238,7 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 				for (int member_index = 0; member_index < MAX_GROUP_MEMBERS; member_index++) {
 					if (client_group->members[member_index] && client_group->members[member_index]->IsClient()) {
 						auto group_member = client_group->members[member_index]->CastToClient();
-						group_member->Signal(signal);
+						group_member->Signal(signal_id);
 					}
 				}
 			}
@@ -2205,31 +2248,31 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 				for (int member_index = 0; member_index < MAX_RAID_MEMBERS; member_index++) {
 					if (client_raid->members[member_index].member && client_raid->members[member_index].member->IsClient()) {
 						auto raid_member = client_raid->members[member_index].member->CastToClient();
-						raid_member->Signal(signal);
+						raid_member->Signal(signal_id);
 					}
 				}
 			}
 		} else if (update_type == CZUpdateType_Guild) {
 			for (auto &client: entity_list.GetClientList()) {
 				if (client.second->GuildID() > 0 && client.second->GuildID() == update_identifier) {
-					client.second->Signal(signal);
+					client.second->Signal(signal_id);
 				}
 			}
 		} else if (update_type == CZUpdateType_Expedition) {
 			for (auto &client: entity_list.GetClientList()) {
 				if (client.second->GetExpedition() && client.second->GetExpedition()->GetID() == update_identifier) {
-					client.second->Signal(signal);
+					client.second->Signal(signal_id);
 				}
 			}
 		} else if (update_type == CZUpdateType_ClientName) {
 			auto client = entity_list.GetClientByName(client_name);
 			if (client) {
-				client->Signal(signal);
+				client->Signal(signal_id);
 			}
 		} else if (update_type == CZUpdateType_NPC) {
 			auto npc = entity_list.GetNPCByNPCTypeID(update_identifier);
 			if (npc) {
-				npc->SignalNPC(signal);
+				npc->SignalNPC(signal_id);
 			}
 		}
 		break;
@@ -2410,18 +2453,18 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 	{
 		WWSignal_Struct* WWS = (WWSignal_Struct*) pack->pBuffer;
 		uint8 update_type = WWS->update_type;
-		uint32 signal = WWS->signal;
+		int signal_id = WWS->signal;
 		uint8 min_status = WWS->min_status;
 		uint8 max_status = WWS->max_status;
 		if (update_type == WWSignalUpdateType_Character) {
 			for (auto &client : entity_list.GetClientList()) {
 				if (client.second->Admin() >= min_status && (client.second->Admin() <= max_status || max_status == AccountStatus::Player)) {
-					client.second->Signal(signal);
+					client.second->Signal(signal_id);
 				}
 			}
 		} else if (update_type == WWSignalUpdateType_NPC) {
 			for (auto &npc : entity_list.GetNPCList()) {
-				npc.second->SignalNPC(signal);
+				npc.second->SignalNPC(signal_id);
 			}
 		}
 		break;
@@ -2558,8 +2601,7 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 		break;
 	}
 	default: {
-		std::cout << " Unknown ZSopcode:" << (int)pack->opcode;
-		std::cout << " size:" << pack->size << std::endl;
+		LogInfo("Unknown ZS Opcode [{}] size [{}]", (int)pack->opcode, pack->size);
 		break;
 	}
 	}
@@ -2581,7 +2623,7 @@ bool WorldServer::SendChannelMessage(Client* from, const char* to, uint8 chan_nu
 
 	if (from == 0) {
 		strcpy(scm->from, "ZServer");
-		scm->fromadmin = 0;
+		scm->fromadmin = AccountStatus::Player;
 	}
 	else {
 		strcpy(scm->from, from->GetName());
@@ -2616,7 +2658,13 @@ bool WorldServer::SendEmoteMessage(const char* to, uint32 to_guilddbid, uint32 t
 	vsnprintf(buffer, sizeof(buffer) - 1, message, argptr);
 	va_end(argptr);
 
-	return SendEmoteMessage(to, to_guilddbid, 0, type, buffer);
+	return SendEmoteMessage(
+		to,
+		to_guilddbid,
+		AccountStatus::Player,
+		type,
+		buffer
+	);
 }
 
 bool WorldServer::SendEmoteMessage(const char* to, uint32 to_guilddbid, int16 to_minstatus, uint32 type, const char* message, ...) {
@@ -2627,10 +2675,13 @@ bool WorldServer::SendEmoteMessage(const char* to, uint32 to_guilddbid, int16 to
 	vsnprintf(buffer, sizeof(buffer) - 1, message, argptr);
 	va_end(argptr);
 
-    buffer[4095] = '\0';
-
 	if (!Connected() && to == 0) {
-		entity_list.MessageStatus(to_guilddbid, to_minstatus, type, buffer);
+		entity_list.MessageStatus(
+			to_guilddbid,
+			to_minstatus,
+			type,
+			buffer
+		);
 		return false;
 	}
 
@@ -2641,7 +2692,7 @@ bool WorldServer::SendEmoteMessage(const char* to, uint32 to_guilddbid, int16 to
 		strn0cpy(sem->to, to, sizeof(sem->to));
 	sem->guilddbid = to_guilddbid;
 	sem->minstatus = to_minstatus;
-    strcpy(sem->message, buffer);
+	strcpy(sem->message, buffer);
 
 	bool ret = SendPacket(pack);
 	safe_delete(pack);
@@ -2714,6 +2765,7 @@ void WorldServer::SendReloadTasks(int Command, int TaskID) {
 	rts->Parameter = TaskID;
 
 	SendPacket(pack);
+	safe_delete(pack);
 }
 
 void WorldServer::HandleReloadTasks(ServerPacket *pack)

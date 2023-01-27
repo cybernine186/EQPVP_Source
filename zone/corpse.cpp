@@ -1516,7 +1516,7 @@ void Corpse::LootItem(Client *client, const EQApplicationPacket *app)
 			EQ::SayLinkEngine linker;
 			linker.SetLinkType(EQ::saylink::SayLinkItemInst);
 			linker.SetItemInst(inst);
-			worldserver.SendEmoteMessage(0, 0, 14, "%s has looted a %s from %s's corpse!", client->GetCleanName(), linker.GenerateLink().c_str(), GetOwnerName());
+			worldserver.SendEmoteMessage(0, 0, Chat::Lime, "%s has looted a %s from %s's corpse!", client->GetCleanName(), linker.GenerateLink().c_str(), GetOwnerName());
 
 			std::string loot_message = fmt::format("%s has looted a %s from %s's corpse!", client->GetCleanName(), item->Name, GetOwnerName());
 			QServ->SendDiscordMessage(DiscordBot::Channel::OOC, loot_message, DiscordBot::Color::Red);

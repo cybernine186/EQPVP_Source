@@ -2474,36 +2474,6 @@ void ClientTaskState::TaskPeriodicChecks(Client *c)
 	}
 }
 
-#if 0
-void Client::SendTaskComplete(int TaskIndex) {
-
-	// 0x4c8c
-
-	TaskComplete_Struct* tcs;
-
-	EQApplicationPacket* outapp = new EQApplicationPacket(OP_TaskComplete, sizeof(TaskComplete_Struct));
-
-	tcs = (TaskComplete_Struct*)outapp->pBuffer;
-
-	// I have seen unknown0 as non-zero. It always seems to match the value in the first word of the
-	// Task Activity Complete packet sent immediately prior to it.
-	//tcs->unknown00 = 0x00000000;
-	tcs->unknown00 = TaskIndex;
-	// I have only seen 0x00000002 in the next field. This is a common 'unknown' value in the task packets.
-	// I suspect this is the type field to indicate this is a quest task, as opposed to other types.
-	tcs->unknown04 = 0x00000002;
-
-	Log.LogDebugType(Logs::Detail, Logs::Tasks, "SendTasksComplete");
-	DumpPacket(outapp); fflush(stdout);
-
-	QueuePacket(outapp);
-	safe_delete(outapp);
-
-
-
-}
-#endif
-
 void ClientTaskState::SendTaskHistory(Client *c, int TaskIndex) {
 
 	Log(Logs::General, Logs::Tasks, "[UPDATE] Task History Requested for Completed Task Index %i", TaskIndex);

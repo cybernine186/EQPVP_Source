@@ -22,30 +22,8 @@
 #include "mob.h"
 #include "../common/races.h"
 #include "../common/say_link.h"
+#include "../common/strings.h"
 #include "npc_scale_manager.h"
-
-std::string Strings::Commify(const std::string &number)
-{
-	std::string temp_string;
-
-	auto string_length = static_cast<int>(number.length());
-
-	int i = 0;
-	for (i = string_length - 3; i >= 0; i -= 3) {
-		if (i > 0) {
-			temp_string = "," + number.substr(static_cast<unsigned long>(i), 3) + temp_string;
-		}
-		else {
-			temp_string = number.substr(static_cast<unsigned long>(i), 3) + temp_string;
-		}
-	}
-
-	if (i < 0) {
-		temp_string = number.substr(0, static_cast<unsigned long>(3 + i)) + temp_string;
-	}
-
-	return temp_string;
-}
 
 inline std::string GetMobAttributeByString(Mob *mob, const std::string &attribute)
 {
@@ -95,12 +73,14 @@ inline std::string GetMobAttributeByString(Mob *mob, const std::string &attribut
 	}
 
 	if (attribute == "mp_min_max") {
-		return Strings::Commify(std::to_string(mob->GetMana())) + " / " + Strings::Commify(std::to_string(mob->GetMaxMana())) + " (" +
+		return Strings::Commify(std::to_string(mob->GetMana())) + " / " +
+			   Strings::Commify(std::to_string(mob->GetMaxMana())) + " (" +
 			   std::to_string((int) mob->GetManaPercent()) + "%)";
 	}
 
 	if (attribute == "end_min_max") {
-		return Strings::Commify(std::to_string(mob->GetEndurance())) + " / " + Strings::Commify(std::to_string(mob->GetMaxEndurance())) + " (" +
+		return Strings::Commify(std::to_string(mob->GetEndurance())) + " / " +
+			   Strings::Commify(std::to_string(mob->GetMaxEndurance())) + " (" +
 			   std::to_string((int)mob->GetEndurancePercent()) + "%)";
 	}
 
@@ -379,21 +359,21 @@ inline std::string GetMobAttributeByString(Mob *mob, const std::string &attribut
 				scaling_modified = " *";
 			}
 
-			return Strings::Commify(std::to_string((int)npc->GetMinDMG())) + scaling_modified;
+			return Strings::Commify(std::to_string((int) npc->GetMinDMG())) + scaling_modified;
 		}
 		if (attribute == "max_hit") {
 			if (mob->GetEntityVariable(std::string("modify_stat_max_hit").c_str())) {
 				scaling_modified = " *";
 			}
 
-			return Strings::Commify(std::to_string((int)npc->GetMaxDMG())) + scaling_modified;
+			return Strings::Commify(std::to_string((int) npc->GetMaxDMG())) + scaling_modified;
 		}
 		if (attribute == "hp_regen") {
 			if (mob->GetEntityVariable(std::string("modify_stat_hp_regen").c_str())) {
 				scaling_modified = " *";
 			}
 
-			return Strings::Commify(std::to_string((int)npc->GetHPRegen())) + scaling_modified;
+			return Strings::Commify(std::to_string((int) npc->GetHPRegen())) + scaling_modified;
 		}
 		if (attribute == "attack_delay") {
 			if (mob->GetEntityVariable(std::string("modify_stat_attack_delay").c_str())) {
@@ -407,17 +387,17 @@ inline std::string GetMobAttributeByString(Mob *mob, const std::string &attribut
 				scaling_modified = " *";
 			}
 
-			return Strings::Commify(std::to_string((int)npc->GetSpellScale())) + scaling_modified;
+			return Strings::Commify(std::to_string((int) npc->GetSpellScale())) + scaling_modified;
 		}
 		if (attribute == "heal_scale") {
 			if (mob->GetEntityVariable(std::string("modify_stat_heal_scale").c_str())) {
 				scaling_modified = " *";
 			}
 
-			return Strings::Commify(std::to_string((int)npc->GetHealScale())) + scaling_modified;
+			return Strings::Commify(std::to_string((int) npc->GetHealScale())) + scaling_modified;
 		}
 		if (attribute == "avoidance") {
-			return Strings::Commify(std::to_string((int)npc->GetAvoidanceRating())) + scaling_modified;
+			return Strings::Commify(std::to_string((int) npc->GetAvoidanceRating())) + scaling_modified;
 		}
 
 		npc->GetNPCEmote(npc->GetEmoteID(), 0);
@@ -427,23 +407,23 @@ inline std::string GetMobAttributeByString(Mob *mob, const std::string &attribut
 		Client *client = mob->CastToClient();
 
 		if (attribute == "shielding") {
-			return Strings::Commify(std::to_string((int)client->GetShielding())) + " / " +
+			return Strings::Commify(std::to_string((int) client->GetShielding())) + " / " +
 				   Strings::Commify(std::to_string((int) RuleI(Character, ItemShieldingCap)));
 		}
 		if (attribute == "spell_shielding") {
-			return Strings::Commify(std::to_string((int)client->GetSpellShield())) + " / " +
+			return Strings::Commify(std::to_string((int) client->GetSpellShield())) + " / " +
 				   Strings::Commify(std::to_string((int) RuleI(Character, ItemSpellShieldingCap)));
 		}
 		if (attribute == "dot_shielding") {
-			return Strings::Commify(std::to_string((int)client->GetDoTShield())) + " / " +
+			return Strings::Commify(std::to_string((int) client->GetDoTShield())) + " / " +
 				   Strings::Commify(std::to_string((int) RuleI(Character, ItemDoTShieldingCap)));
 		}
 		if (attribute == "stun_resist") {
-			return Strings::Commify(std::to_string((int)client->GetStunResist())) + " / " +
+			return Strings::Commify(std::to_string((int) client->GetStunResist())) + " / " +
 				   Strings::Commify(std::to_string((int) RuleI(Character, ItemStunResistCap)));
 		}
 		if (attribute == "damage_shield") {
-			return Strings::Commify(std::to_string((int)client->GetDS())) + " / " +
+			return Strings::Commify(std::to_string((int) client->GetDS())) + " / " +
 				   Strings::Commify(std::to_string((int) RuleI(Character, ItemDamageShieldCap)));
 		}
 		if (attribute == "avoidance") {
@@ -553,10 +533,10 @@ inline std::string WriteDisplayInfoSection(
 		 *     "total_to_hit" = "Total To Hit"
 		 */
 		if (attribute_name.find('_') != std::string::npos) {
-			std::vector<std::string> split_string = split(attribute_name, '_');
+			auto split_string = Strings::Split(attribute_name, '_');
 			std::string new_attribute_name;
 			for (std::string &string_value : split_string) {
-				new_attribute_name += ucfirst(string_value) + " ";
+				new_attribute_name += Strings::UcFirst(string_value) + " ";
 			}
 			attribute_name = new_attribute_name;
 		}
@@ -566,7 +546,7 @@ inline std::string WriteDisplayInfoSection(
 		 *     "hp" = "HP"
 		 */
 		if (attribute_name.length() <= 3) {
-			attribute_name = str_toupper(attribute_name);
+			attribute_name = Strings::ToUpper(attribute_name);
 		}
 
 		/**
@@ -574,7 +554,7 @@ inline std::string WriteDisplayInfoSection(
 		 *     "avoidance" = "Avoidance"
 		 */
 		if (attribute_name.length() > 3) {
-			attribute_name = ucfirst(attribute_name);
+			attribute_name = Strings::UcFirst(attribute_name);
 		}
 
 		Strings::FindReplace(attribute_name, "Proximity", std::string(""));
@@ -634,11 +614,11 @@ void Mob::DisplayInfo(Mob *mob)
 		return;
 	}
 
-	if (this->IsClient()) {
+	if (IsClient()) {
 
 		std::string window_text = "<c \"#FFFF66\">*Drag window open vertically to see all</c><br>";
 
-		Client *client = this->CastToClient();
+		Client *client = CastToClient();
 
 		if (!client->IsDevToolsWindowEnabled()) {
 			return;

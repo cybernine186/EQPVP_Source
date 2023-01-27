@@ -437,7 +437,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 						safe_delete(pack);
 					}))) && (!scm->noreply))
 					{
-						zoneserver_list.SendEmoteMessage(scm->from, 0, 0, 0, "%s is not online at this time.", scm->to);
+						zoneserver_list.SendEmoteMessage(scm->from, 0, 0, Chat::White, "%s is not online at this time.", scm->to);
 					}
 				}
 				break;
@@ -487,7 +487,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 			}
 			else if (cle->Server() == 0) {
 				if (!scm->noreply)
-					zoneserver_list.SendEmoteMessage(scm->from, 0, 0, 0, "You told %s, '%s is not contactable at this time'", scm->to, scm->to);
+					zoneserver_list.SendEmoteMessage(scm->from, 0, 0, Chat::White, "You told %s, '%s is not contactable at this time'", scm->to, scm->to);
 			}
 			else
 				cle->Server()->SendPacket(pack);
@@ -527,7 +527,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 
 			if (!cle || (cle->Online() < CLE_Status::Zoning) || !cle->Server()) {
 
-				zoneserver_list.SendEmoteMessage(svm->From, 0, 0, 0, "'%s is not online at this time'", svm->To);
+				zoneserver_list.SendEmoteMessage(svm->From, 0, 0, Chat::White, "'%s is not online at this time'", svm->To);
 
 				break;
 			}
@@ -659,10 +659,10 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		else if (s->zoneid != 0)
 			zs = zoneserver_list.FindByName(database.GetZoneName(s->zoneid));
 		else
-			zoneserver_list.SendEmoteMessage(s->adminname, 0, 0, 0, "Error: SOP_ZoneShutdown: neither ID nor name specified");
+			zoneserver_list.SendEmoteMessage(s->adminname, 0, 0, Chat::White, "Error: SOP_ZoneShutdown: neither ID nor name specified");
 
 		if (zs == 0) {
-			zoneserver_list.SendEmoteMessage(s->adminname, 0, 0, 0, "Error: SOP_ZoneShutdown: zoneserver not found");
+			zoneserver_list.SendEmoteMessage(s->adminname, 0, 0, Chat::White, "Error: SOP_ZoneShutdown: zoneserver not found");
 		}
 		else {
 			zs->SendPacket(pack);
@@ -914,14 +914,14 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		ClientListEntry* cle = client_list.FindCharacter(gmg->gotoname);
 		if (cle != 0) {
 			if (cle->Server() == 0)
-				this->SendEmoteMessage(gmg->myname, 0, 0, 13, "Error: Cannot identify %s's zoneserver.", gmg->gotoname);
+				this->SendEmoteMessage(gmg->myname, 0, 0, Chat::Red, "Error: Cannot identify %s's zoneserver.", gmg->gotoname);
 			else if (cle->Anon() == 1 && cle->Admin() > gmg->admin) // no snooping for anon GMs
-				this->SendEmoteMessage(gmg->myname, 0, 0, 13, "Error: %s not found", gmg->gotoname);
+				this->SendEmoteMessage(gmg->myname, 0, 0, Chat::Red, "Error: %s not found", gmg->gotoname);
 			else
 				cle->Server()->SendPacket(pack);
 		}
 		else {
-			this->SendEmoteMessage(gmg->myname, 0, 0, 13, "Error: %s not found", gmg->gotoname);
+			this->SendEmoteMessage(gmg->myname, 0, 0, Chat::Red, "Error: %s not found", gmg->gotoname);
 		}
 		break;
 	}
@@ -940,24 +940,24 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 
 			if (slock->mode >= 1) {
 				auto msg = "World locked";
-				SendEmoteMessage(slock->myname, 0, 0, 13, msg);
+				SendEmoteMessage(slock->myname, 0, 0, Chat::Red, msg);
 				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg);
 			}
 			else {
 				auto msg = "World unlocked";
-				SendEmoteMessage(slock->myname, 0, 0, 13, msg);
+				SendEmoteMessage(slock->myname, 0, 0, Chat::Red, msg);
 				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg);
 			}
 		}
 		else {
 			if (slock->mode >= 1) {
 				auto msg = "World locked, but login server not connected.";
-				SendEmoteMessage(slock->myname, 0, 0, 13, msg);
+				SendEmoteMessage(slock->myname, 0, 0, Chat::Red, msg);
 				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg);
 			}
 			else {
 				auto msg = "World unlocked, but login server not conencted.";
-				SendEmoteMessage(slock->myname, 0, 0, 13, msg);
+				SendEmoteMessage(slock->myname, 0, 0, Chat::Red, msg);
 				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg);
 			}
 		}
@@ -970,7 +970,6 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		}
 		ServerMotd_Struct* smotd = (ServerMotd_Struct*)pack->pBuffer;
 		database.SetVariable("MOTD", smotd->motd);
-		//this->SendEmoteMessage(smotd->myname, 0, 0, 13, "Updated Motd.");
 		zoneserver_list.SendPacket(pack);
 		break;
 	}
@@ -1047,21 +1046,21 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 		case 1:
 			if (zoneserver_list.SetLockedZone(s->zoneID, true)) {
 				auto msg = fmt::format("Zone locked: %s", database.GetZoneName(s->zoneID));
-				zoneserver_list.SendEmoteMessage(0, 0, 80, 15, msg.c_str());
+				zoneserver_list.SendEmoteMessage(0, 0, 80, Chat::Yellow, msg.c_str());
 				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 			}
 			else {
-				SendEmoteMessageRaw(s->adminname, 0, 0, 0, "Failed to change lock");
+				SendEmoteMessageRaw(s->adminname, 0, 0, Chat::White, "Failed to change lock");
 			}
 			break;
 		case 2:
 			if (zoneserver_list.SetLockedZone(s->zoneID, false)) {
 				auto msg = fmt::format("Zone unlocked: %s", database.GetZoneName(s->zoneID));
-				zoneserver_list.SendEmoteMessage(0, 0, 80, 15, msg.c_str());
+				zoneserver_list.SendEmoteMessage(0, 0, 80, Chat::Yellow, msg.c_str());
 				QSLink.SendDiscordMessage(DiscordBot::Channel::ServerInfo, msg.c_str());
 			}
 			else {
-				SendEmoteMessageRaw(s->adminname, 0, 0, 0, "Failed to change lock");
+				SendEmoteMessageRaw(s->adminname, 0, 0, Chat::White, "Failed to change lock");
 			}
 			break;
 		}
@@ -1278,7 +1277,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 
 		std::string hacked = fmt::format("Account: [%s], Character [%s], Zone [%s], Hacked [%s]", discord->AccountName, discord->CharacterName, discord->Zone, discord->Hacked);
 		LogCheat("{}", hacked.c_str());
-		zoneserver_list.SendEmoteMessage(0, 0, AccountStatus::Guide, 15, hacked.c_str());
+		zoneserver_list.SendEmoteMessage(0, 0, AccountStatus::Guide, Chat::Yellow, hacked.c_str());
 		QSLink.SendPacket(pack);
 		break;
 	}

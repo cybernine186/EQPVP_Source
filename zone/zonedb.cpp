@@ -481,7 +481,7 @@ void ZoneDatabase::RegisterBug(Client* client, BugReport_Struct* bug_report) {
 		DoEscapeString(system_info_, bug_report->system_info, len);
 	}
 
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"INSERT INTO `bug_reports` "
 		"(`zone`,"
 		" `client_version_id`,"
@@ -591,7 +591,7 @@ void ZoneDatabase::RegisterBug(Client* client, BugReport_Struct* bug_report) {
 
 bool ZoneDatabase::SetSpecialAttkFlag(uint8 id, const char* flag) {
 
-	std::string query = fmt::format("UPDATE npc_types SET npcspecialattks='%s' WHERE id = %i;", flag, id);
+	std::string query = StringFormat("UPDATE npc_types SET npcspecialattks='%s' WHERE id = %i;", flag, id);
     auto results = QueryDatabase(query);
 	if (!results.Success())
 		return false;
@@ -624,7 +624,7 @@ void ZoneDatabase::LoadWorldContainer(uint32 parentid, EQ::ItemInstance* contain
 		return;
 	}
 
-	std::string query   = fmt::format(
+	std::string query   = StringFormat(
 		"SELECT bagidx, itemid, charges, augslot1, augslot2, augslot3, augslot4, augslot5, augslot6 "
 		"FROM object_contents WHERE parentid = %i", parentid
 	);
@@ -635,7 +635,7 @@ void ZoneDatabase::LoadWorldContainer(uint32 parentid, EQ::ItemInstance* contain
 		return;
 	}
 
-    for (auto row = results.begin(); row != results.end(); ++row) {
+    for (auto& row = results.begin(); row != results.end(); ++row) {
         uint8 index = (uint8)atoi(row[0]);
         uint32 item_id = (uint32)atoi(row[1]);
         int8 charges = (int8)atoi(row[2]);
@@ -654,8 +654,8 @@ void ZoneDatabase::LoadWorldContainer(uint32 parentid, EQ::ItemInstance* contain
                     inst->PutAugment(&database, i, aug[i]);
             // Put item inside world container
             container->PutItem(index, *inst);
-            safe_delete(inst);
         }
+		safe_delete(inst);
     }
 
 }
@@ -688,27 +688,37 @@ void ZoneDatabase::SaveWorldContainer(uint32 zone_id, uint32 parent_id, const EQ
             }
         }
 
-        std::string query = fmt::format("REPLACE INTO object_contents "
-                                        "(zoneid, parentid, bagidx, itemid, charges, "
-                                        "augslot1, augslot2, augslot3, augslot4, augslot5, augslot6, droptime) "
-                                        "VALUES (%i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, now())",
-                                        zone_id, parent_id, index, item_id, inst->GetCharges(),
-										augslot[0], augslot[1], augslot[2], augslot[3], augslot[4], augslot[5]);
-        auto results = QueryDatabase(query);
-        if (!results.Success())
-      LogError("Error in ZoneDatabase::SaveWorldContainer: [{}]", results.ErrorMessage().c_str());
+		std::string query   = StringFormat(
+			"REPLACE INTO object_contents "
+			"(zoneid, parentid, bagidx, itemid, charges, "
+			"augslot1, augslot2, augslot3, augslot4, augslot5, augslot6, droptime) "
+			"VALUES (%i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, now())",
+			zone_id, parent_id, index, item_id, inst->GetCharges(),
+			augslot[0], augslot[1], augslot[2], augslot[3], augslot[4], augslot[5]
+		);
 
-    }
+		auto results = database.QueryDatabase(query);
+		if (!results.Success()) {
+			LogError("Error in ZoneDatabase::SaveWorldContainer: [{}]", results.ErrorMessage().c_str());
+		}
+
+	}
 
 }
 
 // Remove all child objects inside a world container (i.e., forge, bag dropped to ground, etc)
 void ZoneDatabase::DeleteWorldContainer(uint32 parent_id, uint32 zone_id)
 {
-	std::string query = fmt::format("DELETE FROM object_contents WHERE parentid = %i AND zoneid = %i", parent_id, zone_id);
-    auto results = QueryDatabase(query);
-	if (!results.Success())
+	std::string query = StringFormat(
+		"DELETE FROM object_contents WHERE parentid = %i AND zoneid = %i",
+		parent_id,
+		zone_id
+	);
+
+	auto results = database.QueryDatabase(query);
+	if (!results.Success()) {
 		LogError("Error in ZoneDatabase::DeleteWorldContainer: [{}]", results.ErrorMessage().c_str());
+	}
 
 }
 
@@ -717,7 +727,7 @@ Trader_Struct* ZoneDatabase::LoadTraderItem(uint32 char_id)
 	auto loadti = new Trader_Struct;
 	memset(loadti,0,sizeof(Trader_Struct));
 
-	std::string query = fmt::format("SELECT * FROM trader WHERE char_id = %i ORDER BY slot_id LIMIT 100", char_id);
+	std::string query = StringFormat("SELECT * FROM trader WHERE char_id = %i ORDER BY slot_id LIMIT 100", char_id);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		LogTrading("Failed to load trader information!\n");
@@ -725,7 +735,7 @@ Trader_Struct* ZoneDatabase::LoadTraderItem(uint32 char_id)
 	}
 
 	loadti->Code = BazaarTrader_ShowItems;
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		if (atoi(row[5]) >= 100 || atoi(row[4]) < 0) {
 			LogTrading("Bad Slot number when trying to load trader information!\n");
 			continue;
@@ -742,14 +752,14 @@ TraderCharges_Struct* ZoneDatabase::LoadTraderItemWithCharges(uint32 char_id)
 	auto loadti = new TraderCharges_Struct;
 	memset(loadti,0,sizeof(TraderCharges_Struct));
 
-	std::string query = fmt::format("SELECT * FROM trader WHERE char_id=%i ORDER BY slot_id LIMIT 100", char_id);
+	std::string query = StringFormat("SELECT * FROM trader WHERE char_id=%i ORDER BY slot_id LIMIT 100", char_id);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		LogTrading("Failed to load trader information!\n");
 		return loadti;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		if (atoi(row[5]) >= 100 || atoi(row[5]) < 0) {
 			LogTrading("Bad Slot number when trying to load trader information!\n");
 			continue;
@@ -764,7 +774,7 @@ TraderCharges_Struct* ZoneDatabase::LoadTraderItemWithCharges(uint32 char_id)
 }
 
 EQ::ItemInstance* ZoneDatabase::LoadSingleTraderItem(uint32 CharID, int SerialNumber) {
-	std::string query = fmt::format("SELECT * FROM trader WHERE char_id = %i AND serialnumber = %i "
+	std::string query = StringFormat("SELECT * FROM trader WHERE char_id = %i AND serialnumber = %i "
                                     "ORDER BY slot_id LIMIT 100", CharID, SerialNumber);
     auto results = QueryDatabase(query);
     if (!results.Success())
@@ -775,7 +785,7 @@ EQ::ItemInstance* ZoneDatabase::LoadSingleTraderItem(uint32 CharID, int SerialNu
         return nullptr;
     }
 
-    auto row = results.begin();
+    auto& row = results.begin();
 
     int ItemID = atoi(row[1]);
 	int Charges = atoi(row[3]);
@@ -811,7 +821,7 @@ EQ::ItemInstance* ZoneDatabase::LoadSingleTraderItem(uint32 CharID, int SerialNu
 }
 
 uint32 ZoneDatabase::GetCharIDByItemSerial(int SerialNumber) {
-	std::string query = fmt::format("SELECT char_id FROM trader WHERE serialnumber = %i "
+	std::string query = StringFormat("SELECT char_id FROM trader WHERE serialnumber = %i "
                                     "ORDER BY slot_id LIMIT 1", SerialNumber);
     auto results = QueryDatabase(query);
     if (!results.Success())
@@ -831,7 +841,7 @@ uint32 ZoneDatabase::GetCharIDByItemSerial(int SerialNumber) {
 
 void ZoneDatabase::SaveTraderItem(uint32 CharID, uint32 ItemID, uint32 SerialNumber, int32 Charges, uint32 ItemCost, uint8 Slot){
 
-	std::string query = fmt::format("REPLACE INTO trader VALUES(%i, %i, %i, %i, %i, %i)",
+	std::string query = StringFormat("REPLACE INTO trader VALUES(%i, %i, %i, %i, %i, %i)",
                                     CharID, ItemID, SerialNumber, Charges, ItemCost, Slot);
     auto results = QueryDatabase(query);
     if (!results.Success())
@@ -842,7 +852,7 @@ void ZoneDatabase::SaveTraderItem(uint32 CharID, uint32 ItemID, uint32 SerialNum
 void ZoneDatabase::UpdateTraderItemCharges(int CharID, uint32 SerialNumber, int32 Charges) {
 	LogTrading("ZoneDatabase::UpdateTraderItemCharges([{}], [{}], [{}])", CharID, SerialNumber, Charges);
 
-	std::string query = fmt::format("UPDATE trader SET charges = %i WHERE char_id = %i AND serialnumber = %i",
+	std::string query = StringFormat("UPDATE trader SET charges = %i WHERE char_id = %i AND serialnumber = %i",
                                     Charges, CharID, SerialNumber);
     auto results = QueryDatabase(query);
     if (!results.Success())
@@ -862,7 +872,7 @@ void ZoneDatabase::UpdateTraderItemPrice(int CharID, uint32 ItemID, uint32 Charg
 	if(NewPrice == 0) {
 		LogTrading("Removing Trader items from the DB for CharID [{}], ItemID [{}]", CharID, ItemID);
 
-        std::string query = fmt::format("DELETE FROM trader WHERE char_id = %i AND item_id = %i",CharID, ItemID);
+        std::string query = StringFormat("DELETE FROM trader WHERE char_id = %i AND item_id = %i",CharID, ItemID);
         auto results = QueryDatabase(query);
         if (!results.Success())
 			LogDebug("[CLIENT] Failed to remove trader item(s): [{}] for char_id: [{}], the error was: [{}]\n", ItemID, CharID, results.ErrorMessage().c_str());
@@ -871,7 +881,7 @@ void ZoneDatabase::UpdateTraderItemPrice(int CharID, uint32 ItemID, uint32 Charg
 	}
 
     if(!item->Stackable) {
-        std::string query = fmt::format("UPDATE trader SET item_cost = %i "
+        std::string query = StringFormat("UPDATE trader SET item_cost = %i "
                                         "WHERE char_id = %i AND item_id = %i AND charges=%i",
                                         NewPrice, CharID, ItemID, Charges);
         auto results = QueryDatabase(query);
@@ -881,7 +891,7 @@ void ZoneDatabase::UpdateTraderItemPrice(int CharID, uint32 ItemID, uint32 Charg
         return;
     }
 
-    std::string query = fmt::format("UPDATE trader SET item_cost = %i "
+    std::string query = StringFormat("UPDATE trader SET item_cost = %i "
                                     "WHERE char_id = %i AND item_id = %i",
                                     NewPrice, CharID, ItemID);
     auto results = QueryDatabase(query);
@@ -900,7 +910,7 @@ void ZoneDatabase::DeleteTraderItem(uint32 char_id){
         return;
 	}
 
-	std::string query = fmt::format("DELETE FROM trader WHERE char_id = %i", char_id);
+	std::string query = StringFormat("DELETE FROM trader WHERE char_id = %i", char_id);
 	auto results = QueryDatabase(query);
     if (!results.Success())
         LogDebug("[CLIENT] Failed to delete trader item data for char_id: [{}], the error was: [{}]\n", char_id, results.ErrorMessage().c_str());
@@ -917,7 +927,7 @@ void ZoneDatabase::DeleteTraderItem(uint32 CharID,uint16 SlotID) {
 
 void ZoneDatabase::BazaarAuditTrail(uint32 seller_id, uint32 buyer_id, uint32 item_id, int quantity, uint32 platinum, uint32 gold, uint32 silver, uint32 copper, int tranType)
 {
-	std::string query = fmt::format("INSERT INTO `trader_audit` "
+	std::string query = StringFormat("INSERT INTO `trader_audit` "
 		"(`time`, `seller_id`, `buyer_id`, `item_id`, `quantity`, `cost_pp`, `cost_gp`, `cost_sp`, `cost_cp`, `trantype`) "
 		"VALUES (NOW(), '%i', '%i', '%i', %i, %i, %i, %i, %i, %i)",
 		seller_id, buyer_id, item_id, quantity, platinum, gold, silver, copper, tranType);
@@ -937,7 +947,7 @@ void ZoneDatabase::DeleteBuyLines(uint32 CharID)
         return;
 	}
 
-    std::string query = fmt::format("DELETE FROM buyer WHERE charid = %i", CharID);
+    std::string query = StringFormat("DELETE FROM buyer WHERE charid = %i", CharID);
 	auto results = QueryDatabase(query);
 	if (!results.Success())
 			LogDebug("[CLIENT] Failed to delete buyer item data for charid: [{}], the error was: [{}]\n",CharID,results.ErrorMessage().c_str());
@@ -945,7 +955,7 @@ void ZoneDatabase::DeleteBuyLines(uint32 CharID)
 }
 
 void ZoneDatabase::AddBuyLine(uint32 CharID, uint32 BuySlot, uint32 ItemID, const char* ItemName, uint32 Quantity, uint32 Price) {
-	std::string query = fmt::format("REPLACE INTO buyer VALUES(%i, %i, %i, \"%s\", %i, %i)",
+	std::string query = StringFormat("REPLACE INTO buyer VALUES(%i, %i, %i, \"%s\", %i, %i)",
                                     CharID, BuySlot, ItemID, ItemName, Quantity, Price);
     auto results = QueryDatabase(query);
 	if (!results.Success())
@@ -954,7 +964,7 @@ void ZoneDatabase::AddBuyLine(uint32 CharID, uint32 BuySlot, uint32 ItemID, cons
 }
 
 void ZoneDatabase::RemoveBuyLine(uint32 CharID, uint32 BuySlot) {
-	std::string query = fmt::format("DELETE FROM buyer WHERE charid = %i AND buyslot = %i", CharID, BuySlot);
+	std::string query = StringFormat("DELETE FROM buyer WHERE charid = %i AND buyslot = %i", CharID, BuySlot);
     auto results = QueryDatabase(query);
 	if (!results.Success())
 		LogDebug("[CLIENT] Failed to delete buyslot [{}] for charid: [{}], the error was: [{}]\n", BuySlot, CharID, results.ErrorMessage().c_str());
@@ -967,7 +977,7 @@ void ZoneDatabase::UpdateBuyLine(uint32 CharID, uint32 BuySlot, uint32 Quantity)
 		return;
 	}
 
-	std::string query = fmt::format("UPDATE buyer SET quantity = %i WHERE charid = %i AND buyslot = %i", Quantity, CharID, BuySlot);
+	std::string query = StringFormat("UPDATE buyer SET quantity = %i WHERE charid = %i AND buyslot = %i", Quantity, CharID, BuySlot);
     auto results = QueryDatabase(query);
 	if (!results.Success())
 		LogDebug("[CLIENT] Failed to update quantity in buyslot [{}] for charid: [{}], the error was: [{}]\n", BuySlot, CharID, results.ErrorMessage().c_str());
@@ -977,7 +987,7 @@ void ZoneDatabase::UpdateBuyLine(uint32 CharID, uint32 BuySlot, uint32 Quantity)
 #define StructDist(in, f1, f2) (uint32(&in->f2)-uint32(&in->f1))
 
 bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* pp, ExtendedProfile_Struct* m_epp){
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"SELECT                     "
 		"`name`,                    "
 		"last_name,                 "
@@ -1095,7 +1105,7 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 		"character_data             "
 		"WHERE `id` = %i         ", character_id);
 	auto results = database.QueryDatabase(query); int r = 0;
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		strcpy(pp->name, row[r]); r++;											 // "`name`,                    "
 		strcpy(pp->last_name, row[r]); r++;										 // "last_name,                 "
 		pp->gender = atoi(row[r]); r++;											 // "gender,                    "
@@ -1214,14 +1224,14 @@ bool ZoneDatabase::LoadCharacterData(uint32 character_id, PlayerProfile_Struct* 
 }
 
 bool ZoneDatabase::LoadCharacterFactionValues(uint32 character_id, faction_map & val_list) {
-	std::string query = fmt::format("SELECT `faction_id`, `current_value` FROM `faction_values` WHERE `char_id` = %i", character_id);
+	std::string query = StringFormat("SELECT `faction_id`, `current_value` FROM `faction_values` WHERE `char_id` = %i", character_id);
 	auto results = database.QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) { val_list[atoi(row[0])] = atoi(row[1]); }
+	for (auto& row = results.begin(); row != results.end(); ++row) { val_list[atoi(row[0])] = atoi(row[1]); }
 	return true;
 }
 
 bool ZoneDatabase::LoadCharacterMemmedSpells(uint32 character_id, PlayerProfile_Struct* pp){
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"SELECT							"
 		"slot_id,						"
 		"`spell_id`						"
@@ -1234,7 +1244,7 @@ bool ZoneDatabase::LoadCharacterMemmedSpells(uint32 character_id, PlayerProfile_
 	for (i = 0; i < GetMaxSpellGems(); i++){
 		pp->mem_spells[i] = 0xFFFFFFFF;
 	}
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		i = atoi(row[0]);
 		if (i < GetMaxSpellGems() && atoi(row[1]) <= SPDAT_RECORDS){
 			pp->mem_spells[i] = atoi(row[1]);
@@ -1244,7 +1254,7 @@ bool ZoneDatabase::LoadCharacterMemmedSpells(uint32 character_id, PlayerProfile_
 }
 
 bool ZoneDatabase::LoadCharacterSpellBook(uint32 character_id, PlayerProfile_Struct* pp){
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"SELECT					"
 		"slot_id,				"
 		"`spell_id`				"
@@ -1262,7 +1272,7 @@ bool ZoneDatabase::LoadCharacterSpellBook(uint32 character_id, PlayerProfile_Str
 	// they have scribed spells on a newer one that exceeds the older one's limit.
 	// Load them all so that server actions are valid..but, nix them in translators.
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		int idx = atoi(row[0]);
 		int id = atoi(row[1]);
 
@@ -1278,7 +1288,7 @@ bool ZoneDatabase::LoadCharacterSpellBook(uint32 character_id, PlayerProfile_Str
 }
 
 bool ZoneDatabase::LoadCharacterLanguages(uint32 character_id, PlayerProfile_Struct* pp){
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"SELECT					"
 		"lang_id,				"
 		"`value`				"
@@ -1290,7 +1300,7 @@ bool ZoneDatabase::LoadCharacterLanguages(uint32 character_id, PlayerProfile_Str
 	for (i = 0; i < MAX_PP_LANGUAGE; ++i)
 		pp->languages[i] = 0;
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		i = atoi(row[0]);
 		if (i < MAX_PP_LANGUAGE){
 			pp->languages[i] = atoi(row[1]);
@@ -1301,9 +1311,9 @@ bool ZoneDatabase::LoadCharacterLanguages(uint32 character_id, PlayerProfile_Str
 }
 
 bool ZoneDatabase::LoadCharacterLeadershipAA(uint32 character_id, PlayerProfile_Struct* pp){
-	std::string query = fmt::format("SELECT slot, rank FROM character_leadership_abilities WHERE `id` = %u", character_id);
+	std::string query = StringFormat("SELECT slot, `rank` FROM character_leadership_abilities WHERE `id` = %u", character_id);
 	auto results = database.QueryDatabase(query); uint32 slot = 0;
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		slot = atoi(row[0]);
 		pp->leader_abilities.ranks[slot] = atoi(row[1]);
 	}
@@ -1311,7 +1321,7 @@ bool ZoneDatabase::LoadCharacterLeadershipAA(uint32 character_id, PlayerProfile_
 }
 
 bool ZoneDatabase::LoadCharacterDisciplines(uint32 character_id, PlayerProfile_Struct* pp){
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"SELECT				  "
 		"disc_id			  "
 		"FROM				  "
@@ -1322,7 +1332,7 @@ bool ZoneDatabase::LoadCharacterDisciplines(uint32 character_id, PlayerProfile_S
 
 	/* Initialize Disciplines */
 	memset(pp->disciplines.values, 0, (sizeof(pp->disciplines.values[0]) * MAX_PP_DISCIPLINES));
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		if (i < MAX_PP_DISCIPLINES)
 			pp->disciplines.values[i] = atoi(row[0]);
         ++i;
@@ -1331,7 +1341,7 @@ bool ZoneDatabase::LoadCharacterDisciplines(uint32 character_id, PlayerProfile_S
 }
 
 bool ZoneDatabase::LoadCharacterSkills(uint32 character_id, PlayerProfile_Struct* pp){
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"SELECT				"
 		"skill_id,			"
 		"`value`			"
@@ -1344,7 +1354,7 @@ bool ZoneDatabase::LoadCharacterSkills(uint32 character_id, PlayerProfile_Struct
 	for (i = 0; i < MAX_PP_SKILL; ++i)
 		pp->skills[i] = 0;
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		i = atoi(row[0]);
 		if (i < MAX_PP_SKILL)
 			pp->skills[i] = atoi(row[1]);
@@ -1354,7 +1364,7 @@ bool ZoneDatabase::LoadCharacterSkills(uint32 character_id, PlayerProfile_Struct
 }
 
 bool ZoneDatabase::LoadCharacterCurrency(uint32 character_id, PlayerProfile_Struct* pp){
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"SELECT                  "
 		"platinum,               "
 		"gold,                   "
@@ -1376,7 +1386,7 @@ bool ZoneDatabase::LoadCharacterCurrency(uint32 character_id, PlayerProfile_Stru
 		"character_currency      "
 		"WHERE `id` = %i         ", character_id);
 	auto results = database.QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		pp->platinum = atoi(row[0]);
 		pp->gold = atoi(row[1]);
 		pp->silver = atoi(row[2]);
@@ -1398,9 +1408,9 @@ bool ZoneDatabase::LoadCharacterCurrency(uint32 character_id, PlayerProfile_Stru
 }
 
 bool ZoneDatabase::LoadCharacterMaterialColor(uint32 character_id, PlayerProfile_Struct* pp){
-	std::string query = fmt::format("SELECT slot, blue, green, red, use_tint, color FROM `character_material` WHERE `id` = %u LIMIT 9", character_id);
+	std::string query = StringFormat("SELECT slot, blue, green, red, use_tint, color FROM `character_material` WHERE `id` = %u LIMIT 9", character_id);
 	auto results = database.QueryDatabase(query); int i = 0; int r = 0;
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		r = 0;
 		i = atoi(row[r]); /* Slot */ r++;
 		pp->item_tint.Slot[i].Blue = atoi(row[r]); r++;
@@ -1413,7 +1423,7 @@ bool ZoneDatabase::LoadCharacterMaterialColor(uint32 character_id, PlayerProfile
 
 bool ZoneDatabase::LoadCharacterBandolier(uint32 character_id, PlayerProfile_Struct* pp)
 {
-	std::string query = fmt::format("SELECT `bandolier_id`, `bandolier_slot`, `item_id`, `icon`, `bandolier_name` FROM `character_bandolier` WHERE `id` = %u LIMIT %u",
+	std::string query = StringFormat("SELECT `bandolier_id`, `bandolier_slot`, `item_id`, `icon`, `bandolier_name` FROM `character_bandolier` WHERE `id` = %u LIMIT %u",
 		character_id, EQ::profile::BANDOLIERS_SIZE);
 	auto results = database.QueryDatabase(query); int i = 0; int r = 0; int si = 0;
 	for (i = 0; i < EQ::profile::BANDOLIERS_SIZE; i++) {
@@ -1425,7 +1435,7 @@ bool ZoneDatabase::LoadCharacterBandolier(uint32 character_id, PlayerProfile_Str
 		}
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		r = 0;
 		i = atoi(row[r]); /* Bandolier ID */ r++;
 		si = atoi(row[r]); /* Bandolier Slot */ r++;
@@ -1449,7 +1459,7 @@ bool ZoneDatabase::LoadCharacterBandolier(uint32 character_id, PlayerProfile_Str
 }
 
 bool ZoneDatabase::LoadCharacterTribute(uint32 character_id, PlayerProfile_Struct* pp){
-	std::string query = fmt::format("SELECT `tier`, `tribute` FROM `character_tribute` WHERE `id` = %u", character_id);
+	std::string query = StringFormat("SELECT `tier`, `tribute` FROM `character_tribute` WHERE `id` = %u", character_id);
 	auto results = database.QueryDatabase(query);
 	int i = 0;
 	for (i = 0; i < EQ::invtype::TRIBUTE_SIZE; i++){
@@ -1457,7 +1467,7 @@ bool ZoneDatabase::LoadCharacterTribute(uint32 character_id, PlayerProfile_Struc
 		pp->tributes[i].tier = 0;
 	}
 	i = 0;
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		if(atoi(row[1]) != TRIBUTE_NONE){
 			pp->tributes[i].tier = atoi(row[0]);
 			pp->tributes[i].tribute = atoi(row[1]);
@@ -1470,7 +1480,7 @@ bool ZoneDatabase::LoadCharacterTribute(uint32 character_id, PlayerProfile_Struc
 bool ZoneDatabase::LoadCharacterPotions(uint32 character_id, PlayerProfile_Struct *pp)
 {
 	std::string query =
-	    fmt::format("SELECT `potion_id`, `item_id`, `icon` FROM `character_potionbelt` WHERE `id` = %u LIMIT %u",
+	    StringFormat("SELECT `potion_id`, `item_id`, `icon` FROM `character_potionbelt` WHERE `id` = %u LIMIT %u",
 		character_id, EQ::profile::POTION_BELT_SIZE);
 	auto results = database.QueryDatabase(query);
 	int i = 0;
@@ -1480,7 +1490,7 @@ bool ZoneDatabase::LoadCharacterPotions(uint32 character_id, PlayerProfile_Struc
 		pp->potionbelt.Items[i].Name[0] = '\0';
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		i = atoi(row[0]);
 		const EQ::ItemData *item_data = database.GetItem(atoi(row[1]));
 		if (!item_data)
@@ -1622,7 +1632,7 @@ bool ZoneDatabase::SaveCharacterData(uint32 character_id, uint32 account_id, Pla
 	std::string mail_key = database.GetMailKey(character_id);
 
 	clock_t t = std::clock(); /* Function timer start */
-	std::string query = fmt::format(
+	const auto query = fmt::format(
 		"REPLACE INTO `character_data` ("
 		" id,                        "
 		" account_id,                "
@@ -2819,7 +2829,7 @@ const NPCType* ZoneDatabase::GetMercType(uint32 id, uint16 raceid, uint32 client
         return nullptr;
 
 	// Otherwise, load Merc data on demand
-	std::string query = fmt::format("SELECT "
+	std::string query = StringFormat("SELECT "
 		"m_stats.merc_npc_type_id, "
 		"'' AS name, "
 		"m_stats.level, "
@@ -2890,7 +2900,7 @@ const NPCType* ZoneDatabase::GetMercType(uint32 id, uint16 raceid, uint32 client
 	const NPCType *npc = nullptr;
 
 	// Process each row returned.
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		NPCType *tmpNPCType;
 		tmpNPCType = new NPCType;
 		memset(tmpNPCType, 0, sizeof *tmpNPCType);
@@ -2957,7 +2967,7 @@ const NPCType* ZoneDatabase::GetMercType(uint32 id, uint16 raceid, uint32 client
 			for (int index = EQ::textures::armorChest; index <= EQ::textures::LastTexture; index++)
 				tmpNPCType->armor_tint.Slot[index].Color = tmpNPCType->armor_tint.Slot[0].Color;
 		else if (tmpNPCType->armor_tint.Slot[0].Color == 0) {
-			std::string armorTint_query = fmt::format("SELECT red1h, grn1h, blu1h, "
+			std::string armorTint_query = StringFormat("SELECT red1h, grn1h, blu1h, "
 								   "red2c, grn2c, blu2c, "
 								   "red3a, grn3a, blu3a, "
 								   "red4b, grn4b, blu4b, "
@@ -2972,7 +2982,7 @@ const NPCType* ZoneDatabase::GetMercType(uint32 id, uint16 raceid, uint32 client
 			if (!results.Success() || results.RowCount() == 0)
 				armor_tint_id = 0;
 			else {
-				auto armorTint_row = results.begin();
+				auto& armorTint_row = results.begin();
 
 				for (int index = EQ::textures::textureBegin; index <= EQ::textures::LastTexture; index++) {
 					tmpNPCType->armor_tint.Slot[index].Color = atoi(armorTint_row[index * 3]) << 16;
@@ -3009,7 +3019,7 @@ const NPCType* ZoneDatabase::GetMercType(uint32 id, uint16 raceid, uint32 client
 
 bool ZoneDatabase::LoadMercInfo(Client *client) {
 
-	std::string query = fmt::format("SELECT MercID, Slot, Name, TemplateID, SuspendedTime, "
+	std::string query = StringFormat("SELECT MercID, Slot, Name, TemplateID, SuspendedTime, "
                                     "IsSuspended, TimerRemaining, Gender, MercSize, StanceID, HP, Mana, "
                                     "Endurance, Face, LuclinHairStyle, LuclinHairColor, "
                                     "LuclinEyeColor, LuclinEyeColor2, LuclinBeardColor, LuclinBeard, "
@@ -3022,7 +3032,7 @@ bool ZoneDatabase::LoadMercInfo(Client *client) {
 	if(results.RowCount() == 0)
 		return false;
 
-    for (auto row = results.begin(); row != results.end(); ++row) {
+    for (auto& row = results.begin(); row != results.end(); ++row) {
         uint8 slot = atoi(row[1]);
 
         if(slot >= MAXMERCS)
@@ -3064,7 +3074,7 @@ bool ZoneDatabase::LoadCurrentMerc(Client *client) {
 	if(slot > MAXMERCS)
         return false;
 
-    std::string query = fmt::format("SELECT MercID, Name, TemplateID, SuspendedTime, "
+    std::string query = StringFormat("SELECT MercID, Name, TemplateID, SuspendedTime, "
                                     "IsSuspended, TimerRemaining, Gender, MercSize, StanceID, HP, "
                                     "Mana, Endurance, Face, LuclinHairStyle, LuclinHairColor, "
                                     "LuclinEyeColor, LuclinEyeColor2, LuclinBeardColor, "
@@ -3080,7 +3090,7 @@ bool ZoneDatabase::LoadCurrentMerc(Client *client) {
 		return false;
 
 
-    for (auto row = results.begin(); row != results.end(); ++row) {
+    for (auto& row = results.begin(); row != results.end(); ++row) {
         client->GetMercInfo(slot).mercid = atoi(row[0]);
         client->GetMercInfo(slot).slot = slot;
         snprintf(client->GetMercInfo(slot).merc_name, 64, "%s", row[1]);
@@ -3118,7 +3128,7 @@ bool ZoneDatabase::SaveMerc(Merc *merc) {
 	if(merc->GetMercID() == 0)
 	{
 		// New merc record
-		std::string query = fmt::format("INSERT INTO mercs "
+		std::string query = StringFormat("INSERT INTO mercs "
 		"(OwnerCharacterID, Slot, Name, TemplateID, "
 		"SuspendedTime, IsSuspended, TimerRemaining, "
 		"Gender, MercSize, StanceID, HP, Mana, Endurance, Face, "
@@ -3155,7 +3165,7 @@ bool ZoneDatabase::SaveMerc(Merc *merc) {
 	}
 
 	// Update existing merc record
-	std::string query = fmt::format("UPDATE mercs SET OwnerCharacterID = '%u', Slot = '%u', "
+	std::string query = StringFormat("UPDATE mercs SET OwnerCharacterID = '%u', Slot = '%u', "
 	"Name = '%s', TemplateID = '%u', SuspendedTime = '%u', "
 	"IsSuspended = '%u', TimerRemaining = '%u', Gender = '%u', MercSize = '%f', "
 	"StanceID = '%u', HP = '%u', Mana = '%u', Endurance = '%u', "
@@ -3193,7 +3203,7 @@ void ZoneDatabase::SaveMercBuffs(Merc *merc) {
 	Buffs_Struct *buffs = merc->GetBuffs();
 
 	// Remove any existing buff saves
-	std::string query   = fmt::format("DELETE FROM merc_buffs WHERE MercId = %u", merc->GetMercID());
+	std::string query   = StringFormat("DELETE FROM merc_buffs WHERE MercId = %u", merc->GetMercID());
 	auto        results = database.QueryDatabase(query);
 	if (!results.Success()) {
 		LogError("Error While Deleting Merc Buffs before save: [{}]", results.ErrorMessage().c_str());
@@ -3206,7 +3216,7 @@ void ZoneDatabase::SaveMercBuffs(Merc *merc) {
 
         int IsPersistent = buffs[buffCount].persistant_buff? 1: 0;
 
-        query = fmt::format("INSERT INTO merc_buffs (MercId, SpellId, CasterLevel, DurationFormula, "
+        query = StringFormat("INSERT INTO merc_buffs (MercId, SpellId, CasterLevel, DurationFormula, "
                             "TicsRemaining, PoisonCounters, DiseaseCounters, CurseCounters, "
                             "CorruptionCounters, HitCount, MeleeRune, MagicRune, dot_rune, "
                             "caston_x, Persistent, caston_y, caston_z, ExtraDIChance) "
@@ -3234,7 +3244,7 @@ void ZoneDatabase::LoadMercBuffs(Merc *merc) {
 
 
 	bool BuffsLoaded = false;
-    std::string query = fmt::format("SELECT SpellId, CasterLevel, DurationFormula, TicsRemaining, "
+    std::string query = StringFormat("SELECT SpellId, CasterLevel, DurationFormula, TicsRemaining, "
                                     "PoisonCounters, DiseaseCounters, CurseCounters, CorruptionCounters, "
                                     "HitCount, MeleeRune, MagicRune, dot_rune, caston_x, Persistent, "
                                     "caston_y, caston_z, ExtraDIChance FROM merc_buffs WHERE MercId = %u",
@@ -3246,7 +3256,7 @@ void ZoneDatabase::LoadMercBuffs(Merc *merc) {
 	}
 
     int buffCount = 0;
-    for (auto row = results.begin(); row != results.end(); ++row, ++buffCount) {
+    for (auto& row = results.begin(); row != results.end(); ++row, ++buffCount) {
         if(buffCount == BUFF_COUNT)
             break;
 
@@ -3283,7 +3293,7 @@ void ZoneDatabase::LoadMercBuffs(Merc *merc) {
 
     }
 
-	query = fmt::format("DELETE FROM merc_buffs WHERE MercId = %u", merc->GetMercID());
+	query = StringFormat("DELETE FROM merc_buffs WHERE MercId = %u", merc->GetMercID());
     results = database.QueryDatabase(query);
     if(!results.Success())
     LogError("Error Loading Merc Buffs: [{}]", results.ErrorMessage().c_str());
@@ -3298,14 +3308,14 @@ bool ZoneDatabase::DeleteMerc(uint32 merc_id) {
 	// TODO: These queries need to be ran together as a transaction.. ie,
 	// if one or more fail then they all will fail to commit to the database.
 	// ...Not all mercs will have buffs, so why is it required that both deletes succeed?
-	std::string query = fmt::format("DELETE FROM merc_buffs WHERE MercId = '%u'", merc_id);
+	std::string query = StringFormat("DELETE FROM merc_buffs WHERE MercId = '%u'", merc_id);
 	auto results = database.QueryDatabase(query);
 	if(!results.Success())
 	{
 		LogError("Error Deleting Merc Buffs: [{}]", results.ErrorMessage().c_str());
 	}
 
-	query = fmt::format("DELETE FROM mercs WHERE MercID = '%u'", merc_id);
+	query = StringFormat("DELETE FROM mercs WHERE MercID = '%u'", merc_id);
 	results = database.QueryDatabase(query);
 	if(!results.Success())
 	{
@@ -3318,7 +3328,7 @@ bool ZoneDatabase::DeleteMerc(uint32 merc_id) {
 
 void ZoneDatabase::LoadMercEquipment(Merc *merc) {
 
-	std::string query = fmt::format("SELECT item_id FROM merc_inventory "
+	std::string query = StringFormat("SELECT item_id FROM merc_inventory "
                                     "WHERE merc_subtype_id = ("
                                     "SELECT merc_subtype_id FROM merc_subtypes "
                                     "WHERE class_id = '%u' AND tier_id = '%u') "
@@ -3332,7 +3342,7 @@ void ZoneDatabase::LoadMercEquipment(Merc *merc) {
 	}
 
     int itemCount = 0;
-    for(auto row = results.begin(); row != results.end(); ++row) {
+    for(auto& row = results.begin(); row != results.end(); ++row) {
 		if (itemCount == EQ::invslot::EQUIPMENT_COUNT)
             break;
 
@@ -3346,7 +3356,7 @@ void ZoneDatabase::LoadMercEquipment(Merc *merc) {
 
 uint8 ZoneDatabase::GetGridType(uint32 grid, uint32 zoneid ) {
 
-	std::string query = fmt::format("SELECT type FROM grid WHERE id = %i AND zoneid = %i", grid, zoneid);
+	std::string query = StringFormat("SELECT type FROM grid WHERE id = %i AND zoneid = %i", grid, zoneid);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
         return 0;
@@ -3355,26 +3365,26 @@ uint8 ZoneDatabase::GetGridType(uint32 grid, uint32 zoneid ) {
     if (results.RowCount() != 1)
         return 0;
 
-    auto row = results.begin();
+    auto& row = results.begin();
 
 	return atoi(row[0]);
 }
 
 void ZoneDatabase::SaveMerchantTemp(uint32 npcid, uint32 slot, uint32 item, uint32 charges){
 
-	std::string query = fmt::format("REPLACE INTO merchantlist_temp (npcid, slot, itemid, charges) "
+	std::string query = StringFormat("REPLACE INTO merchantlist_temp (npcid, slot, itemid, charges) "
                                     "VALUES(%d, %d, %d, %d)", npcid, slot, item, charges);
     QueryDatabase(query);
 }
 
 void ZoneDatabase::DeleteMerchantTemp(uint32 npcid, uint32 slot){
-	std::string query = fmt::format("DELETE FROM merchantlist_temp WHERE npcid=%d AND slot=%d", npcid, slot);
+	std::string query = StringFormat("DELETE FROM merchantlist_temp WHERE npcid=%d AND slot=%d", npcid, slot);
 	QueryDatabase(query);
 }
 
 bool ZoneDatabase::UpdateZoneSafeCoords(const char* zonename, const glm::vec3& location) {
 
-	std::string query = fmt::format("UPDATE zone SET safe_x='%f', safe_y='%f', safe_z='%f' "
+	std::string query = StringFormat("UPDATE zone SET safe_x='%f', safe_y='%f', safe_z='%f' "
                                     "WHERE short_name='%s';",
                                     location.x, location.y, location.z, zonename);
 	auto results = QueryDatabase(query);
@@ -3395,7 +3405,7 @@ uint8 ZoneDatabase::GetUseCFGSafeCoords()
 	if (results.RowCount() != 1)
         return 0;
 
-	auto row = results.begin();
+	auto& row = results.begin();
 
     return atoi(row[0]);
 }
@@ -3403,7 +3413,7 @@ uint8 ZoneDatabase::GetUseCFGSafeCoords()
 //New functions for timezone
 uint32 ZoneDatabase::GetZoneTZ(uint32 zoneid, uint32 version) {
 
-	std::string query = fmt::format("SELECT timezone FROM zone WHERE zoneidnumber = %i "
+	std::string query = StringFormat("SELECT timezone FROM zone WHERE zoneidnumber = %i "
                                     "AND (version = %i OR version = 0) ORDER BY version DESC",
                                     zoneid, version);
     auto results = QueryDatabase(query);
@@ -3414,13 +3424,13 @@ uint32 ZoneDatabase::GetZoneTZ(uint32 zoneid, uint32 version) {
     if (results.RowCount() == 0)
         return 0;
 
-    auto row = results.begin();
+    auto& row = results.begin();
     return atoi(row[0]);
 }
 
 bool ZoneDatabase::SetZoneTZ(uint32 zoneid, uint32 version, uint32 tz) {
 
-	std::string query = fmt::format("UPDATE zone SET timezone = %i "
+	std::string query = StringFormat("UPDATE zone SET timezone = %i "
                                     "WHERE zoneidnumber = %i AND version = %i",
                                     tz, zoneid, version);
     auto results = QueryDatabase(query);
@@ -3432,13 +3442,15 @@ bool ZoneDatabase::SetZoneTZ(uint32 zoneid, uint32 version, uint32 tz) {
 }
 
 void ZoneDatabase::RefreshGroupFromDB(Client *client){
-	if(!client)
+	if (!client) {
 		return;
+	}
 
 	Group *group = client->GetGroup();
 
-	if(!group)
+	if (!group) {
 		return;
+	}
 
 	auto outapp = new EQApplicationPacket(OP_GroupUpdate, sizeof(GroupUpdate2_Struct));
 	GroupUpdate2_Struct* gu = (GroupUpdate2_Struct*)outapp->pBuffer;
@@ -3450,19 +3462,21 @@ void ZoneDatabase::RefreshGroupFromDB(Client *client){
 
 	int index = 0;
 
-	std::string query = fmt::format("SELECT name FROM group_id WHERE groupid = %d", group->GetID());
+	auto query = fmt::format(
+		"SELECT name FROM group_id WHERE groupid = {}",
+		group->GetID()
+	);
 	auto results = QueryDatabase(query);
-	if (!results.Success())
-	{
-	}
-	else
-	{
-		for (auto row = results.begin(); row != results.end(); ++row) {
-			if(index >= 6)
-				continue;
 
-            if(strcmp(client->GetName(), row[0]) == 0)
+	if (results.Success()) {
+		for (auto row : results) {
+			if (index >= 6) {
 				continue;
+			}
+
+            if (!strcmp(client->GetName(), row[0])) {
+				continue;
+			}
 
 			strcpy(gu->membername[index], row[0]);
 			index++;
@@ -3483,12 +3497,11 @@ void ZoneDatabase::RefreshGroupFromDB(Client *client){
 	group->NotifyTankTarget(client);
 	group->NotifyPullerTarget(client);
 	group->SendMarkedNPCsToMember(client);
-
 }
 
 uint8 ZoneDatabase::GroupCount(uint32 groupid) {
 
-	std::string query = fmt::format("SELECT count(charid) FROM group_id WHERE groupid = %d", groupid);
+	std::string query = StringFormat("SELECT count(charid) FROM group_id WHERE groupid = %d", groupid);
 	auto results = QueryDatabase(query);
     if (!results.Success()) {
         return 0;
@@ -3497,14 +3510,14 @@ uint8 ZoneDatabase::GroupCount(uint32 groupid) {
     if (results.RowCount() == 0)
         return 0;
 
-    auto row = results.begin();
+    auto& row = results.begin();
 
 	return atoi(row[0]);
 }
 
 uint8 ZoneDatabase::RaidGroupCount(uint32 raidid, uint32 groupid) {
 
-	std::string query = fmt::format("SELECT count(charid) FROM raid_members "
+	std::string query = StringFormat("SELECT count(charid) FROM raid_members "
                                     "WHERE raidid = %d AND groupid = %d;", raidid, groupid);
     auto results = QueryDatabase(query);
 
@@ -3515,14 +3528,14 @@ uint8 ZoneDatabase::RaidGroupCount(uint32 raidid, uint32 groupid) {
     if (results.RowCount() == 0)
         return 0;
 
-    auto row = results.begin();
+    auto& row = results.begin();
 
 	return atoi(row[0]);
  }
 
 int32 ZoneDatabase::GetBlockedSpellsCount(uint32 zoneid)
 {
-	std::string query = fmt::format("SELECT count(*) FROM blocked_spells WHERE zoneid = %d", zoneid);
+	std::string query = StringFormat("SELECT count(*) FROM blocked_spells WHERE zoneid = %d", zoneid);
 	auto results = QueryDatabase(query);
 	if (!results.Success()) {
 		return -1;
@@ -3531,7 +3544,7 @@ int32 ZoneDatabase::GetBlockedSpellsCount(uint32 zoneid)
 	if (results.RowCount() == 0)
         return -1;
 
-    auto row = results.begin();
+    auto& row = results.begin();
 
 	return atoi(row[0]);
 }
@@ -3540,7 +3553,7 @@ bool ZoneDatabase::LoadBlockedSpells(int32 blockedSpellsCount, ZoneSpellsBlocked
 {
 	LogInfo("Loading Blocked Spells from database");
 
-	std::string query = fmt::format("SELECT id, spellid, type, x, y, z, x_diff, y_diff, z_diff, message "
+	std::string query = StringFormat("SELECT id, spellid, type, x, y, z, x_diff, y_diff, z_diff, message "
                                     "FROM blocked_spells WHERE zoneid = %d ORDER BY id ASC", zoneid);
     auto results = QueryDatabase(query);
     if (!results.Success()) {
@@ -3551,7 +3564,7 @@ bool ZoneDatabase::LoadBlockedSpells(int32 blockedSpellsCount, ZoneSpellsBlocked
 		return true;
 
     int32 index = 0;
-    for(auto row = results.begin(); row != results.end(); ++row, ++index) {
+    for(auto& row = results.begin(); row != results.end(); ++row, ++index) {
         if(index >= blockedSpellsCount) {
             std::cerr << "Error, Blocked Spells Count of " << blockedSpellsCount << " exceeded." << std::endl;
             break;
@@ -3570,8 +3583,8 @@ bool ZoneDatabase::LoadBlockedSpells(int32 blockedSpellsCount, ZoneSpellsBlocked
 
 int ZoneDatabase::getZoneShutDownDelay(uint32 zoneID, uint32 version)
 {
-	std::string query = fmt::format("SELECT shutdowndelay FROM zone "
-                                    "WHERE zoneidnumber = %i AND (version=%i OR version=0) "
+	std::string query = StringFormat("SELECT shutdowndelay FROM zone "
+                                    "WHERE zoneidnumber = {} AND (version={} OR version=0) "
                                     "ORDER BY version DESC", zoneID, version);
     auto results = QueryDatabase(query);
     if (!results.Success()) {
@@ -3583,19 +3596,19 @@ int ZoneDatabase::getZoneShutDownDelay(uint32 zoneID, uint32 version)
         return (RuleI(Zone, AutoShutdownDelay));
     }
 
-    auto row = results.begin();
+    auto& row = results.begin();
 
     return atoi(row[0]);
 }
 
 uint32 ZoneDatabase::GetKarma(uint32 acct_id)
 {
-    std::string query = fmt::format("SELECT `karma` FROM `account` WHERE `id` = '%i' LIMIT 1", acct_id);
+    std::string query = StringFormat("SELECT `karma` FROM `account` WHERE `id` = '%i' LIMIT 1", acct_id);
     auto results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		return atoi(row[0]);
 	}
 
@@ -3604,32 +3617,76 @@ uint32 ZoneDatabase::GetKarma(uint32 acct_id)
 
 void ZoneDatabase::UpdateKarma(uint32 acct_id, uint32 amount)
 {
-	std::string query = fmt::format("UPDATE account SET karma = %i WHERE id = %i", amount, acct_id);
+	std::string query = StringFormat("UPDATE account SET karma = %i WHERE id = %i", amount, acct_id);
     QueryDatabase(query);
 }
 
-void ZoneDatabase::ListAllInstances(Client* client, uint32 charid)
+void ZoneDatabase::ListAllInstances(Client* client, uint32 character_id)
 {
-	if(!client)
+	if (!client) {
 		return;
+	}
 
-	std::string query = fmt::format("SELECT instance_list.id, zone, version "
-                                    "FROM instance_list JOIN instance_list_player "
-                                    "ON instance_list.id = instance_list_player.id "
-                                    "WHERE instance_list_player.charid = %lu",
-                                    (unsigned long)charid);
-    auto results = QueryDatabase(query);
-    if (!results.Success())
-        return;
+	std::string query = fmt::format(
+		"SELECT instance_list.id, zone, version "
+		"FROM instance_list JOIN instance_list_player "
+		"ON instance_list.id = instance_list_player.id "
+		"WHERE instance_list_player.charid = {}",
+		character_id
+	);
+	auto results = QueryDatabase(query);
+	if (!results.Success()) {
+		return;
+	}
 
-    char name[64];
-    database.GetCharName(charid, name);
-    client->Message(Chat::White, "%s is part of the following instances:", name);
+	auto character_name = database.GetCharNameByID(character_id);
+	bool is_same_client = client->CharacterID() == character_id;
+	if (character_name.empty()) {
+		client->Message(
+			Chat::White,
+			fmt::format(
+				"Character ID '{}' does not exist.",
+				character_id
+			).c_str()
+		);
+		return;
+	}
 
-    for (auto row = results.begin(); row != results.end(); ++row) {
-        client->Message(Chat::White, "%s - id: %lu, version: %lu", database.GetZoneName(atoi(row[1])),
-				(unsigned long)atoi(row[0]), (unsigned long)atoi(row[2]));
-    }
+	if (!results.RowCount()) {
+		client->Message(
+			Chat::White,
+			fmt::format(
+				"{} not in any Instances.",
+				(
+					is_same_client ?
+					"You are" :
+					fmt::format(
+						"{} ({}) is",
+						character_name,
+						character_id
+					)
+				)
+			).c_str()
+		);
+		return;
+	}
+
+	client->Message(
+		Chat::White,
+		fmt::format(
+			"{} in the following Instances.",
+			(
+				is_same_client ?
+				"You are" :
+				fmt::format(
+					"{} ({}) is",
+					character_name,
+					character_id
+				)
+			)
+		).c_str()
+	);
+
 }
 
 void ZoneDatabase::QGlobalPurge()
@@ -3640,7 +3697,7 @@ void ZoneDatabase::QGlobalPurge()
 
 void ZoneDatabase::InsertDoor(uint32 ddoordbid, uint16 ddoorid, const char* ddoor_name, const glm::vec4& position, uint8 dopentype, uint16 dguildid, uint32 dlockpick, uint32 dkeyitem, uint8 ddoor_param, uint8 dinvert, int dincline, uint16 dsize, bool ddisabletimer){
 
-	std::string query = fmt::format("REPLACE INTO doors (id, doorid, zone, version, name, "
+	std::string query = StringFormat("REPLACE INTO doors (id, doorid, zone, version, name, "
                                     "pos_x, pos_y, pos_z, heading, opentype, guild, lockpick, "
                                     "keyitem, disable_timer, door_param, invert_state, incline, size) "
                                     "VALUES('%i', '%i', '%s', '%i', '%s', '%f', '%f', "
@@ -3653,7 +3710,7 @@ void ZoneDatabase::InsertDoor(uint32 ddoordbid, uint16 ddoorid, const char* ddoo
 
 void ZoneDatabase::LoadAltCurrencyValues(uint32 char_id, std::map<uint32, uint32> &currency) {
 
-	std::string query = fmt::format("SELECT currency_id, amount "
+	std::string query = StringFormat("SELECT currency_id, amount "
                                     "FROM character_alt_currency "
                                     "WHERE char_id = '%u'", char_id);
     auto results = QueryDatabase(query);
@@ -3661,14 +3718,14 @@ void ZoneDatabase::LoadAltCurrencyValues(uint32 char_id, std::map<uint32, uint32
         return;
     }
 
-    for (auto row = results.begin(); row != results.end(); ++row)
+    for (auto& row = results.begin(); row != results.end(); ++row)
         currency[atoi(row[0])] = atoi(row[1]);
 
 }
 
 void ZoneDatabase::UpdateAltCurrencyValue(uint32 char_id, uint32 currency_id, uint32 value) {
 
-	std::string query = fmt::format("REPLACE INTO character_alt_currency (char_id, currency_id, amount) "
+	std::string query = StringFormat("REPLACE INTO character_alt_currency (char_id, currency_id, amount) "
                                     "VALUES('%u', '%u', '%u')", char_id, currency_id, value);
 	database.QueryDatabase(query);
 
@@ -3676,14 +3733,14 @@ void ZoneDatabase::UpdateAltCurrencyValue(uint32 char_id, uint32 currency_id, ui
 
 void ZoneDatabase::SaveBuffs(Client *client) {
 
-	std::string query = fmt::format("DELETE FROM `character_buffs` WHERE `character_id` = '%u'", client->CharacterID());
+	std::string query = StringFormat("DELETE FROM `character_buffs` WHERE `character_id` = '%u'", client->CharacterID());
 	database.QueryDatabase(query);
 
 	uint32 buff_count = client->GetMaxBuffSlots();
 	Buffs_Struct *buffs = client->GetBuffs();
 
 	for (int index = 0; index < buff_count; index++) {
-		if (buffs[index].spellid == SPELL_UNKNOWN)
+		if(buffs[index].spellid == SPELL_UNKNOWN)
             continue;
 
 	  // fade i.e. DA at 4s will last forever if you keep zone hopping
@@ -3693,7 +3750,7 @@ void ZoneDatabase::SaveBuffs(Client *client) {
 		if (IsBardSong(buffs[index].spellid))
 			continue;
 
-		query = fmt::format("INSERT INTO `character_buffs` (character_id, slot_id, spell_id, "
+		query = StringFormat("INSERT INTO `character_buffs` (character_id, slot_id, spell_id, "
                             "caster_level, caster_name, ticsremaining, counters, numhits, melee_rune, "
                             "magic_rune, persistent, dot_rune, caston_x, caston_y, caston_z, ExtraDIChance, "
 							"instrument_mod, pvp, client, caster_charid, last_effect) "
@@ -3717,7 +3774,7 @@ void ZoneDatabase::LoadBuffs(Client *client)
 	for (int index = 0; index < max_slots; ++index)
 		buffs[index].spellid = SPELL_UNKNOWN;
 
-	std::string query = fmt::format("SELECT spell_id, slot_id, caster_level, caster_name, ticsremaining, "
+	std::string query = StringFormat("SELECT spell_id, slot_id, caster_level, caster_name, ticsremaining, "
 					 "counters, numhits, melee_rune, magic_rune, persistent, dot_rune, "
 					 "caston_x, caston_y, caston_z, ExtraDIChance, instrument_mod, pvp, caster_charid, client, last_effect "
 					 "FROM `character_buffs` WHERE `character_id` = '%u'",
@@ -3727,7 +3784,7 @@ void ZoneDatabase::LoadBuffs(Client *client)
 		return;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		uint32 slot_id = atoul(row[1]);
 		if (slot_id >= client->GetMaxBuffSlots())
 			continue;
@@ -3793,7 +3850,7 @@ void ZoneDatabase::LoadBuffs(Client *client)
 
 void ZoneDatabase::SaveAuras(Client *c)
 {
-	auto query = fmt::format("DELETE FROM `character_auras` WHERE `id` = %u", c->CharacterID());
+	auto query = StringFormat("DELETE FROM `character_auras` WHERE `id` = %u", c->CharacterID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
 		return;
@@ -3802,7 +3859,7 @@ void ZoneDatabase::SaveAuras(Client *c)
 	for (int i = 0; i < auras.count; ++i) {
 		auto aura = auras.auras[i].aura;
 		if (aura && aura->AuraZones()) {
-			query = fmt::format("INSERT INTO `character_auras` (id, slot, spell_id) VALUES(%u, %d, %d)",
+			query = StringFormat("INSERT INTO `character_auras` (id, slot, spell_id) VALUES(%u, %d, %d)",
 					     c->CharacterID(), i, aura->GetAuraID());
 			auto results = database.QueryDatabase(query);
 			if (!results.Success())
@@ -3813,12 +3870,12 @@ void ZoneDatabase::SaveAuras(Client *c)
 
 void ZoneDatabase::LoadAuras(Client *c)
 {
-	auto query = fmt::format("SELECT `spell_id` FROM `character_auras` WHERE `id` = %u ORDER BY `slot`", c->CharacterID());
+	auto query = StringFormat("SELECT `spell_id` FROM `character_auras` WHERE `id` = %u ORDER BY `slot`", c->CharacterID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
 		return;
 
-	for (auto row = results.begin(); row != results.end(); ++row)
+	for (auto& row = results.begin(); row != results.end(); ++row)
 		c->MakeAura(atoi(row[0]));
 }
 
@@ -3826,12 +3883,12 @@ void ZoneDatabase::SavePetInfo(Client *client)
 {
 	PetInfo *petinfo = nullptr;
 
-	std::string query = fmt::format("DELETE FROM `character_pet_buffs` WHERE `char_id` = %u", client->CharacterID());
+	std::string query = StringFormat("DELETE FROM `character_pet_buffs` WHERE `char_id` = %u", client->CharacterID());
 	auto results = database.QueryDatabase(query);
 	if (!results.Success())
 		return;
 
-	query = fmt::format("DELETE FROM `character_pet_inventory` WHERE `char_id` = %u", client->CharacterID());
+	query = StringFormat("DELETE FROM `character_pet_inventory` WHERE `char_id` = %u", client->CharacterID());
 	results = database.QueryDatabase(query);
 	if (!results.Success())
 		return;
@@ -3841,7 +3898,7 @@ void ZoneDatabase::SavePetInfo(Client *client)
 		if (!petinfo)
 			continue;
 
-		query = fmt::format("INSERT INTO `character_pet_info` "
+		query = StringFormat("INSERT INTO `character_pet_info` "
 				"(`char_id`, `pet`, `petname`, `petpower`, `spell_id`, `hp`, `mana`, `size`) "
 				"VALUES (%u, %u, '%s', %i, %u, %u, %u, %f) "
 				"ON DUPLICATE KEY UPDATE `petname` = '%s', `petpower` = %i, `spell_id` = %u, "
@@ -3860,7 +3917,7 @@ void ZoneDatabase::SavePetInfo(Client *client)
 			if (petinfo->Buffs[index].spellid == SPELL_UNKNOWN || petinfo->Buffs[index].spellid == 0)
 				continue;
 			if (query.length() == 0)
-				query = fmt::format("INSERT INTO `character_pet_buffs` "
+				query = StringFormat("INSERT INTO `character_pet_buffs` "
 						"(`char_id`, `pet`, `slot`, `spell_id`, `caster_level`, "
 						"`ticsremaining`, `counters`, `instrument_mod`) "
 						"VALUES (%u, %u, %u, %u, %u, %d, %d, %u)",
@@ -3868,7 +3925,7 @@ void ZoneDatabase::SavePetInfo(Client *client)
 						petinfo->Buffs[index].level, petinfo->Buffs[index].duration,
 						petinfo->Buffs[index].counters, petinfo->Buffs[index].bard_modifier);
 			else
-				query += fmt::format(", (%u, %u, %u, %u, %u, %d, %d, %u)",
+				query += StringFormat(", (%u, %u, %u, %u, %u, %d, %d, %u)",
 						client->CharacterID(), pet, index, petinfo->Buffs[index].spellid,
 						petinfo->Buffs[index].level, petinfo->Buffs[index].duration,
 						petinfo->Buffs[index].counters, petinfo->Buffs[index].bard_modifier);
@@ -3882,12 +3939,12 @@ void ZoneDatabase::SavePetInfo(Client *client)
 				continue;
 
 			if (query.length() == 0)
-				query = fmt::format("INSERT INTO `character_pet_inventory` "
+				query = StringFormat("INSERT INTO `character_pet_inventory` "
 						"(`char_id`, `pet`, `slot`, `item_id`) "
 						"VALUES (%u, %u, %u, %u)",
 						client->CharacterID(), pet, index, petinfo->Items[index]);
 			else
-				query += fmt::format(", (%u, %u, %u, %u)", client->CharacterID(), pet, index, petinfo->Items[index]);
+				query += StringFormat(", (%u, %u, %u, %u)", client->CharacterID(), pet, index, petinfo->Items[index]);
 		}
 		database.QueryDatabase(query);
 	}
@@ -3895,17 +3952,30 @@ void ZoneDatabase::SavePetInfo(Client *client)
 
 void ZoneDatabase::RemoveTempFactions(Client *client) {
 
-	std::string query = fmt::format("DELETE FROM faction_values "
+	std::string query = StringFormat("DELETE FROM faction_values "
                                     "WHERE temp = 1 AND char_id = %u",
                                     client->CharacterID());
 	QueryDatabase(query);
 }
 
-void ZoneDatabase::UpdateItemRecastTimestamps(uint32 char_id, uint32 recast_type, uint32 timestamp)
+void ZoneDatabase::UpdateItemRecast(uint32 character_id, uint32 recast_type, uint32 timestamp)
 {
-	std::string query =
-	    fmt::format("REPLACE INTO character_item_recast (id, recast_type, timestamp) VALUES (%u, %u, %u)", char_id,
-			 recast_type, timestamp);
+	const auto query = fmt::format(
+		"REPLACE INTO character_item_recast (id, recast_type, timestamp) VALUES ({}, {}, {})",
+		character_id,
+		recast_type,
+		timestamp
+	);
+	QueryDatabase(query);
+}
+
+void ZoneDatabase::DeleteItemRecast(uint32 character_id, uint32 recast_type)
+{
+	const auto query = fmt::format(
+		"DELETE FROM character_item_recast WHERE id = {} AND recast_type = {}",
+		character_id,
+		recast_type
+	);
 	QueryDatabase(query);
 }
 
@@ -3919,7 +3989,7 @@ void ZoneDatabase::LoadPetInfo(Client *client)
 	memset(petinfo, 0, sizeof(PetInfo));
 	memset(suspended, 0, sizeof(PetInfo));
 
-	std::string query = fmt::format("SELECT `pet`, `petname`, `petpower`, `spell_id`, "
+	std::string query = StringFormat("SELECT `pet`, `petname`, `petpower`, `spell_id`, "
 					 "`hp`, `mana`, `size` FROM `character_pet_info` "
 					 "WHERE `char_id` = %u",
 					 client->CharacterID());
@@ -3929,7 +3999,7 @@ void ZoneDatabase::LoadPetInfo(Client *client)
 	}
 
 	PetInfo *pi;
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		uint16 pet = atoi(row[0]);
 
 		if (pet == 0)
@@ -3947,7 +4017,7 @@ void ZoneDatabase::LoadPetInfo(Client *client)
 		pi->size = atof(row[6]);
 	}
 
-	query = fmt::format("SELECT `pet`, `slot`, `spell_id`, `caster_level`, `castername`, "
+	query = StringFormat("SELECT `pet`, `slot`, `spell_id`, `caster_level`, `castername`, "
 			     "`ticsremaining`, `counters`, `instrument_mod` FROM `character_pet_buffs` "
 			     "WHERE `char_id` = %u",
 			     client->CharacterID());
@@ -3956,7 +4026,7 @@ void ZoneDatabase::LoadPetInfo(Client *client)
 		return;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		uint16 pet = atoi(row[0]);
 		if (pet == 0)
 			pi = petinfo;
@@ -3990,7 +4060,7 @@ void ZoneDatabase::LoadPetInfo(Client *client)
 		pi->Buffs[slot_id].bard_modifier = bard_mod;
 	}
 
-	query = fmt::format("SELECT `pet`, `slot`, `item_id` "
+	query = StringFormat("SELECT `pet`, `slot`, `item_id` "
 			     "FROM `character_pet_inventory` "
 			     "WHERE `char_id`=%u",
 			     client->CharacterID());
@@ -3999,7 +4069,7 @@ void ZoneDatabase::LoadPetInfo(Client *client)
 		return;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		uint16 pet = atoi(row[0]);
 		if (pet == 0)
 			pi = petinfo;
@@ -4025,8 +4095,8 @@ bool ZoneDatabase::GetFactionData(FactionMods* fm, uint32 class_mod, uint32 race
 	}
 
 	fm->base = faction_array[faction_id]->base;
-	fm->min = faction_array[faction_id]->min; // The lowest your personal earned faction can go - before race/class/diety adjustments.
-	fm->max = faction_array[faction_id]->max; // The highest your personal earned faction can go - before race/class/diety adjustments.
+	fm->min = faction_array[faction_id]->min; // The lowest your personal earned faction can go - before race/class/deity adjustments.
+	fm->max = faction_array[faction_id]->max; // The highest your personal earned faction can go - before race/class/deity adjustments.
 
 	if(class_mod > 0) {
 		char str[32];
@@ -4129,7 +4199,7 @@ bool ZoneDatabase::SetCharacterFactionLevel(uint32 char_id, int32 faction_id, in
 	if(temp == 3)
 		temp = 1;
 
-	query = fmt::format("INSERT INTO `faction_values` "
+	query = StringFormat("INSERT INTO `faction_values` "
 						"(`char_id`, `faction_id`, `current_value`, `temp`) "
 						"VALUES (%i, %i, %i, %i) "
 						"ON DUPLICATE KEY UPDATE `current_value`=%i,`temp`=%i",
@@ -4153,14 +4223,14 @@ bool ZoneDatabase::LoadFactionData()
 		return false;
 	}
 
-    auto fmr_row = faction_max_results.begin();
+    auto& fmr_row = faction_max_results.begin();
 
 	max_faction = atoul(fmr_row[0]);
 	faction_array = new Faction *[max_faction + 1];
 
 	memset(faction_array, 0, (sizeof(Faction*) * (max_faction + 1)));
 
-	std::vector<size_t> faction_ids;
+	std::vector<std::string> faction_ids;
 
 	// load factions
     query = "SELECT `id`, `name`, `base` FROM `faction_list`";
@@ -4190,12 +4260,12 @@ bool ZoneDatabase::LoadFactionData()
 		faction_array[index]->min = MIN_PERSONAL_FACTION;
 		faction_array[index]->max = MAX_PERSONAL_FACTION;
 
-		faction_ids.push_back(index);
+		faction_ids.push_back(fr_row[0]);
 	}
 
-	LogInfo("[{}] Faction(s) loaded...", faction_ids.size());
+	LogInfo("Loaded [{}] faction(s)", Strings::Commify(std::to_string(faction_ids.size())));
 
-	const std::string faction_id_criteria(Strings::Implode(",", std::pair<char, char>('\'', '\''), faction_ids));
+	const std::string faction_id_criteria(Strings::Implode(",", faction_ids));
 
 	// load faction mins/maxes
 	query = fmt::format("SELECT `client_faction_id`, `min`, `max` FROM `faction_base_data` WHERE `client_faction_id` IN ({})", faction_id_criteria);
@@ -4220,13 +4290,13 @@ bool ZoneDatabase::LoadFactionData()
 			faction_array[index]->max = atoi(br_row[2]);
 		}
 
-		LogInfo("[{}] Faction Base(s) loaded...", base_results.RowCount());
+		LogInfo("Loaded [{}] faction base(s)", Strings::Commify(std::to_string(base_results.RowCount())));
 	}
 	else {
 		LogInfo("Unable to load Faction Base data...");
 	}
 
-	// load race, class and diety modifiers
+	// load race, class and deity modifiers
 	query = fmt::format("SELECT `faction_id`, `mod`, `mod_name` FROM `faction_list_mod` WHERE `faction_id` IN ({})", faction_id_criteria);
 
 	auto modifier_results = QueryDatabase(query);
@@ -4248,7 +4318,7 @@ bool ZoneDatabase::LoadFactionData()
 			faction_array[index]->mods[mr_row[2]] = atoi(mr_row[1]);
 		}
 
-		LogInfo("[{}] Faction Modifier(s) loaded", modifier_results.RowCount());
+		LogInfo("Loaded [{}] faction modifier(s)", Strings::Commify(std::to_string(modifier_results.RowCount())));
 	}
 	else {
 		LogError("Unable to load Faction Modifier data");
@@ -4303,10 +4373,10 @@ bool ZoneDatabase::GetFactionIdsForNPC(uint32 nfl_id, std::list<struct NPCFactio
 /*  Corpse Queries */
 
 bool ZoneDatabase::DeleteGraveyard(uint32 zone_id, uint32 graveyard_id) {
-	std::string query = fmt::format( "UPDATE `zone` SET `graveyard_id` = 0 WHERE `zone_idnumber` = %u AND `version` = 0", zone_id);
+	std::string query = StringFormat( "UPDATE `zone` SET `graveyard_id` = 0 WHERE `zone_idnumber` = %u AND `version` = 0", zone_id);
 	auto results = QueryDatabase(query);
 
-	query = fmt::format("DELETE FROM `graveyard` WHERE `id` = %u",  graveyard_id);
+	query = StringFormat("DELETE FROM `graveyard` WHERE `id` = %u",  graveyard_id);
 	auto results2 = QueryDatabase(query);
 
 	if (results.Success() && results2.Success()){
@@ -4317,7 +4387,7 @@ bool ZoneDatabase::DeleteGraveyard(uint32 zone_id, uint32 graveyard_id) {
 }
 
 uint32 ZoneDatabase::AddGraveyardIDToZone(uint32 zone_id, uint32 graveyard_id) {
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"UPDATE `zone` SET `graveyard_id` = %u WHERE `zone_idnumber` = %u AND `version` = 0",
 		graveyard_id, zone_id
 	);
@@ -4326,7 +4396,7 @@ uint32 ZoneDatabase::AddGraveyardIDToZone(uint32 zone_id, uint32 graveyard_id) {
 }
 
 uint32 ZoneDatabase::CreateGraveyardRecord(uint32 graveyard_zone_id, const glm::vec4& position) {
-	std::string query = fmt::format("INSERT INTO `graveyard` "
+	std::string query = StringFormat("INSERT INTO `graveyard` "
                                     "SET `zone_id` = %u, `x` = %1.1f, `y` = %1.1f, `z` = %1.1f, `heading` = %1.1f",
                                     graveyard_zone_id, position.x, position.y, position.z, position.w);
 	auto results = QueryDatabase(query);
@@ -4340,7 +4410,7 @@ uint32 ZoneDatabase::SendCharacterCorpseToGraveyard(uint32 dbid, uint32 zone_id,
 	double xcorpse = (position.x + zone->random.Real(-20,20));
 	double ycorpse = (position.y + zone->random.Real(-20,20));
 
-	std::string query = fmt::format("UPDATE `character_corpses` "
+	std::string query = StringFormat("UPDATE `character_corpses` "
                                     "SET `zone_id` = %u, `instance_id` = 0, "
                                     "`x` = %1.1f, `y` = %1.1f, `z` = %1.1f, `heading` = %1.1f, "
                                     "`was_at_graveyard` = 1 "
@@ -4363,9 +4433,9 @@ void ZoneDatabase::SendCharacterCorpseToNonInstance(uint32 corpse_db_id)
 }
 
 uint32 ZoneDatabase::GetCharacterCorpseDecayTimer(uint32 corpse_db_id){
-	std::string query = fmt::format("SELECT(UNIX_TIMESTAMP() - UNIX_TIMESTAMP(time_of_death)) FROM `character_corpses` WHERE `id` = %d AND NOT `time_of_death` = 0", corpse_db_id);
+	std::string query = StringFormat("SELECT(UNIX_TIMESTAMP() - UNIX_TIMESTAMP(time_of_death)) FROM `character_corpses` WHERE `id` = %d AND NOT `time_of_death` = 0", corpse_db_id);
 	auto results = QueryDatabase(query);
-	auto row = results.begin();
+	auto& row = results.begin();
 	if (results.Success() && results.RowsAffected() != 0)
 		return atoul(row[0]);
 
@@ -4373,7 +4443,7 @@ uint32 ZoneDatabase::GetCharacterCorpseDecayTimer(uint32 corpse_db_id){
 }
 
 uint32 ZoneDatabase::UpdateCharacterCorpse(uint32 db_id, uint32 char_id, const char* char_name, uint32 zone_id, uint16 instance_id, PlayerCorpse_Struct* dbpc, const glm::vec4& position, uint32 guild_id, bool is_rezzed) {
-	std::string query = fmt::format("UPDATE `character_corpses` "
+	std::string query = StringFormat("UPDATE `character_corpses` "
                                     "SET `charname` = '%s', `zone_id` = %u, `instance_id` = %u, `charid` = %d, "
                                     "`x` = %1.1f,`y` =	%1.1f,`z` = %1.1f, `heading` = %1.1f, `guild_consent_id` = %u, "
                                     "`is_locked` = %d, `exp` = %u, `size` = %f, `level` = %u, "
@@ -4411,13 +4481,13 @@ uint32 ZoneDatabase::UpdateCharacterCorpseConsent(uint32 charid, uint32 guildid)
 }
 
 void ZoneDatabase::MarkCorpseAsRezzed(uint32 db_id) {
-	std::string query = fmt::format("UPDATE `character_corpses` SET `is_rezzed` = 1 WHERE `id` = %i", db_id);
+	std::string query = StringFormat("UPDATE `character_corpses` SET `is_rezzed` = 1 WHERE `id` = %i", db_id);
 	auto results = QueryDatabase(query);
 }
 
 uint32 ZoneDatabase::SaveCharacterCorpse(uint32 charid, const char* charname, uint32 zoneid, uint16 instanceid, PlayerCorpse_Struct* dbpc, const glm::vec4& position, uint32 guildid) {
 	/* Dump Basic Corpse Data */
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"INSERT INTO `character_corpses` "
 		"SET `charname` = '%s',  "
 		"`zone_id` =	%u,  "
@@ -4514,36 +4584,36 @@ uint32 ZoneDatabase::SaveCharacterCorpse(uint32 charid, const char* charname, ui
 	uint8 first_entry = 0;
 	for (unsigned int i = 0; i < dbpc->itemcount; i++) {
 		if (first_entry != 1){
-			corpse_items_query = fmt::format("REPLACE INTO `character_corpse_items` \n"
-											  " (corpse_id, equip_slot, item_id, charges, aug_1, aug_2, aug_3, aug_4, aug_5, aug_6, attuned) \n"
-											  " VALUES (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
-											  last_insert_id,
-											  dbpc->items[i].equip_slot,
-											  dbpc->items[i].item_id,
-											  dbpc->items[i].charges,
-											  dbpc->items[i].aug_1,
-											  dbpc->items[i].aug_2,
-											  dbpc->items[i].aug_3,
-											  dbpc->items[i].aug_4,
-											  dbpc->items[i].aug_5,
-											  dbpc->items[i].aug_6,
-											  dbpc->items[i].attuned
+			corpse_items_query = StringFormat("REPLACE INTO `character_corpse_items` \n"
+				" (corpse_id, equip_slot, item_id, charges, aug_1, aug_2, aug_3, aug_4, aug_5, aug_6, attuned) \n"
+				" VALUES (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
+				last_insert_id,
+				dbpc->items[i].equip_slot,
+				dbpc->items[i].item_id,
+				dbpc->items[i].charges,
+				dbpc->items[i].aug_1,
+				dbpc->items[i].aug_2,
+				dbpc->items[i].aug_3,
+				dbpc->items[i].aug_4,
+				dbpc->items[i].aug_5,
+				dbpc->items[i].aug_6,
+				dbpc->items[i].attuned
 			);
 			first_entry = 1;
 		}
 		else{
-			corpse_items_query = corpse_items_query + fmt::format(", (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
-																   last_insert_id,
-																   dbpc->items[i].equip_slot,
-																   dbpc->items[i].item_id,
-																   dbpc->items[i].charges,
-																   dbpc->items[i].aug_1,
-																   dbpc->items[i].aug_2,
-																   dbpc->items[i].aug_3,
-																   dbpc->items[i].aug_4,
-																   dbpc->items[i].aug_5,
-																   dbpc->items[i].aug_6,
-																   dbpc->items[i].attuned
+			corpse_items_query = corpse_items_query + StringFormat(", (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u) \n",
+				last_insert_id,
+				dbpc->items[i].equip_slot,
+				dbpc->items[i].item_id,
+				dbpc->items[i].charges,
+				dbpc->items[i].aug_1,
+				dbpc->items[i].aug_2,
+				dbpc->items[i].aug_3,
+				dbpc->items[i].aug_4,
+				dbpc->items[i].aug_5,
+				dbpc->items[i].aug_6,
+				dbpc->items[i].attuned
 			);
 		}
 	}
@@ -4557,30 +4627,30 @@ uint32 ZoneDatabase::SaveCharacterCorpse(uint32 charid, const char* charname, ui
 }
 
 uint32 ZoneDatabase::GetCharacterBuriedCorpseCount(uint32 char_id) {
-	std::string query = fmt::format("SELECT COUNT(*) FROM `character_corpses` WHERE `charid` = '%u' AND `is_buried` = 1", char_id);
+	std::string query = StringFormat("SELECT COUNT(*) FROM `character_corpses` WHERE `charid` = '%u' AND `is_buried` = 1", char_id);
 	auto results = QueryDatabase(query);
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		return atoi(row[0]);
 	}
 	return 0;
 }
 
 uint32 ZoneDatabase::GetCharacterCorpseCount(uint32 char_id) {
-	std::string query = fmt::format("SELECT COUNT(*) FROM `character_corpses` WHERE `charid` = '%u'", char_id);
+	std::string query = StringFormat("SELECT COUNT(*) FROM `character_corpses` WHERE `charid` = '%u'", char_id);
 	auto results = QueryDatabase(query);
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		return atoi(row[0]);
 	}
 	return 0;
 }
 
 uint32 ZoneDatabase::GetCharacterCorpseID(uint32 char_id, uint8 corpse) {
-	std::string query = fmt::format("SELECT `id` FROM `character_corpses` WHERE `charid` = '%u' limit %d, 1", char_id, corpse);
+	std::string query = StringFormat("SELECT `id` FROM `character_corpses` WHERE `charid` = '%u' limit %d, 1", char_id, corpse);
 
 	auto results = QueryDatabase(query);
-	auto row = results.begin();
+	auto& row = results.begin();
 
 	if (row != results.end())
 		return atoul(row[0]);
@@ -4589,20 +4659,20 @@ uint32 ZoneDatabase::GetCharacterCorpseID(uint32 char_id, uint8 corpse) {
 }
 
 uint32 ZoneDatabase::GetCharacterFFATime(uint32 char_id) {
-        std::string query = fmt::format("SELECT `temp` FROM `faction_values` WHERE `char_id` = '%u' AND `faction_id` = '516'", char_id);
+        std::string query = StringFormat("SELECT `temp` FROM `faction_values` WHERE `char_id` = '%u' AND `faction_id` = '516'", char_id);
         auto results = QueryDatabase(query);
 
-        for (auto row = results.begin(); row != results.end(); ++row) {
+        for (auto& row = results.begin(); row != results.end(); ++row) {
 	        return atoul(row[0]);
         }
         return 0;
 }
 
 bool ZoneDatabase::GetZoneFFA(uint32 zone_id) {
-        std::string query = fmt::format("SELECT `note` FROM `zone` WHERE `zoneidnumber` = '%u'", zone_id);
+        std::string query = StringFormat("SELECT `note` FROM `zone` WHERE `zoneidnumber` = '%u'", zone_id);
         auto results = QueryDatabase(query);
 
-        for (auto row = results.begin(); row != results.end(); ++row) {
+        for (auto& row = results.begin(); row != results.end(); ++row) {
 		if(atoi(row[0]) == 1) {
 			return 1;
 		} else {
@@ -4613,11 +4683,11 @@ bool ZoneDatabase::GetZoneFFA(uint32 zone_id) {
 }
 
 uint32 ZoneDatabase::GetCharacterCorpseItemCount(uint32 corpse_id){
-	std::string query = fmt::format("SELECT COUNT(*) FROM character_corpse_items WHERE `corpse_id` = %u",
-									 corpse_id
+	std::string query = StringFormat("SELECT COUNT(*) FROM character_corpse_items WHERE `corpse_id` = %u",
+		corpse_id
 	);
 	auto results = QueryDatabase(query);
-	auto row = results.begin();
+	auto& row = results.begin();
 	if (results.Success() && results.RowsAffected() != 0){
 		return atoi(row[0]);
 	}
@@ -4636,49 +4706,49 @@ uint32 ZoneDatabase::GetCharacterCorpseItemAt(uint32 corpse_id, uint16 slotid) {
 }
 
 bool ZoneDatabase::LoadCharacterCorpseData(uint32 corpse_id, PlayerCorpse_Struct* pcs){
-	std::string query = fmt::format(
-			"SELECT           \n"
-			"is_locked,       \n"
-			"exp,             \n"
-			"size,            \n"
-			"`level`,         \n"
-			"race,            \n"
-			"gender,          \n"
-			"class,           \n"
-			"deity,           \n"
-			"texture,         \n"
-			"helm_texture,    \n"
-			"copper,          \n"
-			"silver,          \n"
-			"gold,            \n"
-			"platinum,        \n"
-			"hair_color,      \n"
-			"beard_color,     \n"
-			"eye_color_1,     \n"
-			"eye_color_2,     \n"
-			"hair_style,      \n"
-			"face,            \n"
-			"beard,           \n"
-			"drakkin_heritage,\n"
-			"drakkin_tattoo,  \n"
-			"drakkin_details, \n"
-			"wc_1,            \n"
-			"wc_2,            \n"
-			"wc_3,            \n"
-			"wc_4,            \n"
-			"wc_5,            \n"
-			"wc_6,            \n"
-			"wc_7,            \n"
-			"wc_8,            \n"
-			"wc_9             \n"
-			"FROM             \n"
-			"character_corpses\n"
-			"WHERE `id` = %u  LIMIT 1\n",
-			corpse_id
+	std::string query = StringFormat(
+		"SELECT           \n"
+		"is_locked,       \n"
+		"exp,             \n"
+		"size,            \n"
+		"`level`,         \n"
+		"race,            \n"
+		"gender,          \n"
+		"class,           \n"
+		"deity,           \n"
+		"texture,         \n"
+		"helm_texture,    \n"
+		"copper,          \n"
+		"silver,          \n"
+		"gold,            \n"
+		"platinum,        \n"
+		"hair_color,      \n"
+		"beard_color,     \n"
+		"eye_color_1,     \n"
+		"eye_color_2,     \n"
+		"hair_style,      \n"
+		"face,            \n"
+		"beard,           \n"
+		"drakkin_heritage,\n"
+		"drakkin_tattoo,  \n"
+		"drakkin_details, \n"
+		"wc_1,            \n"
+		"wc_2,            \n"
+		"wc_3,            \n"
+		"wc_4,            \n"
+		"wc_5,            \n"
+		"wc_6,            \n"
+		"wc_7,            \n"
+		"wc_8,            \n"
+		"wc_9             \n"
+		"FROM             \n"
+		"character_corpses\n"
+		"WHERE `id` = %u  LIMIT 1\n",
+		corpse_id
 	);
 	auto results = QueryDatabase(query);
 	uint16 i = 0;
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		pcs->locked = atoi(row[i++]);						// is_locked,
 		pcs->exp = atoul(row[i++]);							// exp,
 		pcs->size = atoi(row[i++]);							// size,
@@ -4713,30 +4783,30 @@ bool ZoneDatabase::LoadCharacterCorpseData(uint32 corpse_id, PlayerCorpse_Struct
 		pcs->item_tint.Primary.Color = atoul(row[i++]);		// wc_8,
 		pcs->item_tint.Secondary.Color = atoul(row[i++]);	// wc_9
 	}
-	query = fmt::format(
-			"SELECT                       \n"
-			"equip_slot,                  \n"
-			"item_id,                     \n"
-			"charges,                     \n"
-			"aug_1,                       \n"
-			"aug_2,                       \n"
-			"aug_3,                       \n"
-			"aug_4,                       \n"
-			"aug_5,                       \n"
-			"aug_6,                       \n"
-			"attuned                      \n"
-			"FROM                         \n"
-			"character_corpse_items       \n"
-			"WHERE `corpse_id` = %u\n"
-			,
-			corpse_id
+	query = StringFormat(
+		"SELECT                       \n"
+		"equip_slot,                  \n"
+		"item_id,                     \n"
+		"charges,                     \n"
+		"aug_1,                       \n"
+		"aug_2,                       \n"
+		"aug_3,                       \n"
+		"aug_4,                       \n"
+		"aug_5,                       \n"
+		"aug_6,                       \n"
+		"attuned                      \n"
+		"FROM                         \n"
+		"character_corpse_items       \n"
+		"WHERE `corpse_id` = %u\n"
+		,
+		corpse_id
 	);
 	results = QueryDatabase(query);
 
 	i = 0;
 	pcs->itemcount = results.RowCount();
 	uint16 r = 0;
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		memset(&pcs->items[i], 0, sizeof (player_lootitem::ServerLootItem_Struct));
 		pcs->items[i].equip_slot = atoi(row[r++]);		// equip_slot,
 		pcs->items[i].item_id = atoul(row[r++]); 		// item_id,
@@ -4760,15 +4830,14 @@ bool ZoneDatabase::LoadCharacterCorpseData(uint32 corpse_id, PlayerCorpse_Struct
 
 Corpse* ZoneDatabase::SummonBuriedCharacterCorpses(uint32 char_id, uint32 dest_zone_id, uint16 dest_instance_id, const glm::vec4& position) {
 	Corpse* corpse = nullptr;
-	std::string query = fmt::format("SELECT `id`, `charname`, `time_of_death`, `is_rezzed`, `guild_consent_id` "
+	std::string query = StringFormat("SELECT `id`, `charname`, `time_of_death`, `is_rezzed`, `guild_consent_id` "
                                     "FROM `character_corpses` "
                                     "WHERE `charid` = '%u' AND `is_buried` = 1 "
                                     "ORDER BY `time_of_death` LIMIT 1",
                                     char_id);
-
 	auto results = QueryDatabase(query);
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		corpse = Corpse::LoadCharacterCorpseEntity(
 			atoul(row[0]), 			 // uint32 in_dbid
 			char_id, 				 // uint32 in_charid
@@ -4796,19 +4865,19 @@ bool ZoneDatabase::SummonAllCharacterCorpses(uint32 char_id, uint32 dest_zone_id
 	Corpse* corpse = nullptr;
 	int CorpseCount = 0;
 
-	std::string query = fmt::format(
-			"UPDATE character_corpses SET zone_id = %i, instance_id = %i, x = %f, y = %f, z = %f, heading = %f, is_buried = 0, was_at_graveyard = 0 WHERE charid = %i",
-			dest_zone_id, dest_instance_id, position.x, position.y, position.z, position.w, char_id
+	std::string query = StringFormat(
+		"UPDATE character_corpses SET zone_id = %i, instance_id = %i, x = %f, y = %f, z = %f, heading = %f, is_buried = 0, was_at_graveyard = 0 WHERE charid = %i",
+		dest_zone_id, dest_instance_id, position.x, position.y, position.z, position.w, char_id
 	);
 	auto results = QueryDatabase(query);
 
-	query = fmt::format(
+	query = StringFormat(
 		"SELECT `id`, `charname`, `time_of_death`, `is_rezzed`, `guild_consent_id` FROM `character_corpses` WHERE `charid` = '%u'"
 		"ORDER BY time_of_death",
 		char_id);
 	results = QueryDatabase(query);
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		corpse = Corpse::LoadCharacterCorpseEntity(
 			atoul(row[0]),
 			char_id,
@@ -4818,6 +4887,7 @@ bool ZoneDatabase::SummonAllCharacterCorpses(uint32 char_id, uint32 dest_zone_id
 			atoi(row[3]) == 1,
 			false,
 			atoul(row[4]));
+
 		if (corpse) {
 			entity_list.AddCorpse(corpse);
 			corpse->SetDecayTimer(RuleI(Character, CorpseDecayTimeMS));
@@ -4845,7 +4915,7 @@ int ZoneDatabase::CountCharacterCorpses(uint32 char_id) {
 		char_id
 	);
 	auto results = QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		return atoi(row[0]);
 	}
 	return 0;
@@ -4867,14 +4937,14 @@ int ZoneDatabase::CountCharacterCorpsesByZoneID(uint32 char_id, uint32 zone_id) 
 		zone_id
 	);
 	auto results = QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		return atoi(row[0]);
 	}
 	return 0;
 }
 
 bool ZoneDatabase::UnburyCharacterCorpse(uint32 db_id, uint32 new_zone_id, uint16 new_instance_id, const glm::vec4& position) {
-	std::string query = fmt::format("UPDATE `character_corpses` "
+	std::string query = StringFormat("UPDATE `character_corpses` "
 									 "SET `is_buried` = 0, `zone_id` = %u, `instance_id` = %u, "
 									 "`x` = %f, `y` = %f, `z` = %f, `heading` = %f, "
 									 "`time_of_death` = Now(), `was_at_graveyard` = 0 "
@@ -4898,11 +4968,11 @@ void ZoneDatabase::ListCharacterCorpses(Client *target, Client *c, bool buried, 
 	std::string ic_query;
 
 	if (buried)
-		query = fmt::format("SELECT id, zone_id, x, y, z, is_buried FROM character_corpses WHERE `charid` = %d AND `is_buried` = 1", target->CharacterID());
+		query = StringFormat("SELECT id, zone_id, x, y, z, is_buried FROM character_corpses WHERE `charid` = %d AND `is_buried` = 1", target->CharacterID());
 	else if (backup)
-		query = fmt::format("SELECT id, zone_id, x, y, z, is_buried, is_locked FROM character_corpses_backup WHERE `charid` = %d", target->CharacterID());
+		query = StringFormat("SELECT id, zone_id, x, y, z, is_buried, is_locked FROM character_corpses_backup WHERE `charid` = %d", target->CharacterID());
 	else
-		query = fmt::format("SELECT id, zone_id, x, y, z, is_buried FROM character_corpses WHERE `charid` = %d", target->CharacterID());
+		query = StringFormat("SELECT id, zone_id, x, y, z, is_buried FROM character_corpses WHERE `charid` = %d", target->CharacterID());
 
 	c->Message(Chat::Red, "CorpseID : Zone , x , y , z , Items");
 	auto results = database.QueryDatabase(query);
@@ -4911,12 +4981,12 @@ void ZoneDatabase::ListCharacterCorpses(Client *target, Client *c, bool buried, 
 		return;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 
 		if (buried || (!buried && !backup))
-			ic_query = fmt::format("SELECT COUNT(*) FROM character_corpse_items WHERE `corpse_id` = %s", row[0]);
+			ic_query = StringFormat("SELECT COUNT(*) FROM character_corpse_items WHERE `corpse_id` = %s", row[0]);
 		else if (backup)
-			ic_query = fmt::format("SELECT COUNT(*) FROM character_corpse_items_backup WHERE `corpse_id` = %s", row[0]);
+			ic_query = StringFormat("SELECT COUNT(*) FROM character_corpse_items_backup WHERE `corpse_id` = %s", row[0]);
 
 		auto ic_results = database.QueryDatabase(ic_query);
 		auto ic_row = ic_results.begin();
@@ -4931,7 +5001,7 @@ void ZoneDatabase::ListCharacterCorpses(Client *target, Client *c, bool buried, 
 void ZoneDatabase::ListCharacterCorpseBackups(Client *target, Client *c) {
 
 	c->Message(Chat::Red, "CorpseID : Zone , x , y , z , Items");
-	std::string query = fmt::format("SELECT id, zone_id, x, y, z FROM character_corpses_backup WHERE charid = %d", target->CharacterID());
+	std::string query = StringFormat("SELECT id, zone_id, x, y, z FROM character_corpses_backup WHERE charid = %d", target->CharacterID());
 	auto results = database.QueryDatabase(query);
 
 	if (!results.Success() || results.RowCount() == 0)
@@ -4940,9 +5010,9 @@ void ZoneDatabase::ListCharacterCorpseBackups(Client *target, Client *c) {
 		return;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row)
+	for (auto& row = results.begin(); row != results.end(); ++row)
 	{
-		std::string ic_query = fmt::format("SELECT COUNT(*) FROM character_corpse_items_backup WHERE corpse_id = %d", atoi(row[0]));
+		std::string ic_query = StringFormat("SELECT COUNT(*) FROM character_corpse_items_backup WHERE corpse_id = %d", atoi(row[0]));
 		auto ic_results = database.QueryDatabase(ic_query);
 		auto ic_row = ic_results.begin();
 
@@ -4952,13 +5022,13 @@ void ZoneDatabase::ListCharacterCorpseBackups(Client *target, Client *c) {
 
 Corpse* ZoneDatabase::LoadCharacterCorpse(uint32 player_corpse_id) {
 	Corpse* NewCorpse = 0;
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		"SELECT `id`, `charid`, `charname`, `x`, `y`, `z`, `heading`, `time_of_death`, `is_rezzed`, `was_at_graveyard`, `guild_consent_id` FROM `character_corpses` WHERE `id` = '%u' LIMIT 1",
 		player_corpse_id
 	);
 	auto results = QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) {
-		auto position = glm::vec4(atof(row[3]), atof(row[4]), atof(row[5]), atof(row[6]));
+	for (auto& row = results.begin(); row != results.end(); ++row) {
+        auto position = glm::vec4(atof(row[3]), atof(row[4]), atof(row[5]), atof(row[6]));
 		NewCorpse = Corpse::LoadCharacterCorpseEntity(
 				atoul(row[0]), 		 // id					  uint32 in_dbid
 				atoul(row[1]),		 // charid				  uint32 in_charid
@@ -4977,15 +5047,15 @@ Corpse* ZoneDatabase::LoadCharacterCorpse(uint32 player_corpse_id) {
 bool ZoneDatabase::LoadCharacterCorpses(uint32 zone_id, uint16 instance_id) {
 	std::string query;
 	if (!RuleB(Zone, EnableShadowrest)){
-		query = fmt::format("SELECT id, charid, charname, x, y, z, heading, time_of_death, is_rezzed, was_at_graveyard, guild_consent_id FROM character_corpses WHERE zone_id='%u' AND instance_id='%u'", zone_id, instance_id);
+		query = StringFormat("SELECT id, charid, charname, x, y, z, heading, time_of_death, is_rezzed, was_at_graveyard, guild_consent_id FROM character_corpses WHERE zone_id='%u' AND instance_id='%u'", zone_id, instance_id);
 	}
 	else{
-		query = fmt::format("SELECT id, charid, charname, x, y, z, heading, time_of_death, is_rezzed, 0 as was_at_graveyard, guild_consent_id FROM character_corpses WHERE zone_id='%u' AND instance_id='%u' AND is_buried=0", zone_id, instance_id);
+		query = StringFormat("SELECT id, charid, charname, x, y, z, heading, time_of_death, is_rezzed, 0 as was_at_graveyard, guild_consent_id FROM character_corpses WHERE zone_id='%u' AND instance_id='%u' AND is_buried=0", zone_id, instance_id);
 	}
 
 	auto results = QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) {
-		auto position = glm::vec4(atof(row[3]), atof(row[4]), atof(row[5]), atof(row[6]));
+	for (auto& row = results.begin(); row != results.end(); ++row) {
+        auto position = glm::vec4(atof(row[3]), atof(row[4]), atof(row[5]), atof(row[6]));
 		entity_list.AddCorpse(
 			 Corpse::LoadCharacterCorpseEntity(
 				atoul(row[0]), 		  // id					  uint32 in_dbid
@@ -5003,16 +5073,16 @@ bool ZoneDatabase::LoadCharacterCorpses(uint32 zone_id, uint16 instance_id) {
 }
 
 uint32 ZoneDatabase::GetFirstCorpseID(uint32 char_id) {
-	std::string query = fmt::format("SELECT `id` FROM `character_corpses` WHERE `charid` = '%u' AND `is_buried` = 0 ORDER BY `time_of_death` LIMIT 1", char_id);
+	std::string query = StringFormat("SELECT `id` FROM `character_corpses` WHERE `charid` = '%u' AND `is_buried` = 0 ORDER BY `time_of_death` LIMIT 1", char_id);
 	auto results = QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		return atoi(row[0]);
 	}
 	return 0;
 }
 
 bool ZoneDatabase::DeleteItemOffCharacterCorpse(uint32 db_id, uint32 equip_slot, uint32 item_id){
-	std::string query = fmt::format("DELETE FROM `character_corpse_items` WHERE `corpse_id` = %u AND equip_slot = %u AND item_id = %u", db_id, equip_slot, item_id);
+	std::string query = StringFormat("DELETE FROM `character_corpse_items` WHERE `corpse_id` = %u AND equip_slot = %u AND item_id = %u", db_id, equip_slot, item_id);
 	auto results = QueryDatabase(query);
 	if (results.Success() && results.RowsAffected() != 0){
 		return true;
@@ -5024,7 +5094,7 @@ bool ZoneDatabase::BuryCharacterCorpse(uint32 db_id, uint8 bury_flag) {
 	if (bury_flag > 1)
 		bury_flag = 1;
 
-	std::string query = fmt::format("UPDATE `character_corpses` SET `is_buried` = %u WHERE `id` = %u", bury_flag, db_id);
+	std::string query = StringFormat("UPDATE `character_corpses` SET `is_buried` = %u WHERE `id` = %u", bury_flag, db_id);
 	auto results = QueryDatabase(query);
 	if (results.Success() && results.RowsAffected() != 0){
 		return bury_flag ? CopyCorpseToBackup(db_id) : true;
@@ -5033,9 +5103,9 @@ bool ZoneDatabase::BuryCharacterCorpse(uint32 db_id, uint8 bury_flag) {
 }
 
 bool ZoneDatabase::BuryAllCharacterCorpses(uint32 char_id) {
-	std::string query = fmt::format("SELECT `id` FROM `character_corpses` WHERE `charid` = %u", char_id);
+	std::string query = StringFormat("SELECT `id` FROM `character_corpses` WHERE `charid` = %u", char_id);
 	auto results = QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		BuryCharacterCorpse(atoi(row[0]));
 		return true;
 	}
@@ -5043,7 +5113,7 @@ bool ZoneDatabase::BuryAllCharacterCorpses(uint32 char_id) {
 }
 
 bool ZoneDatabase::DeleteCharacterCorpse(uint32 db_id) {
-	std::string query = fmt::format("DELETE FROM `character_corpses` WHERE `id` = %d", db_id);
+	std::string query = StringFormat("DELETE FROM `character_corpses` WHERE `id` = %d", db_id);
 	auto results = QueryDatabase(query);
 	if (results.Success() && results.RowsAffected() != 0)
 		return true;
@@ -5052,9 +5122,9 @@ bool ZoneDatabase::DeleteCharacterCorpse(uint32 db_id) {
 }
 
 bool ZoneDatabase::IsValidCorpseBackup(uint32 corpse_id) {
-	std::string query = fmt::format("SELECT COUNT(*) FROM `character_corpses_backup` WHERE `id` = %d", corpse_id);
+	std::string query = StringFormat("SELECT COUNT(*) FROM `character_corpses_backup` WHERE `id` = %d", corpse_id);
 	auto results = QueryDatabase(query);
-	auto row = results.begin();
+	auto& row = results.begin();
 	if (atoi(row[0]) == 1)
 		return true;
 
@@ -5062,9 +5132,9 @@ bool ZoneDatabase::IsValidCorpseBackup(uint32 corpse_id) {
 }
 
 bool ZoneDatabase::IsValidCorpse(uint32 corpse_id) {
-	std::string query = fmt::format("SELECT COUNT(*) FROM `character_corpses` WHERE `id` = %d AND `is_buried` = 1", corpse_id);
+	std::string query = StringFormat("SELECT COUNT(*) FROM `character_corpses` WHERE `id` = %d AND `is_buried` = 1", corpse_id);
 	auto results = QueryDatabase(query);
-	auto row = results.begin();
+	auto& row = results.begin();
 	if (atoi(row[0]) == 1)
 		return true;
 
@@ -5074,11 +5144,11 @@ bool ZoneDatabase::IsValidCorpse(uint32 corpse_id) {
 bool ZoneDatabase::IsCorpseOwner(uint32 corpse_id, uint32 char_id, bool backup) {
 	std::string query;
 	if (backup)
-		query = fmt::format("SELECT COUNT(*) FROM `character_corpses_backup` WHERE `id` = %d AND `charid` = %d", corpse_id, char_id);
+		query = StringFormat("SELECT COUNT(*) FROM `character_corpses_backup` WHERE `id` = %d AND `charid` = %d", corpse_id, char_id);
 	else
-		query = fmt::format("SELECT COUNT(*) FROM `character_corpses` WHERE `id` = %d AND `charid` = %d", corpse_id, char_id);
+		query = StringFormat("SELECT COUNT(*) FROM `character_corpses` WHERE `id` = %d AND `charid` = %d", corpse_id, char_id);
 	auto results = QueryDatabase(query);
-	auto row = results.begin();
+	auto& row = results.begin();
 	if (atoi(row[0]) == 1)
 		return true;
 
@@ -5089,26 +5159,26 @@ bool ZoneDatabase::CopyCorpseToBackup(uint32 corpse_id) {
 	std::string query;
 	MySQLRequestResult results;
 
-	query = fmt::format("SELECT `is_locked` FROM `character_corpses_backup` WHERE `id` = %d", corpse_id);
+	query = StringFormat("SELECT `is_locked` FROM `character_corpses_backup` WHERE `id` = %d", corpse_id);
 	results = QueryDatabase(query);
-	auto rows = results.begin();
+	auto& rows = results.begin();
 	if (!results.Success()) {
 		return false;
 	}
 
-	query = fmt::format("REPLACE `character_corpses_backup` SELECT * from `character_corpses` WHERE `id` = %d", corpse_id);
-	results = QueryDatabase(query);
-	if (!results.Success()) {
-		return false;
-	}
-
-	query = fmt::format("UPDATE `character_corpses_backup` SET is_locked = '1' WHERE `id` = %d", corpse_id);
+	query = StringFormat("REPLACE `character_corpses_backup` SELECT * from `character_corpses` WHERE `id` = %d", corpse_id);
 	results = QueryDatabase(query);
 	if (!results.Success()) {
 		return false;
 	}
 
-	query = fmt::format("REPLACE INTO `character_corpse_items_backup` SELECT * from `character_corpse_items` WHERE `corpse_id` = %d", corpse_id);
+	query = StringFormat("UPDATE `character_corpses_backup` SET is_locked = '1' WHERE `id` = %d", corpse_id);
+	results = QueryDatabase(query);
+	if (!results.Success()) {
+		return false;
+	}
+
+	query = StringFormat("REPLACE INTO `character_corpse_items_backup` SELECT * from `character_corpse_items` WHERE `corpse_id` = %d", corpse_id);
 	results = QueryDatabase(query);
 	if (!results.Success()) {
 		return false;
@@ -5120,36 +5190,36 @@ bool ZoneDatabase::RestoreCorpseFromBackup(uint32 corpse_id) {
 	std::string query;
 	MySQLRequestResult results;
 	// check if is_locked is 255 (been summoned from backup 255 times). This is used as a counter for number of times a backup corpse has been summoned.
-	query = fmt::format("SELECT `is_locked` FROM `character_corpses_backup` WHERE `id` = %d", corpse_id);
+	query = StringFormat("SELECT `is_locked` FROM `character_corpses_backup` WHERE `id` = %d", corpse_id);
 	results = QueryDatabase(query);
-	auto rows = results.begin();
+	auto& rows = results.begin();
 	if (atoi(rows[0]) == 255) {
 		Log(Logs::Detail, Logs::Error, "RestoreCorpseFromBackup() Error backup corpse has been restored 255 times (max)");
 		return false;
 	}
 	// replace character data into corpse table from backup
-	query = fmt::format("REPLACE INTO `character_corpses` SELECT * from `character_corpses_backup` WHERE `id` = %d", corpse_id);
+	query = StringFormat("REPLACE INTO `character_corpses` SELECT * from `character_corpses_backup` WHERE `id` = %d", corpse_id);
 	results = QueryDatabase(query);
 	if (!results.Success()) {
 		Log(Logs::Detail, Logs::Error, "RestoreCorpseFromBackup() Error replacing into character_corpses from backup.");
 		return false;
 	}
 	// update time of death to now and unlock corpse
-	query = fmt::format("UPDATE `character_corpses` SET time_of_death = NOW(), is_locked = 0 WHERE `id` = %d", corpse_id);
+	query = StringFormat("UPDATE `character_corpses` SET time_of_death = NOW(), is_locked = 0 WHERE `id` = %d", corpse_id);
 	results = QueryDatabase(query);
 	if (!results.Success()) {
 		Log(Logs::Detail, Logs::Error, "RestoreCorpseFromBackup() Error updating time of death.");
 		return false;
 	}
 	// replace character item data into corpse item table from backup
-	query = fmt::format("REPLACE INTO `character_corpse_items` SELECT * from `character_corpse_items_backup` WHERE `corpse_id` = %d", corpse_id);
+	query = StringFormat("REPLACE INTO `character_corpse_items` SELECT * from `character_corpse_items_backup` WHERE `corpse_id` = %d", corpse_id);
 	results = QueryDatabase(query);
 	if (!results.Success()) {
 		Log(Logs::Detail, Logs::Error, "RestoreCorpseFromBackup() Error replacing items from backup to live");
 		return false;
 	}
 	// update summoned counter for backup corpse
-	query = fmt::format("UPDATE `character_corpses_backup` SET is_locked = %d WHERE `id` = %d", atoi(rows[0]) + 1, corpse_id);
+	query = StringFormat("UPDATE `character_corpses_backup` SET is_locked = %d WHERE `id` = %d", atoi(rows[0]) + 1, corpse_id);
 	results = QueryDatabase(query);
 	if (!results.Success()) {
 		Log(Logs::Detail, Logs::Error, "RestoreCorpseFromBackup() Error incrementing is_locked on backup table.");
@@ -5161,13 +5231,13 @@ bool ZoneDatabase::RestoreCorpseFromBackup(uint32 corpse_id) {
 
 Corpse* ZoneDatabase::SummonCharacterCorpse(uint32 corpse_id, uint32 char_id, uint32 dest_zone_id, uint16 dest_instance_id, const glm::vec4& position) {
 	Corpse* NewCorpse = 0;
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 			"SELECT `id`, `charname`, `time_of_death`, `is_rezzed` FROM `character_corpses` WHERE `charid` = '%u' AND `id` = %u",
 			char_id, corpse_id
 	);
 	auto results = QueryDatabase(query);
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		NewCorpse = Corpse::LoadCharacterCorpseEntity(
 				atoul(row[0]), 			 // uint32 in_dbid
 				char_id, 				 // uint32 in_charid
@@ -5202,7 +5272,7 @@ uint32 ZoneDatabase::LoadSaylinkID(const char* saylink_text, bool auto_insert)
 	if (!saylink_text || saylink_text[0] == '\0')
 		return 0;
 
-	std::string query = fmt::format("SELECT `id` FROM `saylink` WHERE `phrase` = '%s' LIMIT 1", saylink_text);
+	std::string query = StringFormat("SELECT `id` FROM `saylink` WHERE `phrase` = '%s' LIMIT 1", saylink_text);
 	auto results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
@@ -5213,7 +5283,7 @@ uint32 ZoneDatabase::LoadSaylinkID(const char* saylink_text, bool auto_insert)
 			return 0;
 	}
 
-	auto row = results.begin();
+	auto& row = results.begin();
 	return atoi(row[0]);
 }
 
@@ -5222,7 +5292,7 @@ uint32 ZoneDatabase::SaveSaylinkID(const char* saylink_text)
 	if (!saylink_text || saylink_text[0] == '\0')
 		return 0;
 
-	std::string query = fmt::format("INSERT INTO `saylink` (`phrase`) VALUES ('%s')", saylink_text);
+	std::string query = StringFormat("INSERT INTO `saylink` (`phrase`) VALUES ('%s')", saylink_text);
 	auto results = QueryDatabase(query);
 	if (!results.Success())
 		return 0;
@@ -5234,7 +5304,7 @@ void ZoneDatabase::LoadCharacterPVPRecentKills(uint32 character_id, PlayerProfil
 {
 	int count = 0;
 
-	std::string query = fmt::format("SELECT `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `timestamp`, `points` FROM `character_pvp_entries` WHERE `killer_id` = %i AND `timestamp` <= TIMESTAMPADD(DAY, 1, NOW()) ORDER BY `timestamp` DESC LIMIT 50", character_id);
+	std::string query = StringFormat("SELECT `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `timestamp`, `points` FROM `character_pvp_entries` WHERE `killer_id` = %i AND `timestamp` <= TIMESTAMPADD(DAY, 1, NOW()) ORDER BY `timestamp` DESC LIMIT 50", character_id);
 
 	auto results = QueryDatabase(query);
 
@@ -5248,7 +5318,7 @@ void ZoneDatabase::LoadCharacterPVPRecentKills(uint32 character_id, PlayerProfil
 		return;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		strcpy(pp->PVPRecentKills[count].Name, row[0]);
 		pp->PVPRecentKills[count].Level = atoi(row[1]);
 		pp->PVPRecentKills[count].Race = atoi(row[2]);
@@ -5265,7 +5335,7 @@ void ZoneDatabase::GetPVPKillsLast24Hours(Client* killer, PVPStats_Struct* pvps)
 {
 	int count = 0;
 
-	std::string query = fmt::format("SELECT `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `timestamp`, `points` FROM `character_pvp_entries` WHERE `killer_id` = %i AND `timestamp` <= TIMESTAMPADD(DAY, 1, NOW()) ORDER BY `timestamp` DESC LIMIT 50", killer->CharacterID());
+	std::string query = StringFormat("SELECT `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `timestamp`, `points` FROM `character_pvp_entries` WHERE `killer_id` = %i AND `timestamp` <= TIMESTAMPADD(DAY, 1, NOW()) ORDER BY `timestamp` DESC LIMIT 50", killer->CharacterID());
 
 	auto results = QueryDatabase(query);
 
@@ -5279,7 +5349,7 @@ void ZoneDatabase::GetPVPKillsLast24Hours(Client* killer, PVPStats_Struct* pvps)
 		return;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		strcpy(pvps->KillsLast24Hours[count].Name, row[0]);
 		pvps->KillsLast24Hours[count].Level = atoi(row[1]);
 		pvps->KillsLast24Hours[count].Race = atoi(row[2]);
@@ -5293,7 +5363,7 @@ void ZoneDatabase::GetPVPKillsLast24Hours(Client* killer, PVPStats_Struct* pvps)
 }
 
 void ZoneDatabase::GetPVPLeaderBoardDetails(PVPLeaderBoardDetailsReply_Struct* pvplbdr, const char* name) {
-	std::string query = fmt::format("SELECT `cd`.`id`, `cd`.`name`, `cd`.`level`, `cd`.`race`, `cd`.`class`, coalesce(`gdm`.`guild_id`, 0) as `guild`, `cd`.`aa_points`, `cd`.`pvp_kills`, `cd`.`pvp_deaths`, `cd`.`pvp_career_points`, `cd`.`pvp_infamy` FROM `character_data` `cd` LEFT JOIN `guild_members` `gdm` ON `gdm`.`char_id` = `cd`.`id` WHERE `cd`.`name` = '%s'", name);
+	std::string query = StringFormat("SELECT `cd`.`id`, `cd`.`name`, `cd`.`level`, `cd`.`race`, `cd`.`class`, coalesce(`gdm`.`guild_id`, 0) as `guild`, `cd`.`aa_points`, `cd`.`pvp_kills`, `cd`.`pvp_deaths`, `cd`.`pvp_career_points`, `cd`.`pvp_infamy` FROM `character_data` `cd` LEFT JOIN `guild_members` `gdm` ON `gdm`.`char_id` = `cd`.`id` WHERE `cd`.`name` = '%s'", name);
 
 	auto results = QueryDatabase(query);
 
@@ -5302,7 +5372,7 @@ void ZoneDatabase::GetPVPLeaderBoardDetails(PVPLeaderBoardDetailsReply_Struct* p
 		return;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		strcpy(pvplbdr->Name, row[1]);
 		pvplbdr->Level = atoi(row[2]);
 		pvplbdr->Race = atoi(row[3]);
@@ -5320,7 +5390,7 @@ void ZoneDatabase::GetPVPLeaderBoard(Client* client, PVPLeaderBoard_Struct* pvpl
 {
 	int count = 0;
 
-	std::string query = fmt::format("SELECT `id`, `name`, `pvp_kills`, `pvp_deaths`, `pvp_career_points`, `pvp_infamy` FROM `character_data` WHERE `deleted_at` IS NULL AND `pvp_kills` > 0 or `pvp_deaths` > 0 ORDER BY %s DESC LIMIT 100", sort_by);
+	std::string query = StringFormat("SELECT `id`, `name`, `pvp_kills`, `pvp_deaths`, `pvp_career_points`, `pvp_infamy` FROM `character_data` WHERE `deleted_at` IS NULL AND `pvp_kills` > 0 or `pvp_deaths` > 0 ORDER BY %s DESC LIMIT 100", sort_by);
 
 	auto results = QueryDatabase(query);
 
@@ -5329,7 +5399,7 @@ void ZoneDatabase::GetPVPLeaderBoard(Client* client, PVPLeaderBoard_Struct* pvpl
 		return;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		if (atoi(row[0]) == client->CharacterID()) {
 			pvplb->MyKills = atoi(row[2]);
 			pvplb->MyDeaths = atoi(row[3]);
@@ -5349,21 +5419,21 @@ void ZoneDatabase::GetPVPLeaderBoard(Client* client, PVPLeaderBoard_Struct* pvpl
 
 void ZoneDatabase::HandlePVPKill(Client* victim, uint32 points, uint32 char_id, const char* name, uint8 level)
 {
-	std::string query = fmt::format("UPDATE `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+	std::string query = StringFormat("UPDATE `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
 		char_id, name, level, victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points);
 	QueryDatabase(query);
 }
 
 void ZoneDatabase::RegisterPVPKill(Client* victim, Client* killer, uint32 points, uint32 infamy)
 {
-	std::string query = fmt::format("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `infamy`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `infamy`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
 		killer->CharacterID(), killer->GetName(), killer->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points, infamy);
 	QueryDatabase(query);
 }
 
 void ZoneDatabase::RegisterPVPKill(Client* victim, uint32 killer_char_id, const char* killer_name, uint8 killer_level, uint32 points, uint32 infamy)
 {
-	std::string query = fmt::format("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `infamy`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+	std::string query = StringFormat("INSERT INTO `character_pvp_entries` (`killer_id`, `killer_name`, `killer_level`, `victim_id`, `victim_name`, `victim_level`, `victim_race`, `victim_class`, `zone`, `points`, `infamy`, `timestamp`) VALUES (%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
 		killer_char_id, killer_name, killer_level, victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points, infamy);
 	QueryDatabase(query);
 }
@@ -5375,12 +5445,12 @@ void ZoneDatabase::RegisterPVPKill(std::string query_values_string)
 
 std::string ZoneDatabase::GetPVPKillQueryStringValue(Client* killer, Client* victim, uint32 points, uint32 infamy)
 {
-	return fmt::format("(%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
+	return StringFormat("(%i,'%s',%i,%i,'%s',%i,%i,%i,%i,%i,%i,UNIX_TIMESTAMP())",
 		killer->CharacterID(), killer->GetName(), killer->GetLevel(), victim->CharacterID(), victim->GetName(), victim->GetLevel(), victim->GetRace(), victim->GetClass(), zone->GetZoneID(), points, infamy);
 }
 
 double ZoneDatabase::GetAAEXPModifier(uint32 character_id, uint32 zone_id) const {
-	std::string query = fmt::format(
+	std::string query = StringFormat(
 		SQL(
 			SELECT
 			`aa_modifier`
@@ -5397,14 +5467,15 @@ double ZoneDatabase::GetAAEXPModifier(uint32 character_id, uint32 zone_id) const
 		zone_id
 	);
 	auto results = database.QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		return atof(row[0]);
 	}
+
 	return 1.0f;
 }
 
 double ZoneDatabase::GetEXPModifier(uint32 character_id, uint32 zone_id) const {
-	std::string query = fmt::format(
+	const std::string query = fmt::format(
 		SQL(
 			SELECT
 			`exp_modifier`
@@ -5421,9 +5492,10 @@ double ZoneDatabase::GetEXPModifier(uint32 character_id, uint32 zone_id) const {
 		zone_id
 	);
 	auto results = database.QueryDatabase(query);
-	for (auto row = results.begin(); row != results.end(); ++row) {
+	for (auto& row = results.begin(); row != results.end(); ++row) {
 		return atof(row[0]);
 	}
+
 	return 1.0f;
 }
 
@@ -5463,19 +5535,19 @@ void ZoneDatabase::SetEXPModifier(uint32 character_id, uint32 zone_id, double ex
 
 void ZoneDatabase::ClearBuffsAndCoin(std::string name)
 {
-	std::string query = fmt::format("SELECT `id` FROM character_data WHERE name = '%s'", name.c_str());
+	std::string query = StringFormat("SELECT `id` FROM character_data WHERE name = '%s'", name.c_str());
 	auto results = QueryDatabase(query);
 	if (!results.Success())
 		return;
-	auto row = results.begin();
+	auto& row = results.begin();
 	int id = atoi(row[0]);
 
-	query = fmt::format("UPDATE character_currency SET platinum = 0, gold = 0, silver = 0, copper = 0, platinum_cursor = 0, gold_cursor = 0, silver_cursor = 0, copper_cursor = 0 WHERE id = %d", id);
+	query = StringFormat("UPDATE character_currency SET platinum = 0, gold = 0, silver = 0, copper = 0, platinum_cursor = 0, gold_cursor = 0, silver_cursor = 0, copper_cursor = 0 WHERE id = %d", id);
 	results = QueryDatabase(query);
 	if (!results.Success())
 		return;
 
-	query = fmt::format("DELETE FROM character_buffs WHERE character_id = %d", id);
+	query = StringFormat("DELETE FROM character_buffs WHERE character_id = %d", id);
 	results = QueryDatabase(query);
 	if (!results.Success())
 		return;
@@ -5483,7 +5555,7 @@ void ZoneDatabase::ClearBuffsAndCoin(std::string name)
 
 bool ZoneDatabase::LoadCharacterFFA(uint32 character_id, int32 &time_remaining)
 {
-	std::string query = fmt::format("SELECT timer FROM character_ffa WHERE char_id = '%d'", character_id);
+	std::string query = StringFormat("SELECT timer FROM character_ffa WHERE char_id = '%d'", character_id);
 	auto results = QueryDatabase(query);
 	if (!results.Success())
 	{
@@ -5491,13 +5563,13 @@ bool ZoneDatabase::LoadCharacterFFA(uint32 character_id, int32 &time_remaining)
 		return false;
 	}
 	time_remaining = 0;
-	auto row = results.begin();
+	auto& row = results.begin();
 	if (row != results.end())
 	{
 		time_remaining = atoi(row[0]);
 		if (time_remaining > 300000 || time_remaining < 0)
 			time_remaining = 0;
-		query = fmt::format("DELETE FROM character_ffa WHERE char_id = '%d'", character_id);
+		query = StringFormat("DELETE FROM character_ffa WHERE char_id = '%d'", character_id);
 		return true;
 	}
 	return false;
@@ -5507,15 +5579,15 @@ bool ZoneDatabase::SaveCharacterFFA(uint32 character_id, int32 time_remaining)
 {
 	if (time_remaining < 1)
 	{
-		std::string query = fmt::format("DELETE FROM character_ffa WHERE char_id = '%d'", character_id);
+		std::string query = StringFormat("DELETE FROM character_ffa WHERE char_id = '%d'", character_id);
 		QueryDatabase(query);
 		return false;
 	}
 
-	std::string query = fmt::format("DELETE FROM character_ffa WHERE char_id = '%d'", character_id);
+	std::string query = StringFormat("DELETE FROM character_ffa WHERE char_id = '%d'", character_id);
 	QueryDatabase(query);
 
-	query = fmt::format("INSERT INTO character_ffa (char_id, timer) VALUES ('%d', '%d')", character_id, time_remaining);
+	query = StringFormat("INSERT INTO character_ffa (char_id, timer) VALUES ('%d', '%d')", character_id, time_remaining);
 	auto results = QueryDatabase(query);
 	if (!results.Success())
 		return false;
@@ -5525,7 +5597,7 @@ bool ZoneDatabase::SaveCharacterFFA(uint32 character_id, int32 time_remaining)
 
 bool ZoneDatabase::SetLockout(uint32 char_id, uint32 zone_id)
 {
-	std::string query = fmt::format("REPLACE INTO character_lockout (char_id, zone_id, thetime) VALUES (%d, %d, UNIX_TIMESTAMP(NOW()))", char_id, zone_id);
+	std::string query = StringFormat("REPLACE INTO character_lockout (char_id, zone_id, thetime) VALUES (%d, %d, UNIX_TIMESTAMP(NOW()))", char_id, zone_id);
 	auto results = QueryDatabase(query);
 	if (!results.Success())
 		return false;
@@ -5534,12 +5606,12 @@ bool ZoneDatabase::SetLockout(uint32 char_id, uint32 zone_id)
 
 bool ZoneDatabase::SetLockout(uint32 char_id, uint32 zone_id, int time)
 {
-	std::string query = fmt::format("SELECT thetime FROM character_lockout WHERE char_id = %d AND zone_id = %d", char_id, zone_id);
+	std::string query = StringFormat("SELECT thetime FROM character_lockout WHERE char_id = %d AND zone_id = %d", char_id, zone_id);
 	auto results = QueryDatabase(query);
 
 	if (results.begin() == results.end())
 	{
-		std::string query = fmt::format("REPLACE INTO character_lockout (char_id, zone_id, thetime) VALUES (%d, %d, %d)", char_id, zone_id, time);
+		std::string query = StringFormat("REPLACE INTO character_lockout (char_id, zone_id, thetime) VALUES (%d, %d, %d)", char_id, zone_id, time);
 		auto results = QueryDatabase(query);
 		if (!results.Success())
 			return false;
@@ -5549,9 +5621,9 @@ bool ZoneDatabase::SetLockout(uint32 char_id, uint32 zone_id, int time)
 
 int ZoneDatabase::CheckLockout(uint32 char_id, uint32 zone_id)
 {
-	std::string query = fmt::format("SELECT UNIX_TIMESTAMP(NOW()) AS currentime, thetime FROM character_lockout WHERE char_id = %d AND zone_id = %d", char_id, zone_id);
+	std::string query = StringFormat("SELECT UNIX_TIMESTAMP(NOW()) AS currentime, thetime FROM character_lockout WHERE char_id = %d AND zone_id = %d", char_id, zone_id);
 	auto results = QueryDatabase(query);
-	auto row = results.begin();
+	auto& row = results.begin();
 	if (row != results.end())
 	{
 		int difference = atoi(row[0]) - atoi(row[1]);
@@ -5559,9 +5631,9 @@ int ZoneDatabase::CheckLockout(uint32 char_id, uint32 zone_id)
 
 		if (zone_id == -1)
 		{
-			std::string query = fmt::format("SELECT zone_id FROM character_lockout WHERE char_id = %d AND zone_id <> -1 ORDER BY thetime DESC", char_id);
+			std::string query = StringFormat("SELECT zone_id FROM character_lockout WHERE char_id = %d AND zone_id <> -1 ORDER BY thetime DESC", char_id);
 			auto results = QueryDatabase(query);
-			auto row = results.begin();
+			auto& row = results.begin();
 			if (row != results.end())
 				lockout_duration = GetZoneLockoutTime(atoi(row[0])) * 60;
 		}
@@ -5574,7 +5646,7 @@ int ZoneDatabase::CheckLockout(uint32 char_id, uint32 zone_id)
 		if(difference > lockout_duration)
 		{
 			// delete row
-			query = fmt::format("DELETE FROM character_lockout WHERE char_id = %d AND zone_id = %d", char_id, zone_id);
+			query = StringFormat("DELETE FROM character_lockout WHERE char_id = %d AND zone_id = %d", char_id, zone_id);
 			QueryDatabase(query);
 			return 0;
 		}
@@ -5588,26 +5660,26 @@ int ZoneDatabase::CheckLockout(uint32 char_id, uint32 zone_id)
 
 void ZoneDatabase::ClearLockout(uint32 char_id, uint32 zone_id)
 {
-	std::string query = fmt::format("DELETE FROM character_lockout WHERE char_id = %d AND zone_id = %d", char_id, zone_id);
+	std::string query = StringFormat("DELETE FROM character_lockout WHERE char_id = %d AND zone_id = %d", char_id, zone_id);
 	QueryDatabase(query);
 }
 
 uint8 ZoneDatabase::GetZoneLockoutTime(uint32 zone_id)
 {
-	std::string query = fmt::format("SELECT lockout FROM zone WHERE zoneidnumber=%d", zone_id);
+	std::string query = StringFormat("SELECT lockout FROM zone WHERE zoneidnumber=%d", zone_id);
 	auto results = QueryDatabase(query);
-	auto row = results.begin();
+	auto& row = results.begin();
 	return atoi(row[0]);
 }
 
 std::string ZoneDatabase::GetGuildName(std::string character)
 {
-	std::string query = fmt::format("SELECT id FROM character_data WHERE name = '%s'", character.c_str());
+	std::string query = StringFormat("SELECT id FROM character_data WHERE name = '%s'", character.c_str());
 	auto results = QueryDatabase(query);
-	auto row = results.begin();
+	auto& row = results.begin();
 	int charid = atoi(row[0]);
 
-	query = fmt::format("SELECT guild_id FROM guild_members WHERE char_id = %i", charid);
+	query = StringFormat("SELECT guild_id FROM guild_members WHERE char_id = %i", charid);
 	results = QueryDatabase(query);
 	if (results.RowCount() == 0)
 		return "";
@@ -5615,7 +5687,7 @@ std::string ZoneDatabase::GetGuildName(std::string character)
 
 	int guildid = atoi(row[0]);
 
-	query = fmt::format("SELECT name FROM guilds WHERE id = %i", guildid);
+	query = StringFormat("SELECT name FROM guilds WHERE id = %i", guildid);
 	results = QueryDatabase(query);
 	row = results.begin();
 
@@ -5626,44 +5698,44 @@ std::string ZoneDatabase::GetGuildName(std::string character)
 
 uint32 ZoneDatabase::GetCharacterLevel(std::string name)
 {
-	std::string query = fmt::format("SELECT level FROM character_data WHERE name = '%s'", name.c_str());
+	std::string query = StringFormat("SELECT level FROM character_data WHERE name = '%s'", name.c_str());
 	auto results = QueryDatabase(query);
 	if (results.RowCount() == 0)
 		return 0;
-	auto row = results.begin();
+	auto& row = results.begin();
 	return atoi(row[0]);
 }
 
 std::string ZoneDatabase::GetCharacterIP(std::string name)
 {
-	std::string query = fmt::format("SELECT account_ip.ip FROM character_data LEFT JOIN account_ip ON account_ip.accid = character_data.account_id WHERE name = '%s' ORDER BY lastused DESC", name.c_str());
+	std::string query = StringFormat("SELECT account_ip.ip FROM character_data LEFT JOIN account_ip ON account_ip.accid = character_data.account_id WHERE name = '%s' ORDER BY lastused DESC", name.c_str());
 	auto results = QueryDatabase(query);
 	if (results.RowCount() == 0)
 		return "";
-	auto row = results.begin();
+	auto& row = results.begin();
 	std::string ip (row[0]);
 	return ip;
 }
 
 uint32 ZoneDatabase::GetCharacterID(std::string name)
 {
-	std::string query = fmt::format("SELECT id FROM character_data WHERE name = '%s'", name.c_str());
+	std::string query = StringFormat("SELECT id FROM character_data WHERE name = '%s'", name.c_str());
 	auto results = QueryDatabase(query);
 	if (results.RowCount() == 0)
 		return 0;
-	auto row = results.begin();
+	auto& row = results.begin();
 	return atoi(row[0]);
 }
 
 void ZoneDatabase::SetAssistRadius(uint32 npcid, int32 radius)
 {
-	std::string query = fmt::format("UPDATE npc_types SET assistradius = %i WHERE id = %u", radius, npcid);
+	std::string query = StringFormat("UPDATE npc_types SET assistradius = %i WHERE id = %u", radius, npcid);
 	QueryDatabase(query);
 }
 
 void ZoneDatabase::MakeGuard(uint32 npcid)
 {
-	std::string query = fmt::format("UPDATE npc_types SET assistradius = assistradius * (-1) WHERE id = %u", npcid);
+	std::string query = StringFormat("UPDATE npc_types SET assistradius = assistradius * (-1) WHERE id = %u", npcid);
 	QueryDatabase(query);
 }
 
@@ -5673,7 +5745,7 @@ void ZoneDatabase::FixAmmoSlot()
 	auto results = QueryDatabase(query);
 	if (results.RowCount() == 0)
 		return;
-	auto row = results.begin();
+	auto& row = results.begin();
 	uint32 id = 0;
 	uint32 slots = 0;
 	uint32 newslots = 0;
@@ -5691,7 +5763,7 @@ void ZoneDatabase::FixAmmoSlot()
 			//newslots = slots &		0b11111111110111111111111111111111;
 			//							0b00000000010000000000000000000000
 			//							0x   0   0   4   0   0   0   0   0
-			query = fmt::format("UPDATE items SET slots = %i WHERE id = %i", newslots, id);
+			query = StringFormat("UPDATE items SET slots = %i WHERE id = %i", newslots, id);
 			QueryDatabase(query);
 
 			Log(Logs::General, Logs::Debug, "Item %i updated", id);
@@ -5702,13 +5774,13 @@ void ZoneDatabase::FixAmmoSlot()
 
 bool ZoneDatabase::GetFakeAuth(std::string charname, uint32* oWID, uint32* oAccID, uint32* oCharID, int16* oStatus)
 {
-	std::string query = fmt::format("SELECT account_id, id FROM character_data WHERE name = '%s'", charname.c_str());
+	std::string query = StringFormat("SELECT account_id, id FROM character_data WHERE name = '%s'", charname.c_str());
 	auto results = QueryDatabase(query);
 
 	if (results.RowCount() == 0)
 		return false;
 
-	auto row = results.begin();
+	auto& row = results.begin();
 	*oWID = 0;
 	*oAccID = atoi(row[0]);
 	*oCharID = atoi(row[1]);
@@ -5721,7 +5793,7 @@ bool ZoneDatabase::LoadAntiCheatChecksums()
 {
 	checksum_file_array.clear();
 
-	std::string query = fmt::format("SELECT `file_name`, `checksum` FROM `anticheat_checksum_files` WHERE `zoneidnumber` = %d OR `zoneidnumber` = 0", zone->GetZoneID());
+	std::string query = StringFormat("SELECT `file_name`, `checksum` FROM `anticheat_checksum_files` WHERE `zoneidnumber` = %d OR `zoneidnumber` = 0", zone->GetZoneID());
 	auto results = QueryDatabase(query);
 
 	if (!results.Success())
@@ -5729,7 +5801,7 @@ bool ZoneDatabase::LoadAntiCheatChecksums()
 		return false;
 	}
 
-	for (auto row = results.begin(); row != results.end(); ++row)
+	for (auto& row = results.begin(); row != results.end(); ++row)
 	{
 		std::string file_name = row[0];
 		uint32 checksum = atoll(row[1]);
@@ -5755,6 +5827,6 @@ void ZoneDatabase::SetFileChecksum(const char* file_name, uint32 checksum)
 	if (sizeof(file_name) == 0 || checksum == 0)
 		return;
 
-	auto sql = fmt::format("UPDATE `anticheat_checksum_files` SET `checksum` = {} WHERE `file_name` = '{}'", checksum, file_name);
+	auto sql = StringFormat("UPDATE `anticheat_checksum_files` SET `checksum` = {} WHERE `file_name` = '{}'", checksum, file_name);
 	database.QueryDatabase(sql);
 }

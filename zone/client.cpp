@@ -4758,7 +4758,7 @@ void Client::DiscoverItem(uint32 itemid) {
 	if (IsDiscovered(itemid))
 		return;
 
-	std::string query = fmt::format("INSERT INTO discovered_items "
+	std::string query = StringFormat("INSERT INTO discovered_items "
 									"SET item_id = %lu, char_name = '%s', "
 									"discovered_date = UNIX_TIMESTAMP(), account_status = %i",
 									itemid, GetName(), Admin());
@@ -4771,7 +4771,7 @@ void Client::DiscoverItem(uint32 itemid) {
 
     if (item)  {
         linker.SetItemData(item);
-        worldserver.SendEmoteMessage(0, 0, 14, "%s has discovered %s", GetCleanName(), linker.GenerateLink().c_str());
+        worldserver.SendEmoteMessage(0, 0, Chat::Lime, "%s has discovered %s", GetCleanName(), linker.GenerateLink().c_str());
 
         std::string discovered_message = fmt::format("%s has discovered %s", GetCleanName(), item->Name);
         QServ->SendDiscordMessage(DiscordBot::Channel::OOC, discovered_message, DiscordBot::Color::Blue);
@@ -9129,7 +9129,7 @@ void Client::ExpeditionSay(const char *str, int ExpID) {
 	for(auto row = results.begin(); row != results.end(); ++row) {
 		const char* charName = row[0];
 		if(strcmp(charName, this->GetCleanName()) != 0)
-			worldserver.SendEmoteMessage(charName, 0, 0, 14, "%s says to the expedition, '%s'", this->GetCleanName(), str);
+			worldserver.SendEmoteMessage(charName, 0, 0, Chat::Lime, "%s says to the expedition, '%s'", this->GetCleanName(), str);
 		// ChannelList->CreateChannel(ChannelName, ChannelOwner, ChannelPassword, true, atoi(row[3]));
 	}
 
@@ -11097,7 +11097,7 @@ void Client::SendGlobalPVPKillMessage(uint32 killer_guild_id, const char* killer
 	else
 		pvpmsg = fmt::format("[%s] %s has been slain by %s (No reward)", zone_name, victimMessage.c_str(), killerMessage.c_str());
 
-	worldserver.SendEmoteMessage(0, 0, 15, "%s", pvpmsg.c_str());
+	worldserver.SendEmoteMessage(0, 0, Chat::Yellow, "%s", pvpmsg.c_str());
 	QServ->SendDiscordMessage(DiscordBot::Channel::OOC, pvpmsg, DiscordBot::Color::Red);
 }
 

@@ -357,6 +357,11 @@ public:
 	 */
 	static void GMSayHookCallBackProcess(uint16 log_category, std::string message)
 	{
+		// we don't want to loop up with chat messages
+		if (message.find("OP_SpecialMesg") != std::string::npos) {
+			return;
+		}
+
 		/**
 		 * Cut messages down to 4000 max to prevent client crash
 		 */
@@ -373,16 +378,15 @@ public:
 			auto message_split = Strings::Split(message, '\n');
 			entity_list.MessageStatus(
 				0,
-				80,
+				AccountStatus::QuestTroupe,
 				LogSys.GetGMSayColorFromCategory(log_category),
-				"%s",
 				message_split[0].c_str()
 			);
 
 			for (size_t iter = 1; iter < message_split.size(); ++iter) {
 				entity_list.MessageStatus(
 					0,
-					80,
+					AccountStatus::QuestTroupe,
 					LogSys.GetGMSayColorFromCategory(log_category),
 					"--- %s",
 					message_split[iter].c_str()
@@ -390,7 +394,7 @@ public:
 			}
 		}
 		else {
-			entity_list.MessageStatus(0, 80, LogSys.GetGMSayColorFromCategory(log_category), "%s", message.c_str());
+			entity_list.MessageStatus(0, AccountStatus::QuestTroupe, LogSys.GetGMSayColorFromCategory(log_category), "%s", message.c_str());
 		}
 	}
 

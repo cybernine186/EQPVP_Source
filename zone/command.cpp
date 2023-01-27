@@ -2258,7 +2258,7 @@ void command_worldshutdown(Client *c, const Seperator *sep)
 	uint32 interval=0;
 	if (worldserver.Connected()) {
 		if(sep->IsNumber(1) && sep->IsNumber(2) && ((time=atoi(sep->arg[1]))>0) && ((interval=atoi(sep->arg[2]))>0)) {
-			worldserver.SendEmoteMessage(0,0,15,"<SYSTEMWIDE MESSAGE>:SYSTEM MSG:World coming down in %i minutes, everyone log out before this time.",  (time / 60 ));
+			worldserver.SendEmoteMessage(0,0,Chat::Yellow,"<SYSTEMWIDE MESSAGE>:SYSTEM MSG:World coming down in %i minutes, everyone log out before this time.",  (time / 60 ));
 			c->Message(Chat::White, "Sending shutdown packet now, World will shutdown in: %i minutes with an interval of: %i seconds",  (time / 60), interval);
 			auto pack = new ServerPacket(ServerOP_ShutdownAll, sizeof(WorldShutDown_Struct));
 			WorldShutDown_Struct* wsd = (WorldShutDown_Struct*)pack->pBuffer;
@@ -2268,7 +2268,7 @@ void command_worldshutdown(Client *c, const Seperator *sep)
 			safe_delete(pack);
 		}
 		else if(strcasecmp(sep->arg[1], "now") == 0){
-			worldserver.SendEmoteMessage(0,0,15,"<SYSTEMWIDE MESSAGE>:SYSTEM MSG:World coming down, everyone log out now.");
+			worldserver.SendEmoteMessage(0,0,Chat::Yellow,"<SYSTEMWIDE MESSAGE>:SYSTEM MSG:World coming down, everyone log out now.");
 			c->Message(Chat::White, "Sending shutdown packet");
 			auto pack = new ServerPacket;
 			pack->opcode = ServerOP_ShutdownAll;
@@ -6421,7 +6421,7 @@ void command_guild(Client *c, const Seperator *sep)
 					c->Message(Chat::White, "Guild creation failed.");
 				else {
 					c->Message(Chat::White, "Guild created: Leader: %i, number %i: %s",  leader, id, sep->argplus[3]);
-					worldserver.SendEmoteMessage(0, 0, 15, "A new guild with the name of <%s> has formed.", sep->argplus[3]);
+					worldserver.SendEmoteMessage(0, 0, Chat::Yellow, "A new guild with the name of <%s> has formed.", sep->argplus[3]);
 
 					if(!guild_mgr.SetGuild(leader, id, GUILD_LEADER))
 						c->Message(Chat::White, "Unable to set guild leader's guild in the database. Your going to have to run #guild set");
