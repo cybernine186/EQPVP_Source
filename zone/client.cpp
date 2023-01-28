@@ -10864,13 +10864,28 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 		}
 	}
 
-	Group* group;
-	bool killer_is_player = killer->IsClient();
-	if (killer_is_player)
-		Group* group = entity_list.GetGroupByClient(killer->CastToClient());
+	Group* group = entity_list.GetGroupByClient(killer->CastToClient());
 	Client* victim = this;
-	bool shares_group = killer_is_player && group != nullptr && group != 0 && group->IsGroupMember(victim);
-	bool shares_guild = killer_is_player && killer->CastToClient()->GuildID() != GUILD_NONE && victim->GuildID() != GUILD_NONE && killer->CastToClient()->GuildID() == victim->GuildID();
+	bool shares_group = group != 0 && group->IsGroupMember(victim);
+	bool shares_guild = killer->CastToClient()->GuildID() != GUILD_NONE && victim->GuildID() != GUILD_NONE && killer->CastToClient()->GuildID() == victim->GuildID();
+	int accountcount = 0;
+
+	if (group != 0)
+	{
+		std::vector<int> account_list;
+		for (int i = 0; i < 6; i++)
+		{
+			if (group->members[i] != nullptr)
+			{
+				account_list.push_back(group->members[i]->CastToClient()->AccountID());
+			}
+		}
+
+		accountcount = database.SharedAccountCount(account_list, victim->AccountID());
+	} 
+	else {
+		accountcount = database.SharedAccountCount(killer->CastToClient()->AccountID(), victim->AccountID());
+	}
 
 	// Check for PVP Kill
 	if (((killer->IsClient() && killer != victim) || (killer->IsPet() && killer->GetOwner()->IsClient())) && !shares_group && !shares_guild)
@@ -10892,25 +10907,6 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 		// Determine if victim can be killed for points/kills
 		if ((GetCanPoints() && Admin() <= AccountStatus::Guide) || killer->CastToClient()->Admin() >= AccountStatus::Guide)
 		{
-			int accountcount = 0;
-
-			if (group != nullptr && group != 0)
-			{
-				std::vector<int> account_list;
-				for (int i = 0; i < 6; i++)
-				{
-					if (group->members[i] != nullptr)
-					{
-						account_list.push_back(group->members[i]->CastToClient()->AccountID());
-					}
-				}
-
-				accountcount = database.SharedAccountCount(account_list, victim->AccountID());
-			} 
-			else {
-				accountcount = database.SharedAccountCount(killer->CastToClient()->AccountID(), victim->AccountID());
-			}
-
 			if (accountcount == 0 || killer->CastToClient()->Admin() >= AccountStatus::Guide) // Allows Admins to bypass for testing purposes
 			{
 				total_infamy_stolen = GetInfamyStealAmount(victim);
