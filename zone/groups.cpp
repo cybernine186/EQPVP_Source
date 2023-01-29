@@ -779,8 +779,11 @@ bool Group::DelMember(Mob* oldmember, bool ignoresender)
 	if(GroupCount() < 3)
 	{
 		UnDelegateMarkNPC(NPCMarkerName.c_str());
-		if (GetLeader() && GetLeader()->IsClient() && GetLeader()->CastToClient()->ClientVersion() < EQ::versions::ClientVersion::SoD) {
-			UnDelegateMainAssist(MainAssistName.c_str());
+
+		if (GetLeader()) {
+			if (GetLeader()->IsClient() && GetLeader()->CastToClient()->ClientVersion() < EQ::versions::ClientVersion::SoD) {
+				UnDelegateMainAssist(MainAssistName.c_str());
+			}
 		}
 		ClearAllNPCMarks();
 	}
