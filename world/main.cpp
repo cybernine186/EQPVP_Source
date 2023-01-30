@@ -614,6 +614,7 @@ int main(int argc, char** argv) {
 		if (EQTimeTimer.Check()) {
 			TimeOfDay_Struct tod;
 			zoneserver_list.worldclock.GetCurrentEQTimeOfDay(time(0), &tod);
+			zoneserver_list.SendTimeSync();
 			if (!database.SaveTime(tod.minute, tod.hour, tod.day, tod.month, tod.year))
 				LogError("Failed to save eqtime");
 			else

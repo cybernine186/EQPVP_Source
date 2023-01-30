@@ -1578,7 +1578,6 @@ bool Zone::Process() {
 		for (PlugEntry* plug : toRemove)
 		{
 			std::string name = plug ? plug->GetName() : " ";
-			LogInfo("Removed client plug [{}].", name.c_str());
 			RemovePlugEntry(name);
 		}
 	}
