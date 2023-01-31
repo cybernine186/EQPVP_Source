@@ -954,8 +954,11 @@ void Corpse::AllowPlayerLoot(Mob *them, uint8 slot) {
 }
 
 void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* app) {
+	
 	if (!client)
 		return;
+
+	LogInventory("MakeLootRequestPackets(): Client [{}], char_id [{}], is_player_corpse [{}], is_locked [{}], being_looted_by [{}], player_kill_item [{}]", client->GetCleanName(), char_id, is_player_corpse, is_locked, being_looted_by, player_kill_item);
 
 	// Added 12/08. Started compressing loot struct on live.
 	if(player_corpse_depop) {
@@ -1019,7 +1022,7 @@ void Corpse::MakeLootRequestPackets(Client* client, const EQApplicationPacket* a
 
 	}
 
-	LogInventory("MakeLootRequestPackets() LootRequestType [{}] for [{}]", (int) loot_request_type, client->GetName());
+	LogInventory("MakeLootRequestPackets(): Client [{}], LootRequestType [{}] for [{}]", client->GetCleanName(), (int)loot_request_type, client->GetName());
 
 	if (loot_request_type == LootRequestType::Forbidden) {
 		SendLootReqErrorPacket(client, LootResponse::NotAtThisTime);
