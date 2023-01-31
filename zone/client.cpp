@@ -10920,7 +10920,7 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 						uint8 gcount = group->GroupCountInZone();
 						uint8 gcount_in_range = group->GroupCountInZoneInLevelRange(victim->GetLevel());
 						uint8 processed_count = 0;
-						uint32 infamy_per_killer = static_cast<uint32>(floor(static_cast<float>(total_infamy_stolen) / static_cast<float>(gcount_in_range)));
+						uint32 infamy_per_killer = gcount_in_range > 0 ? static_cast<uint32>(floor(static_cast<float>(total_infamy_stolen) / static_cast<float>(gcount_in_range))) : 0;
 						uint32 overflow_infamy = total_infamy_stolen % gcount_in_range;
 						uint32 minimum_points_overflow_spent = 0;
 						std::string query_values_string = "";
