@@ -470,6 +470,11 @@ INSERT INTO `anticheat_client_patches` (`id`, `name`, `enabled`, `min_expansion`
 (19, 'FixDisableLuclinHorses', 1, 0, 0, NULL, NULL, 'Disable Luclin Horses', 5824041, '\\x00', 1, '//0058de28 b0 01           MOV        AL,0x1`  ; 1 -> 0'),
 (20, 'FixDuplicateAugs1', 1, 0, 0, NULL, NULL, 'Remove check for duplicate augments', 8113943, '\\x00', 1, '');
 
+// shitty hack this in
+update anticheat_client_patches set enabled = 0 where name like '%FixNoBashCheck%' limit 3;
+update anticheat_client_patches set enabled = 1 where name = "FixNoBashChecks1" limit 1;
+insert into anticheat_client_patches (name, enabled, offset_address, value, size, description, technical) values ("FixNoBashChecksPretendEpic", 1, 4577263, "\\x90\\xe9", 2, "Disable bash checks by inserting a jump that emulates having an Epic 2H equipped", "CMP itemID,0x2b2a; jz -> jmp");
+
 --
 -- Indexes for dumped tables
 --
