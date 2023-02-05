@@ -9564,17 +9564,18 @@ void Client::Handle_OP_LootRequest(const EQApplicationPacket *app)
 
 	if (ent->IsCorpse()) {
 
-		if (ent->CastToCorpse()->IsBeingLooted()) {
+		//if (ent->CastToCorpse()->IsBeingLooted()) {
 
-			Corpse::SendLootReqErrorPacket(this);
-			return;
-		}
-		else {
+			//LogInventory("Handle_OP_LootRequest: BeingLootedBy [{}]", ent->CastToCorpse()->BeingLootedBy());
+		//	Corpse::SendLootReqErrorPacket(this);
+		//	return;
+		//}
+		//else {
 
 			SetLooting(ent->GetID()); //store the entity we are looting
 			ent->CastToCorpse()->MakeLootRequestPackets(this, app);
 			return;
-		}
+		//}
 	}
 	else {
 
