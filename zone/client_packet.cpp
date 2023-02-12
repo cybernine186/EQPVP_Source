@@ -3826,8 +3826,6 @@ void Client::Handle_OP_Bind_Wound(const EQApplicationPacket *app)
 
 	VERIFY_PACKET_LENGTH(OP_Bind_Wound, app, sizeof(BindWound_Struct));
 
-	VERIFY_HAS_SKILL(EQ::skills::SkillBindWound, OP_Bind_Wound);
-
 	BindWound_Struct* bind_in = (BindWound_Struct*)app->pBuffer;
 	Mob* bindmob = entity_list.GetMob(bind_in->to);
 	if (!bindmob) {
