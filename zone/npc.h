@@ -526,6 +526,7 @@ public:
 	inline bool IsSkipAutoScale() const { return skip_auto_scale; }
 
 	void RecalculateSkills();
+	void SendPositionToClients();
 
 	static LootDropEntries_Struct NewLootDropEntry();
 protected:

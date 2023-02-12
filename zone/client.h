@@ -1826,6 +1826,7 @@ private:
     DynamicZoneLocation m_quest_compass;
 
 	int client_max_level;
+	void SendMobPositions();
 };
 
 int GetMaxSpellGems();
