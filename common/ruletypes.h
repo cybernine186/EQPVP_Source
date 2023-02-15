@@ -636,6 +636,7 @@ RULE_REAL(Combat, ClientOffenseModifier, 1.0, "Multiplier to increase Offense (c
 RULE_REAL(Combat, ClientAccuracyModifier, 1.0, "Multiplier to increase Accuracy (client only)")
 RULE_BOOL(Combat, EnableDueling, false, "") //Allows the /duel command
 RULE_INT(Combat, DoubleBackStabLevel, 55, "The level rogues double backstab")
+RULE_INT(Combat, DoubleBowDamageLevel, 51, "The level ranger bow applies double damage to non-moving non-rooted targets")
 RULE_INT(Combat, RangedAttackTimerTolerance, 300, "Time in milliseconds tolerance added to ranged attack timer checks.")
 RULE_INT(Combat, QuiverHasteWeightReductionDivisor, 3, "Quiver weight reduction is divided by this number to determine the haste multiplier.")
 RULE_CATEGORY_END()
