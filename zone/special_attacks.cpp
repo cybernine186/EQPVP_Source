@@ -657,6 +657,12 @@ void Client::RangedAttack(Mob* other, bool CanDoubleAttack) {
 		return;
 	else if (other == this)
 		return;
+	
+	if (!IsFacingMob(other)) {
+		MessageString(Chat::TooFarAway, CANT_SEE_TARGET);
+		return;
+	}
+	
 	//make sure the attack and ranged timers are up
 	//if the ranged timer is disabled, then they have no ranged weapon and shouldent be attacking anyhow
 	if(!CanDoubleAttack && ((attack_timer.Enabled() && !attack_timer.Check(false, RuleI(Combat, RangedAttackTimerTolerance))) || (ranged_timer.Enabled() && !ranged_timer.Check(true, RuleI(Combat, RangedAttackTimerTolerance))))) {
