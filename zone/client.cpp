@@ -11002,6 +11002,12 @@ void Client::ProcessPVPDeath(Mob* killer, uint16 spell)
 					database.RegisterPVPKill(victim, killer->CastToClient(), pvp_points, total_infamy_stolen);
 				}
 
+				if (num_players_rewarded == 0)
+				{
+					total_infamy_stolen = 0;
+					worth_points = false;
+				}
+
 				this->HandlePVPDeath(killer->GetCleanName(), killer->GetLevel(), killer->GetRace(), killer->GetClass(), killer->GetZoneID(), total_infamy_stolen, last_death_points, IsCharacterNaked());
 			}
 			else {
@@ -11171,7 +11177,7 @@ void Client::HandlePVPDeath(const char* killer_name, uint8 killer_level, uint16 
 	
 	m_pp.PVPDeaths += 1;
 	m_pp.PVPInfamy -= infamy_lost;
-	if (!is_victim_naked)
+	if (!is_victim_naked && points > 0 && infamy_lost > 0)
 	{
 		points_awarded = RuleI(PVP, PointsAwardedToVictim);
 		m_pp.PVPCurrentPoints += points_awarded;
