@@ -1239,6 +1239,10 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 
 					if (buffs[slot].spellid != SPELL_UNKNOWN)
 					{
+
+						if (spells[buffs[slot].spellid].dispel_flag == 1)
+							continue;
+
 						if (buffs[slot].spellid == 756)
 							continue;
 
@@ -1278,6 +1282,10 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 
 						if (buffs[slot].spellid != SPELL_UNKNOWN && IsDetrimentalSpell(buffs[slot].spellid))
 						{
+
+							if (spells[buffs[slot].spellid].dispel_flag == 1)
+								continue;
+
 							if (buffs[slot].spellid == 756)
 								continue;
 
@@ -1309,6 +1317,10 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 
 					if (buffs[slot].spellid != SPELL_UNKNOWN && IsBeneficialSpell(buffs[slot].spellid))
 					{
+
+						if (spells[buffs[slot].spellid].dispel_flag == 1)
+							continue;
+
 						if (IsClient())
 							dispel_count++;
 
@@ -1325,8 +1337,10 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 				//Attempt to remove all Deterimental buffs.
 				int buff_count = GetMaxTotalSlots();
 				for (int slot = 0; slot < buff_count; slot++) {
-					if (buffs[slot].spellid != SPELL_UNKNOWN && IsDetrimentalSpell(buffs[slot].spellid) &&
-						!IsFearSpell(buffs[slot].spellid) && !IsCharmSpell(buffs[slot].spellid) && buffs[slot].spellid != 756)
+					//if (buffs[slot].spellid != SPELL_UNKNOWN && IsDetrimentalSpell(buffs[slot].spellid) &&
+					//	!IsFearSpell(buffs[slot].spellid) && !IsCharmSpell(buffs[slot].spellid) && buffs[slot].spellid != 756)
+					if (buffs[slot].spellid != SPELL_UNKNOWN &&
+						IsDetrimentalSpell(buffs[slot].spellid) && spells[buffs[slot].spellid].dispel_flag == 1)
 					{
 						if (caster)
 							BuffFadeBySlot(slot);
