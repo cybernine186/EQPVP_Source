@@ -5156,7 +5156,7 @@ void Mob::CommonOutgoingHitSuccess(Mob* defender, DamageHitInfo &hit, ExtraAttac
 		if (headshot > 0) {
 			hit.damage_done = headshot;
 		}
-		else if (GetClass() == RANGER && GetLevel() > 50) { // no double dmg on headshot
+		else if (GetClass() == RANGER && GetLevel() >= RuleI(Combat, DoubleBowDamageLevel)) { // no double dmg on headshot
 			if (/*defender->IsNPC() &&*/ !defender->IsMoving() && !defender->IsRooted()) {
 				hit.damage_done *= 2;
 				//Message_StringID(Chat::MeleeCrit, BOW_DOUBLE_DAMAGE);

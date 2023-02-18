@@ -942,10 +942,14 @@ void Mob::DoArcheryAttackDmg(Mob *other, const EQ::ItemInstance *RangeWeapon, co
 			
 			if (baseDamage > 0 && GetClass() == RANGER)
 			{
+				// ranger >50 double damage is applied in CommonOutgoingHitSuccess, this makes classic 2x might end up being 4x dmg in kunark tbh
+				// this check sux, doesnt even check if mob is rooted, etc
+				/*
 				if (other->IsClient() && !other->CastToClient()->is_client_moving)
 					TotalDmg *= 2;
 				if (other->IsNPC() && !other->IsMoving())
 					TotalDmg *= 2;
+				*/
 				if (GetLevel() >= 17)
 					TryCriticalHit2(other, EQ::skills::SkillArchery, TotalDmg);
 				if (other->IsClient())
