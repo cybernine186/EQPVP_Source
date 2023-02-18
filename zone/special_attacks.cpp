@@ -940,16 +940,21 @@ void Mob::DoArcheryAttackDmg(Mob *other, const EQ::ItemInstance *RangeWeapon, co
 
 			TotalDmg = CalcMeleeDamage(other, baseDamage, EQ::skills::SkillArchery);
 			
-			if (baseDamage > 0 && GetClass() == RANGER)
+			if (baseDamage > 0 && GetClass() == RANGER && GetLevel() >= RuleI(Combat, DoubleBowDamageLevel))
 			{
 				// ranger >50 double damage is applied in CommonOutgoingHitSuccess, this makes classic 2x might end up being 4x dmg in kunark tbh
 				// this check sux, doesnt even check if mob is rooted, etc
-				/*
-				if (other->IsClient() && !other->CastToClient()->is_client_moving)
+				if (other->IsClient() && !other->CastToClient()->is_client_moving && !other->CastToClient()->IsRooted()) {
 					TotalDmg *= 2;
-				if (other->IsNPC() && !other->IsMoving())
+					MessageString(Chat::MeleeCrit, BOW_DOUBLE_DAMAGE);
+				}
+					
+				if (other->IsNPC() && !other->IsMoving() && !other->IsRooted()) {
 					TotalDmg *= 2;
-				*/
+					MessageString(Chat::MeleeCrit, BOW_DOUBLE_DAMAGE);
+				}
+
+
 				if (GetLevel() >= 17)
 					TryCriticalHit2(other, EQ::skills::SkillArchery, TotalDmg);
 				if (other->IsClient())
