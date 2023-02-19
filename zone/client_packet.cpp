@@ -15147,7 +15147,7 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 				LogAntiCheatDetail("Anticheat_Reporting File Checksum Updated: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
 			}
 			else {
-				std::string info = StringFormat("File Checksum Mismatch: Zone [%s], checksum: [%d]", checksum->file, checksum->checksum);
+				std::string info = StringFormat("File Checksum Mismatch: Zone [%s], checksum: [%u]", checksum->file, checksum->checksum);
 				QServ->ReportHack(AccountName(), GetName(), zone->GetShortName(), EscapeString(info).c_str());
 				LogAntiCheatDetail("Anticheat_Reporting File Checksum: {}", info);
 			}
