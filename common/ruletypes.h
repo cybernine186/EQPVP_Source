@@ -973,6 +973,7 @@ RULE_CATEGORY(AntiCheat)
 RULE_BOOL(AntiCheat, EnableAntiCheatVerification, true, "Enable or Disable the Checksum Verification for eqgame.exe, SkillCaps.txt and BaseData.txt")
 RULE_BOOL(AntiCheat, ChecksumDump, false, "Enable or Disable the dump of all CRC packets to `checksum_dump`")
 RULE_INT(AntiCheat, MissingPatchAccountID, 0, "The account with characters to show if login info checksum failed.")
+RULE_BOOL(AntiCheat, AdminsUpdateZoneChecksums, false, "When enabled it will automatically update the anticheat zone checksums value if Admin Status >= 255")
 RULE_CATEGORY_END()
 
 #undef RULE_CATEGORY

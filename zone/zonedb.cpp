@@ -58,6 +58,8 @@ ZoneDatabase::~ZoneDatabase() {
 		}
 		safe_delete_array(faction_array);
 	}
+
+	checksum_file_array.clear();
 }
 
 bool ZoneDatabase::SaveZoneCFG(uint32 zoneid, uint16 instance_id, NewZone_Struct* zd) {
@@ -5724,6 +5726,10 @@ bool ZoneDatabase::GetFakeAuth(std::string charname, uint32* oWID, uint32* oAccI
 
 bool ZoneDatabase::LoadAntiCheatChecksums()
 {
+
+	if (!zone->IsLoaded())
+		return false;
+
 	checksum_file_array.clear();
 
 	std::string query = StringFormat("SELECT `file_name`, `checksum` FROM `anticheat_checksum_files` WHERE `zoneidnumber` = %d OR `zoneidnumber` = 0", zone->GetZoneID());
@@ -5731,6 +5737,7 @@ bool ZoneDatabase::LoadAntiCheatChecksums()
 
 	if (!results.Success())
 	{
+		LogMySQLError(query);
 		return false;
 	}
 
@@ -5757,9 +5764,16 @@ uint32 ZoneDatabase::GetFileChecksum(const char* file_name)
 
 void ZoneDatabase::SetFileChecksum(const char* file_name, uint32 checksum)
 {
-	if (sizeof(file_name) == 0 || checksum == 0)
+	if (strlen(file_name) == 0)
 		return;
 
+	LogAntiCheatDetail("SetFileChecksum: Updating checksum files: checksum [{}] file_name [{}]", checksum, file_name);
+
 	auto sql = fmt::format("UPDATE `anticheat_checksum_files` SET `checksum` = {} WHERE `file_name` = '{}'", checksum, file_name);
-	database.QueryDatabase(sql);
+	auto results = database.QueryDatabase(sql);
+
+	if (!results.Success())
+	{
+		LogMySQLError(sql);
+	}
 }

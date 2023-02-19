@@ -15137,11 +15137,14 @@ bool Client::Anticheat_Reporting(const EQApplicationPacket* app)
 		checksum_zone_packet* checksum = (checksum_zone_packet*)app->pBuffer;
 		//simple_decrypt((unsigned char*)checksum->file, sizeof(checksum->file));
 
-		LogAntiCheatDetail("Anticheat_Reporting File Checksum: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);
 
-		if (database.GetFileChecksum(checksum->file) != checksum->checksum)
+		uint32 check = database.GetFileChecksum(checksum->file);
+
+		LogAntiCheatDetail("Anticheat_Reporting File Checksum: Name [{}], Account [{}], File Name [{}], Checksum [{}], Expected [{}]", AccountName(), GetName(), checksum->file, checksum->checksum, check);
+
+		if (check != checksum->checksum)
 		{
-			if (Admin() >= AccountStatus::Max)
+			if (Admin() >= AccountStatus::Max && RuleB(AntiCheat, AdminsUpdateZoneChecksums))
 			{
 				database.SetFileChecksum(checksum->file, checksum->checksum);
 				LogAntiCheatDetail("Anticheat_Reporting File Checksum Updated: Name [{}], Account [{}], File Name [{}], Checksum [{}]", AccountName(), GetName(), checksum->file, checksum->checksum);

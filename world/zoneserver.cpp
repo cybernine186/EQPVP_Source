@@ -1440,6 +1440,7 @@ void ZoneServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p) {
 			database.LoadAntiCheatPatches();
 		}
 
+		zoneserver_list.SendPacket(pack);
 		break;
 	}
 	default:

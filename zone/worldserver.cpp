@@ -2554,7 +2554,10 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 	}
 	case ServerOP_AntiCheatReload:
 	{
-		database.LoadAntiCheatChecksums();
+		if (zone->IsLoaded()) {
+			database.LoadAntiCheatChecksums();
+		}
+
 		break;
 	}
 	default: {
