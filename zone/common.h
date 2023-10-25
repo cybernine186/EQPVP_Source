@@ -324,6 +324,7 @@ struct Buffs_Struct {
 	bool	pvp;
 	uint32	caster_charid;
 	int32	last_effect;
+	uint8	spellstrength;
 };
 
 struct StatBonuses {

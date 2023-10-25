@@ -297,10 +297,10 @@ bool Mob::CheckWillAggro(Mob *mob) {
 		return(false);
 	}
 
-	// Don't aggro new clients if we are already engaged unless PROX_AGGRO is set
-	if (IsEngaged() && (!GetSpecialAbility(PROX_AGGRO) || (GetSpecialAbility(PROX_AGGRO) && !CombatRange(mob)))) {
-		LogAggro("[{}] is in combat, and does not have prox_aggro, or does and is out of combat range with [{}]", GetName(), mob->GetName());
-		return false;
+	// // Don't aggro new clients if we are already engaged unless PROX_AGGRO is set OR Undead.
+	if (IsEngaged() && ((!GetSpecialAbility(PROX_AGGRO) && GetBodyType() != BT_Undead) || ((GetSpecialAbility(PROX_AGGRO) || GetBodyType() == BT_Undead) && !CombatRange(mob)))) {
+	 	LogAggro("[{}] is in combat, and does not have prox_aggro, or does and is out of combat range with [{}]", GetName(), mob->GetName());
+	 	return false;
 	}
 	
 	//im not sure I understand this..
@@ -402,6 +402,116 @@ bool Mob::CheckWillAggro(Mob *mob) {
 	LogAggro("Dist^2: [{}]\n", dist2);
 	LogAggro("Range^2: [{}]\n", iAggroRange2);
 	LogAggro("Faction: [{}]\n", fv);
+	LogAggro("AlwaysAggroFlag: [{}]\n", AlwaysAggro());
+	LogAggro("Int: [{}]\n", GetINT());
+	LogAggro("Con: [{}]\n", GetLevelCon(mob->GetLevel()));
+	
+	return(false);
+}
+
+bool Mob::CheckWillDragAggro(Mob *mob) {
+	if(!mob)
+		return false;
+
+	if (mob_delay_aggro_timer.Enabled())
+	{
+		LogAggro("CheckWillAggro: Delaying aggro due to timer, Name [{}], Target [{}]", GetCleanName(), mob->GetCleanName());
+		return false;
+	}
+
+	//sometimes if a client has some lag while zoning into a dangerous place while either invis or a GM
+	//they will aggro mobs even though it's supposed to be impossible, to lets make sure we've finished connecting
+	if (mob->IsClient()) {
+		if (!mob->CastToClient()->ClientFinishedLoading() || mob->CastToClient()->IsHoveringForRespawn() || mob->CastToClient()->bZoning)
+			return false;
+	}
+	
+	// We don't want to aggro clients outside of water if we're water only.
+	if (mob->IsClient() && mob->CastToClient()->GetLastRegion() != RegionTypeWater && IsUnderwaterOnly()) {
+		return false;
+	}
+	
+	/**
+	 * Pets shouldn't scan for aggro
+	 */
+	if (this->GetOwner()) {
+		return false;
+	}
+
+	Mob *pet_owner = mob->GetOwner();
+	if (pet_owner && pet_owner->IsClient() && !RuleB(Aggro, PetNPCAggro)) {
+		return false;
+	}
+
+	float iAggroRange = GetAggroRange();
+
+	uint32 mycon = GetLevelCon(mob->GetLevel(), GetLevel());
+
+	if (mycon == CON_GREEN || mycon == CON_GRAY)
+		iAggroRange *= 0.50;
+	else if(mycon == CON_LIGHTBLUE)
+		iAggroRange *= 0.75;
+	else if(mycon == CON_BLUE)
+		iAggroRange *= 0.90;
+	
+	// Check If it's invisible and if we can see invis
+	// Check if it's a client, and that the client is connected and not linkdead,
+	// and that the client isn't Playing an NPC, with thier gm flag on
+	// Check if it's not a Interactive NPC
+	// Trumpcard: The 1st 3 checks are low cost calcs to filter out unnessecary distance checks. Leave them at the beginning, they are the most likely occurence.
+	// Image: I moved this up by itself above faction and distance checks because if one of these return true, theres no reason to go through the other information
+
+	float t1, t2, t3;
+	t1 = std::abs(mob->GetX() - GetX());
+	t2 = std::abs(mob->GetY() - GetY());
+	t3 = std::abs(mob->GetZ() - GetZ());
+
+	if(( t1 > iAggroRange)
+		|| ( t2 > iAggroRange)
+		|| ( t3 > iAggroRange)
+		|| (mob->IsInvisible(this))
+		|| (mob->IsClient() &&
+			(!mob->CastToClient()->Connected()
+				|| mob->CastToClient()->IsLD()
+				|| mob->CastToClient()->IsBecomeNPC()
+				|| mob->CastToClient()->GetGM()
+			)
+		))
+	{
+		return(false);
+	}
+
+	// // Don't aggro new clients if we are already engaged unless PROX_AGGRO is set OR Undead.
+	if (IsEngaged() && ((!GetSpecialAbility(PROX_AGGRO) && GetBodyType() != BT_Undead) || ((GetSpecialAbility(PROX_AGGRO) || GetBodyType() == BT_Undead) && !CombatRange(mob)))) {
+	 	LogAggro("[{}] is in combat, and does not have prox_aggro, or does and is out of combat range with [{}]", GetName(), mob->GetName());
+	 	return false;
+	}
+	
+	//im not sure I understand this..
+	//if I have an owner and it is not this mob, then I cannot
+	//aggro this mob...???
+	//changed to be 'if I have an owner and this is it'
+	if(mob == GetOwner()) {
+		return(false);
+	}
+
+	float dist2 = DistanceSquared(mob->GetPosition(), m_Position);
+	float iAggroRange2 = iAggroRange*iAggroRange;
+
+	if( dist2 > iAggroRange2 ) {
+		// Skip it, out of range
+		return(false);
+	}
+
+	//FatherNiwtit: make sure we can see them. last since it is very expensive
+	if(CheckLosFN(mob)) {
+		LogAggro("Check aggro for [{}] target [{}]", GetName(), mob->GetName());
+		return( mod_will_aggro(mob, this) );
+	}
+
+	LogAggro("Is In zone?:[{}]\n", mob->InZone());
+	LogAggro("Dist^2: [{}]\n", dist2);
+	LogAggro("Range^2: [{}]\n", iAggroRange2);
 	LogAggro("AlwaysAggroFlag: [{}]\n", AlwaysAggro());
 	LogAggro("Int: [{}]\n", GetINT());
 	LogAggro("Con: [{}]\n", GetLevelCon(mob->GetLevel()));

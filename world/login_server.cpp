@@ -118,8 +118,20 @@ void LoginServer::ProcessUsertoWorldReqLeg(uint16_t opcode, EQ::Net::Packet &p)
 		return;
 	}
 
+	LogInfo("[ProcessUsertoWorldReqLeg] User logged in with following acctid: [{0}]", id);
+
 	if (status == -2) {
 		LogDebug("[ProcessUsertoWorldReqLeg] User banned account_id [{0}]", utwr->lsaccountid);
+		utwrs->response = UserToWorldStatusBanned;
+		SendPacket(&outpack);
+		return;
+	}
+	else if (database.CheckBannedMACs(database.GetMACAddressByAccountID(id))) //check this on enterworld as well
+	{
+		LogDebug("[ProcessUsertoWorldReqLeg] User logged in with a banned MAC address banning [{0}]", id);
+		std::string query = StringFormat("UPDATE account SET status = -2, ban_reason = 'Hardware ban see notes in banned_macs' "
+										"WHERE id = %i", id);
+		auto results = database.QueryDatabase(query);
 		utwrs->response = UserToWorldStatusBanned;
 		SendPacket(&outpack);
 		return;

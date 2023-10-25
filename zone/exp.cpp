@@ -899,7 +899,7 @@ void Client::SetLevel(uint8 set_level, bool command)
 
 	if (RuleI(PVP, MinLevel) > 0 && level >= RuleI(PVP, MinLevel) && m_pp.pvp == 0) SetPVP(true);
 	
-	if (RuleB(PVP, RedNameFilter))
+	if (RuleB(PVP, RedNameFilter) && !GetGM())
 	{
 		SendAppearancePacket(AT_PVP, 1, true, false);
 		

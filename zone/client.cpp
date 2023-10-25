@@ -1486,7 +1486,8 @@ void Client::ChannelMessageReceived(uint8 chan_num, uint8 language, uint8 lang_s
 				Message(0, "Error: World server disconnected");
 			}
 
-			sprintf(zone_message, "%s says out of character, '[%s] %s'", GetCleanName(), zone->GetLongName(), message);
+			sprintf(zone_message, "%s says out of character, '[%s] %s'", GetCleanName(), zone->GetLongName(), message); //ooc text containing origin zone
+			//sprintf(zone_message, "%s says out of character, '%s'", GetCleanName(), message); //original ooc text
 			QServ->SendDiscordMessage(DiscordBot::Channel::OOC, zone_message, DiscordBot::Color::Green);
 		}
 		else {
@@ -9874,7 +9875,7 @@ void Client::StopFFA()
 	Message(Chat::Yellow, "You are no longer FFA.");
 	ffa_timer.Disable();
 	ffa_message_timer.Disable();
-	if (RuleB(PVP, RedNameFilter))
+	if (RuleB(PVP, RedNameFilter) && !GetGM())
 		SendAppearancePacket(AT_PVP, 1, true, false);
 
 	ChangeLastName(fix_ffa_surname(m_pp.last_name, false).c_str());

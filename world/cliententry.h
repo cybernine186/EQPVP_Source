@@ -76,6 +76,7 @@ public:
 	inline CLE_Status Online()		{ return pOnline; }
 	inline const uint32	GetID() const	{ return id; }
 	inline const uint32	GetIP() const	{ return pIP; }
+	inline const uint64 GetMAC() const { return pmacid; }
 	inline void			SetIP(const uint32& iIP) { pIP = iIP; }
 
 	inline const bool	GetCanLeaveLoad() const { return canLeaveLoad; }
@@ -96,6 +97,7 @@ public:
 
 	// Account stuff
 	inline uint32		AccountID() const		{ return paccountid; }
+	inline uint64       MACID() const			{ return pmacid; }
 	inline const char*	AccountName() const		{ return paccountname; }
 	inline int16		Admin() const			{ return padmin; }
 	inline void			SetAdmin(uint16 iAdmin)	{ padmin = iAdmin; }
@@ -135,6 +137,7 @@ public:
 
 	// Anti-Cheat
 	void SetAntiCheatChecksums(uint64 crc1, uint64 crc2, uint64 crc3, uint32 filechecksum);
+	void SetMACID(uint64 MAC);
 	void UpdateAuthorizedChecksums();
 
 private:
@@ -155,6 +158,7 @@ private:
 
 	// Account stuff
 	uint32	paccountid;
+	uint64  pmacid;
 	char	paccountname[32]{};
 	MD5		pMD5Pass;
 	int16	padmin{};

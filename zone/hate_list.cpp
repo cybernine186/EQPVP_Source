@@ -814,3 +814,108 @@ void HateList::RemoveStaleEntries(int time_ms, float dist)
 	}
 }
 
+
+// adds up all the damage from the pets of ent
+int32 HateList::GetEntPetDamage(Mob* ent)
+{
+	int32 dmg = 0;
+	Mob* m = nullptr;
+	Mob* pet_owner = nullptr;
+	SwarmPet* swarm_info = nullptr;
+
+	auto iterator = list.begin();
+	while (iterator != list.end())
+	{
+		Mob* m = (*iterator)->entity_on_hatelist;
+
+		if (m->IsNPC() && (m->IsPet() || m->CastToNPC()->GetSwarmInfo()))
+		{
+			pet_owner = m->GetOwner();
+			swarm_info = m->CastToNPC()->GetSwarmInfo();
+			
+			if ((pet_owner && pet_owner == ent) || (swarm_info && swarm_info->GetOwner() && swarm_info->GetOwner() == ent))
+			{
+				dmg += (*iterator)->hatelist_damage;
+			}
+		}
+		++iterator;
+	}
+	return dmg;
+}
+
+// adds up all damage done
+int32 HateList::GetTotalDamage()
+{
+	int32 dmg = 0;
+	Mob* m = nullptr;
+
+	auto iterator = list.begin();
+	while (iterator != list.end())
+	{
+		Mob* m = (*iterator)->entity_on_hatelist;
+
+		dmg += (*iterator)->hatelist_damage;
+
+		++iterator;
+	}
+	return dmg;
+}
+
+// adds up all damage done
+int32 HateList::GetTotalPetDamage()
+{
+	int32 dmg = 0;
+	Mob* m = nullptr;
+	Mob* pet_owner = nullptr;
+	SwarmPet* swarm_info = nullptr;
+
+	auto iterator = list.begin();
+	while (iterator != list.end())
+	{
+		Mob* m = (*iterator)->entity_on_hatelist;
+
+		if (m->IsNPC() && (m->IsPet() || m->CastToNPC()->GetSwarmInfo()))
+		{
+			pet_owner = m->GetOwner();
+			swarm_info = m->CastToNPC()->GetSwarmInfo();
+
+			if ((pet_owner) || (swarm_info && swarm_info->GetOwner()))
+			{
+				dmg += (*iterator)->hatelist_damage;
+			}
+			
+		}
+		++iterator;
+	}
+	return dmg;
+}
+
+int32 HateList::GetTopPetDamageOnHateList()
+{
+	int32 dmg = 0;
+	Mob* m = nullptr;
+	Mob* pet_owner = nullptr;
+	SwarmPet* swarm_info = nullptr;
+
+	auto iterator = list.begin();
+	while (iterator != list.end())
+	{
+		Mob* m = (*iterator)->entity_on_hatelist;
+
+		if (m->IsNPC() && (m->IsPet() || m->CastToNPC()->GetSwarmInfo()))
+		{
+			pet_owner = m->GetOwner();
+			swarm_info = m->CastToNPC()->GetSwarmInfo();
+			
+			if ((pet_owner) || (swarm_info && swarm_info->GetOwner()))
+			{
+				if ((*iterator) != nullptr && (uint32)(*iterator)->hatelist_damage >= dmg)
+				{
+					dmg = (*iterator)->hatelist_damage;
+				}
+			}
+		}
+		++iterator;
+	}
+	return dmg;
+}

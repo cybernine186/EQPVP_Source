@@ -80,6 +80,7 @@ ClientListEntry::ClientListEntry(
 	pLSID = in_loginserver_id;
 	if (in_loginserver_id > 0) {
 		paccountid = database.GetAccountIDFromLSID(in_loginserver_name, in_loginserver_id, paccountname, &padmin);
+		pmacid = 0;
 	}
 
 	strn0cpy(loginserver_account_name, in_login_name, sizeof(loginserver_account_name));
@@ -414,6 +415,13 @@ void ClientListEntry::SetAntiCheatChecksums(uint64 crc1, uint64 crc2, uint64 crc
 	AntiCheat_CLE_CRC2 = crc2;
 	AntiCheat_CLE_CRC3 = crc3;
 	AntiCheat_CLE_FileChecksum = filechecksum;
+
+}
+
+void ClientListEntry::SetMACID(uint64 MAC) {
+
+	LogInfo("SetMACID: [{}]", MAC);
+	pmacid = MAC;
 
 }
 

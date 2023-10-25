@@ -58,6 +58,10 @@ public:
 	int GetHateRatio(Mob *top, Mob *other);
 
 	int32 GetEntHateAmount(Mob *ent, bool in_damage = false);
+	int32 GetEntPetDamage(Mob* ent);
+	int32 GetTotalPetDamage();
+	int32 GetTopPetDamageOnHateList();
+	int32 GetTotalDamage();
 
 	std::list<struct_HateList*>& GetHateList() { return list; }
 

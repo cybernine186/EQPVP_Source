@@ -430,7 +430,10 @@ void NPC::AddLootDrop(
 	item->pet = pet;
 	item->forced = force_equip;
 
-	if (loot_drop.equip_item > 0) {
+	if (!RuleB(RoT, CanAnimalsEquipItems) && GetBodyType() == BT_Animal) { //Gangsta
+		loot_drop.equip_item = 0;
+		int32 foundslot = -1;
+	} else if (loot_drop.equip_item > 0) {
 		uint8 eslot = 0xFF;
 		char newid[20];
 		const EQ::ItemData* compitem = nullptr;

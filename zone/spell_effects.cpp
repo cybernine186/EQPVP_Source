@@ -1231,7 +1231,7 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 						caster->MessageString(Chat::SpellFailure, SPELL_NO_EFFECT, spells[spell_id].name);
 					break;
 				}
-
+				
 				for (slot = 0; slot < BUFF_COUNT; slot++)
 				{
 					if (buffs[slot].counters) //if we have poison or disease counters then we can't remove this with dispel
@@ -1251,9 +1251,17 @@ bool Mob::SpellEffect(Mob* caster, uint16 spell_id, float partial, int level_ove
 
 						if (crosspell && IsBeneficialSpell(buffs[slot].spellid))
 							continue;
-
-						BuffFadeBySlot(slot);
-						slot = BUFF_COUNT;
+						if (RuleB(RoT, EnableClassicDispelStrength)){
+							if (buffs[slot].spellstrength <= effect_value) {
+								BuffFadeBySlot(slot);
+								slot = BUFF_COUNT;						
+							} else {
+								buffs[slot].spellstrength -= effect_value;					
+							}							
+						} else {
+							BuffFadeBySlot(slot);
+							slot = BUFF_COUNT;		
+						}
 					}
 				}
 				break;

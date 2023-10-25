@@ -1,0 +1,1 @@
+ALTER TABLE character_buffs ADD spellstrength INT(10) UNSIGNED NOT NULL

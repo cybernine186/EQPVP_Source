@@ -188,7 +188,6 @@ bool ClientList::CheckSessionLimit(uint32 iLSAccountID) {
 	return true;
 }
 
-
 bool ClientList::CheckCLEIP(uint32 iIP) {
 	ClientListEntry* countCLEIPs = 0;
 	LinkedListIterator<ClientListEntry*> iterator(clientlist);
@@ -239,6 +238,24 @@ bool ClientList::CheckCLEIP(uint32 iIP) {
 
 void ClientList::GetCLEIP(uint32 iIP) {
 
+}
+
+uint32 ClientList::GetMACCount(uint64 iMAC) {
+	ClientListEntry* countCLEMACs = 0;
+	LinkedListIterator<ClientListEntry*> iterator(clientlist);
+
+	int MACInstances = 0;
+	iterator.Reset();
+
+	while (iterator.MoreElements()) {
+		countCLEMACs = iterator.GetData();
+		if ((countCLEMACs->GetMAC() == iMAC) && ((countCLEMACs->Admin() < (RuleI(World, ExemptMaxClientsStatus))) || (RuleI(World, ExemptMaxClientsStatus) < 0)) && countCLEMACs->Online() >= CLE_Status::InZone) { // If the IP matches, and the connection admin status is below the exempt status, or exempt status is less than 0 (no-one is exempt)
+			MACInstances++; // Increment the occurences of this IP address
+		}
+		iterator.Advance();
+	}
+
+	return MACInstances;
 }
 
 uint32 ClientList::GetCLEIPCount(uint32 iIP) {
@@ -306,6 +323,34 @@ void ClientList::DisconnectCLE(ClientListEntry* entry) {
 				safe_delete(pack);
 			}
 			countCLEIPs->SetOnline(CLE_Status::Offline);
+			iterator.RemoveCurrent();
+		}
+		iterator.Advance();
+	}
+}
+
+void ClientList::DisconnectCLEMACs(ClientListEntry* entry) {
+
+	if (!entry)
+		return;
+
+	ClientListEntry* countCLEMACs = 0;
+	LinkedListIterator<ClientListEntry*> iterator(clientlist);
+	iterator.Reset();
+
+	while (iterator.MoreElements()) {
+		countCLEMACs = iterator.GetData();
+		if ((countCLEMACs == entry)) {
+			if (strlen(countCLEMACs->name())) {
+				auto pack = new ServerPacket(ServerOP_KickPlayer, sizeof(ServerKickPlayer_Struct));
+				ServerKickPlayer_Struct* skp = (ServerKickPlayer_Struct*)pack->pBuffer;
+				strcpy(skp->adminname, "DisconnectCLEMACs");
+				strcpy(skp->name, countCLEMACs->name());
+				skp->adminrank = 255;
+				zoneserver_list.SendPacket(pack);
+				safe_delete(pack);
+			}
+			countCLEMACs->SetOnline(CLE_Status::Offline);
 			iterator.RemoveCurrent();
 		}
 		iterator.Advance();

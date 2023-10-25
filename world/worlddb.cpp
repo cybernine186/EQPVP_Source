@@ -383,7 +383,11 @@ void WorldDatabase::GetCharSelectInfo(uint32 accountID, EQApplicationPacket **ou
 					}
 
 					// Armor Materials/Models
-					p_character_select_entry_struct->Equip[matslot].Material        = item->Material;
+					if (atoi(&item->IDFile[2]) == 240) {
+						p_character_select_entry_struct->Equip[matslot].Material = 240;
+					} else {
+						p_character_select_entry_struct->Equip[matslot].Material = item->Material;
+					} //this is shitty hack. Setting custom helms to material 240 because it wasnt translating right.
 					p_character_select_entry_struct->Equip[matslot].EliteModel      = item->EliteMaterial;
 					p_character_select_entry_struct->Equip[matslot].HerosForgeModel = inst->GetOrnamentHeroModel(matslot);
 					p_character_select_entry_struct->Equip[matslot].Color           = color;

@@ -3606,6 +3606,7 @@ int Mob::AddBuff(Mob *caster, uint16 spell_id, int duration, int32 level_overrid
 	buffs[emptyslot].RootBreakChance = 0;
 	buffs[emptyslot].instrument_mod = caster ? caster->GetInstrumentMod(spell_id) : 10;
 	buffs[emptyslot].pvp = pvp;
+	buffs[emptyslot].spellstrength = CalculateSpellStrength(spell_id);
 
 	if(caster && caster->IsClient())
 		buffs[emptyslot].caster_charid = caster->CastToClient()->CharacterID();
@@ -7295,6 +7296,9 @@ void Client::SendBuffNumHitPacket(Buffs_Struct &buff, int slot)
 
 void Mob::SendPetBuffsToClient()
 {
+	if (!RuleB(RoT, SendPetBuffsToClient)) { //-Gangsta
+		return;
+	}
 	// Don't really need this check, as it should be checked before this method is called, but it doesn't hurt
 	// too much to check again.
 	if(!(GetOwner() && GetOwner()->IsClient()))

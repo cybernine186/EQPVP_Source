@@ -3703,14 +3703,14 @@ void ZoneDatabase::SaveBuffs(Client *client) {
 		query = StringFormat("INSERT INTO `character_buffs` (character_id, slot_id, spell_id, "
                             "caster_level, caster_name, ticsremaining, counters, numhits, melee_rune, "
                             "magic_rune, persistent, dot_rune, caston_x, caston_y, caston_z, ExtraDIChance, "
-							"instrument_mod, pvp, client, caster_charid, last_effect) "
+							"instrument_mod, pvp, client, caster_charid, last_effect, spellstrength) "
                             "VALUES('%u', '%u', '%u', '%u', '%s', '%d', '%u', '%u', '%u', '%u', '%u', '%u', "
-                            "'%i', '%i', '%i', '%i', '%i', '%i', '%i', '%i', '%d')", client->CharacterID(), index, buffs[index].spellid,
+                            "'%i', '%i', '%i', '%i', '%i', '%i', '%i', '%i', '%d', '%i')", client->CharacterID(), index, buffs[index].spellid,
                             buffs[index].casterlevel, buffs[index].caster_name, buffs[index].ticsremaining,
                             buffs[index].counters, buffs[index].numhits, buffs[index].melee_rune,
                             buffs[index].magic_rune, buffs[index].persistant_buff, buffs[index].dot_rune,
                             buffs[index].caston_x, buffs[index].caston_y, buffs[index].caston_z,
-                            buffs[index].ExtraDIChance, buffs[index].instrument_mod, buffs[index].pvp, buffs[index].client, buffs[index].caster_charid, buffs[index].last_effect);
+                            buffs[index].ExtraDIChance, buffs[index].instrument_mod, buffs[index].pvp, buffs[index].client, buffs[index].caster_charid, buffs[index].last_effect, buffs[index].spellstrength);
        QueryDatabase(query);
 	}
 }
@@ -3726,7 +3726,7 @@ void ZoneDatabase::LoadBuffs(Client *client)
 
 	std::string query = StringFormat("SELECT spell_id, slot_id, caster_level, caster_name, ticsremaining, "
 					 "counters, numhits, melee_rune, magic_rune, persistent, dot_rune, "
-					 "caston_x, caston_y, caston_z, ExtraDIChance, instrument_mod, pvp, caster_charid, client, last_effect "
+					 "caston_x, caston_y, caston_z, ExtraDIChance, instrument_mod, pvp, caster_charid, client, last_effect, spellstrength "
 					 "FROM `character_buffs` WHERE `character_id` = '%u'",
 					 client->CharacterID());
 	auto results = QueryDatabase(query);
@@ -3760,6 +3760,7 @@ void ZoneDatabase::LoadBuffs(Client *client)
 		buffs[slot_id].pvp = atoi(row[16]);
 		buffs[slot_id].caster_charid = atoi(row[17]);
 		buffs[slot_id].last_effect = atoi(row[19]);
+		buffs[slot_id].spellstrength = atoi(row[20]);
 
 		Client *caster = entity_list.GetClientByCharID(atoul(row[17]));
 

@@ -52,6 +52,7 @@ public:
 	void	ClientUpdate(ZoneServer* zoneserver, ServerClientList_Struct* scl);
 	void	CLERemoveZSRef(ZoneServer* iZS);
 	void	DisconnectCLE(ClientListEntry* entry);
+	void	DisconnectCLEMACs(ClientListEntry* entry);
 	ClientListEntry* CheckAuth(uint32 iLSID, const char* iKey);
 	ClientListEntry* FindCharacter(const char* name);
 	ClientListEntry* FindCLEByAccountID(uint32 iAccID);
@@ -61,6 +62,7 @@ public:
 	void	GetCLEIP(uint32 iIP);
 	bool	CheckCLEIP(uint32 iIP);
 	uint32	GetCLEIPCount(uint32 iLSAccountID);
+	uint32	GetMACCount(uint64 iMAC);
 	void	DisconnectByIP(uint32 iIP);
 	void	EnforceSessionLimit(uint32 iLSAccountID);
 	bool	CheckSessionLimit(uint32 iLSAccountID);

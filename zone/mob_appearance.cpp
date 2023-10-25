@@ -257,7 +257,11 @@ int32 Mob::GetEquipmentMaterial(uint8 material_slot) const
 			}
 		}
 		else {
-			equipment_material = item->Material;
+			if (atoi(&item->IDFile[2]) == 240) {
+				equipment_material = 240;
+			} else {
+				equipment_material = item->Material;
+			} //shitty hack, fixes custom helms. -Gangsta
 		}
 	}
 
