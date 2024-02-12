@@ -6230,25 +6230,33 @@ bool Mob::AvoidDamage2(Mob* attacker, int32 &damage, bool noRiposte, bool isRang
 	// block
 	if (GetSkill(EQ::skills::SkillBlock))
 	{
-		if (IsClient())
+		bool bBlockFromRear = false;
+		int BlockBehindChance = aabonuses.BlockBehind + spellbonuses.BlockBehind + itembonuses.BlockBehind;
+
+		if (BlockBehindChance && zone->random.Roll(BlockBehindChance))
+			bBlockFromRear = true;
+
+		if (InFront || bBlockFromRear)
 		{
-			//CastToClient()->CheckIncreaseSkill(EQ::skills::SkillBlock, attacker, zone->skill_difficulty[EQ::skills::SkillBlock].difficulty);
-			CastToClient()->CheckIncreaseSkill(EQ::skills::SkillBlock, attacker, -10);
-		}
+			if (IsClient())
+			{
+				CastToClient()->CheckIncreaseSkill(EQ::skills::SkillBlock, attacker, -10);
+			}
 
 			// check auto discs ... I guess aa/items too :P
-		if (spellbonuses.IncreaseBlockChance == 10000 || aabonuses.IncreaseBlockChance == 10000 ||
-			itembonuses.IncreaseBlockChance == 10000) {
-			damage = DMG_BLOCKED;
-			return true;
-		}
-		int chance = GetSkill(EQ::skills::SkillBlock) + 100;
-		chance += (chance * (aabonuses.IncreaseBlockChance + spellbonuses.IncreaseBlockChance + itembonuses.IncreaseBlockChance)) / 100;
-		chance /= 25;
+			if (spellbonuses.IncreaseBlockChance == 10000 || aabonuses.IncreaseBlockChance == 10000 ||
+				itembonuses.IncreaseBlockChance == 10000) {
+				damage = DMG_BLOCKED;
+				return true;
+			}
+			int chance = GetSkill(EQ::skills::SkillBlock) + 100;
+			chance += (chance * (aabonuses.IncreaseBlockChance + spellbonuses.IncreaseBlockChance + itembonuses.IncreaseBlockChance)) / 100;
+			chance /= 25;
 
-		if (zone->random.Roll(chance)) {
-			damage = DMG_BLOCKED;
-			return true;
+			if (zone->random.Roll(chance)) {
+				damage = DMG_BLOCKED;
+				return true;
+			}
 		}
 	}
 
