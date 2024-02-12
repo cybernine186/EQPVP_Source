@@ -2287,14 +2287,6 @@ bool NPC::Death(Mob* killer_mob, int32 damage, uint16 spell, EQ::skills::SkillTy
 
 		int32 finalxp = give_exp_client->GetExperienceForKill(this);
 		finalxp = give_exp_client->mod_client_xp(finalxp, this);
-
-		if (RuleB(RoT, PetsTakeHalfExp) && (this->GetEntPetDamage(give_exp_client) >= (this->GetTotalDamage() / 2))) {
-			if (give_exp_client->GetGM()) {
-				give_exp_client->Message(Chat::White, "Single pet damage: %i exceeds half of total damage taken: %i. Exp gain halved. Original EXP: %i Reduced EXP: %i", this->GetEntPetDamage(give_exp_client), (this->GetTotalDamage() / 2), finalxp, (finalxp / 2));
-			}
-			finalxp *= .5; //Checks if the pet with the most damage done did more than half the totaql damage done to the mob. Before splits/mods -Gangsta
-		}
-		
 		if(GetNPCGuildID() > 0)
 			finalxp = 0;
 
@@ -2738,7 +2730,7 @@ void Mob::AddToHateList(Mob* other, uint32 hate /*= 0*/, int32 damage /*= 0*/, b
 	if (other->GetTempPetCount())
 		entity_list.AddTempPetsToHateList(other, this, bFrenzy);
 
-	if (!on_hatelist) {
+	if (!wasengaged) {
 		if (IsNPC() && other->IsClient() && other->CastToClient())
 			parse->EventNPC(EVENT_AGGRO, this->CastToNPC(), other, "", 0);
 		AI_Event_Engaged(other, iYellForHelp);

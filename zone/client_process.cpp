@@ -726,11 +726,7 @@ bool Client::Process() {
 				continue;
 
 			if (mob->CheckWillAggro(this) && !mob->CheckAggro(this)) {
-				if (mob->IsEngaged()) {
-					mob->AddToHateList(this, 20);
-				} else {
-					mob->AddToHateList(this, 25);
-				} //mobs will not flip target if they get walk by aggro. -Gangsta
+				mob->AddToHateList(this, 25);
 				mob->SetAggroPosition(mob->GetPosition());
 				mob->SetAggroTime();
 			}
@@ -756,11 +752,7 @@ bool Client::Process() {
 			bool pet_aggro_feign_death_check = RuleB(Pets, PetFactionIgnoresOwnerFeignDeathStatus) ? true : !mypet->GetOwner()->CastToClient()->GetFeigned();
 
 			if (mob->CheckWillAggro(mypet) && !mob->CheckAggro(mypet) && pet_aggro_feign_death_check) {
-				if (mob->IsEngaged()) {
-					mob->AddToHateList(mypet, 20);
-				} else {
-					mob->AddToHateList(mypet, 25);
-				} //mobs will not flip target if they get walk by aggro. -Gangsta
+				mob->AddToHateList(mypet, 25);
 				mob->SetAggroPosition(mob->GetPosition());
 				mob->SetAggroTime();
 			}

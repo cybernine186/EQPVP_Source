@@ -176,7 +176,6 @@ int command_init(void)
 		command_add("castspell", "[spellid] - Cast a spell", 50, command_castspell) ||
 		command_add("chat", "[channel num] [message] - Send a channel message to all zones", 200, command_chat) ||
 		command_add("checklos", "- Check for line of sight to your target", 50, command_checklos) ||
-		command_add("checkmac", "- Check for MAC address of target or <charname>", 255, command_checkmac) ||
 		command_add("corpse", "- Manipulate corpses, use with no arguments for help", 50, command_corpse) ||
 		command_add("corpsefix", "Attempts to bring corpses from underneath the ground within close proximity of the player", 0, command_corpsefix) ||
 		command_add("crashtest", "- Crash the zoneserver", 255, command_crashtest) ||
@@ -13724,50 +13723,4 @@ void command_reloadanticheat(Client* c, const Seperator* sep)
 
 	c->Message(Chat::Yellow, "Reloading Anti-Cheat Settings (File Checksums, Client Patches).");
 	LogAntiCheat("GM [{}] issued command #reloadanticheat from account [{}]", c->GetCleanName(), c->AccountName());
-}
-
-void command_checkmac(Client *c, const Seperator *sep)
-{
-	auto tar = c->GetTarget();
-	auto account_id = 0;
-	auto account_id1 = 0;
-	auto account_id2 = 0;
-
-	if ((!tar || !tar->IsClient()) && (strcasecmp(sep->arg[1], "") && strcasecmp(sep->arg[2], ""))) {
-		account_id1 = database.GetAccountIDByChar(sep->arg[1]);
-		account_id2 = database.GetAccountIDByChar(sep->arg[2]);
-
-		if (database.GetMACAddressByAccountID(account_id1) == database.GetMACAddressByAccountID(account_id2)) {
-			c->Message(Chat::Red, "Clients: %s & %s ARE boxing on the same PC.", sep->arg[1], sep->arg[2]);
-		} else {
-			c->Message(Chat::Red, "Clients: %s & %s are NOT boxing on the same PC.", sep->arg[1], sep->arg[2]);
-		}
-
-		c->Message(Chat::White, "Client %s, Account #%i, MAC ID: %lu", sep->arg[1], account_id1, database.GetMACAddressByAccountID(account_id1));
-		c->Message(Chat::White, "Client %s, Account #%i, MAC ID: %lu", sep->arg[2], account_id2, database.GetMACAddressByAccountID(account_id2));
-
-		return;
-	}
-
-	if(!strcasecmp(sep->arg[1], "") && (!tar || !tar->IsClient())) {
-		c->Message(Chat::White, "Usage: #checkmac <charname> OR Usage: #checkmac (with player target)");
-		return;
-	}
-
-	if (tar && tar->IsClient()) {
-		account_id = database.GetAccountIDByChar(tar->GetName());
-	} else if (strcasecmp(sep->arg[1], "")){
-		account_id = database.GetAccountIDByChar(sep->arg[1]);
-	}
-
-	if (tar && tar->IsClient()) {
-		c->Message(Chat::White, "Client Name: %s", tar->CastToClient()->GetName());
-	} else if (strcasecmp(sep->arg[1], "")){
-		c->Message(Chat::White, "Client Name: %s", sep->arg[1]);
-	}
-
-	c->Message(Chat::White, "Client Account ID: %i", account_id);
-	if (account_id > 0) {
-		c->Message(Chat::White, "Client Account MAC ID: %lu", database.GetMACAddressByAccountID(account_id));
-	}
 }

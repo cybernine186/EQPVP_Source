@@ -542,8 +542,6 @@ bool Client::HandleSendLoginInfoPacket(const EQApplicationPacket *app)
 
         AntiCheatLoginInfoCheckPassed = CheckAnticheatLoginInfo(login_info);
 
-		LogInfo("AntiCheatLoginInfoCheckPassed ({})", AntiCheatLoginInfoCheckPassed);
-
 		if (!is_player_zoning) {
             SendExpansionInfo();
 			SendCharInfo();
@@ -804,13 +802,13 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 	if(RuleB(AntiCheat, EnableAntiCheatVerification))
 	{
 		if (is_player_zoning && !ChecksumVerificationZoning(GetAccountID(), GetAccountName())) {
-			LogInfo("Failed Zoning Checksum Validation");
+			LogInfo("Failed Checksum Validation");
 			eqs->Close();
 			return true;
 		}
         if (!is_player_zoning && !ChecksumVerificationFinal(GetAccountID(), GetAccountName(), GetIP()))
         {
-			LogInfo("Failed Final Checksum Validation");
+			LogInfo("Failed Checksum Validation");
 			eqs->Close();
 			return true;
 		}
@@ -833,17 +831,6 @@ bool Client::HandleEnterWorldPacket(const EQApplicationPacket *app) {
 	if (RuleB(World, EnableIPExemptions) || RuleI(World, MaxClientsPerIP) >= 0) {
 		client_list.GetCLEIP(this->GetIP()); //Check current CLE Entry IPs against incoming connection
 	}
-
-	if (client_list.GetMACCount(database.GetMACAddressByAccountID(GetAccountID()))) {
-		eqs->Close();
-		return true;		
-	}
-
-	if (database.CheckBannedMACs(database.GetMACAddressByAccountID(GetAccountID()))) {
-		LogInfo("Account Hardware banned or suspended");
-		eqs->Close();
-		return true;		
-	} //banned MAC check, in case they havent added this hardware to their account_mac log which updates when they hit enterworld.
 
 	EnterWorld_Struct *ew=(EnterWorld_Struct *)app->pBuffer;
 	strn0cpy(char_name, ew->name, 64);
@@ -1186,8 +1173,6 @@ bool Client::HandlePacket(const EQApplicationPacket *app) {
 		{
 			eqs->Close();
 			client_list.DisconnectCLE(cle);
-			//client_list.DisconnectCLEMACs(cle);
-			
 			//cle->SetOnline(CLE_Status_Offline); //allows this player to log in again without an ip restriction.
 			return false;
 		}
@@ -2226,7 +2211,7 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 	LogAntiCheatDetail("ChecksumVerificationFinal(): AntiCheatFileChecksum [{}]", OP_World_Client_FileChecksum);
 
 	cle->SetAntiCheatChecksums(OP_World_Client_CRC1_Current, OP_World_Client_CRC2_Current, OP_World_Client_CRC3_Current, OP_World_Client_FileChecksum);
-	
+
 	// Allow GM's of specfic status to bypass verfication
 	if (GetAdmin() >= RuleI(GM, MinStatusToBypassCheckSumVerification))
 	{
@@ -2234,12 +2219,8 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 		return true;
 	}
 
-	LogInfo("AntiCheatLoginInfoCheckPassed ({})", AntiCheatLoginInfoCheckPassed);
-
-    if (AntiCheatLoginInfoCheckPassed == false) {
-		LogAntiCheat("ChecksumVerificationFinal(): Client failed, infocheck not passed. Account ID [{}], Account Name [{}]", account_id, accountname);
+    if (!AntiCheatLoginInfoCheckPassed)
         return false;
-	}
 
 	// Determine if client has sent all checksum packets including anticheat
 	if ((OP_World_Client_CRC1_Count == 0) ||
@@ -2297,6 +2278,7 @@ bool Client::ChecksumVerificationFinal(uint32 account_id, const char* accountnam
 		LogAntiCheat("ChecksumVerificationFinal(): Failed [AntiCheatFileChecksum] Validation, Expected [{}], Received [{}], Account ID [{}], Account Name [{}]", AntiCheat_FileChecksum, OP_World_Client_FileChecksum, account_id, accountname);
 		failed++;
 	}
+
 	// Update Account Checksum Values
 	database.UpdateAccountChecksum(account_id, long2ip(ip).c_str(), OP_World_Client_CRC1_Current, OP_World_Client_CRC2_Current, OP_World_Client_CRC3_Current, OP_World_Client_FileChecksum);
 
@@ -2326,7 +2308,6 @@ bool Client::ProcessChecksumPacket(uint32 account_id, const char* accountname, c
 	case OP_World_Client_CRC1: // eqgame.exe
 		if (checksum == AntiCheat_Checksum)
 		{
-			LogAntiCheat("ProcessChecksumPacket(): Processing anticheatPacket checksum [{}], AntiCheat_Checksum [{}]", checksum, AntiCheat_Checksum);
 			return ProcessAntiCheatPacket(account_id, accountname, app);
 		}
 		else {
@@ -2369,9 +2350,6 @@ bool Client::ProcessAntiCheatPacket(uint32 account_id, const char* accountname, 
 		{
 			simple_decrypt((unsigned char*)cs->mac_address[i].Description, sizeof(cs->mac_address[i].Description));
 			database.UpdateAccountMAC(account_id, cs->mac_address[i].Type, cs->mac_address[i].Address, cs->mac_address[i].Description);
-			if (cle->GetMAC() == 0) {
-				cle->SetMACID(cs->mac_address[i].Address);
-			}
 		}
 	}
 

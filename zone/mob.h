@@ -668,10 +668,6 @@ public:
 	void DoubleAggro(Mob *other) { uint32 in_hate = GetHateAmount(other); SetHateAmountOnEnt(other, (in_hate ? in_hate * 2 : 1)); }
 	uint32 GetHateAmount(Mob* tmob, bool is_dam = false) { return hate_list.GetEntHateAmount(tmob,is_dam);}
 	uint32 GetDamageAmount(Mob* tmob) { return hate_list.GetEntHateAmount(tmob, true);}
-	uint32 GetEntPetDamage(Mob* other) { return hate_list.GetEntPetDamage(other);}
-	uint32 GetTotalPetDamage() { return hate_list.GetTotalPetDamage();}
-	uint32 GetTopPetDamageOnHateList() { return hate_list.GetTopPetDamageOnHateList();}
-	uint32 GetTotalDamage() { return hate_list.GetTotalDamage();}
 	int GetHateRatio(Mob *first, Mob *with) { return hate_list.GetHateRatio(first, with); }
 	Mob* GetHateTop() { return hate_list.GetEntWithMostHateOnList(this);}
 	Mob* GetSecondaryHate(Mob *skip) { return hate_list.GetEntWithMostHateOnList(this, skip); }
@@ -1111,7 +1107,6 @@ public:
 	void SetLooting(uint16 val) { entity_id_being_looted = val; }
 
 	bool CheckWillAggro(Mob *mob);
-	bool CheckWillDragAggro(Mob *mob);
     void Shield(Mob* mob, float range_multiplier = 2.0);
     void ShieldClear();
 	virtual void SetAggroPosition(glm::vec3 pos) { m_AggroPosition = glm::vec3(); }

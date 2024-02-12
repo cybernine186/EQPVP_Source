@@ -3385,7 +3385,7 @@ void NPC::AIYellForHelp(Mob *sender, Mob *attacker)
 			mob != sender
 			&& mob != attacker
 			&& mob->GetPrimaryFaction() != 0
-			//&& !mob->IsEngaged() //Why was this line even here? This means tagging a mob doesnt provide social aggro on mobs nearby if its already aggro'd... -Gangtsa
+			&& !mob->IsEngaged()
 			&& ((!mob->IsPet()) || (mob->IsPet() && mob->GetOwner() && !mob->GetOwner()->IsClient()))
 			) 
 		{

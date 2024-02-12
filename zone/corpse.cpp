@@ -1551,7 +1551,6 @@ void Corpse::FillSpawnStruct(NewSpawn_Struct* ns, Mob* ForWho) {
 
 	ns->spawn.max_hp = 120;
 	ns->spawn.NPC = 2;
-	ns->spawn.show_name = 1;
 
 	UpdateActiveLight();
 	ns->spawn.light = m_Light.Type[EQ::lightsource::LightActive];
@@ -1745,24 +1744,6 @@ bool Corpse::Summon(Client* client, bool spell, bool CheckDistance) {
 			if (consented) {
 				if (!CheckDistance || (DistanceSquaredNoZ(m_Position, client->GetPosition()) <= dist2)) {
 					GMMove(client->GetX(), client->GetY(), client->GetZ());
-					if (RuleB(RoT, WillDragAggroVelRaidZones) && (GetZoneID() == 124 || GetZoneID() == 129 || GetZoneID() == 114 || GetZoneID() == 126 || GetZoneID() == 113)) { //Temple of Veeshan, Thurgadinb, Skyshrine, Plane of Mischief, Kael. Corpse drag aggro zones. -Gangsta
-						for (auto const& [id, mob] : entity_list.GetCloseMobList(client)) {
-							if (!mob) {
-								continue;
-							}
-
-
-							if (mob->IsClient()) {
-								continue;
-							}
-
-							if (mob->CheckWillDragAggro(client) && !mob->CheckAggro(client)) {
-								mob->AddToHateList(client, 20); //20 so that people with initial aggro have more.
-								mob->SetAggroPosition(mob->GetPosition());
-								mob->SetAggroTime();
-							}
-						}
-					}
 					is_corpse_changed = true;
 				}
 				else {
