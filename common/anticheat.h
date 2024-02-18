@@ -158,7 +158,8 @@ enum cheat_detection {
 	CHEAT_DETECTION_DOCRACK_WalkUnderWater, // walk under water
 	CHEAT_DETECTION_DOCRACK_LockWeightAt24, // lock weight at 24
 	CHEAT_DETECTION_DOCRACK_LockSelfInZone,  // lock self in zone
-	CHEAT_DETECTION_MAX = CHEAT_DETECTION_DOCRACK_LockSelfInZone
+	CHEAT_DETECTION_VIRTUAL_MACHINE, // pc is running in a virtual machine
+	CHEAT_DETECTION_MAX = CHEAT_DETECTION_VIRTUAL_MACHINE
 };
 
 static inline const char* cheat_detection_desc(int cheat)
@@ -256,6 +257,7 @@ static inline const char* cheat_detection_desc(int cheat)
 	case 88: { return "CHEAT_DETECTION_DOCRACK_WalkUnderWater"; break; }
 	case 89: { return "CHEAT_DETECTION_DOCRACK_LockWeightAt24"; break; }
 	case 90: { return "CHEAT_DETECTION_DOCRACK_LockSelfInZone"; break; }
+	case 91: { return "CHEAT_DETECTION_VIRTUAL_MACHINE"; break; }
 	default: { return "UNKNOWN"; break; }
 	};
 }
